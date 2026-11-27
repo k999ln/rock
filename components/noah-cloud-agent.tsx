@@ -80,7 +80,7 @@ export default function NoahCloudAgent({ projectId, profile, providerFamilyId, e
   const progressing = state?.connection?.state === 'preparing' || state?.jobs.some(active);
   useEffect(() => { if (!progressing || pending) return; const timer = setInterval(() => { void refresh(); }, 2000); return () => clearInterval(timer); }, [progressing, pending, refresh]);
   async function act(action: 'connect' | 'disconnect' | 'start' | 'stop', jobId?: string, confirmed = false) {
-    if (!state || pending) return;
+    if (!state || pending || (action === 'start' && materialsPending)) return;
     setPending(true); setError('');
     try {
       let extra: Record<string, unknown> = {};
@@ -120,7 +120,7 @@ export default function NoahCloudAgent({ projectId, profile, providerFamilyId, e
         : t('インストールやモデルの設定は不要です。入力はNoahのクラウドとCloudflareのモデルに送信されます。')}</p>
       {readError && <div role="alert"><p>{t(readError)}</p><button onClick={() => void refresh()}>{t('再確認')}</button></div>}
       {error && <p role="alert" className={styles.error}>{t(error)}</p>}
-      {confirmation && <div><p>{t('表示中の入力と送信先を確認して、この操作を実行します。')}</p><button disabled={pending || !state} onClick={() => void act(confirmation, undefined, true)}>{t(confirmation === 'connect' ? '確認して接続' : '確認して依頼')}</button><button disabled={pending} onClick={() => setConfirmation(null)}>{t('戻る')}</button></div>}
+      {confirmation && <div><p>{t('表示中の入力と送信先を確認して、この操作を実行します。')}</p><button disabled={pending || !state || (confirmation === 'start' && materialsPending)} onClick={() => void act(confirmation, undefined, true)}>{t(confirmation === 'connect' ? '確認して接続' : '確認して依頼')}</button><button disabled={pending} onClick={() => setConfirmation(null)}>{t('戻る')}</button></div>}
       {!state && !readError && <NoahLoading compact label={t('クラウドの接続を確認中')} />}
       {consultation && <><label htmlFor="eve-engineering-question">{t('相談したいこと')}</label>
         <textarea id="eve-engineering-question" value={prompt} placeholder={proposeCombination ? t('例：会議メモから要点をまとめ、担当者ごとのタスクを作りたい') : undefined} maxLength={12000} rows={5} disabled={pending} onChange={event => { setPrompt(event.target.value); setConfirmation(null); }} /></>}
@@ -131,11 +131,11 @@ export default function NoahCloudAgent({ projectId, profile, providerFamilyId, e
         </p>}
         {state.connection?.state === 'preparing' ? <div className={styles.preparing}><NoahLoading variant="connection" label={t('実行環境を準備しています')} /><p>{t('実行環境を準備しています')}</p><button disabled={pending} onClick={() => void act('disconnect')}>{t('準備を止める')}</button></div> : state.connection?.state === 'connected' ? <>
           <div className={styles.connected}><span>{t('接続済み')}</span><button disabled={pending} onClick={() => void act('disconnect')}>{t('切断')}</button></div>
+          {!consultation && <NoahWorkspacePanel ownerScope={state.ownerScope} blocked={pending} onBusy={setMaterialsPending} request={prompt} onPrepared={value => { setPrompt(value); setConfirmation(null); submission.current = null; }} />}
           <form onSubmit={event => { event.preventDefault(); void act('start'); }}>
             {!consultation && <><label htmlFor={`cloud-prompt-${profile}`}>{profile === 'boss' ? '面接を準備したい求人票' : profile === 'memory' ? t('整理したいメモ') : '何をしてほしいですか'}</label>
-            <textarea id={`cloud-prompt-${profile}`} value={prompt} maxLength={12000} onChange={event => { setPrompt(event.target.value); setConfirmation(null); }} placeholder={profile === 'boss' ? '求人票の仕事内容・応募条件を貼り付ける' : profile === 'time' ? '例: 東京の現在時刻とロンドンとの時差を教えて' : profile === 'hermes' ? '例: 小さなサービスを公開する3工程の計画を作り、重要な条件をメモして' : profile === 'thinking' ? '例: 小さなサービスを公開するまでの作業順を整理して' : profile === 'memory' ? t('例：春の展示会は田中さんが会場、森さんが招待状を担当。人と担当の関係をまとめて。') : '例: 1200と800の合計を計算し、total.txtに保存して'} rows={5} disabled={pending} />
+            <textarea id={`cloud-prompt-${profile}`} value={prompt} maxLength={12000} onChange={event => { setPrompt(event.target.value); setConfirmation(null); }} placeholder={profile === 'boss' ? '求人票の仕事内容・応募条件を貼り付ける' : profile === 'time' ? '例: 東京の現在時刻とロンドンとの時差を教えて' : profile === 'hermes' ? '例: 小さなサービスを公開する3工程の計画を作り、重要な条件をメモして' : profile === 'thinking' ? '例: 小さなサービスを公開するまでの作業順を整理して' : profile === 'memory' ? t('例：春の展示会は田中さんが会場、森さんが招待状を担当。人と担当の関係をまとめて。') : '例: 1200と800の合計を計算し、total.txtに保存して'} rows={5} disabled={pending || materialsPending} />
             </>}
-            {!consultation && <NoahWorkspacePanel ownerScope={state.ownerScope} blocked={pending} onBusy={setMaterialsPending} request={prompt} onPrepared={value => { setPrompt(value); setConfirmation(null); submission.current = null; }} />}
             <button className={styles.primary} disabled={pending || materialsPending || !prompt.trim() || state.jobs.some(active) || state.firstEarning?.availableMs === 0}>{t(pending ? '受付中…' : consultation ? 'Eveに送る' : '依頼する')}</button>
 
           </form>

@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { screen } from './fixtures/noah/screen.mjs';
+import * as cloudContract from '../lib/noah-cloud-contract.ts';
 import * as ownerIntent from '../lib/owner-intent.ts';
 import { emptyWorkspace, workspaceContextHash } from '../lib/noah-workspace.ts';
 const id = 'ab111111-1111-4111-8111-111111111111';
@@ -184,4 +185,42 @@ void test('owner change clears previously shown private materials instead of kee
   assert.equal(field(page, '本人が確認した事実').props.value, '');
   assert.match(page.text(), /アカウントが変わりました/);
   assert.equal(page.find('button', '資料と条件を保存')[0].props.disabled, true);
+});
+
+void test('editing material names or criteria is outside the cloud execution form', async () => {
+  const ownerScope = await ownerIntent.ownerScopeFor('one');
+  const ui = screen({
+    modules: { ...modules, '@/lib/noah-cloud-contract': cloudContract, './noah-ready-detail': { default: () => null } },
+    fetch: async () => ({ body: { ownerScope, connection: { id, state: 'connected' }, jobs: [] } }),
+  });
+  const page = ui.mount('components/noah-cloud-agent.tsx', { projectId: 'project-test', profile: 'memory', providerFamilyId: null });
+  await page.tick(0);
+  const form = page.find('form')[0];
+  assert.ok(form);
+  assert.equal(page.find('summary', '仕事の資料・条件・検品').length, 1);
+  assert.equal(page.nodes(form).filter(n => n.type === 'details').length, 0, 'Enter in a material field must not implicitly submit a model request');
+  assert.equal(ui.calls.filter(r => r.method === 'POST').length, 0);
+});
+void test('pending material preparation blocks implicit submit and prompt editing until it finishes', async () => {
+  const ownerScope = await ownerIntent.ownerScopeFor('one');
+  let materialProps;
+  const ui = screen({
+    modules: { ...modules, '@/lib/noah-cloud-contract': cloudContract, './noah-ready-detail': { default: () => null }, './noah-workspace-panel': { default: props => { materialProps = props; return null; } } },
+    fetch: async () => ({ body: { ownerScope, connection: { id, state: 'connected' }, jobs: [] } }),
+  });
+  const page = ui.mount('components/noah-cloud-agent.tsx', { projectId: 'project-test', profile: 'memory', providerFamilyId: null });
+  await page.tick(0);
+  await page.change(page.find('textarea')[0], '元の依頼');
+  materialProps.onBusy(true);
+  page.render();
+  assert.equal(page.find('textarea')[0].props.disabled, true);
+  await page.submit(page.find('form')[0]);
+  assert.equal(ui.calls.filter(r => r.method === 'POST').length, 0);
+  materialProps.onPrepared('選んだ資料を含む依頼');
+  materialProps.onBusy(false);
+  page.render();
+  assert.equal(page.find('textarea')[0].props.value, '選んだ資料を含む依頼');
+  await page.submit(page.find('form')[0]);
+  assert.equal(ui.calls.filter(r => r.method === 'POST').length, 1);
+  assert.equal(ui.calls.find(r => r.method === 'POST').body.prompt, '選んだ資料を含む依頼');
 });
