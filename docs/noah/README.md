@@ -2,6 +2,8 @@
 
 [Noah参加型計算の事業設計書](shared-compute-business.md)には、月額で仕事を依頼する顧客、端末を提供する人への還元、運営の採算と有料化条件をまとめた。 [フロントエンド仕様](business-frontend-spec.md)・[バックエンド仕様](business-backend-spec.md)・[データの関係を示すER図](business-er.md)。
 
+[個人Agentの利益と300人の定期便・最低給付の一枚図](../assets/noah-personal-agent-pool-300.pdf)では、本人に残る90％、当月の等分、3か月分の準備金を確認できる。[対象案件・原資・開始条件](shared-compute-business.md#個人agentの利益を共同還元する案)
+
 [プラグインを追加してから解除するまでの一枚図](../assets/noah-agent-plugin-routes.pdf)で、4つの実行先の送信内容・成果と停止範囲を比較できる。[図の説明と具体例](shared-compute-business.md#プラグインを追加してから解除するまで)
 
 [Agentのモデル選択とジャンル別データ設計](agent-models-and-data.md)では、現在の実行モデルと、7種類の仕事で材料をどんな成果に変えるかを確認できる。

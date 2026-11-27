@@ -1,5 +1,7 @@
 ## 2026-11-28
 
+- 個人Agent利益の本人90%・共同還元10%案と[300人の定期便・最低給付の一枚図](docs/assets/noah-personal-agent-pool-300.pdf)を事業設計書・フロント・バックエンド・ER図に反映（[PR #124](https://github.com/iceiceice999/rock/pull/124)）。
+
 - 4枚のメモと事業・技術仕様の対応を照合し、事業設計書に「スキーム × 目標」の成立例・反例と初心者の相談例を追補。定期便の解説を決定済みの原資・配分条件に統一（[PR #124](https://github.com/iceiceice999/rock/pull/124)）。
 
 - Agentの追加、依頼時に渡す入力、計算と返却、解除後に残るものを[4経路の一枚図](docs/assets/noah-agent-plugin-routes.pdf)にまとめ、事業設計書・フロント／バックエンド仕様・ER図に反映（task130、[PR #124](https://github.com/iceiceice999/rock/pull/124)）。
