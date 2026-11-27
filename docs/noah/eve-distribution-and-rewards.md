@@ -35,7 +35,9 @@ flowchart TB
 
 ## EveでAgentを組み、Noahで使う
 
-Eveは、本人の言葉から目的・入力・期待する成果・予算を決め、担当を組んで仕事と成果を確認する窓口。内部の **Noa** がTool・Agent・実行先を組み合わせ、AMCが工程と合格条件を定め、Jevが成果を独立に検収する。公開サービスの **Noah** では、利用者が集めたAgentから目的に合うものを選び、接続・依頼・停止・成果の再表示まで進める。公開Noahは、Eveを経由せずに使い始められる。Eveで作った担当を誰でも自動掲載・接続できる段階かは、担当ごとの権限・接続試験・掲載審査で確認する。[Eveを開く](https://avoado.si/os/eve)・[Noahを開く](https://avoado.si/noah)・[公開名と内部名](../structure/06-naming.md)・[全体の役割](../structure/04-eve-noa-amc-sky.md)・[Eveから掲載する設計](../../codex/tasks/80-eve-to-noah.md)
+Eveは、本人の言葉から目的・入力・期待する成果・予算を決め、担当を組んで仕事と成果を確認する窓口。EveがTool・Agent・実行先を組み合わせ、版に成果物と合格条件を定める。AMCが工程を管理し、Jevが成果を独立に検収する。公開サービスの **Noah** では、利用者が集めたAgentから目的に合うものを選び、接続・依頼・停止・成果の再表示まで進める。公開Noahは、Eveを経由せずに使い始められる。Eveで作った担当を誰でも自動掲載・接続できる段階かは、担当ごとの権限・接続試験・掲載審査で確認する。[Eveを開く](https://avoado.si/os/eve)・[Noahを開く](https://avoado.si/noah)・[公開名と内部名](../structure/06-naming.md)・[全体の役割](../structure/04-eve-noa-amc-sky.md)・[Eveから掲載する設計](../../codex/tasks/80-eve-to-noah.md)
+
+参加型計算ではNoahの専用クラウドが本人の依頼と成果を管理し、許可された入力だけを、参加に同意した別利用者の端末に渡す。採用した計算の検収記録が提供者の作業料を支える。作者の報酬や定期便は対象事業の契約と入金・月締めに従う。[4枚のメモを反映した事業設計](shared-compute-business.md)
 
 ## 食料・日用品の配給
 
