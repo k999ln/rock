@@ -30,3 +30,5 @@
 - `npm run typecheck` / `npm run lint:product` / `npm run verify`（macOSはOpenSSL 3をPATHの先頭に置く）。
 - ローカルの実コンポーネント＋実API＋SQLiteで、390×844と1280×900を操作。架空の珈琲店の条件保存、誤った価格の検出、修正、本人確認、修正版の資料化、依頼への引継ぎ、再読込後の復元を確認。外部モデル・本番実行・投稿・課金は行っていない。
 - [PR #123](https://github.com/iceiceice999/rock/pull/123)。専用追加テスト20件成功、`typecheck` / `lint:product` 成功。取り込み前の実装commit `ab6f61f345ec56be8317f48aea5f61d4592910fa` で `npm run verify` 全工程成功（ビルド・API検証を含む）。PR #121取り込み後は資料・検品・共同計算を含む関連65テスト、`typecheck`、`lint:product`、`design:check`、`schema:check`、`database:check`、`baseline:check` が成功。PR #122取り込み後はEveチャット・参加端末・画面を加えた関連83テスト、`typecheck`、`lint:product`、`schema:check`、`database:check`、`design:check` が成功。最終の実行フォーム分離後も型検査・lint・関連83テスト・ビルド・Web生成物/欠落検査が成功。追加のスマホ/PC操作で資料名のEnterと保存による実行要求が0件であることを確認。本番公開は別の受入。
+
+- 最終CI初回で、フォーム分離後も最初のtextareaを入力していた既存テストと、WebCrypto完了前に表示を判定する追加テストの2件が失敗。入力欄を明示IDで選び、非同期の表示結果を期限付きで待つよう修正。失敗箇所を含む26テストとlintが成功。テストの削除・判定の省略はしていない。

@@ -128,6 +128,12 @@ void test('failed criteria block acceptance; correction and explicit confirmatio
   assert.equal(req.body.state, 'owner_accepted');
   assert.equal(req.body.confirmed, true);
   assert.equal(req.body.original, undefined);
+  // WebCrypto finishes outside the screen's fetch queue; wait for its visible result.
+  const deadline = Date.now() + 5000;
+  while (!page.text().includes('本人が確認済み') && Date.now() < deadline) {
+    await new Promise(resolve => setTimeout(resolve, 5));
+    await page.flush();
+  }
   assert.match(page.text(), /本人が確認済み/);
 });
 void test('activity uses existing saved route for review requests and does not execute on refresh', async () => {
