@@ -1,6 +1,6 @@
 ## 2026-11-27
 
-- Noahの参加型計算・クラウド配置・事業設計に、他の利用者のAgentの成果を独立検収して端末提供者の作業料に結ぶ条件を追記（task130、設計のみ、[PR #124](https://github.com/iceiceice999/rock/pull/124)）。
+- [Noah参加型計算の事業設計書](docs/noah/shared-compute-business.md)に顧客・提供価値・月額収入・提供者の作業料・採算・有料化条件を整理し、クラウド配置と事業正本に接続（task130、設計のみ、[PR #124](https://github.com/iceiceice999/rock/pull/124)）。
 
 - Eveから出典整理・無料記事作成・CSV整理を同意した別アカウントの端末に依頼し、検収結果を受け取れるようにした。本人限定の無料試験と端末ごとの停止に対応（[PR #122](https://github.com/iceiceice999/rock/pull/122)）。
 
