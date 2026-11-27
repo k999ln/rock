@@ -1,3 +1,4 @@
+import * as workspace from '../../../lib/noah-workspace.ts';
 import * as collection from '../../../lib/noah-collection.ts';
 import * as importParts from '../../../lib/noah-intake-import-parts.ts';
 import * as operationLabels from '../../../lib/noah-operation-labels.ts';
@@ -78,7 +79,7 @@ export function screen(options = {}) {
 
   const context = createContext({
     FormData: class {constructor(form){this.form=form;}get(key){return this.form.values?.[key]??null;}},
-    console, queueMicrotask, File, Blob, Uint8Array, atob, navigator: options.navigator ?? {}, URL, URLSearchParams, JSON, Math, Array, Object, Number, String, Boolean, Error, Promise, Symbol, Map, Set, RegExp, Reflect, Proxy, Intl, AbortController, AbortSignal,
+    console, queueMicrotask, File, Blob, Uint8Array, atob, btoa, TextEncoder, TextDecoder, navigator: options.navigator ?? {}, URL, URLSearchParams, JSON, Math, Array, Object, Number, String, Boolean, Error, Promise, Symbol, Map, Set, RegExp, Reflect, Proxy, Intl, AbortController, AbortSignal,
     Date: class extends Date { constructor(...args) { if (args.length) super(...args); else super(clock); } static now() { return clock; } },
     performance: { now: () => clock - startTime },
     crypto: { randomUUID: () => `00000000-0000-4000-8000-${String(++uuid).padStart(12, '0')}` },
@@ -143,6 +144,7 @@ export function screen(options = {}) {
       if(id==='@/lib/noah-shelf')return shelfContract;
       if(id==='@/lib/noah-steps')return stepGraph;
       if(id==='@/lib/noah-work-view')return workView;
+      if(id==='@/lib/noah-workspace')return workspace;
       if(id==='@/lib/noah-result-presentation')return resultPresentation;
       if(id==='@/lib/noah-result-media')return resultMedia;
       if(id==='@/components/noah-work-page')return load('components/noah-work-page.tsx');

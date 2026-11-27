@@ -1,0 +1,101 @@
+.panel {
+  border: 1px solid #7775;
+  border-radius: 12px;
+  padding: 16px;
+  margin: 20px 0;
+  min-width: 0;
+  line-height: 1.65;
+  overflow-wrap: anywhere;
+}
+.panel summary {
+  cursor: pointer;
+  font-weight: 600;
+  min-height: 44px;
+  display: list-item;
+}
+.panel label {
+  display: block;
+  margin: 10px 0;
+}
+.panel textarea,
+.panel input:not([type='checkbox']),
+.panel select {
+  display: block;
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  padding: 10px;
+  border: 1px solid #7777;
+  border-radius: 8px;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  box-sizing: border-box;
+}
+.panel textarea {
+  resize: vertical;
+}
+.panel input[type='checkbox'] {
+  margin-right: 8px;
+}
+.panel button {
+  min-height: 44px;
+  border: 1px solid #7777;
+  border-radius: 8px;
+  padding: 10px 14px;
+  color: inherit;
+  background: transparent;
+  cursor: pointer;
+  font: inherit;
+  overflow-wrap: anywhere;
+}
+.panel button:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+.panel fieldset {
+  min-width: 0;
+  padding: 12px;
+  border: 1px solid #7775;
+  border-radius: 8px;
+  margin: 16px 0;
+}
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  margin: 12px 0;
+}
+.actions input,
+.actions select {
+  flex: 1 1 160px;
+}
+.files {
+  padding-left: 20px;
+}
+.review {
+  border-top: 1px solid #7775;
+  margin-top: 24px;
+  padding-top: 16px;
+}
+.panel pre {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  max-height: 320px;
+  overflow: auto;
+  padding: 12px;
+  background: #8881;
+  border-radius: 8px;
+}
+@media (max-width: 480px) {
+  .panel {
+    padding: 12px;
+  }
+  .actions {
+    align-items: stretch;
+  }
+  .actions button {
+    flex: 1 1 auto;
+  }
+}

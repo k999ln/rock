@@ -5,6 +5,8 @@ import { useNoahLocale } from './noah-locale';
 import { NoahBoardsPage, NoahBoardPage } from './noah-boards';
 import SkyAgentLibrary from './sky-agent-library';
 import NoahResultData from './noah-result-data';
+import NoahWorkspacePanel from './noah-workspace-panel';
+import { workspaceUuid } from '@/lib/noah-workspace';
 import NoahWorkPage from './noah-work-page';
 import SkyOutputCenter from './sky-output-center';
 import {
@@ -53,6 +55,7 @@ export default function NoahSaved({ params }: { params: NoahPageParams }) {
         <SkyOutputCenter key={job} initialWorkJobId={job} embedded />
       ) : (
         <>
+          <section id="noah-workspace"><NoahWorkspacePanel initialId={workspaceUuid(params.workspace) ? params.workspace : undefined} /></section>
           <div className={styles.libraryActions}>
             <Link href="/noah/my/cloud-results">{t('専用クラウドの成果と利用明細')}</Link>
           </div>
