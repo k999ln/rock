@@ -91,6 +91,41 @@ erDiagram
 
 この図は**業務上の対応**を示す。現行の参加型計算は、依頼者・端末の同意版、固定処理、試行回数・現在の割当、完了時の検収番号を後述の既存表に保持する。画面を閉じた利用者は同じ仕事の成果を開き直せる。固定例の途中工程ごとの復帰点、全試行の永続履歴、検収単位ごとの作業料転記は追加のデータ設計になる。同じ論理単位に複数の試行があっても、期限切れの割当・取消後の応答は採用せず、採用済み検収番号での精算再開は一度だけ計上する。[現在の割当・検収処理](../../lib/noah-shared-compute-store.ts)
 
+## 追加と接続と仕事を結ぶ記録
+
+「追加」は利用者が保存したAgent定義、「接続」は宛先の利用可否と権限、「依頼」は実際に送る入力と実行状態を表す。図は異なる実行経路を横断して読むための概念ER図。下表に各経路が現在使う保存先を示す。
+
+```mermaid
+erDiagram
+    direction TB
+    USER["依頼者"]
+    AGENT["Agentの版"]
+    SAVED["本人が保存した定義"]
+    LINK["本人の接続記録"]
+    WORK["仕事の依頼"]
+    PLACE["許可した実行先"]
+    RESULT["仕事の結果"]
+
+    USER ||--o{ SAVED : "自分のAgentに追加"
+    AGENT ||--o{ SAVED : "版と宛先を保存"
+    USER ||--o{ LINK : "接続と解除"
+    AGENT ||--o{ LINK : "版と疎通を確認"
+    USER ||--o{ WORK : "入力を確認して依頼"
+    AGENT ||--o{ WORK : "版を指定"
+    LINK o|--o{ WORK : "接続を経る依頼"
+    WORK }o--|| PLACE : "宛先または実行先種別を固定"
+    WORK ||--o| RESULT : "結果を本人に返す"
+```
+
+| 経路 | 現在の保存先と照合 |
+| --- | --- |
+| 法人研修の追加と提供元への依頼 | `noah_agent_uploads` に本人の固定定義を保存する。本人用詳細から研修projectの提供元APIに依頼し、`work_jobs` に仕事と結果を記録する。定義を保存しただけでは仕事は始まらない。[定義の表](../../drizzle/0033_noah_agent_uploads.sql)・[本人用詳細](../../components/noah-agent-detail.tsx) |
+| 公開MCPの接続と依頼 | `noah_connections` に本人・版・送信先・道具定義のハッシュ・解除状態を保存。`noah_asks.connection_id` が接続を指し、`work_id` でWorkと照合する。同じ接続に複数の依頼があり得る。[接続の表](../../drizzle/0047_noah_connections.sql)・[依頼の表](../../drizzle/0048_noah_asks.sql) |
+| 本人MacとNoah管理クラウド | Macは `noah_runner_devices` と `noah_runner_commands` で端末・命令・結果を照合。管理クラウドの対応Agentは専用実行器の接続状態と依頼状態を分け、検証した成果を本人の `work_jobs` に返す。[本人端末](../services/noah-standalone-launch.md)・[管理クラウド](../services/noah-cloud-agents.md) |
+| 参加端末 | `noah_compute_jobs` が依頼・割当・検収番号を持ち、端末の提供登録・依頼者の利用契約は別の表に置く。割当先は期限内に変わり得る。検収時は有効な試行だけを当該依頼に結ぶ。[参加端末の表](../../drizzle/0062_noah_shared_compute.sql)・[月額契約](../../drizzle/0063_noah_compute_subscriptions.sql) |
+
+一件の結果に複数ファイルを含められる。接続解除後も既存の仕事と費用の根拠は保持条件に従って参照できる。研修定義の保存と参加端末の提供登録は、それぞれ専用の記録を使う。[送信と解除の処理](business-backend-spec.md)
+
 ## 原本から用途別成果までの関係（追加設計）
 
 ここでの「資料の原本版」は、Agentそのものの原本と区別する。1つの原本から複数の項目を抽出し、許可された項目を複数の用途に使える。たとえば同じ「集合時刻」から準備表と予定メモを作る場合、原文との対応は共有できるが、各成果の用途・送付先と検収はそれぞれ照合する。
