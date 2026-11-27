@@ -1,6 +1,7 @@
 ## 2026-11-27
 
 - Noahの本人用Workに資料・固定条件・検品を保存し、原文を保った修正と次の依頼への引継ぎ、既存の確認待ち一覧を接続（task142、[PR #123](https://github.com/iceiceice999/rock/pull/123)。本番未公開）。
+- Eveから出典整理・無料記事作成・CSV整理を同意した別アカウントの端末に依頼し、検収結果を受け取れるようにした。本人限定の無料試験と端末ごとの停止に対応（[PR #122](https://github.com/iceiceice999/rock/pull/122)）。
 
 - 参加型計算の月額契約、同意した別の利用者のAndroid／Linux端末での公開英文の分類、結果検収、提供停止・自動更新停止を実装（task130、[PR #121](https://github.com/iceiceice999/rock/pull/121)）。
 

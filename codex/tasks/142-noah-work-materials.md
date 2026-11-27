@@ -6,7 +6,7 @@
 
 - 別チャット `01a21758-7e47-7ef3-bbbb-3aeab69dc907`（「avoado.siのフロントを表示」）: PR #121の月額契約・参加端末、および追加指示のEve組み合わせ→参加端末での各工程実行→結果返却。本作業ではshared-compute、参加runner、課金、Eve設計チャットを編集しない。
 - 本タスク: 既存の本人Workを使う資料・固定条件・検品・修正版の引き継ぎ。新しい実行器や課金・OAuthを作らない。
-- 共通のREADME/CHANGELOG/04/07/indexは追記を両側保全して統合する。作業先 `/private/tmp/noah-work-materials-20261127`、開始時の基準main `791a7f2d5a64ca6e4cd7fb2d4eda068ae189988c`。PR #121を含むmain `4729a419bf5e8c36b6c898573fd7f69adc8c3bdf` を取り込み、共有文書は両方の追記を保全。
+- 共通のREADME/CHANGELOG/04/07/indexは追記を両側保全して統合する。作業先 `/private/tmp/noah-work-materials-20261127`、開始時の基準main `791a7f2d5a64ca6e4cd7fb2d4eda068ae189988c`。PR #121・#122を含むmain `7337b0031bf40556b4dedc1dd23ad4a0c14ceb9e` を取り込み、共有文書は両方の追記を保全。
 
 ## 今回の受入範囲
 
@@ -29,4 +29,4 @@
 - `node --experimental-strip-types --test tests/noah-workspace.test.mjs tests/noah-workspace-ui.test.mjs tests/noah-result-data-ui.test.mjs tests/noah-unified-ui.test.mjs tests/noah-first-job-ui.test.mjs`
 - `npm run typecheck` / `npm run lint:product` / `npm run verify`（macOSはOpenSSL 3をPATHの先頭に置く）。
 - ローカルの実コンポーネント＋実API＋SQLiteで、390×844と1280×900を操作。架空の珈琲店の条件保存、誤った価格の検出、修正、本人確認、修正版の資料化、依頼への引継ぎ、再読込後の復元を確認。外部モデル・本番実行・投稿・課金は行っていない。
-- [PR #123](https://github.com/iceiceice999/rock/pull/123)。専用追加テスト18件成功、`typecheck` / `lint:product` 成功。取り込み前の実装commit `ab6f61f345ec56be8317f48aea5f61d4592910fa` で `npm run verify` 全工程成功（ビルド・API検証を含む）。main取り込み後は資料・検品・共同計算を含む関連65テスト、`typecheck`、`lint:product`、`design:check`、`schema:check`、`database:check`、`baseline:check` が成功。本番公開は別の受入。
+- [PR #123](https://github.com/iceiceice999/rock/pull/123)。専用追加テスト18件成功、`typecheck` / `lint:product` 成功。取り込み前の実装commit `ab6f61f345ec56be8317f48aea5f61d4592910fa` で `npm run verify` 全工程成功（ビルド・API検証を含む）。PR #121取り込み後は資料・検品・共同計算を含む関連65テスト、`typecheck`、`lint:product`、`design:check`、`schema:check`、`database:check`、`baseline:check` が成功。PR #122取り込み後はEveチャット・参加端末・画面を加えた関連81テスト、`typecheck`、`lint:product`、`schema:check`、`database:check`、`design:check` が成功。本番公開は別の受入。
