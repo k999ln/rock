@@ -1,11 +1,14 @@
 'use client';
-// 画面の移り方（docs/noah/spec-128-back-and-feel.md の 5 章の 3・5・6）。
-// 最初の描画では何も触らず、画面を移った時と、指を動かした時だけ動く。
-import { useEffect, useRef, type RefObject } from 'react';
+// 画面の移り方（docs/noah/spec-128-back-and-feel.md の 5 章の 3・5・6・7）。
+// 最初の描画では何も触らず、画面を移った時と、指を動かした時と、キーを押した時だけ動く。
+import { useEffect, useId, useRef, type RefObject } from 'react';
+import { X } from 'lucide-react';
 import {
-  NOAH_ENTER_KEYFRAMES, NOAH_ENTER_TIMING, edgeSwipeAxis, edgeSwipeCanStart, edgeSwipeCommits,
-  noahCanGoBack, noahIsEditing, noahNeedsOwnBackSwipe, noahShouldAnimateEnter,
+  NOAH_ENTER_KEYFRAMES, NOAH_ENTER_TIMING, NOAH_SHORTCUT_LIST, NOAH_SHORTCUT_SEQUENCE_MS, edgeSwipeAxis, edgeSwipeCanStart, edgeSwipeCommits,
+  noahCanGoBack, noahIsEditing, noahNeedsOwnBackSwipe, noahShortcutFor, noahShouldAnimateEnter,
 } from '@/lib/noah-back-navigation';
+import { useNoahLocale } from './noah-locale';
+import styles from './noah-navigation-feel.module.css';
 
 type Props = {
   /** 今の道（? と # を除く）。 */
@@ -40,9 +43,57 @@ function closeOpenPopovers() {
   } catch { /* The selector or the API is missing; the page still navigates. */ }
 }
 
+/** 上の帯の検索欄へ入る。スマホ幅で欄が隠れている時は、検索の枠を開いてから入る。 */
+function focusSearch() {
+  const inputs = [...document.querySelectorAll<HTMLInputElement>('header input[name="q"]')];
+  const visible = inputs.find(input => input.getClientRects().length > 0);
+  if (visible) { visible.focus(); visible.select(); return; }
+  const panel = document.querySelector<HTMLElement>('header search[popover]');
+  if (!panel) return;
+  try { panel.showPopover(); } catch { /* Already open or unsupported. */ }
+  requestAnimationFrame(() => panel.querySelector<HTMLInputElement>('input[name="q"]')?.focus());
+}
+
+/** 共通メニューにある行き先のリンクを押して移る（メニューと同じ、読み直さない移り方）。 */
+function goTo(hrefs: readonly string[]) {
+  for (const href of hrefs) {
+    const link = [...document.querySelectorAll<HTMLAnchorElement>('header nav a[href]')].find(item => item.getAttribute('href') === href);
+    if (link) { link.click(); return; }
+  }
+}
+
 export default function NoahNavigationFeel({ path, search, content, previewing }: Props) {
+  const { t } = useNoahLocale();
   const previousPath = useRef<string | null>(null), previousPlace = useRef<string | null>(null);
   const traversing = useRef(false), swiping = useRef(false);
+  const help = useRef<HTMLDialogElement>(null), titleId = useId();
+  const base = path.startsWith('/noah/public') ? '/noah/public' : '/noah';
+  const currentBase = useRef(base);
+  useEffect(() => { currentBase.current = base; }, [base]);
+
+  // PCのキーボードの近道。Cmd/Ctrl+K と「/」で検索、? で近道の一覧、g→h・e・a・s でメニューの行き先へ。
+  useEffect(() => {
+    let pending: 'g' | null = null, timer = 0;
+    const onKey = (event: KeyboardEvent) => {
+      if (event.defaultPrevented) return;
+      const result = noahShortcutFor({
+        key: event.key, meta: event.metaKey, ctrl: event.ctrlKey, alt: event.altKey,
+        editing: noahIsEditing(event.target as HTMLElement | null), composing: event.isComposing || event.key === 'Process',
+        pending, base: currentBase.current,
+      });
+      window.clearTimeout(timer);
+      pending = result.pending;
+      if (pending) timer = window.setTimeout(() => { pending = null; }, NOAH_SHORTCUT_SEQUENCE_MS);
+      const action = result.action;
+      if (!action) return;
+      event.preventDefault();
+      if (action.kind === 'search') focusSearch();
+      else if (action.kind === 'help') { if (help.current && !help.current.open) help.current.showModal(); }
+      else goTo(action.hrefs);
+    };
+    window.addEventListener('keydown', onKey);
+    return () => { window.clearTimeout(timer); window.removeEventListener('keydown', onKey); };
+  }, []);
 
   // 戻る・進むで来たかを覚える（ブラウザー自身がスワイプの絵を出すので、二重に動かさない）。
   // 自分の戻るスワイプで画面の外へ出した殻は、戻った先が描けた後（2コマ後）に元へ戻す。同じページの中で戻った時も同じ。
@@ -141,5 +192,20 @@ export default function NoahNavigationFeel({ path, search, content, previewing }
     };
   }, []);
 
-  return null;
+  // 外側を押して閉じるのはブラウザーの closedby="any" に任せる（対応していないブラウザーでは閉じるボタンと Esc）。
+  return <dialog ref={help} className={styles.shortcuts} aria-labelledby={titleId} {...{ closedby: 'any' }}>
+    <div className={styles.head}>
+      <h2 id={titleId}>{t('キーボードの近道')}</h2>
+      <button type="button" className={styles.close} aria-label={t('近道の一覧を閉じる')} onClick={() => help.current?.close()}><X size={18} aria-hidden="true" /></button>
+    </div>
+    <dl className={styles.list}>
+      {NOAH_SHORTCUT_LIST.map(({ keys, sequence, label }) => <div key={keys.join(' ') + label} className={styles.row}>
+        <dt>{keys.map((key, index) => <span key={key} className={styles.key}>
+          {index > 0 && <span className={styles.joiner}>{sequence ? t('続けて押す') : '/'}</span>}
+          <kbd>{key}</kbd>
+        </span>)}</dt>
+        <dd>{t(label)}</dd>
+      </div>)}
+    </dl>
+  </dialog>;
 }
