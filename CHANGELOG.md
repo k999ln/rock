@@ -1,3 +1,7 @@
+## 2026-11-28
+
+- Eve・Noahの開発・受注・参加型計算・還元を、[フロント仕様](docs/noah/business-frontend-spec.md)・[バックエンド仕様](docs/noah/business-backend-spec.md)・[ER図](docs/noah/business-er.md)に記録（task130、[PR #124](https://github.com/iceiceice999/rock/pull/124)）。
+
 ## 2026-11-27
 
 - [Noah参加型計算の事業設計書](docs/noah/shared-compute-business.md)に顧客・提供価値・月額収入・提供者の作業料・採算・有料化条件を整理し、クラウド配置と事業正本に接続（task130、設計のみ、[PR #124](https://github.com/iceiceice999/rock/pull/124)）。
