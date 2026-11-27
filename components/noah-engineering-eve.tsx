@@ -1,8 +1,10 @@
 'use client';
 /* oxlint-disable next/no-html-link-for-pages -- Draft navigation keeps the editor's native lifecycle. */
 import { useEffect, useRef, useState } from 'react';
+import { useSearchParams } from 'next/navigation';
 import { ArrowUp, Plus, Download } from 'lucide-react';
 import { engineeringEveDraft } from '@/lib/noah-engineering-eve';
+import { eveChatFromSearch, eveChatHref, eveChatToOpen, noahPushUrl, noahReplaceUrl } from '@/lib/noah-back-navigation';
 import type { NoahEngineeringStep } from '@/lib/noah-engineering';
 import type { NoahLocale } from '@/lib/noah-i18n';
 import { OWNER_SCOPE_HEADER, readOwnerScope } from '@/lib/owner-intent';
@@ -17,6 +19,8 @@ export default function NoahEngineeringEve({ stage = 'create', draftLocale, empt
   stage?: NoahEngineeringStep; draftLocale?: NoahLocale; emptyDraft?: boolean;
 }) {
   const { locale, t } = useNoahLocale();
+  // 会話ごとに履歴の1段を持たせる（spec-128）。戻ると前の会話、さらに戻るとEveの前の画面へ戻る。
+  const urlChat = eveChatFromSearch(useSearchParams().toString());
   const [chat, setChat] = useState<EveLocalChat | null>(null);
   const [chats, setChats] = useState<EveLocalSummary[]>([]);
   const [draft, setDraft] = useState(emptyDraft ? '' : engineeringEveDraft(stage, draftLocale ?? locale));
@@ -41,11 +45,17 @@ export default function NoahEngineeringEve({ stage = 'create', draftLocale, empt
       try { saved = await store.current.list(status.ownerScope); }
       catch { setStorageError('このブラウザーでは会話を保存できません。保存を許可してから画面を読み直してください。'); }
       if (controller.signal.aborted) return;
-      const initial = (saved[0] ? await store.current.get(status.ownerScope, saved[0].id) : null) ?? newEveChat(status.ownerScope);
+      // URLの会話が端末にあればそれを、URLだけある（保存前の新しい相談）なら同じIDの空の相談を、無ければ最新の会話を開く。
+      const wanted = eveChatFromSearch(window.location.search);
+      const found = wanted ? await store.current.get(status.ownerScope, wanted) : null;
+      const initial = found ?? (wanted ? { ...newEveChat(status.ownerScope), id: wanted } : null)
+        ?? (saved[0] ? await store.current.get(status.ownerScope, saved[0].id) : null) ?? newEveChat(status.ownerScope);
       if (controller.signal.aborted) return;
       current.current = initial; setChat(initial); setChats(saved);
       revisions.current.set(initial.id, initial.revision);
-      if (saved.length) setDraft(initial.draft);
+      if (found || (!wanted && saved.length)) setDraft(initial.draft);
+      // 開いた会話をURLに書く（積まない。開いただけで戻る段を増やさない）。
+      noahReplaceUrl(eveChatHref(window.location.href, initial.id));
       setReady(status.available === true);
       if (!status.available) setError('Eveのクラウドは準備中です。');
     })().catch(() => { if (!controller.signal.aborted) setError('Eveに接続できません。接続を確認して画面を読み直してください。'); });
@@ -96,16 +106,28 @@ export default function NoahEngineeringEve({ stage = 'create', draftLocale, empt
       pending.current = null; setConfirmation(false);
     } finally { sending.current = false; if (mounted.current) setBusy(false); }
   }
-  async function choose(id?: string) {
+  /** 会話を切り替える。人が選んだ時は履歴を1段積み、戻る・進むで来た時（history: 'none'）は積まない。 */
+  async function choose(id?: string, history: 'push' | 'none' = 'push') {
     if (sending.current || !current.current) return;
     if (!await persist({ ...current.current, draft })) return;
+    const owner = current.current.owner;
     let next: EveLocalChat | null;
-    try { next = id ? await store.current!.get(current.current.owner, id) : newEveChat(current.current.owner); }
+    try { next = id ? await store.current!.get(owner, id) : newEveChat(owner); }
     catch { setStorageError('会話を読み込めませんでした。画面を読み直してください。'); return; }
+    // 戻った先が保存前の新しい相談だった時は、同じIDの空の相談を開く。
+    if (!next && id && history === 'none') next = { ...newEveChat(owner), id };
     if (!next) return;
     revisions.current.set(next.id, next.revision);
     current.current = next; setChat(next); setDraft(next.draft); setError(''); setConfirmation(false); pending.current = null;
+    if (history === 'push') noahPushUrl(eveChatHref(window.location.href, next.id));
   }
+  // 戻る・進むでURLの会話が変わったら、その会話を開く。返答を待っている間は、終わってから切り替える。
+  const openChatId = chat?.id ?? null;
+  useEffect(() => {
+    const target = eveChatToOpen(urlChat, openChatId);
+    if (target && openChatId && !busy) void choose(target, 'none');
+    // oxlint-disable-next-line react-hooks/exhaustive-deps -- choose reads the latest refs; only the URL, the open chat and the reply state decide a switch.
+  }, [urlChat, openChatId, busy]);
   function download() {
     if (!current.current) return;
     const url = URL.createObjectURL(new Blob([JSON.stringify({ ...current.current, draft }, null, 2)], { type: 'application/json' }));

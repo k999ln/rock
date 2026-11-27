@@ -14,7 +14,9 @@ import { NoahSurfaceContext } from './noah-surface-context';
 import { useNoahAppearance } from './noah-appearance';
 import { NoahDetailNavigation } from './noah-detail-navigation';
 import NoahDetailPending from './noah-detail-pending';
+import NoahNavigationFeel from './noah-navigation-feel';
 import type { NoahDetailPreview } from '@/lib/noah-detail-preview';
+import { noahBrandScrollsToTop } from '@/lib/noah-back-navigation';
 
 export default function NoahShell({ children, mode = 'local' }: { children: ReactNode; mode?: NoahSurfaceMode }) {
   const browserPath = usePathname();
@@ -34,7 +36,7 @@ export default function NoahShell({ children, mode = 'local' }: { children: Reac
   const preview = pathname.startsWith('/noah/public');
   const effectiveMode = preview ? 'public' : mode, base = preview ? '/noah/public' : '/noah';
   const [hash, setHash] = useState('');
-  const storeSearchId = useId(), gridMenuId = useId(), gridMenu = useRef<HTMLDivElement>(null);
+  const storeSearchId = useId(), gridMenuId = useId(), gridMenu = useRef<HTMLDivElement>(null), content = useRef<HTMLDivElement>(null);
   useEffect(() => {
     const update = () => {
       const currentHash = window.location.hash;
@@ -77,7 +79,7 @@ export default function NoahShell({ children, mode = 'local' }: { children: Reac
   const menu = <>
     <button type="button" className={styles.gridMenuButton} popoverTarget={gridMenuId} aria-label={t('メニュー')}><MoreHorizontal size={22}/><span>{t('メニュー')}</span></button>
     <div ref={gridMenu} id={gridMenuId} popover="auto" className={styles.gridMenuPanel}>
-      <nav aria-label={t('メインメニュー')}><NoahRevenuePackMenuItem onClick={() => gridMenu.current?.hidePopover()}/>{gridItems.map(({ href, label, Icon }) => <a key={href} href={href} onClick={() => gridMenu.current?.hidePopover()}><Icon size={19}/><span>{t(label)}</span></a>)}</nav>
+      <nav aria-label={t('メインメニュー')}><NoahRevenuePackMenuItem onClick={() => gridMenu.current?.hidePopover()}/>{gridItems.map(({ href, label, Icon }) => <Link key={href} href={href} prefetch={false} onClick={() => gridMenu.current?.hidePopover()}><Icon size={19}/><span>{t(label)}</span></Link>)}</nav>
     </div>
   </>;
   const searchForm = <form action={base} className={styles.gridSearch} onSubmit={event=>{
@@ -94,7 +96,12 @@ export default function NoahShell({ children, mode = 'local' }: { children: Reac
     <div className={styles.shell} data-theme={appearance} data-noah-surface={effectiveMode} data-noah-standalone>
       <a href="#noah-content" className={styles.skip}>{t('メインコンテンツへ')}</a>
       <header className={styles.gridTopbar} data-store-header={(publicStore && gridHome) || undefined} data-detail-header={!gridHome || undefined}>
-        <a href={base} className={styles.gridBrand} aria-label={brandName}><Image className={styles.mark} src="/brand/noah-icon-v2.png" width={40} height={40} alt="" unoptimized/><strong>{brandName}</strong></a>
+        <Link href={base} className={styles.gridBrand} aria-label={brandName} onClick={event => {
+          // もう一覧の先頭の画面にいる時は、読み直さずに先頭へ戻す（iOSのタブを押した時と同じ。spec-128）。
+          if (!noahBrandScrollsToTop({ path: pathname, base, search: window.location.search })) return;
+          event.preventDefault();
+          window.scrollTo({ top: 0, behavior: window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+        }}><Image className={styles.mark} src="/brand/noah-icon-v2.png" width={40} height={40} alt="" unoptimized/><strong>{brandName}</strong></Link>
         <search className={styles.gridSearchSlot}>{searchForm}</search>
         {publicStore && <>
           <button type="button" className={styles.mobileStoreSearch} aria-label={t('Agentを探す')} popoverTarget={storeSearchId}><Search size={21}/></button>
@@ -103,7 +110,8 @@ export default function NoahShell({ children, mode = 'local' }: { children: Reac
         {menu}
         <Link href={profileHref} className={styles.gridAccount} aria-label={t('登録情報を見る')} title={t('登録情報')}><UserRound size={22}/></Link>
       </header>
-      <div className={gridHome ? styles.gridBody : styles.content} id="noah-content" tabIndex={-1}>{navigating && opening ? <NoahDetailPending href={opening.href} card={opening.card} /> : children}</div>
+      <div className={gridHome ? styles.gridBody : styles.content} id="noah-content" ref={content} tabIndex={-1}>{navigating && opening ? <NoahDetailPending href={opening.href} card={opening.card} /> : children}</div>
+      <NoahNavigationFeel path={pathname} search={searchParams.toString()} content={content} previewing={!!opening} />
     </div>
   </NoahSurfaceContext.Provider></NoahDetailNavigation.Provider>;
 }
