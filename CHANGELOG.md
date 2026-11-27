@@ -1,5 +1,7 @@
 ## 2026-11-28
 
+- [Eve Newsのローカル記事下書き](toolkits/eve-news/draft.mjs)に工程の見本でのモデル自動選択と本人指定を実装し、[モデル選択と7ジャンルのデータ設計](docs/noah/agent-models-and-data.md)を事業設計書・フロント・バックエンド仕様・ER図に反映（task130、[PR #124](https://github.com/iceiceice999/rock/pull/124)）。
+
 - [eSIMの専用クラウド](docs/structure/03-esim.md#8-esimで開く本人専用クラウド2026-11-25本人確定)を運営が管理する場所、参加型Agentの主計算を各利用者の端末と定め、事業・画面・実行・ERの設計を訂正（[PR #124](https://github.com/iceiceice999/rock/pull/124)）。
 
 - Eveの[Agentの公式](docs/services/eve-si.md#agentの公式)に「スキーム × 目標」の成立条件、同じスキームで成立する例と成立しない例、実行・検収の判定を記録（task130、[PR #124](https://github.com/iceiceice999/rock/pull/124)）。
