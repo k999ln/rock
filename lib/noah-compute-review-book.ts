@@ -236,10 +236,18 @@ export function createComputeReviewBook(db: Database) {
       x.forgotten || !x.decision ? [] : [x.decision],
     );
     const mode = nextReviewMode(decisions);
+    const sampled = entries.filter(
+      (x) =>
+        x.mode === 'sample' &&
+        !x.needs_revision &&
+        (x.status === 'completed' ||
+          (['queued', 'leased'].includes(x.status) && x.deadline > now)),
+    ).length;
+
     return {
       mode,
       taskKind: group.kind,
-      requestConfirmation: mode !== 'sample' || (entries.length + 1) % 5 === 0,
+      requestConfirmation: mode !== 'sample' || (sampled + 1) % 5 === 0,
       watermark: entries.reduce((total, x) => total + 1 + x.revision, 0),
       waiting:
         mode === 'strict' &&

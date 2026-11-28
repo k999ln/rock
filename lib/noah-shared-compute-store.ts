@@ -768,6 +768,20 @@ export function createSharedComputeStore(
                   ),
                 ]
               : []),
+            ...(reviewPending
+              ? [
+                  q(
+                    `UPDATE noah_compute_review_jobs AS target SET request_confirmation=(
+              SELECT count(*) % 5 = 0 FROM noah_compute_review_jobs b JOIN noah_compute_jobs j ON j.id=b.job_id
+              WHERE b.owner_scope=target.owner_scope AND b.environment=target.environment AND b.task_kind=target.task_kind
+              AND b.agent_version=target.agent_version AND b.mode='sample' AND b.needs_revision=0 AND j.status='completed')
+              WHERE target.job_id=? AND target.mode='sample' AND target.needs_revision=0
+              AND EXISTS(SELECT 1 FROM noah_compute_jobs j WHERE j.id=target.job_id AND j.receipt_id=?)`,
+                    id,
+                    receiptId,
+                  ),
+                ]
+              : []),
           ])
         )[0]
       : await update.run();

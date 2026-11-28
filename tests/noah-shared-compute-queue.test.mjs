@@ -1609,3 +1609,51 @@ void test('strict jobs withheld by the confirmed rule allow a fresh revision wit
     200,
   );
 });
+
+void test('in sampling mode one out of five delivered results requests confirmation, regardless of cancelled reservations', async (t) => {
+  const { api, submit, enroll, claim, work } = await pilotSetup(t, true);
+  const d = await enroll('host');
+  const { runEveAgents } = await import('../lib/noah-eve-participant.ts');
+  const send = async () => {
+    const { jobId } = (await submit()).body;
+    assert.ok(jobId);
+    const { lease } = (await claim(d)).body;
+    const { receiptId } = (
+      await work('complete', d, lease, {
+        result: runEveAgents(specimen),
+        elapsedMs: 0,
+      })
+    ).body;
+    return { jobId, receiptId };
+  };
+  for (let i = 0; i < 10; i++) {
+    const delivered = await send();
+    assert.equal(
+      (
+        await api('sender', {
+          action: 'review',
+          ...delivered,
+          decision: 'use',
+          operationId: crypto.randomUUID(),
+          previousOperationId: null,
+        })
+      ).status,
+      200,
+    );
+  }
+  const confirmations = [];
+  for (let i = 0; i < 5; i++) {
+    const { jobId } = (await submit()).body;
+    assert.equal(
+      (await api('sender', { action: 'cancel', jobId })).status,
+      200,
+    );
+    const delivered = await send();
+    const job = (await api('sender')).body.jobs.find(
+      (j) => j.id === delivered.jobId,
+    );
+    assert.equal(job.reviewPlan.mode, 'sample');
+    confirmations.push(job.reviewPlan.requestConfirmation);
+  }
+  assert.deepEqual(confirmations, [false, false, false, false, true]);
+});
