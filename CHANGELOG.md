@@ -1,5 +1,7 @@
 ## 2026-11-28
 
+- 事業設計書、フロント・バックエンド仕様書、ER図の11月28日版PDFを[設計資料の一覧](docs/noah/README.md)から開けるようGitに保存（[PR #124](https://github.com/iceiceice999/rock/pull/124)）。
+
 - 生活必需品の定期便とeSIM月800円の還元控除・別払いを[300人の一枚図](docs/assets/noah-esim-agent-income-300.pdf)と事業・画面・バックエンド・ERに反映し、Agentの平均利益から箱に必要な受注件数を逆算（[PR #124](https://github.com/iceiceice999/rock/pull/124)、料金案は[PR #125](https://github.com/iceiceice999/rock/pull/125)）。
 
 - 個人Agent利益の本人90%・共同還元10%案と[300人の定期便・最低給付の一枚図](docs/assets/noah-personal-agent-pool-300.pdf)を事業設計書・フロント・バックエンド・ER図に反映（[PR #124](https://github.com/iceiceice999/rock/pull/124)）。

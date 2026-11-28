@@ -2,6 +2,8 @@
 
 [Noah参加型計算の事業設計書](shared-compute-business.md)には、月額で仕事を依頼する顧客、端末を提供する人への還元、運営の採算と有料化条件をまとめた。 [フロントエンド仕様](business-frontend-spec.md)・[バックエンド仕様](business-backend-spec.md)・[データの関係を示すER図](business-er.md)。
 
+11月28日版のPDFは[事業設計書](../assets/avokado-business-plan-20261128.pdf)・[フロントエンド仕様書](../assets/noah-business-frontend-spec-20261128.pdf)・[バックエンド仕様書](../assets/noah-business-backend-spec-20261128.pdf)・[ER図](../assets/noah-business-er-20261128.pdf)。eSIMの支払方法と定期便の比較は事業設計書20〜21ページ、対応するデータの関係はER図6〜7ページに掲載した。
+
 [個人Agentの利益と300人の定期便・最低給付の一枚図](../assets/noah-personal-agent-pool-300.pdf)では、本人に残る90％、当月の等分、3か月分の準備金を確認できる。[対象案件・原資・開始条件](shared-compute-business.md#個人agentの利益を共同還元する案)
 
 [eSIM月800円と生活必需品の定期便を比べる一枚図](../assets/noah-esim-agent-income-300.pdf)と[Agentの平均利益から必要な仕事量を逆算する設計](shared-compute-business.md#agentの平均利益から受注目標を決める)を収録。
