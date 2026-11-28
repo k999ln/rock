@@ -59,6 +59,7 @@ LinuxはNode.js 22以降、NetworkManager、iproute2、power-profiles-daemon、�
 
 | 設定 | 内容 |
 | --- | --- |
+| `NOAH_COMPUTE_REVIEW_BOOK` | `true` の試行で、本人がEve工程の成果に採否を付け、次回の確認に使う。移行0065と既存の認証・契約または本人限定試行の条件を適用する。[採否と切替](../noah/business-backend-spec.md#本人の採否と次の仕事の検収) |
 | `NOAH_COMPUTE_BILLING_MODE` | `test` または `live`。未設定なら新規受付停止 |
 | `NOAH_COMPUTE_TEST_` または `NOAH_COMPUTE_LIVE_` に続く設定 | `STRIPE_ACCOUNT`、`STRIPE_KEY`、`WEBHOOK_SECRET`、`PRICE_ID`、`AMOUNT_MINOR`（最小通貨単位）、`CURRENCY`（JPY、USD、EUR）、`MERCHANT`、`MONTHLY_JOBS`、`TERMS_VERSION` |
 | `NOAH_COMPUTE_LIVE_DEVICE_ACCEPTANCE` | 対応端末で隔離、資源上限、撤回、検収を受け入れた後に運用側が `approved` を設定する |

@@ -1,5 +1,7 @@
 ## 2026-11-28
 
+- PR #125のeSIM両案とPR #133の採否・見本帳・切替検収を事業設計、画面、API、ER図へ統合し、比較試験の集計を追加（[PR #124](https://github.com/iceiceice999/rock/pull/124)）。
+
 - eSIM月800円の還元控除・カード別払いを両案として残し、定期便の本人回答を最新の決定台帳と統合（[PR #125](https://github.com/iceiceice999/rock/pull/125)）。
 
 - Eve・Noahの次世代設計の研究を、提案として公開した（本人の依頼。本人決定「gitには出していいよ」。特許は追わない）。依頼者が成果に付ける3択（そのまま使う・直して使う・使わない）を「見本帳」にため、次の仕事の検収条件にする案（見本帳と切替検収）、ほかの2案、5人・7日の最小実験、設計書4冊への差し込み本文、公開を強みに変える方法を書いた。設計の決定ではなく、効果は未測定。コードと本番は変えていない（[PR #133](https://github.com/iceiceice999/rock/pull/133)。`docs/noah/next-design-research-20261128.md`。本人決定の記録は `docs/structure/07-decisions-from-minutes.md` の先頭）。
