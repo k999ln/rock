@@ -386,10 +386,15 @@ void test('push encrypts endpoints, sends no payload, signs audience, drops expi
     ).status,
     200,
   );
-  assert.equal(
-    JSON.stringify([...f.objects.values()]).includes('fcm.googleapis.com'),
-    false,
-  );
+  assert.equal(f.objects.size, 1);
+  const envelope = JSON.parse([...f.objects.values()][0].text);
+  assert.deepEqual(Object.keys(envelope).sort(), [
+    'ciphertext', 'key', 'nonce', 'version',
+  ]);
+  assert.equal(envelope.version, 1);
+  assert.equal(envelope.key, 'v1');
+  assert.equal(Buffer.from(envelope.nonce, 'base64').length, 12);
+  assert.match(envelope.ciphertext, /^[A-Za-z0-9+/]+={0,2}$/);
   const job = randomUUID();
   f.advance(2000);
   f.sql.prepare('INSERT INTO work_jobs VALUES(?,?,?,?,?)').run(
