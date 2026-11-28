@@ -110,9 +110,22 @@
 .pinExchange { display:flex; align-items:center; flex-wrap:wrap; gap:6px 10px; margin:4px 0 0; font-size:14px; font-weight:650; }
 .pinExchange > span[aria-hidden="true"] { color:var(--noah-theme-muted,#77717e); }
 .templateSummary { display:-webkit-box; -webkit-box-orient:vertical; -webkit-line-clamp:2; overflow:hidden; }
+/* 説明が訳の時、提供者が書いた元の説明を開いて読める（spec-74）。押す所は 44px。 */
+.summarySource { margin:4px 0 0; color:var(--noah-theme-muted,#66666e); font-size:13px; }
+.summarySource > summary { min-height:44px; align-content:center; cursor:pointer; color:var(--noah-theme-info,#7546c8); }
+.summarySource > p { margin:0 0 4px; line-height:1.6; overflow-wrap:anywhere; }
 .templateMore { border-bottom:1px solid var(--noah-theme-line,#e5e5e8); }
 .templateMore > summary { min-height:44px; align-content:center; cursor:pointer; font-size:13px; }
 .templateMore > div { padding:12px 0 20px; }
 .templateMore:target { scroll-margin-top:12px; }
 .privateFeedback { border-top:1px solid var(--noah-theme-line,#e5e5e8); padding-top:16px; }
 .privateFeedback p { font-size:12px; color:var(--noah-theme-muted,#66666e); }
+/* 2026-11-28: 主な操作を押すと何が起きるかの 1 行と、その下の札（大手のストアの並び。components/noah-detail-template.tsx）。 */
+.actionNote { margin: -6px 0 10px; color: var(--noah-theme-muted, #66666e); font-size: 13px; line-height: 1.6; overflow-wrap: anywhere; }
+.templateFacts { margin: 0 0 6px; }
+.templateFacts ul { display: flex; flex-wrap: wrap; gap: 6px; margin: 0; padding: 0; list-style: none; }
+.templateFacts li { display: inline-flex; align-items: center; min-height: 28px; padding: 3px 11px; border: 1px solid var(--noah-theme-line, #ececef); border-radius: 999px; background: var(--noah-theme-panel, #f7f7f8); color: var(--noah-theme-text, #3a3a40); font-size: 12px; overflow-wrap: anywhere; }
+.templateFacts li:first-child { color: var(--noah-theme-link, #a14206); background: var(--noah-theme-raised, #fff1e2); font-weight: 650; }
+:global([data-theme="dark"]) .compactPage .actionNote { color: #aaa; }
+:global([data-theme="dark"]) .compactPage .templateFacts li { border-color: #333; background: #161616; color: #dedede; }
+:global([data-theme="dark"]) .compactPage .templateFacts li:first-child { color: #ffb27a; background: #2a1a0f; }
