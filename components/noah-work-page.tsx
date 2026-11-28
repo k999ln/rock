@@ -2,6 +2,7 @@
 import Link from 'next/link';
 import type { ReactNode } from 'react';
 import { useNoahLocale } from './noah-locale';
+import NoahSchedules from './noah-schedules';
 import NoahWorkList from './noah-work-list';
 import NoahWorkspaceInbox from './noah-workspace-inbox';
 import styles from './noah-unified.module.css';
@@ -26,7 +27,7 @@ export default function NoahWorkPage({
           <h1>{t(results ? '成果' : '実行中')}</h1>
         </header>
       )}
-      {!results && <NoahWorkspaceInbox />}
+      {!results && <><NoahWorkspaceInbox /><NoahSchedules /></>}
       <NoahWorkList
         ownerScope={null}
         refresh={0}

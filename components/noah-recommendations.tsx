@@ -1,4 +1,5 @@
 'use client';
+import NoahEnvironmentSettings from './noah-environment';
 import { useEffect, useRef, useState } from 'react';
 import type { NoahRecommendationSettings, NoahRuntimePreference } from '@/lib/noah-recommendation-policy';
 import { OWNER_SCOPE_HEADER } from '@/lib/owner-intent';
@@ -37,6 +38,6 @@ export default function NoahRecommendations() {
       <button disabled={busy} onClick={()=>void save({},true)}>推薦に使う履歴を消去</button>
       <p>仕事の履歴や成果は削除しません。消去前に始まった仕事は、後から終了しても推薦に戻しません。</p></>}
     {error&&<p role="alert">{error} <button disabled={busy} onClick={()=>setAttempt(n=>n+1)}>設定を読み直す</button></p>}
-    {notice&&<output>{notice}</output>}
+    {notice&&<output>{notice}</output>}<NoahEnvironmentSettings/>
   </section>;
 }

@@ -171,3 +171,5 @@
 | 143 | [143-noah-work-materials.md](143-noah-work-materials.md) | 資料・固定条件・原文を残す検品・修正版の受け渡し。月額/共同計算とは別担当 | ✅ 今回の受入範囲を実装・検証。[PR #123](https://github.com/iceiceice999/rock/pull/123)。本番未公開。残件はtask本文 |
 
 | 142 | [142-noah-goal-health.md](142-noah-goal-health.md) | 目的型のAgent「体調ノート」（ヘルスケア・無料。毎朝の体調を記録して週ごとに振り返る。記録は端末だけ） | 🔶 作った（Claude、2026-11-27、[PR #126](https://github.com/iceiceice999/rock/pull/126)）。目的・窓口・名前は本人の答えを待つ（既定で作った）。本番の確かめは公開の後。 |
+
+| 144 | [144-noah-continuous-work.md](144-noah-continuous-work.md) | 予定実行・画面外通知・OAuth更新・環境に合う候補選定。task143の残る4機能 | 実装・対象試験成功。全体検証中。[PR #123](https://github.com/iceiceice999/rock/pull/123)。本番未有効化 |

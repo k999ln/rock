@@ -3,6 +3,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import { NOAH_CLOUD_MODEL, NOAH_CLOUD_PROFILES, noahCloudListYen, type NoahCloudConnection, type NoahCloudFile, type NoahCloudProfile, type NoahCloudUsage } from '@/lib/noah-cloud-contract';
 import { OWNER_SCOPE_HEADER } from '@/lib/owner-intent';
+import NoahSchedules from './noah-schedules';
 import NoahLoading from './noah-loading';
 import NoahWorkspacePanel from './noah-workspace-panel';
 import type { EveProposal } from '@/lib/eve-consultation-proposal';
@@ -139,6 +140,7 @@ export default function NoahCloudAgent({ projectId, profile, providerFamilyId, e
             <button className={styles.primary} disabled={pending || materialsPending || !prompt.trim() || state.jobs.some(active) || state.firstEarning?.availableMs === 0}>{t(pending ? '受付中…' : consultation ? 'Eveに送る' : '依頼する')}</button>
 
           </form>
+          {!consultation && <NoahSchedules projectId={projectId} prompt={prompt} blocked={pending || materialsPending} />}
         </> : <><button className={styles.primary} disabled={pending} onClick={() => void act('connect')}>{t(pending ? '接続中…' : '接続して使う')}</button>{state.connection?.error && <p role="alert">{t(state.connection.error)}</p>}</>}
         {!!state.jobs.length && <div className={styles.history} aria-live={consultation ? 'polite' : undefined}><h3>{t(consultation ? '相談と返答' : '依頼と結果')}</h3>{state.jobs.map(job => <article key={job.id}>
           <div className={styles.jobHeading}><strong>{t(label[job.state] || job.state)}</strong>{active(job) && <button disabled={pending} onClick={() => void act('stop', job.id)}>{t('停止')}</button>}</div>
