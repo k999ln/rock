@@ -386,9 +386,9 @@ void test('push encrypts endpoints, sends no payload, signs audience, drops expi
     ).status,
     200,
   );
-  assert.doesNotMatch(
-    JSON.stringify([...f.objects.values()]),
-    /fcm.googleapis.com/,
+  assert.equal(
+    JSON.stringify([...f.objects.values()]).includes('fcm.googleapis.com'),
+    false,
   );
   const job = randomUUID();
   f.advance(2000);
