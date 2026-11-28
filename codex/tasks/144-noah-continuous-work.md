@@ -41,3 +41,5 @@ main `1bf5d961bf` と前回PR123を統合。前回資料タスクはmainの体�
 - 全体verifyの次回は既存SkyのローカルWrangler呼出しが30秒でtimeout。不要な検証サーバー停止後は通過。続く全体テストで既存2試験のloopback接続timeout（migration-unionの後続表不足を含む）、設定画面試験台の追加部品不足、OAuthエラーの一般通信エラー化を検出。UI試験台とRPCでの本人別エラー伝播を修正し、該当試験を再実行。通常Work一覧から内部通知等を除外する回帰、通知5台の同時登録上限、古い購読要求の復活防止、予定の期限・匿名枠超過も追加検証。
 
 - 失敗箇所の再検証は41件すべて成功（migration-union / mii-worker-signed-browser / Mac導入画面を含む）。最終追加27件、型検査、lint成功。wake Workerの `wrangler deploy --dry-run` も成功。全体verifyの残工程とGitHub CIはPRで追跡する。
+
+- `8d652b9a47` のローカルverify後半は全工程成功。仕事API 1918 assertions、CSV Worker/D1/R2 385 assertions、ビルド、生成物/欠落、各パッケージ、AMC/work/bot同期を確認。新規27試験と型/lintは最新コードで成功。GitHubの全体CI結果は[PR #123](https://github.com/iceiceice999/rock/pull/123)に追記し、公開は別の受入とする。
