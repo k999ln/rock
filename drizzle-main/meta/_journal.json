@@ -316,6 +316,20 @@
       "when": 4102444800036,
       "tag": "0064_noah_eve_participant",
       "breakpoints": true
+    },
+    {
+      "idx": 45,
+      "version": "6",
+      "when": 4102444800037,
+      "tag": "0065_noah_compute_review_book",
+      "breakpoints": true
+    },
+    {
+      "idx": 46,
+      "version": "6",
+      "when": 4102444800038,
+      "tag": "0066_noah_reward_scenarios",
+      "breakpoints": true
     }
   ]
 }

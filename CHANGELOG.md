@@ -1,5 +1,7 @@
 ## 2026-11-28
 
+- PR #125のeSIM両案とPR #133の採否・見本帳・切替検収を事業設計、画面、API、ER図へ統合し、比較試験の集計を追加（[PR #124](https://github.com/iceiceice999/rock/pull/124)）。
+
 - eSIM月800円の還元控除・カード別払いを両案として残し、定期便の本人回答を最新の決定台帳と統合（[PR #125](https://github.com/iceiceice999/rock/pull/125)）。
 
 - Eve・Noahの次世代設計の研究を、提案として公開した（本人の依頼。本人決定「gitには出していいよ」。特許は追わない）。依頼者が成果に付ける3択（そのまま使う・直して使う・使わない）を「見本帳」にため、次の仕事の検収条件にする案（見本帳と切替検収）、ほかの2案、5人・7日の最小実験、設計書4冊への差し込み本文、公開を強みに変える方法を書いた。設計の決定ではなく、効果は未測定。コードと本番は変えていない（[PR #133](https://github.com/iceiceice999/rock/pull/133)。`docs/noah/next-design-research-20261128.md`。本人決定の記録は `docs/structure/07-decisions-from-minutes.md` の先頭）。
@@ -13,7 +15,29 @@
 
 - NoahのAgentの詳細で、「操作の流れと道具」（ほかのAgentでは「使い方を読む」）を最初から開いた状態にした（本人指示。開かないと、そのAgentでできる事と使い方の流れが見えなかった。閉じることはできる）。体調ノートの「保存しました」「全部消しました」と保存できない時の文を、押したボタンのすぐ下に出すようにした（スマホではページの上に出て、画面の外になっていた）。本番の確かめの道具で、本番の決済がまだ設定されていない時の503（「決済の接続設定が完了していません」）を、壊れた物と分けて「設定していない」と出すようにした（[PR #130](https://github.com/iceiceice999/rock/pull/130)）。
 
+- 事業設計書、フロント・バックエンド仕様書、ER図の11月28日版PDFを[設計資料の一覧](docs/noah/README.md)から開けるようGitに保存（[PR #124](https://github.com/iceiceice999/rock/pull/124)）。
+
+- 生活必需品の定期便とeSIM月800円の還元控除・別払いを[300人の一枚図](docs/assets/noah-esim-agent-income-300.pdf)と事業・画面・バックエンド・ERに反映し、Agentの平均利益から箱に必要な受注件数を逆算（[PR #124](https://github.com/iceiceice999/rock/pull/124)、料金案は[PR #125](https://github.com/iceiceice999/rock/pull/125)）。
+
+- 個人Agent利益の本人90%・共同還元10%案と[300人の定期便・最低給付の一枚図](docs/assets/noah-personal-agent-pool-300.pdf)を事業設計書・フロント・バックエンド・ER図に反映（[PR #124](https://github.com/iceiceice999/rock/pull/124)）。
+
+- 4枚のメモと事業・技術仕様の対応を照合し、事業設計書に「スキーム × 目標」の成立例・反例と初心者の相談例を追補。定期便の解説を決定済みの原資・配分条件に統一（[PR #124](https://github.com/iceiceice999/rock/pull/124)）。
+
+- Agentの追加、依頼時に渡す入力、計算と返却、解除後に残るものを[4経路の一枚図](docs/assets/noah-agent-plugin-routes.pdf)にまとめ、事業設計書・フロント／バックエンド仕様・ER図に反映（task130、[PR #124](https://github.com/iceiceice999/rock/pull/124)）。
+
+- [Eve Newsのローカル記事下書き](toolkits/eve-news/draft.mjs)に工程の見本でのモデル自動選択と本人指定を実装し、[モデル選択と7ジャンルのデータ設計](docs/noah/agent-models-and-data.md)を事業設計書・フロント・バックエンド仕様・ER図に反映（task130、[PR #124](https://github.com/iceiceice999/rock/pull/124)）。
+
+- [eSIMの専用クラウド](docs/structure/03-esim.md#8-esimで開く本人専用クラウド2026-11-25本人確定)を運営が管理する場所、参加型Agentの主計算を各利用者の端末と定め、事業・画面・実行・ERの設計を訂正（[PR #124](https://github.com/iceiceice999/rock/pull/124)）。
+
+- Eveの[Agentの公式](docs/services/eve-si.md#agentの公式)に「スキーム × 目標」の成立条件、同じスキームで成立する例と成立しない例、実行・検収の判定を記録（task130、[PR #124](https://github.com/iceiceice999/rock/pull/124)）。
+
+- 4枚のメモからEveのAgentの構成、Noahの専用クラウドと参加端末の責任分担、成果と還元の対応を[事業設計](docs/noah/shared-compute-business.md)・事業全体のWord版・フロント／バックエンド仕様・ER図に反映（task130、[PR #124](https://github.com/iceiceice999/rock/pull/124)）。
+
+- Eve・Noahの開発・受注・参加型計算・還元を、[フロント仕様](docs/noah/business-frontend-spec.md)・[バックエンド仕様](docs/noah/business-backend-spec.md)・[ER図](docs/noah/business-er.md)に記録（task130、[PR #124](https://github.com/iceiceice999/rock/pull/124)）。
+
 ## 2026-11-27
+
+- [Noah参加型計算の事業設計書](docs/noah/shared-compute-business.md)に顧客・提供価値・月額収入・提供者の作業料・採算・有料化条件を整理し、クラウド配置と事業正本に接続（task130、設計のみ、[PR #124](https://github.com/iceiceice999/rock/pull/124)）。
 
 - Noahの「まだ誰も動かしていない」Agent（その日167件）を、本人の許可で本番で1件ずつ確かめた（task129 D6）。読み取りだけと宣言され入力の要らない道具だけを1回頼み、73件が動いて一覧で「動いた」に。鍵や相手のアカウントが要る23件・入力が要る24件・相手の混雑で一時的に失敗1件・読み取りだけの道具が無い37件・握手が通らない9件（6時間あけて確かめ直し、2回続けて通らない物を外す候補に）を記録。同じ確かめを `node scripts/noah-prod-check.mjs unverified --write` で繰り返せるようにした。目的型のAgent「体調ノート」（/noah/goals/health、無料）を追加。毎朝の睡眠・体・気分を5段で記録し、週の平均と先週との違いを振り返る。記録は端末のブラウザにだけ置き、書き出しと全部消すができる。病気の判断や薬の指示はしない（task142、[PR #126](https://github.com/iceiceice999/rock/pull/126)）。
 

@@ -1,3 +1,4 @@
+import { readReviewInput } from './noah-compute-review-book.ts';
 import { boundedNoahBody } from './noah-agent-api.ts';
 import {
   NoahAgentError,
@@ -68,6 +69,7 @@ export function createSharedComputeApi(deps: {
   scope: BillingScope | null;
   pilot?: ComputePilot | null;
   paidEve?: boolean;
+  reviewEnabled?: boolean;
   now?: () => number;
 }) {
   const store = createSharedComputeStore(
@@ -75,6 +77,7 @@ export function createSharedComputeApi(deps: {
     deps.scope,
     deps.pilot,
     deps.paidEve ?? deps.scope?.mode === 'test',
+    deps.reviewEnabled,
   );
   async function account(request: Request, write = false) {
     const user = await deps.authenticate(request);
@@ -92,7 +95,13 @@ export function createSharedComputeApi(deps: {
       const clock = deps.now ?? Date.now;
       if (request.method === 'GET') {
         const { owner } = await account(request);
-        const query = new URL(request.url).searchParams.get('requestId');
+        const params = new URL(request.url).searchParams;
+        if (params.get('reviewBook') === '1') {
+          if (!deps.reviewEnabled)
+            return respond({ error: '見本帳は準備中です。' }, 404);
+          return respond(await store.book.exportBook(owner));
+        }
+        const query = params.get('requestId');
         const requestId = query === null ? undefined : noahUploadId(query);
         await purgeExpiredEveComputeInputs(deps.db, clock());
         return respond({
@@ -190,6 +199,48 @@ export function createSharedComputeApi(deps: {
       if (origin === null) throw Error('ORIGIN');
       const { owner, user } = await account(request, true);
       switch (action) {
+        case 'review':
+        case 'forgetReviews':
+        case 'reviewPlan': {
+          if (!deps.reviewEnabled)
+            return respond({ error: '見本帳は準備中です。' }, 404);
+          if (action === 'reviewPlan') {
+            keys(input, ['action', 'agents', 'funding']);
+            return respond(
+              await store.reviewPreview(
+                owner,
+                clock(),
+                input.funding,
+                input.agents,
+              ),
+            );
+          }
+          if (action === 'forgetReviews') {
+            keys(input, ['action', 'jobId']);
+            return respond(
+              await store.book.forget(
+                owner,
+                input.jobId === undefined
+                  ? undefined
+                  : noahUploadId(input.jobId),
+              ),
+            );
+          }
+          keys(input, [
+            'action',
+            'jobId',
+            'receiptId',
+            'operationId',
+            'previousOperationId',
+            'decision',
+            'reason',
+            'editedHash',
+            'requireSourceNumbers',
+          ]);
+          return respond(
+            await store.book.reviewed(owner, readReviewInput(input), clock()),
+          );
+        }
         case 'enroll': {
           keys(input, [
             'action',
@@ -277,9 +328,17 @@ export function createSharedComputeApi(deps: {
             'requestId',
             'recipe',
             'funding',
+            'reviewRequired',
             'consentVersion',
             'acceptThirdParty',
           ]);
+          if (
+            input.reviewRequired !== undefined &&
+            input.reviewRequired !== true
+          )
+            throw inputError();
+          if (input.reviewRequired && !deps.reviewEnabled)
+            throw new NoahAgentError('見本帳の検収は一時停止中です。', 409);
           consent(input, EVE_COMPUTE_CONSENT);
           const funding = input.funding ?? 'pilot';
           if (funding !== 'pilot' && funding !== 'monthly') throw inputError();

@@ -264,6 +264,7 @@ await test('the canonical main Site uses its live-D1 additive lineage without lo
     '0057_esim_ios_install.sql',
     '0058_cloud_operations.sql', '0059_noah_agent_availability.sql', '0060_noah_first_earning.sql', '0061_noah_intake_pins.sql',
     '0062_noah_shared_compute.sql', '0063_noah_compute_subscriptions.sql', '0064_noah_eve_participant.sql',
+    '0065_noah_compute_review_book.sql', '0066_noah_reward_scenarios.sql',
   ]);
   const sqlite = new DatabaseSync(':memory:');
   const split = (sql) => sql
@@ -586,6 +587,36 @@ await test('fresh and current production D1 databases converge without losing re
       assert.match(table.trim(), /^CREATE TABLE IF NOT EXISTS noah_compute_chain_payloads \([^;]+\);$/);
       assert.match(index.trim(), /^CREATE INDEX IF NOT EXISTS noah_compute_chain_expiry [^;]+;$/);
       assert.match(trigger.trim(), /^CREATE TRIGGER IF NOT EXISTS noah_compute_chain_clear_input AFTER UPDATE OF status ON noah_compute_jobs\s+WHEN NEW.status IN \('completed','cancelled','expired'\) BEGIN\s+UPDATE noah_compute_chain_payloads SET recipe_json=NULL WHERE job_id=NEW.id AND recipe_json IS NOT NULL;\s+END;$/);
+    } else if (name === '0065_noah_compute_review_book.sql') {
+      const statements = sql.replace(/^--(?!>).*$/gm, '').split('--> statement-breakpoint').map(part => part.trim());
+      const trigger = statements.pop();
+      const schemaObjects = [
+        'TABLE IF NOT EXISTS noah_compute_review_jobs',
+        'INDEX IF NOT EXISTS noah_compute_review_group',
+        'TABLE IF NOT EXISTS noah_compute_review_events',
+        'INDEX IF NOT EXISTS noah_compute_review_history',
+        'TABLE IF NOT EXISTS noah_compute_review_quota_adjustments',
+        'INDEX IF NOT EXISTS noah_compute_review_quota_period',
+        'INDEX IF NOT EXISTS noah_compute_review_quota_source',
+      ];
+      assert.equal(statements.length, schemaObjects.length);
+      for (const [index, statement] of statements.entries()) {
+        assert.ok(statement.startsWith(`CREATE ${schemaObjects[index]} `));
+        assert.match(statement, /^[^;]+;$/);
+        assert.doesNotMatch(statement.replaceAll('ON DELETE CASCADE', ''), /\b(?:INSERT|UPDATE|DELETE|DROP)\b/i);
+      }
+      // Only a later matching contract renewal may attach a pending quota adjustment.
+      const expectedTrigger = `CREATE TRIGGER IF NOT EXISTS noah_compute_review_quota_renewal
+        AFTER UPDATE OF period_start,period_end,status,closed,subscription_id,checked_at ON noah_compute_subscriptions
+        WHEN NEW.closed=0 AND NEW.status IN ('active','ending') AND NEW.checked_at>=NEW.period_start AND NEW.checked_at<NEW.period_end
+        BEGIN
+          UPDATE noah_compute_review_quota_adjustments SET period_start=NEW.period_start
+          WHERE period_start IS NULL AND contract_attempt=NEW.attempt AND provider_subscription=NEW.subscription_id
+            AND recorded_at<NEW.period_end AND EXISTS (SELECT 1 FROM noah_compute_review_jobs b
+            WHERE b.job_id=noah_compute_review_quota_adjustments.job_id AND b.owner_scope=NEW.owner_scope AND b.period_end<=NEW.period_start
+            AND b.environment=json_array(NEW.mode,NEW.stripe_account));
+        END;`;
+      assert.equal(trigger.replace(/\s+/g, ' '), expectedTrigger.replace(/\s+/g, ' '));
     } else {
       assert.doesNotMatch(sql, /\b(?:INSERT|UPDATE|DELETE|DROP)\b/i);
     }
@@ -605,6 +636,6 @@ await test('fresh and current production D1 databases converge without losing re
   }
   assert.equal(Number((await db.prepare(
     'SELECT created_at FROM __drizzle_migrations ORDER BY created_at DESC LIMIT 1',
-  ).first()).created_at), 4102444800036);
+  ).first()).created_at), 4102444800038);
   assert.equal(JSON.parse(readFileSync(mainFolder+'meta/_journal.json', 'utf8')).entries.find(e=>e.tag==='0031_owner_workspace_schema_recovery').when,4102444800003);
 });
