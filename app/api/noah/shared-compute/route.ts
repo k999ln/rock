@@ -12,6 +12,7 @@ async function handle(request: Request) {
   return createSharedComputeApi({
     db: database(),
     pilot: await readComputePilot(config),
+    reviewEnabled: config.NOAH_COMPUTE_REVIEW_BOOK === 'true',
     paidEve:
       scope?.mode === 'test' ||
       (scope?.mode === 'live' &&

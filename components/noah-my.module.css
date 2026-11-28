@@ -65,6 +65,7 @@
 }
 .libraryActions {
   display: flex;
+  flex-wrap: wrap;
   justify-content: flex-end;
   padding-block: 8px;
 }

@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { AlertCircle, ArrowLeft, RadioTower, RefreshCw, ShieldCheck, Smartphone } from 'lucide-react';
 import type { EsimPublicCatalogState } from '@/lib/esim-public-catalog';
 import { PROFILE_CONSENT_TEXT, PROFILE_CONSENT_DETAILS } from '@/lib/noah-profile-contract';
+import NoahRewardPreview from './noah-reward-preview';
 import { useNoahLocale } from './noah-locale';
 import styles from '@/components/sky-commerce.module.css';
 
@@ -99,6 +100,7 @@ export default function EsimCatalog({ initialCatalog, initialError }: {
         <p>{t('このページを開いただけでは情報を保存・送信しません。Apple・Googleからの自動取込みと、eSIM事業者への申込連携は準備中です。')}</p>
         <Link href="/noah/profile" className={styles.secondary}>{t('登録情報を確認・保存する')}</Link>
       </section>
+      <NoahRewardPreview />
       <section className={styles.esimCatalog} aria-labelledby="esim-catalog-title">
         <div className={styles.esimCatalogTitle}>
           <h2 id="esim-catalog-title"><RadioTower size={17} /> 回線とサービス利用条件</h2>

@@ -15,7 +15,7 @@ function trial() {
   return { roster, ratings }
 }
 
-test('paired jobs preserve blinded order and score the stated 30% time and 70% agreement boundaries', () => {
+await test('paired jobs preserve blinded order and score the stated 30% time and 70% agreement boundaries', () => {
   const { roster, ratings } = trial()
   for (let i = 0; i < 9; i++) ratings[i][roster.flatMap(p => p.jobs)[i].withBook].prediction = 'unused'
   const result = scoreReviewPilot(roster, ratings)
@@ -25,7 +25,7 @@ test('paired jobs preserve blinded order and score the stated 30% time and 70% a
   assert.equal(scoreReviewPilot(roster, ratings).result, 'pilot_criteria_not_met')
 })
 
-test('does not impute missing pairs or zero baseline; five extra as-is ratings out of 30 reach the other gate', () => {
+await test('does not impute missing pairs or zero baseline; five extra as-is ratings out of 30 reach the other gate', () => {
   const { roster, ratings } = trial()
   assert.deepEqual(scoreReviewPilot(roster, ratings.slice(1)), { result: 'incomplete', pairs: 29, expectedPairs: 30 })
   for (const r of ratings) r.A.editSeconds = r.B.editSeconds = 0

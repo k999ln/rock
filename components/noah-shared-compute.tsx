@@ -5,6 +5,7 @@ import { noahSignInHref } from '@/lib/noah-navigation';
 import { OWNER_SCOPE_HEADER, readOwnerScope } from '@/lib/owner-intent';
 import { encodePublicTopicTerms, readPublicTopicTerms } from '@/lib/noah-shared-workload';
 import { EVE_WORKLOAD } from '@/lib/noah-eve-participant';
+import { ParticipantReview, ParticipantReviewBook, type ParticipantReviewState } from './noah-participant-review';
 import topicModel from '@/public/noah-shared-compute/model.json';
 import common from './noah-unified.module.css';
 import styles from './noah-shared-compute.module.css';
@@ -13,13 +14,18 @@ const endpoint = '/api/noah/shared-compute';
 const sampleTitle = new Map(topicModel.samples.map(sample => [sample.id, sample.title]));
 const termGroups = ['会議', '在庫・発注', '研究', '記録・分析'];
 const categories: Record<string, string> = { meeting: '会議', inventory: '在庫', research: '研究' };
+const japanDate = new Intl.DateTimeFormat('ja-JP', { timeZone: 'Asia/Tokyo', year: 'numeric', month: 'numeric', day: 'numeric' });
 type JobStatus = 'queued' | 'leased' | 'completed' | 'cancelled' | 'expired';
 const states: Record<JobStatus, string> = {
   queued: '参加端末を待っています', leased: '参加端末で計算中', completed: '検収済み', cancelled: '取り消し済み', expired: '期限切れ',
 };
-type Job = { id: string; inputKind?: string; title?: string; sampleId: string; status: JobStatus; result: {label: string; score: number} | null; receiptId: string | null };
+type Job = ParticipantReviewState & { id: string; title?: string; sampleId: string; status: JobStatus; receiptId: string | null } & (
+  { inputKind:'eve-chain'; result: {text:string; steps:string[]} | null } |
+  { inputKind?:'term-counts'|'sample'; result: {label: string; score: number} | null }
+);
 type Dashboard = {
-  ownerScope: string; consentVersion: string; chainConsentVersion?: string; canHostChain?: boolean; pilot?: { active: boolean }; acceptingDevices: boolean; devices: { id: string; active: boolean; enrolledAt: number; mode: 'test' | 'live' | 'pilot'; chain?: boolean; currentEnvironment: boolean }[]; jobs: Job[];
+  quotaAdjustments?: {jobId: string; delta: number; periodStart: number | null; at: number}[];
+  ownerScope: string; reviewEnabled?: boolean; consentVersion: string; chainConsentVersion?: string; canHostChain?: boolean; pilot?: { active: boolean }; acceptingDevices: boolean; devices: { id: string; active: boolean; enrolledAt: number; mode: 'test' | 'live' | 'pilot'; chain?: boolean; currentEnvironment: boolean }[]; jobs: Job[];
 };
 type PlanState = {
   ownerScope: string; configured: boolean; testMode: boolean;
@@ -84,6 +90,7 @@ export default function NoahSharedCompute() {
   const hostVersion = chainHost ? board?.chainConsentVersion : board?.consentVersion;
   const acceptsHost = chainHost ? board?.canHostChain : board?.acceptingDevices;
   const hostIntent = board && acceptsHost && hostVersion ? [board.ownerScope, hostVersion, platform, workload].join('/') : '';
+  const completedEveJobs = board?.jobs.filter(job => job.inputKind === 'eve-chain' && job.status === 'completed') ?? [];
   const classificationJobs = board?.jobs.filter(job => job.inputKind !== 'eve-chain') ?? [];
   const jobIntent = sample && board && plan?.ownerScope === board.ownerScope && plan.subscription.entitled && plan.subscription.attempt && plan.contract
     ? [board.ownerScope, board.consentVersion, plan.subscription.attempt, plan.contract.termsVersion, sample].join('/') : '';
@@ -258,6 +265,23 @@ export default function NoahSharedCompute() {
           })}>依頼を取り消す</button>}
         </li>)}</ul>}
       </section>
+      {board && <section className={styles.section} id="review-book" aria-labelledby="compute-review">
+        <h2 id="compute-review">{board.reviewEnabled ? 'Eveの成果と見本帳' : 'Eveの成果'}</h2>
+        {completedEveJobs.length ? completedEveJobs.map(job => job.inputKind === 'eve-chain' && job.result && job.receiptId && <details className={styles.dictionary} key={board.ownerScope + job.id}>
+          <summary>成果を開く · {job.receiptId}</summary>
+          <pre className={styles.chainResult}>{job.result.text}</pre>
+          {board.reviewEnabled && !job.reviewForgotten && job.reviewPlan && <ParticipantReview owner={board.ownerScope} jobId={job.id} receiptId={job.receiptId} resultText={job.result.text} review={job.review ?? null} plan={job.reviewPlan} onRefresh={() => setRefresh(n => n + 1)} />}
+        </details>) : <p>参加端末で検収したEveの成果がここに届きます。</p>}
+        {board.reviewEnabled && <ParticipantReviewBook key={board.ownerScope} owner={board.ownerScope} onRefresh={() => setRefresh(n => n + 1)} />}
+        {!!board.quotaAdjustments?.length && <details className={styles.dictionary}>
+          <summary>月額の利用枠の調整明細</summary>
+          <p>過去の依頼の採否を受けて、月額プランに加算・訂正した件数です。最近の50件を表示します。</p>
+          <ul className={styles.list}>{board.quotaAdjustments.map((item, index) => <li key={`${item.jobId}-${item.at}-${index}`}>
+            <strong>{item.delta > 0 ? '+' : ''}{item.delta}件 · {item.periodStart === null ? '適用する契約期間の確定待ち' : japanDate.format(item.periodStart) + '開始の契約期間に適用'}</strong>
+            <small>{japanDate.format(item.at)}記録 · 依頼 {item.jobId}</small>
+          </li>)}</ul>
+        </details>}
+      </section>}
       <section className={styles.section} aria-labelledby="compute-host">
         <h2 id="compute-host">自分の端末を提供する</h2>
         <label className={styles.field}>提供する処理

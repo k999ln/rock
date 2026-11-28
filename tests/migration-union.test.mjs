@@ -264,6 +264,7 @@ await test('the canonical main Site uses its live-D1 additive lineage without lo
     '0057_esim_ios_install.sql',
     '0058_cloud_operations.sql', '0059_noah_agent_availability.sql', '0060_noah_first_earning.sql', '0061_noah_intake_pins.sql',
     '0062_noah_shared_compute.sql', '0063_noah_compute_subscriptions.sql', '0064_noah_eve_participant.sql',
+    '0065_noah_compute_review_book.sql', '0066_noah_reward_scenarios.sql',
   ]);
   const sqlite = new DatabaseSync(':memory:');
   const split = (sql) => sql
@@ -586,6 +587,9 @@ await test('fresh and current production D1 databases converge without losing re
       assert.match(table.trim(), /^CREATE TABLE IF NOT EXISTS noah_compute_chain_payloads \([^;]+\);$/);
       assert.match(index.trim(), /^CREATE INDEX IF NOT EXISTS noah_compute_chain_expiry [^;]+;$/);
       assert.match(trigger.trim(), /^CREATE TRIGGER IF NOT EXISTS noah_compute_chain_clear_input AFTER UPDATE OF status ON noah_compute_jobs\s+WHEN NEW.status IN \('completed','cancelled','expired'\) BEGIN\s+UPDATE noah_compute_chain_payloads SET recipe_json=NULL WHERE job_id=NEW.id AND recipe_json IS NOT NULL;\s+END;$/);
+    } else if (name === '0065_noah_compute_review_book.sql') {
+      // Foreign-key declarations only; the migration must not mutate existing data.
+      assert.doesNotMatch(sql.replaceAll('ON DELETE CASCADE', ''), /\b(?:INSERT|UPDATE|DELETE|DROP)\b/i);
     } else {
       assert.doesNotMatch(sql, /\b(?:INSERT|UPDATE|DELETE|DROP)\b/i);
     }
@@ -605,6 +609,6 @@ await test('fresh and current production D1 databases converge without losing re
   }
   assert.equal(Number((await db.prepare(
     'SELECT created_at FROM __drizzle_migrations ORDER BY created_at DESC LIMIT 1',
-  ).first()).created_at), 4102444800036);
+  ).first()).created_at), 4102444800038);
   assert.equal(JSON.parse(readFileSync(mainFolder+'meta/_journal.json', 'utf8')).entries.find(e=>e.tag==='0031_owner_workspace_schema_recovery').when,4102444800003);
 });

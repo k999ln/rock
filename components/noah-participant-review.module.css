@@ -1,0 +1,14 @@
+.review, .edit, .book { display: grid; gap: 10px; min-width: 0; width: 100%; box-sizing: border-box; }
+.review { padding-block: 14px; border-block-start: 1px solid var(--noah-theme-line); }
+.review > button { justify-self: start; }
+.review h4, .review p, .book p { margin: 0; }
+.choices { display: flex; flex-wrap: wrap; gap: 6px; }
+.choices button, .review > button, .book summary { min-height: 44px; }
+.choices button[aria-pressed=true] { outline: 2px solid currentColor; outline-offset: -2px; }
+.edit { border: 0; margin: 0; padding: 5px 0; }
+.edit legend, .edit label { font-weight: 600; }
+.edit textarea, .edit select { display: block; box-sizing: border-box; width: min(100%, 38rem); min-height: 44px; margin-block-start: 6px; padding: 8px; font: inherit; color: inherit; background: var(--noah-theme-panel); border: 1px solid var(--noah-theme-line); border-radius: 8px; }
+.note, .edit p, .book p { color: var(--noah-theme-muted); line-height: 1.6; }
+.book summary { cursor: pointer; align-content: center; }
+.book[open] > :not(summary) { margin-block: 8px; }
+.rule { display: flex; align-items: center; gap: 8px; min-height: 44px; }

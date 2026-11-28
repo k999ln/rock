@@ -33,12 +33,19 @@ import { EVE_AGENT_SHA256, EVE_WORKLOAD } from '../lib/noah-eve-participant.ts';
 
 const path = 'https://noah.test/api/noah/shared-compute';
 const consent = { consentVersion: 'shared-compute-v2', acceptThirdParty: true };
-async function setup(t, limit = 1, billing, pilot = null) {
+async function setup(
+  t,
+  limit = 1,
+  billing,
+  pilot = null,
+  reviewEnabled = false,
+) {
   const f = billing?.f ?? fixture(t);
   for (const name of [
     '0062_noah_shared_compute',
     '0063_noah_compute_subscriptions',
     '0064_noah_eve_participant',
+    ...(reviewEnabled ? ['0065_noah_compute_review_book'] : []),
   ]) {
     const sql = readFileSync(
       new URL(`../drizzle/${name}.sql`, import.meta.url),
@@ -88,6 +95,7 @@ async function setup(t, limit = 1, billing, pilot = null) {
   const deps = {
     db: f.db,
     pilot,
+    reviewEnabled,
     now: billing ? Date.now : f.time,
     scope,
     authenticate: (req) =>
@@ -128,7 +136,14 @@ async function setup(t, limit = 1, billing, pilot = null) {
       );
     return attempt;
   }
-  async function call(who, input, extra = {}, Active = scope, requestId) {
+  async function call(
+    who,
+    input,
+    extra = {},
+    Active = scope,
+    requestId,
+    review = reviewEnabled,
+  ) {
     const method = input ? 'POST' : 'GET';
     const accountHeaders = who
       ? {
@@ -137,7 +152,11 @@ async function setup(t, limit = 1, billing, pilot = null) {
           [OWNER_SCOPE_HEADER]: await ownerScopeFor(who),
         }
       : {};
-    const response = await createSharedComputeApi({ ...deps, scope: Active })(
+    const response = await createSharedComputeApi({
+      ...deps,
+      scope: Active,
+      reviewEnabled: review,
+    })(
       new Request(requestId ? path + '?requestId=' + requestId : path, {
         method,
         headers: {
@@ -844,7 +863,7 @@ const specimen = {
   agents: ['market:tool:mr-citations', 'market:tool:mr-citations'],
   source: 'Public article [1]\n\n[1] https://example.org/reference',
 };
-async function pilotSetup(t) {
+async function pilotSetup(t, reviewEnabled = false) {
   const owners = await Promise.all(['sender', 'host'].map(ownerScopeFor));
   const until = '2026-11-20T12:00:00Z';
   const pilot = await readComputePilot({
@@ -852,7 +871,7 @@ async function pilotSetup(t) {
     NOAH_COMPUTE_PILOT_UNTIL: until,
   });
   assert.ok(pilot);
-  const w = await setup(t, 1, undefined, pilot);
+  const w = await setup(t, 1, undefined, pilot, reviewEnabled);
   const api = (who, body) => w.call(who, body, {}, null);
   const submit = (
     who = 'sender',
@@ -1130,4 +1149,463 @@ void test('paid Eve work and classifier requests consume the same real period, w
   });
   assert.equal((await w.work('heartbeat', fresh, lease)).status, 403);
   assert.equal((await w.call(null, { action: 'claim', ...old })).status, 200);
+});
+
+void test('requester decisions are receipt-bound, replayable, correctable and removable; only an approved rule holds future output', async (t) => {
+  const { w, api, submit, enroll, claim, work } = await pilotSetup(t, true);
+  const d = await enroll('host');
+  const article = {
+    agents: ['market:tool:mr-free-article'],
+    source: 'A short paragraph.\n\nAnother paragraph with a value of 98765.',
+    options: {
+      afterChars: 5,
+      price: 300,
+      summary: '- A\n- B\n- C',
+      paidContents: 'extra',
+      noteUrl: 'https://note.com/alpha/n/test',
+    },
+  };
+  const deliver = async () => {
+    const job = await submit('sender', crypto.randomUUID(), article);
+    assert.equal(job.status, 200, JSON.stringify(job));
+    const { lease } = (await claim(d)).body;
+    assert.ok(lease);
+    const { runEveAgents } = await import('../lib/noah-eve-participant.ts');
+    const result = runEveAgents(article);
+    assert.equal(result.text.includes('98765'), false, JSON.stringify(result));
+    const receipt = await work('complete', d, lease, { result, elapsedMs: 0 });
+    assert.equal(receipt.status, 200, JSON.stringify(receipt));
+    return { jobId: job.body.jobId, receiptId: receipt.body.receiptId };
+  };
+  const first = await deliver();
+  const write = {
+    action: 'review',
+    ...first,
+    operationId: crypto.randomUUID(),
+    previousOperationId: null,
+    decision: 'edit',
+    editedHash: 'a'.repeat(64),
+    requireSourceNumbers: true,
+  };
+  assert.equal((await api('host', write)).status, 404);
+  assert.equal(
+    (await api('sender', { ...write, receiptId: crypto.randomUUID() })).status,
+    404,
+  );
+  const saved = await api('sender', write);
+  assert.equal(saved.status, 200, JSON.stringify(saved));
+  assert.deepEqual(await api('sender', write), saved);
+  assert.equal(
+    (await api('sender', { ...write, requireSourceNumbers: false })).status,
+    409,
+  );
+  assert.equal(
+    (await api('sender', { ...write, operationId: crypto.randomUUID() }))
+      .status,
+    409,
+  );
+  const second = await deliver();
+  const board = (await api('sender')).body;
+  const held = board.jobs.find((x) => x.id === second.jobId);
+  assert.equal(held.status, 'cancelled');
+  assert.equal(held.result, null);
+  assert.equal(held.reviewPlan.needsRevision, true);
+  assert.equal(held.receiptId, second.receiptId);
+  const rollback = (
+    await w.call('sender', undefined, {}, null, undefined, false)
+  ).body.jobs.find((x) => x.id === second.jobId);
+  assert.equal(rollback.result, null);
+  assert.equal(rollback.status, 'cancelled');
+  const unbound = await w.call(
+    'sender',
+    {
+      action: 'submitChain',
+      requestId: crypto.randomUUID(),
+      recipe: article,
+      ...eveConsent,
+    },
+    {},
+    null,
+    undefined,
+    false,
+  );
+  assert.equal(unbound.status, 503);
+
+  assert.equal(
+    (
+      await api('sender', {
+        ...write,
+        ...second,
+        operationId: crypto.randomUUID(),
+      })
+    ).status,
+    404,
+  );
+  const revised = await api('sender', {
+    ...write,
+    operationId: crypto.randomUUID(),
+    previousOperationId: write.operationId,
+    decision: 'reject',
+    reason: 'missing',
+    editedHash: null,
+    requireSourceNumbers: false,
+  });
+  assert.equal(revised.status, 200, JSON.stringify(revised));
+  assert.equal(
+    w.f.sql
+      .prepare(
+        'SELECT quota_released FROM noah_compute_review_jobs WHERE job_id=?',
+      )
+      .get(first.jobId).quota_released,
+    1,
+  );
+  assert.equal(
+    (await api('sender', { action: 'forgetReviews', jobId: first.jobId }))
+      .status,
+    200,
+  );
+  assert.equal((await api('sender', write)).status, 409);
+  assert.equal(
+    w.f.sql.prepare('SELECT COUNT(*) n FROM noah_compute_review_events').get()
+      .n,
+    0,
+  );
+  const third = await deliver();
+  assert.equal(
+    (await api('sender')).body.jobs.find((x) => x.id === third.jobId).status,
+    'completed',
+  );
+  assert.equal(
+    w.f.sql
+      .prepare(
+        'SELECT COUNT(*) n FROM noah_compute_jobs WHERE receipt_id IS NOT NULL',
+      )
+      .get().n,
+    3,
+  );
+});
+
+void test('review schedule derives from requester decisions and isolates version changes; only receipt counts trigger review', async (t) => {
+  const { nextReviewMode, preservesSourceNumbers } =
+    await import('../lib/noah-compute-review-book.ts');
+  assert.equal(nextReviewMode([]), 'normal');
+  assert.equal(nextReviewMode(Array(10).fill('use')), 'sample');
+  assert.equal(nextReviewMode([...Array(10).fill('use'), 'reject']), 'normal');
+  assert.equal(nextReviewMode(['reject', 'reject']), 'strict');
+  assert.equal(
+    nextReviewMode(['reject', 'reject', ...Array(5).fill('edit')]),
+    'normal',
+  );
+  assert.equal(
+    nextReviewMode([
+      'reject',
+      'reject',
+      'use',
+      'edit',
+      'reject',
+      'use',
+      'edit',
+    ]),
+    'paused',
+  );
+  assert.equal(preservesSourceNumbers('金額 １２．３ 千円', '12.3 千円'), true);
+  assert.equal(preservesSourceNumbers('12.3', '123'), false);
+  const { api, submit, enroll, claim, work } = await pilotSetup(t, true);
+  const d = await enroll('host');
+  const { runEveAgents } = await import('../lib/noah-eve-participant.ts');
+  const preview = (who, agents) =>
+    api(who, { action: 'reviewPlan', agents, funding: 'pilot' });
+  for (let i = 0; i < 2; i++) {
+    const { jobId } = (await submit()).body;
+    assert.ok(jobId);
+    const { lease } = (await claim(d)).body;
+    const { receiptId } = (
+      await work('complete', d, lease, {
+        result: runEveAgents(specimen),
+        elapsedMs: 0,
+      })
+    ).body;
+    assert.equal(
+      (
+        await api('sender', {
+          action: 'review',
+          jobId,
+          receiptId,
+          decision: 'reject',
+          reason: 'content',
+          operationId: crypto.randomUUID(),
+          previousOperationId: null,
+        })
+      ).status,
+      200,
+    );
+  }
+  assert.equal(
+    (await preview('sender', specimen.agents)).body.reviewPlan.mode,
+    'strict',
+  );
+  assert.equal(
+    (await preview('sender', [specimen.agents[0]])).body.reviewPlan.mode,
+    'normal',
+  );
+  assert.equal(
+    (await preview('host', specimen.agents)).body.reviewPlan.mode,
+    'normal',
+  );
+  assert.equal((await submit()).status, 200);
+  assert.equal((await submit()).status, 409);
+});
+
+void test('review numeric rule respects sign, distinct digit tokens, grouped thousands, quantity and CSV field boundaries', async () => {
+  const { preservesSourceNumbers } =
+    await import('../lib/noah-compute-review-book.ts');
+  assert.equal(
+    preservesSourceNumbers('¥12,500; １２．３ 円', '12500 / 12.3'),
+    true,
+  );
+  assert.equal(
+    preservesSourceNumbers('12,500', '12 entries and 500 units'),
+    false,
+  );
+  assert.equal(preservesSourceNumbers('５、５', '5'), false);
+  assert.equal(preservesSourceNumbers('−５', '5'), false);
+  assert.equal(preservesSourceNumbers('5', '50'), false);
+  assert.equal(preservesSourceNumbers('a,b\n1,234', 'c\n1234', true), false);
+  assert.equal(preservesSourceNumbers('a,b\n1,234', 'c,d\n1,234', true), true);
+});
+
+void test('late corrections carry a noncash job only into an open matching subscription; immutable period and replayed credits', async (t) => {
+  const w = await setup(t, 1, undefined, null, true),
+    owner = 'customer';
+  const attempt = await w.purchase(owner);
+  const providerId = 'sub_' + attempt;
+  const d = { deviceId: crypto.randomUUID() };
+  const enroll = await w.call('device-owner', {
+    action: 'enroll',
+    ...d,
+    workloads: [EVE_WORKLOAD],
+    ...eveConsent,
+  });
+  d.deviceToken = enroll.body.deviceToken;
+  const original = await w.call(owner, {
+    action: 'submitChain',
+    requestId: crypto.randomUUID(),
+    recipe: specimen,
+    funding: 'monthly',
+    reviewRequired: true,
+    ...eveConsent,
+  });
+  assert.equal(original.status, 200, JSON.stringify(original));
+  const { lease } = (
+    await w.call(null, { action: 'claim', workloads: [EVE_WORKLOAD], ...d })
+  ).body;
+  const { runEveAgents } = await import('../lib/noah-eve-participant.ts');
+  const { receiptId } = (
+    await w.work('complete', d, lease, {
+      result: runEveAgents(specimen),
+      elapsedMs: 0,
+    })
+  ).body;
+  const { jobId } = original.body;
+  const send = (decision, previousOperationId = null) => ({
+    action: 'review',
+    jobId,
+    receiptId,
+    decision,
+    operationId: crypto.randomUUID(),
+    previousOperationId,
+  });
+  const originalEnd = w.f.sql
+    .prepare('SELECT period_end FROM noah_compute_review_jobs WHERE job_id=?')
+    .get(jobId).period_end;
+  w.f.advance(originalEnd - w.f.time());
+  const rejected = send('reject');
+  assert.equal((await w.call(owner, rejected)).status, 200);
+  assert.equal((await w.call(owner, rejected)).status, 200);
+  const history = () =>
+    w.f.sql
+      .prepare(
+        'SELECT delta,period_start AS period FROM noah_compute_review_quota_adjustments ORDER BY rowid',
+      )
+      .all()
+      .map((x) => ({ ...x }));
+  const closed = () =>
+    w.f.sql
+      .prepare(
+        'SELECT quota_released AS released FROM noah_compute_review_jobs WHERE job_id=?',
+      )
+      .get(jobId).released;
+  assert.deepEqual(history(), [{ delta: 1, period: null }]);
+  assert.equal(closed(), 0);
+  const renew = (sub, periodEnd, skipped = false) =>
+    w.f.sql
+      .prepare(
+        'UPDATE noah_compute_subscriptions SET subscription_id=?,period_start=?,period_end=?,checked_at=?,closed=?,status=? WHERE attempt=?',
+      )
+      .run(
+        sub,
+        w.f.time(),
+        periodEnd,
+        w.f.time(),
+        Number(skipped),
+        skipped ? 'inactive' : 'active',
+        attempt,
+      );
+  renew('another-provider-subscription', w.f.time() + 3_600_000);
+  assert.deepEqual(history(), [{ delta: 1, period: null }]);
+  renew(providerId, w.f.time() + 3_600_000, true);
+  assert.deepEqual(history(), [{ delta: 1, period: null }]);
+  renew(providerId, w.f.time() + 3_600_000);
+  assert.deepEqual(history(), [{ delta: 1, period: originalEnd }]);
+  assert.equal(closed(), 0);
+  // Rollback may close submissions reviewed with the book; existing earned credit
+  // still applies on the original contract for the legacy classifier.
+  const legacy = () =>
+    w.call(
+      owner,
+      {
+        action: 'submit',
+        requestId: crypto.randomUUID(),
+        sampleId: 'meeting-notes',
+        ...consent,
+      },
+      {},
+      w.scope,
+      undefined,
+      false,
+    );
+  assert.equal((await legacy()).status, 200);
+  assert.equal((await w.submit(owner)).status, 200);
+  assert.equal((await w.submit(owner)).status, 429);
+  const reversed = send('use', rejected.operationId);
+  assert.equal((await w.call(owner, reversed)).status, 200);
+  assert.equal((await w.call(owner, reversed)).status, 200);
+  assert.deepEqual(history(), [
+    { delta: 1, period: originalEnd },
+    { delta: -1, period: originalEnd },
+  ]);
+  assert.equal(closed(), 0);
+  assert.equal((await w.submit(owner)).status, 429);
+  const board = (await w.call(owner)).body;
+  assert.equal(board.quotaAdjustments.length, 2);
+  assert.deepEqual((await w.call('device-owner')).body.quotaAdjustments, []);
+  w.f.advance(3_600_000);
+  renew(providerId, w.f.time() + 3_600_000);
+  assert.equal((await w.submit(owner)).status, 200);
+  assert.equal((await w.submit(owner)).status, 429);
+  assert.deepEqual(history(), [
+    { delta: 1, period: originalEnd },
+    { delta: -1, period: originalEnd },
+  ]);
+  assert.equal(
+    (await w.call(owner, { action: 'forgetReviews', jobId })).status,
+    200,
+  );
+  assert.equal(history().length, 2);
+});
+
+void test('review-bound work cannot be claimed, completed or revealed as unreviewed when the switch changes', async (t) => {
+  const { w, submit, enroll, claim, work, api } = await pilotSetup(t, true);
+  const off = (who, body) => w.call(who, body, {}, null, undefined, false);
+  const draft = {
+    action: 'submitChain',
+    requestId: crypto.randomUUID(),
+    recipe: specimen,
+    funding: 'pilot',
+    reviewRequired: true,
+    ...eveConsent,
+  };
+  assert.equal((await off('sender', draft)).status, 409);
+  const d = await enroll('host');
+  assert.equal((await submit()).status, 200);
+  assert.equal(
+    (await off(null, { action: 'claim', workloads: [EVE_WORKLOAD], ...d })).body
+      .lease,
+    null,
+  );
+  const { lease } = (await claim(d)).body;
+  const { runEveAgents } = await import('../lib/noah-eve-participant.ts');
+  const result = runEveAgents(specimen);
+  assert.equal(
+    (
+      await off(null, {
+        action: 'complete',
+        ...d,
+        jobId: lease.jobId,
+        leaseId: lease.leaseId,
+        result,
+        elapsedMs: 0,
+      })
+    ).status,
+    503,
+  );
+  const receipt = await work('complete', d, lease, { result, elapsedMs: 0 });
+  assert.equal(receipt.status, 200);
+  const foreign = await api('sender', {
+    action: 'review',
+    jobId: lease.jobId,
+    receiptId: receipt.body.receiptId,
+    operationId: crypto.randomUUID(),
+    previousOperationId: null,
+    decision: 'use',
+    reason: ['format'],
+  });
+  assert.equal(foreign.status, 400);
+});
+
+void test('strict jobs withheld by the confirmed rule allow a fresh revision without waiting for impossible feedback', async (t) => {
+  const { api, submit, enroll, claim, work } = await pilotSetup(t, true);
+  const d = await enroll('host');
+  const { runEveAgents } = await import('../lib/noah-eve-participant.ts');
+  const article = {
+    agents: ['market:tool:mr-free-article'],
+    source: 'First section here.\n\nPrice after edits is 98765.',
+    options: {
+      afterChars: 5,
+      price: 300,
+      summary: '- A\n- B\n- C',
+      paidContents: 'more',
+      noteUrl: 'https://note.com/example/n/preview',
+    },
+  };
+  const finish = async () => {
+    const { jobId } = (await submit('sender', crypto.randomUUID(), article))
+      .body;
+    assert.ok(jobId);
+    const { lease } = (await claim(d)).body;
+    return {
+      jobId,
+      receiptId: (
+        await work('complete', d, lease, {
+          result: runEveAgents(article),
+          elapsedMs: 0,
+        })
+      ).body.receiptId,
+    };
+  };
+  for (let i = 0; i < 2; i++) {
+    assert.equal(
+      (
+        await api('sender', {
+          action: 'review',
+          ...(await finish()),
+          operationId: crypto.randomUUID(),
+          previousOperationId: null,
+          decision: 'reject',
+          requireSourceNumbers: i === 1,
+        })
+      ).status,
+      200,
+    );
+  }
+  const withheld = await finish();
+  const entry = (await api('sender')).body.jobs.find(
+    (j) => j.id === withheld.jobId,
+  );
+  assert.equal(entry.reviewPlan.mode, 'strict');
+  assert.equal(entry.reviewPlan.needsRevision, true);
+  assert.equal(
+    (await submit('sender', crypto.randomUUID(), article)).status,
+    200,
+  );
 });
