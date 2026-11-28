@@ -24,7 +24,7 @@ export default function NoahPinGrid({ items, signedIn, ownerScope, onChange, onH
   items: NoahPinView[]; signedIn: boolean; ownerScope: string | null;
   onChange?: (id: string, savedIn: string[]) => void; onHide?: (id: string) => void;
 }) {
-  const { t } = useNoahLocale();
+  const { t, locale } = useNoahLocale();
   const params = useSearchParams();
   const [saving, setSaving] = useState<NoahPinView | null>(null);
   return <>
@@ -38,32 +38,25 @@ export default function NoahPinGrid({ items, signedIn, ownerScope, onChange, onH
       // 絵は、作者の表紙 → ピンの動画 → 図解 → 場面の絵の順（NoahPinMotion）。動画と図解は見えている間繰り返す。図解の色は並びの index 枚目で回す。
       const pin = item.pin, plain = Boolean(pin || item.pinVideo), saved = item.savedIn.length > 0;
       return <NoahAgentPin key={item.id} id={item.id} name={pin?.title ?? item.name} topic={item.topic} shape={item.shape}
-        summary={item.summary} href={noahCardHref(item, Object.fromEntries(params)) ?? noahReadyDetailHref(item.id)} plain={plain}
+        summary={item.summary} caption={locale === 'ja' ? item.summaryJa ?? undefined : undefined} href={noahCardHref(item, Object.fromEntries(params)) ?? noahReadyDetailHref(item.id)} plain={plain}
         cover={item.marketplace?.cover}
         diagram={pin ? { scene: pin.scene, tone: index } : undefined} video={item.pinVideo}
         meta={item.marketplace ? <>{noahCardOrigin(item)} · {item.marketplace.label}</> : plain ? (item.notice ? <>{noahCardOrigin(item)}</> : undefined) : <>{noahCardOrigin(item)} · {runStatus}</>}
-        actions={plain ? <>
+        menu={!item.external}
+        actions={<>
           {tasks}
-          {/* PC: 保存はマウスを乗せた時だけ絵の上に。スマホ: 題名の右の「…」から保存と「表示しない」（本人の決定 2026-11-25「乗せた時だけ出す」）。 */}
+          {/* 保存と「その他」: PC はマウスを乗せた時（キーで選んだ時）だけ絵の上に。スマホは絵に何も重ねず、カードの右下の「…」から保存と「表示しない」
+              （本人の決定 2026-11-25「乗せた時だけ出す」。11-26 にカードを 1 つの並びにした後も、全部のカードで同じ。絵の題に重ねない）。 */}
           {!item.external && <button type="button" className={styles.save} data-saved={saved || undefined} onClick={() => setSaving(item)} aria-label={`${item.name}を${saved ? '保存済み' : '保存'}`}>
             {saved ? NOAH_PIN_TEXT.saved : NOAH_PIN_TEXT.save}
           </button>}
+          {!plain && <NoahAgentSourceRatings sources={item.sources} detailHref={`${noahProjectHref(item.feedbackId ?? item.id)}#ratings`} />}
           {!item.external && <details className={styles.more}>
             <summary aria-label="その他の操作"><MoreHorizontal size={18} /></summary>
             <div>
               <button type="button" data-touch="" onClick={(event) => { event.currentTarget.closest('details')?.removeAttribute('open'); setSaving(item); }}>{saved ? NOAH_PIN_TEXT.saved : NOAH_PIN_TEXT.save}</button>
               {signedIn && onHide && <button type="button" data-hide="" onClick={(event) => { event.currentTarget.closest('details')?.removeAttribute('open'); onHide(item.id); }}>{NOAH_PIN_TEXT.hide}</button>}
             </div>
-          </details>}
-        </> : <>
-          {tasks}
-          {!item.external && <button type="button" className={styles.save} data-saved={saved || undefined} onClick={() => setSaving(item)} aria-label={`${item.name}を${saved ? '保存済み' : '保存'}`}>
-            {saved ? NOAH_PIN_TEXT.saved : NOAH_PIN_TEXT.save}
-          </button>}
-          <NoahAgentSourceRatings sources={item.sources} detailHref={`${noahProjectHref(item.feedbackId ?? item.id)}#ratings`} />
-          {signedIn && !item.external && onHide && <details className={styles.more}>
-            <summary aria-label="その他の操作"><MoreHorizontal size={18} /></summary>
-            <button type="button" onClick={() => onHide(item.id)}>{NOAH_PIN_TEXT.hide}</button>
           </details>}
         </>} />;
     })}</NoahAgentPinGrid>

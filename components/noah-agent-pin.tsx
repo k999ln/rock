@@ -48,25 +48,28 @@ export function NoahAgentPinGrid({ children, compact = false }: { children: Reac
 type PinFaceProps = {
   id: string; name: string; href?: string; prefetch?: false; topic?: NoahPinTopic; shape?: 0 | 1 | 2;
   summary?: string; cover?: NoahCoverView; diagram?: NoahPinDiagramView; video?: NoahPinVideo; onSelect?: () => void; disabled?: boolean; pressed?: boolean;
+  /** カードに見せる説明（日本語の 1 行など）。無ければ summary。絵を選ぶのは、いつも summary（元の説明）。 */
+  caption?: string;
   /** 題名だけのカード（本人の指示 2026-11-25「文章いらない、題名だけ」）。説明の字を出さない（summary は絵を選ぶためだけに使う）。 */
   plain?: boolean;
 };
 
-export function NoahAgentPinFace({ id, name, href, prefetch, topic, shape, summary, cover, diagram, video, onSelect, disabled, pressed, plain }: PinFaceProps) {
+export function NoahAgentPinFace({ id, name, href, prefetch, topic, shape, summary, caption, cover, diagram, video, onSelect, disabled, pressed, plain }: PinFaceProps) {
   const openDetail = useContext(NoahDetailNavigation);
   const category = topic ?? noahPinTopic(name, summary ?? '');
   const attributes = { className: `${styles.face} ${pins.tone}`, 'data-shape': shape ?? noahPinShape(id), 'data-topic': category };
   const videoTitle = Boolean(video || cover?.type.startsWith('video/'));
+  const shown = caption || summary;
   const contents = <>
     <span className={`${pins.panel} ${videoTitle ? styles.videoPanel : ''}`}>
-      <NoahPinMotion id={id} name={name} summary={summary} cover={cover} diagram={diagram} video={video} />
-      {videoTitle && <span className={styles.videoTitle}><strong>{name}</strong>{summary && <span>{summary}</span>}</span>}
+      <NoahPinMotion id={id} name={name} summary={summary} caption={caption} cover={cover} diagram={diagram} video={video} />
+      {videoTitle && <span className={styles.videoTitle}><strong>{name}</strong>{shown && <span>{shown}</span>}</span>}
     </span>
     {!videoTitle && <strong className={styles.name}>{name}</strong>}
-    {summary && !plain && !videoTitle && <span className={styles.summary}>{summary}</span>}
+    {shown && !plain && !videoTitle && <span className={styles.summary}>{shown}</span>}
   </>;
   if (href) return <Link {...attributes} href={href} scroll={/^\/noah\?.*(?:package|model)=/.test(href) ? false : undefined} prefetch={noahDetailTarget(href) ? false : prefetch} onClick={event => {
-    const preview = { id, name, summary: summary ?? '' };
+    const preview = { id, name, summary: shown ?? '' };
     const record = noahDetailPreviewRecord(href, preview);
     if (record) try { window.sessionStorage.setItem(NOAH_DETAIL_PREVIEW_KEY, record); } catch { /* Browsing still works without storage. */ }
     if (record && !event.metaKey && !event.ctrlKey && !event.shiftKey && !event.altKey && event.button === 0) openDetail(href, preview);
@@ -75,12 +78,14 @@ export function NoahAgentPinFace({ id, name, href, prefetch, topic, shape, summa
   return <div {...attributes}>{contents}</div>;
 }
 
-export function NoahAgentPin({ meta, actions, ...face }: PinFaceProps & { meta?: ReactNode; actions?: ReactNode }) {
+export function NoahAgentPin({ meta, actions, menu = false, ...face }: PinFaceProps & { meta?: ReactNode; actions?: ReactNode;
+  /** 保存と「その他」を、PC はマウスを乗せた時だけ絵の上に、スマホはカードの右下の「…」から出すカード（ホームの並び）。題名だけのカードも同じ。 */
+  menu?: boolean }) {
   const topic = face.topic ?? noahPinTopic(face.name, face.summary ?? '');
   const shape = face.shape ?? noahPinShape(face.id);
-  // 題名だけのカードでは、保存と「その他」を、PC はマウスを乗せた時だけ絵の上に、スマホは題名の右に小さく出す（本人の決定 2026-11-25「乗せた時だけ出す」）。
+  // 保存と「その他」を、PC はマウスを乗せた時だけ絵の上に、スマホは絵に重ねず右下の「…」から出す（本人の決定 2026-11-25「乗せた時だけ出す」）。
   return <li data-agent-pin-id={face.id} data-topic={topic} data-shape={shape}>
-    <article className={styles.card} aria-label={face.name} data-plain={face.plain ? '' : undefined}>
+    <article className={styles.card} aria-label={face.name} data-plain={face.plain ? '' : undefined} data-menu={menu || face.plain ? '' : undefined}>
       <NoahAgentPinFace {...face} topic={topic} shape={shape} />
       {meta && <div className={styles.meta}>{meta}</div>}
       {actions && <div className={styles.actions}>{actions}</div>}

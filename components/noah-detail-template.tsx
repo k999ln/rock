@@ -28,14 +28,28 @@ function DetailFeedback({ id }: { id: string }) {
   </section>;
 }
 
-/** One presentation for catalog, connected and private Agents. Actions stay owned by each caller. */
-export default function NoahDetailTemplate({ id, name, provider, summary, action, children, meta, feedbackId,
-  icon, overviewTitle, intro, requestForm, detailsLabel,
-  cover, pin, mediaId = id, expanded = false, category, privateAgent = false,
-}: { id: string; name: string; provider?: string; summary?: string; action?: ReactNode; children?: ReactNode;
-  meta?: ReactNode; feedbackId?: string; cover?: NoahCoverView; pin?: NoahPin; mediaId?: string; expanded?: boolean;
+/**
+ * One presentation for catalog, connected and private Agents. Actions stay owned by each caller.
+ * 「操作の流れと道具」（「使い方を読む」）は、最初から開いておく。開かないと、この Agent でできる事と使い方の流れが見えないため
+ * （本人 2026-11-28「最初からトグル開いてるようにして」）。閉じるのは本人の自由。
+ */
+export default function NoahDetailTemplate({ id, name, provider, summary, artSummary, original, action, children, meta, feedbackId,
+  icon, overviewTitle, intro, requestForm, detailsLabel, actionNote, facts, explain,
+  cover, pin, mediaId = id, category, privateAgent = false,
+}: { id: string; name: string; provider?: string; summary?: string;
+  /** 頭の絵を選ぶ元の説明（一覧のカードと同じ英語の説明）。無ければ summary。絵の中の字は、いつも summary（見せる説明）。 */
+  artSummary?: string;
+  /** summary が訳の時の、提供者が書いた元の説明。「自動翻訳 · 原文」を開くと読める（spec-74: 提供者の文を、いつでも読めるように）。 */
+  original?: string; action?: ReactNode; children?: ReactNode;
+  meta?: ReactNode; feedbackId?: string; cover?: NoahCoverView; pin?: NoahPin; mediaId?: string;
   category?: string; privateAgent?: boolean;
   icon?: ReactNode; overviewTitle?: string; intro?: ReactNode; requestForm?: ReactNode; detailsLabel?: string;
+  /** 「接続」などの主な操作を押すと何が起きるかの 1 行。名前の行のすぐ下に出す（2026-11-28）。 */
+  actionNote?: ReactNode;
+  /** 料金・道具の数・利用の数などの札。操作のすぐ下に出す（大手のストアの並び。2026-11-28）。 */
+  facts?: ReactNode;
+  /** 見ただけでやる事がわかる節（こんな事を頼めます・使い方・安全のために）。依頼の欄の下、詳しい情報の上に出す。 */
+  explain?: ReactNode;
 }) {
   const theme = useNoahAppearance(), { t } = useNoahLocale();
   const more = useRef<HTMLDetailsElement>(null);
@@ -45,7 +59,7 @@ export default function NoahDetailTemplate({ id, name, provider, summary, action
       {film ? <video className={styles.screenVideo} autoPlay loop playsInline muted preload="auto" disablePictureInPicture
         aria-label={t(film.title)} poster={film.poster} src={film.video} />
         : cover?.type.startsWith('video/') ? <video className={styles.screenVideo} autoPlay loop playsInline muted preload="metadata" disablePictureInPicture src={cover.url} aria-label={name} />
-        : <div className={styles.screenArt}><NoahPinMotion id={id} name={name} summary={summary} cover={cover}
+        : <div className={styles.screenArt}><NoahPinMotion id={id} name={name} summary={artSummary ?? summary} caption={summary} cover={cover}
           diagram={pin ? { scene: pin.scene, tone: 0 } : undefined} /></div>}
     </section>
     <div className={`${styles.page} ${styles.compactPage}`} id="noah-project-details" tabIndex={-1}>
@@ -54,14 +68,20 @@ export default function NoahDetailTemplate({ id, name, provider, summary, action
           if (more.current) { more.current.open = true; more.current.scrollIntoView({ block: 'start', behavior: 'smooth' }); }
         }}>{t('利用条件を見る')}</button>}</div>
       </header>
+      {actionNote && <p className={styles.actionNote}>{actionNote}</p>}
+      {facts && <div className={styles.templateFacts}>{facts}</div>}
       <section className={styles.overview} aria-label={t('詳細')}><h2>{overviewTitle ?? t('詳細')}</h2>
         {category && <p className={styles.category}>{category}</p>}
         {pin && <p className={styles.pinExchange}><span>{pin.give}</span><span aria-hidden="true">→</span><span>{pin.get}</span></p>}
         {summary && <p className={`${styles.summary} ${styles.templateSummary}`} title={summary}>{summary}</p>}
+        {summary && original && original !== summary && <details className={styles.summarySource}>
+          <summary>{t('自動翻訳')} · {t('原文')}</summary><p>{original}</p>
+        </details>}
       </section>
       {intro}
       {requestForm}
-      {children && <details ref={more} className={styles.templateMore} id="noah-detail-more" open={expanded || undefined}>
+      {explain}
+      {children && <details ref={more} className={styles.templateMore} id="noah-detail-more" open>
         <summary>{detailsLabel ?? t('使い方を読む')}</summary><div>{children}</div>
       </details>}
       {feedbackId ? <DetailFeedback key={feedbackId} id={feedbackId} />
