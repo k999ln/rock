@@ -6,7 +6,9 @@ import NoahNavigation from './noah-navigation';
 import WorkspaceShell from './workspace-shell';
 import SkyDeviceAgentConnections from './sky-device-agent-connections';
 import styles from './sky-device-agent-connections.module.css';
-export default function SkyConnectedRuntime({ initialAgent }: { initialAgent?: string }) {
+import unified from './noah-unified.module.css';
+import { noahSignInHref } from '@/lib/noah-navigation';
+export default function SkyConnectedRuntime({ initialAgent, embedded = false }: { initialAgent?: string; embedded?: boolean }) {
   const [owner, setOwner] = useState(''),
     [status, setStatus] = useState<
       'loading' | 'signed_out' | 'unavailable' | 'ready'
@@ -43,42 +45,26 @@ export default function SkyConnectedRuntime({ initialAgent }: { initialAgent?: s
       controller.abort();
     };
   }, []);
-  return (
-    <WorkspaceShell title="Noah" hideTopActions contentClassName={styles.content}>
-      <NoahNavigation active="devices" />
-      <section
-        style={{
-          maxWidth: 1040,
-          margin: '0 auto',
-          padding: '32px clamp(18px,4vw,42px)',
-        }}
-      >
-        <p
-          style={{
-            fontSize: 11,
-            letterSpacing: '.14em',
-            color: 'var(--os-muted)',
-          }}
-        >
-          NOAH / CONNECTED CAPABILITIES
-        </p>
-        <h1>接続した担当と、実行先。</h1>
+  const content = (
+    <>
+      <section className={unified.page}>
+        <header className={unified.heading}><h1>端末・実行先</h1></header>
         <p>
           同じアカウントの端末から、Eveで使う担当を選びます。基盤モデルと送信先を確認してから依頼できます。
         </p>
         <nav
           aria-label="接続した能力の操作"
-          style={{ display: 'flex', flexWrap: 'wrap', gap: 20 }}
+          className={styles.deviceActions}
         >
           <Link href="/os/eve">Eveで続きを見る</Link>
           <Link href="/connect/device">端末の追加・解除</Link>
           <Link href="#mac">自分のMacでAgentを動かす</Link>
-          <Link href="/#sky-manage">Noahのライブラリへ戻る</Link>
+          <Link href="/noah/my?view=agents">自分のAgentを見る</Link>
         </nav>
         {status === 'loading' && <p>接続した能力を確認しています…</p>}
         {status === 'signed_out' && (
           <p>
-            <Link href="/account?returnTo=%2Fsky%2Fdevices">
+            <Link href={noahSignInHref(initialAgent ? `/noah/devices?agent=${encodeURIComponent(initialAgent)}` : '/noah/devices')}>
               サインインして自分の担当を見る
             </Link>
           </p>
@@ -93,6 +79,12 @@ export default function SkyConnectedRuntime({ initialAgent }: { initialAgent?: s
         )}
       </section>
       <NoahMacHandoff initialAgent={initialAgent} />
+    </>
+  );
+  return embedded ? <main>{content}</main> : (
+    <WorkspaceShell title="Noah" hideTopActions contentClassName={styles.content}>
+      <NoahNavigation active="devices" />
+      {content}
     </WorkspaceShell>
   );
 }

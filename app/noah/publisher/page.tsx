@@ -1,2 +1,5 @@
-import NoahPublisher from '@/components/noah-publisher';
-export default function Page(){return <NoahPublisher/>;}
+import { redirect } from 'next/navigation';
+
+export default function Page() {
+  redirect('/noah/engineering?step=publish&manage=listings#engineering-work');
+}

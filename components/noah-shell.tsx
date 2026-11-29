@@ -73,7 +73,7 @@ export default function NoahShell({ children, mode = 'local' }: { children: Reac
   ];
   const gridItems = [
     ...(publicStore ? [{ href: base, label: 'ホーム', Icon: Home }] : localPrimary),
-    ...(!publicStore ? [{ href: `${base}/registration`, label: '登録サポート', Icon: Bot }] : []),
+    ...(!publicStore ? [{ href: `${base}/engineering`, label: 'Agentエンジニアリング', Icon: SquareTerminal }] : []),
     ...secondary,
   ];
   const menu = <>

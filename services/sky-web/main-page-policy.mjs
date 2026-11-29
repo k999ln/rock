@@ -28,7 +28,7 @@ export const RETIRED_MAIN_PAGE_ROOTS = [
 
 export const MAIN_DISCOVERY_PATHS = [
   '/', '/noah', '/noah/guides/cowagent-mac', '/noah/help', '/noah/engineering',
-  '/noah/combinations', '/legal/', '/privacy/',
+  '/legal/', '/privacy/',
 ];
 
 const exact = new Set(MAIN_PAGE_PATHS);

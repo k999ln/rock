@@ -18,7 +18,6 @@ export const NOAH_SHORT_PAGES = [
   [NOAH_PROFILE_PATH, '/noah/profile'],
   ['/taurus', '/noah/saved'],
   ['/gemini', '/noah'],
-  ['/cancer', '/noah/registration'],
   ['/leo', '/noah/my?view=agents'],
   ['/virgo', '/noah/preferences'],
   ['/libra', '/noah/combinations'],
@@ -36,6 +35,7 @@ export function noahShortPageDestination(pathname) {
 
 export const NOAH_REDIRECTS = [
   ['/noah/profile', NOAH_PROFILE_PATH],
+  ['/cancer', '/noah/engineering?step=connect#engineering-work'],
   ['/noah/explore', '/noah'],
   ['/noah/coconala', '/noah'],
   ['/noah/public/explore', '/noah'],

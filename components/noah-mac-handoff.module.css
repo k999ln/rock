@@ -1,4 +1,4 @@
-.page { max-width:720px; margin:auto; padding:28px 24px 80px; color:var(--sky-text,#202023); }
+.page { max-width:800px; margin:auto; padding:0 26px 80px; color:var(--noah-theme-text,#202023); }
 .page header { display:flex; align-items:center; gap:12px; flex-wrap:wrap; margin:22px 0 36px; }
 .page header h2 { font-size:28px; letter-spacing:-1px; margin:0; }
 .icon { display:grid; place-items:center; width:46px; height:46px; border-radius:13px; background:var(--noah-theme-raised, #f4effb); color:var(--noah-theme-info, #7546c8); }
