@@ -730,17 +730,82 @@
   --sky-muted: var(--noah-theme-muted, #69656e);
   --sky-line: var(--noah-theme-line, #e7e4eb);
   --sky-panel: var(--noah-theme-panel, #fff);
+  --sky-accent: var(--noah-theme-link, #a14206);
   width: 100%;
   min-width: 0;
-  padding: 16px 0 0;
-  scroll-margin-top: 80px;
+  padding: 0;
+  color-scheme: inherit;
 }
 
-.noahRoot .toolAccess:empty { display: none; }
+.noahRoot .skyNav {
+  border-bottom: 1px solid var(--sky-line);
+}
 
-.noahRoot .checkPanel {
+.noahRoot .skyNav button {
+  min-height: 44px;
+  border: 0;
+  border-bottom: 2px solid transparent;
+  border-radius: 0;
+  background: transparent;
+}
+
+.noahRoot .skyNav button[aria-current='page'] {
+  border-color: var(--sky-accent);
+  color: var(--sky-accent);
+}
+
+.noahRoot .skyNav button:disabled,
+.noahManagement > button:disabled {
+  opacity: .55;
+  cursor: not-allowed;
+}
+
+.noahRoot :global(.rock-service-notice) h2 { font-size: 16px; }
+
+.noahManagement {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 16px;
+}
+
+.noahManagement > div { flex: 1 1 260px; }
+.noahManagement h2 { margin-bottom: 4px; }
+.noahManagement p { margin: 0; color: var(--sky-muted); line-height: 1.65; font-size: 14px; }
+.noahManagement > button { width: auto; gap: 6px; }
+
+.noahRoot :is(.list, .detail, .empty, .actionCard, .termGrid > div, .evidence, .secondary) {
   border-color: var(--sky-line);
   background: var(--sky-panel);
+  color: var(--sky-text);
 }
 
-.noahRoot :is(.hero p, .checkPanel > p, .eyebrow) { color: var(--sky-muted); }
+.noahRoot :is(.metrics > div, .moneySummary span, .actionRow input, .actionRow select, .caseButton.active, .caseButton:hover) {
+  border-color: var(--sky-line);
+  background: var(--noah-theme-raised, #f5f4f5);
+  color: var(--sky-text);
+}
+
+.noahRoot :is(.caseButton, .listTitle button, .moneySummary b) { color: var(--sky-text); }
+.noahRoot :is(.list > p, .empty p, .eyebrow, small, .detailHead p, .muted) { color: var(--sky-muted); }
+.noahRoot .empty a,
+.noahGuidance .sources a { color: var(--noah-theme-link, #a14206); }
+
+.noahGuidance .policy {
+  border-color: var(--noah-theme-line, #e7e4eb);
+  background: var(--noah-theme-panel, #fff);
+}
+
+.noahGuidance .policy p { color: var(--noah-theme-text, #242128); }
+
+.noahTextAction.noahTextAction {
+  background: transparent;
+  color: var(--noah-theme-link, #a14206);
+  padding-inline: 0;
+  font-size: 14px;
+  font-weight: 650;
+  text-underline-offset: 3px;
+}
+.noahTextAction:hover { text-decoration: underline; }

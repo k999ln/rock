@@ -280,6 +280,8 @@ flowchart LR
 
 最初の実行先は本人のApple Silicon Macです。Runnerを入れ、使っているブラウザのNoahとMacを結ぶと、NoahでAgentへの依頼、成果の確認、停止に進めます。Macの接続に新しい会員登録は不要です。専用画面の実行はMac内のLinux環境を使います。macOS・Windows用アプリの操作は未対応です。
 
+[ココナラの詳細](https://avoado.si/noah/tools/coconala)はNoahのタイムラインから開けます。依頼例と使い方を確認してから、応募前チェックと案件管理を使えます。
+
 [DaisukeのココナラAgent](https://avoado.si/noah/coconala/agent) はMacで公開案件を探し、選んだ理由と提案の下書きをNoahに表示します。Noahから停止できます。
 
 Mac側のココナラ用ツールには、専用Chromeで返信・応募・添付付き納品を行い、受付番号で結果を確かめる機能があります。[初回ログインと使い方](toolkits/noah-coconala/README.md)
