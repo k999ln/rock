@@ -14,7 +14,8 @@ import NoahLoading from './noah-loading';
 import NoahContractLinks from './noah-contract-links';
 export const delegationLabels:Record<DelegationMode,string>={allow:'任せる',confirm:'確認して実行',deny:'任せない'};
 const profileDestinations = [
-  ['端末と接続', [
+  ['Agent・端末・接続', [
+    ['/leo', '自分のAgent'],
     ['/sagittarius', '端末・実行先'],
     ['/aquarius', '接続の管理'],
     ['/connect/device', '端末の追加・解除'],
