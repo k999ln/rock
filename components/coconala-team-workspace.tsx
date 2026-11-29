@@ -6,6 +6,8 @@ import { pendingOwnerStatus, isDefinitivePendingSaveFailure } from '@/lib/pendin
 import { readOwnerScope, OWNER_SCOPE_HEADER, OWNER_CHANGED, OWNER_CHECK_REQUIRED, OWNER_CHANGED_MESSAGE } from '@/lib/owner-intent';
 import { operationRequest, OperationRequestError } from '@/lib/operations-client';
 import { ArrowLeft, ArrowRight, CircleCheck, ExternalLink, Plus, RefreshCw } from 'lucide-react';
+import NoahDetailTemplate from '@/components/noah-detail-template';
+import skyStyles from '@/components/sky-surface.module.css';
 import WorkspaceShell from '@/components/workspace-shell';
 import { usePendingSaveNavigation } from '@/components/use-pending-save-navigation';
 import ZemaNavigation from '@/components/zema-navigation';
@@ -135,6 +137,7 @@ export default function CoconalaTeamWorkspace({ workspace = false, noah = false 
   const mutationGeneration = useRef(0);
   const mounted = useRef(true);
   const locked = busy || pendingSave !== null || !ownerScope;
+  const viewLocked = noah ? busy || pendingSave !== null : locked;
   const dirty = dirtyWorkspace(privateState);
   usePendingSaveNavigation(retainedWork);
 
@@ -351,24 +354,25 @@ export default function CoconalaTeamWorkspace({ workspace = false, noah = false 
       onClick={() => void attemptSave(pendingSave, true)}>{busy ? '確認中…' : '同じ保存内容で結果を確認'}</button>
   </section>;
 
-  return <WorkspaceShell title="ココナラ" tone="sky" contentClassName={styles.shell} hideTopActions>
-    <div className={styles.root}>
+  const Heading = noah ? 'h2' : 'h1';
+  const content = <>
+    <div className={noah ? `${skyStyles.sky} ${styles.root} ${styles.noahRoot}` : styles.root} id={noah ? 'coconala-workspace' : undefined}>
       <div className={styles.toolAccess} onClickCapture={(event) => {
         if (locked && event.target instanceof Element && event.target.closest('a[href]')) event.preventDefault();
       }}>
         {!noah && (workspace ? <ZemaNavigation active="library" /> : <SkyLibrarySave toolId="coconala" returnTo={returnTo} disabled={locked} />)}
       </div>
       <nav className={styles.skyNav} aria-label="ココナラの機能">
-        <Link href={noah ? '/noah#timeline' : workspace ? '/zema/library' : '/sky'}><ArrowLeft size={15} />{noah ? 'タイムラインへ戻る' : workspace ? 'ライブラリへ戻る' : 'smisへ戻る'}</Link>
-        <button type="button" disabled={locked} aria-current={view === 'management' ? 'page' : undefined} onClick={() => setView('management')}>案件管理</button>
-        <button type="button" disabled={locked} aria-current={view === 'check' ? 'page' : undefined} onClick={() => setView('check')}>応募前チェック</button>
+        {!noah && <Link href={workspace ? '/zema/library' : '/sky'}><ArrowLeft size={15} />{workspace ? 'ライブラリへ戻る' : 'smisへ戻る'}</Link>}
+        <button type="button" disabled={viewLocked} aria-current={view === 'management' ? 'page' : undefined} onClick={() => setView('management')}>案件管理</button>
+        <button type="button" disabled={viewLocked} aria-current={view === 'check' ? 'page' : undefined} onClick={() => setView('check')}>応募前チェック</button>
       </nav>
       {parkedWork && <section className={styles.empty}><p>別のアカウントの未保存入力・未確認の保存をこの画面に保持しています。元のアカウントでサインインし、接続を確認すると再開できます。</p><button disabled={busy || loading} onClick={() => void refresh()}>保存先の接続を確認</button></section>}
       {dirty && !pendingSave && <section className={styles.empty}><p>未保存の入力を保持しています。閉じても同じアカウントで再開できます。</p><button disabled={locked} onClick={openForm}>未保存の入力を開く</button><button disabled={locked} onClick={discardDraft}>未保存の入力を破棄</button></section>}
       {!ownerScope && !needsSignin && <output>{OWNER_CHECK_REQUIRED}<button disabled={busy || loading} onClick={() => void refresh()}>保存先の接続を確認</button></output>}
       {view === 'check' ? <section className={styles.checkPanel} aria-label="ココナラ応募前チェック">
         <span className={styles.eyebrow}>COCONALA / BEFORE APPLYING</span>
-        <h1>応募前に案件を確認</h1>
+        <Heading>応募前に案件を確認</Heading>
         <p>依頼文と提案文の条件を確認します。チェック結果は応募や受注の保証ではなく、ココナラへの送信も行いません。</p>
         <MrToolRunner tool="coconala" onRunningChange={() => undefined} />
       </section> : <>
@@ -384,7 +388,7 @@ export default function CoconalaTeamWorkspace({ workspace = false, noah = false 
           <ToolIcon id="coconala" size={25} />
         </button>
         <div><span className={styles.eyebrow}>COCONALA / ORDER MANAGEMENT</span>
-          <h1>受注から制作・支払いまで。</h1>
+          <Heading>受注から制作・支払いまで。</Heading>
           <p>顧客との取引と、制作担当者への業務委託を分けて管理します。受注・契約・納品・送金は本人が各公式画面で行います。</p>
         </div>
         <button className={styles.primary} disabled={locked} onClick={openForm}><Plus size={17} />案件を作る</button>
@@ -481,6 +485,19 @@ export default function CoconalaTeamWorkspace({ workspace = false, noah = false 
     <Dialog open={infoOpen} onOpenChange={setInfoOpen}>
       {coconalaTool && <SkyToolOverview tool={coconalaTool} state={skyToolUiState(coconalaTool)} />}
     </Dialog>
+  </>;
+
+  if (noah && coconalaTool) return <NoahDetailTemplate
+    id={coconalaTool.id}
+    name={coconalaTool.name}
+    category={coconalaTool.category}
+    summary={coconalaTool.description}
+    action={<a className={styles.noahAction} href="#coconala-workspace">ココナラを使う</a>}
+    requestForm={content}
+  />;
+
+  return <WorkspaceShell title="ココナラ" tone="sky" contentClassName={styles.shell} hideTopActions>
+    {content}
   </WorkspaceShell>;
 }
 

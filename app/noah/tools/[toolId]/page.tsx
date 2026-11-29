@@ -8,6 +8,7 @@ type Props = Parameters<typeof SkyToolPage>[0];
 
 export default async function NoahToolPage(props: Props) {
   const { toolId } = await props.params;
+  if (toolId === 'coconala') return <SkyToolWorkspace toolId={toolId} workspace noah />;
   if (!noahTimelineToolIds.some(id => id === toolId)) return <SkyToolPage {...props} />;
 
   const query = await props.searchParams;
