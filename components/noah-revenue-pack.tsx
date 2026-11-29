@@ -1,9 +1,9 @@
 'use client';
 import Link from 'next/link';
 import {useCallback,useEffect,useRef,useState} from 'react';
-import { useSearchParams } from 'next/navigation';
 import { NoahAgentPin } from './noah-agent-pin';
-import pinStyles from './noah-pins.module.css';
+import NoahDetailTemplate from './noah-detail-template';
+import detailStyles from './noah-project-detail.module.css';
 import {BriefcaseBusiness} from 'lucide-react';
 import styles from './noah-cloud-agent.module.css';
 type Job={id:string;title:string;state:string;text?:string;error?:string;chargeMinor?:number;status?:string};
@@ -14,24 +14,21 @@ const labels:Record<string,string>={prepared:'開始待ち',sending:'生成中',
 async function api<T>(action:string,body?:unknown):Promise<T>{const response=await fetch(`/api/noah/revenue-pack/${action}`,{method:body===undefined?'GET':'POST',headers:body===undefined?{}:{'Content-Type':'application/json'},body:body===undefined?undefined:JSON.stringify(body),cache:'no-store'});const data:unknown=await response.json();if(!response.ok)throw new ApiError(data&&typeof data==='object'&&'error' in data&&typeof data.error==='string'?data.error:'接続できません。',response.status);return data as T;}
 /** Only already paired browsers see the private entry in the common Noah menu. */
 export function NoahRevenuePackMenuItem({onClick}:{onClick?:()=>void}){const [connected,setConnected]=useState(false);useEffect(()=>{let live=true;const check=(event?:Event)=>{let known=!!event;try{known ||= localStorage.getItem('noah-revenue-connected')==='1';}catch{}if(!known)return;void api<State>('status').then(()=>{if(live)setConnected(true);}).catch(()=>{if(live)setConnected(false);});};check();window.addEventListener('noah-revenue-connected',check);return()=>{live=false;window.removeEventListener('noah-revenue-connected',check);};},[]);return connected?<Link href="/noah?pack=revenue" onClick={onClick}><BriefcaseBusiness size={19}/><span>収益業務パック</span></Link>:null;}
-export function NoahRevenuePackCard() {
-  const params = useSearchParams();
-  const dialog = useRef<HTMLDialogElement>(null);
-  const [opened, setOpened] = useState(false);
-  const open = useCallback(() => {
-    dialog.current?.showModal();
-    setOpened(true);
-  }, []);
-  const linked = params.get('pack') === 'revenue';
-  useEffect(() => {
-    if (linked) dialog.current?.showModal();
-  }, [linked]);
-  return <NoahAgentPin id="noah-revenue-pack" name="収益業務パック"
-    summary="商品設計、納品サンプル、提案書を3つの担当で作る" onSelect={open}
-    actions={<dialog ref={dialog} aria-label="収益業務パック" className={`${pinStyles.sheet} ${pinStyles.revenueSheet}`}>
-      <header><h2>収益業務パック</h2><button type="button" aria-label="閉じる" onClick={() => dialog.current?.close()}>×</button></header>
-      {(opened || linked) && <NoahRevenuePack />}
-    </dialog>}
+const packTitle = '収益業務パック';
+const packSummary = '商品設計、納品サンプル、提案書を3つの担当で作る';
+
+export function NoahRevenuePackCard({ href = '/noah?pack=revenue' }: { href?: string }) {
+  return <NoahAgentPin id="noah-revenue-pack" name={packTitle} summary={packSummary} href={href} />;
+}
+
+export function NoahRevenuePackDetail({ returnHref }: { returnHref: string }) {
+  return <NoahDetailTemplate
+    id="noah-revenue-pack"
+    name={packTitle}
+    summary={packSummary}
+    action={<a className={detailStyles.primary} href="#noah-revenue-pack-input">使う</a>}
+    intro={<Link className={detailStyles.back} href={returnHref}>タイムラインへ戻る</Link>}
+    requestForm={<div className={detailStyles.toolInput} id="noah-revenue-pack-input"><NoahRevenuePack /></div>}
   />;
 }
 
