@@ -56,14 +56,14 @@ export default function NoahTimelineUsage() {
     </summary>
     <div className={styles.usagePanel} aria-label={t('過去7日')}>
       <h2>{t('過去7日')}</h2>
-      {status ? <p role="status">{t(status)}</p> : sources ? (
+      {status ? <output>{t(status)}</output> : sources ? (
         sources.length ? <ul>{sources.map(row => (
           <li key={row.source}>
             <label><span>{t(labels[row.source])}</span><strong>{formatted.format(row.metrics.runs)}</strong></label>
             <meter aria-label={t(labels[row.source])} min={0} max={max} value={row.metrics.runs} />
           </li>
         ))}</ul> : <p>{t('この範囲の利用記録はまだありません。')}</p>
-      ) : <p role="status">{t('記録を読み込んでいます…')}</p>}
+      ) : <output>{t('記録を読み込んでいます…')}</output>}
       <Link href="/noah/usage">{t('利用状況とクラウド明細')}</Link>
     </div>
   </details>;
