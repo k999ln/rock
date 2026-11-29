@@ -100,7 +100,7 @@ export function NoahStoreServices() {
   return <aside className={styles.services}>
     <nav aria-label={t('ストアのサービス')}>
       <Link href="/noah/purchases"><ShoppingBag size={17} aria-hidden="true" />{t('購入履歴')}</Link>
-      <Link href="/noah/sell">{t('販売する')}</Link>
+      <Link href="/noah/engineering?step=publish#engineering-work">{t('ストアに載せる')}</Link>
     </nav>
     <nav aria-label={t('eSIMでつなぐ専用クラウド')}>
       <Link href="/connect"><Signal size={17} aria-hidden="true" />{t('eSIM専用クラウド（準備中）')}</Link>

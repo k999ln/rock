@@ -1,6 +1,11 @@
 export const NOAH_ACCESS_MESSAGES: Record<string, readonly [string, string, string, string, string]> = {
+  '価格と販売を管理': ['Manage prices and sales', '管理价格与销售', '가격 및 판매 관리', 'Gestionar precios y ventas', 'إدارة الأسعار والمبيعات'],
+  '利用状況とクラウド明細': ['Usage and cloud details', '用量与云服务明细', '사용 현황 및 클라우드 내역', 'Uso y detalle de la nube', 'الاستخدام وتفاصيل السحابة'],
+  '使い方・制限': ['Usage guide and limits', '使用指南与限制', '사용 안내 및 제한', 'Guía de uso y límites', 'دليل الاستخدام والحدود'],
+  '仕事と保存': ['Work and saved items', '工作与收藏', '작업 및 저장 항목', 'Trabajos y elementos guardados', 'العمل والعناصر المحفوظة'],
+  '初回の売上': ['First sale', '首笔收入', '첫 매출', 'Primera venta', 'أول عملية بيع'],
   'プロフィールの管理メニュー': ['Profile settings', '个人资料管理', '프로필 관리 메뉴', 'Gestión del perfil', 'إدارة الملف الشخصي'],
-  '端末と接続': ['Devices and connections', '设备与连接', '기기 및 연결', 'Dispositivos y conexiones', 'الأجهزة والاتصالات'],
+  'Agent・端末・接続': ['Agents, devices and connections', 'Agent、设备与连接', 'Agent, 기기 및 연결', 'Agents, dispositivos y conexiones', 'الوكلاء والأجهزة والاتصالات'],
   '利用状況とクラウド': ['Usage and cloud', '用量与云服务', '사용 현황 및 클라우드', 'Uso y nube', 'الاستخدام والسحابة'],
   '登録と取引': ['Registration and transactions', '注册与交易', '등록 및 거래', 'Registro y transacciones', 'التسجيل والمعاملات'],
   '端末の追加・解除': ['Add or remove devices', '添加或移除设备', '기기 추가 또는 제거', 'Añadir o quitar dispositivos', 'إضافة الأجهزة أو إزالتها'],

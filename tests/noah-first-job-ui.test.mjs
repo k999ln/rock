@@ -69,7 +69,14 @@ void test('catalog cards appear once with or without an available featured job',
   for(const jobs of [[choices.find(job=>job.id==='memory')],[]]) {
     const ui=feedScreen({modules:realModules,fetch:async()=>({body:{...pageReply(jobs),items,total:items.length}})});
     const home=ui.mount('components/noah-home.tsx',{mode:'public'});await home.flush();
-    assert.deepEqual(home.find('li').filter(node=>node.props['data-agent-pin-id'] && node.props['data-agent-pin-id'] !== 'noah-revenue-pack').map(node=>node.props['data-agent-pin-id']),items.map(item=>item.id));
+    const cards = home.find('li').filter(node => node.props['data-agent-pin-id']);
+    const toolIds = ['coconala', 'mr-citations', 'mr-free-article'];
+    assert.deepEqual(cards.map(node => node.props['data-agent-pin-id']),
+      [...toolIds, 'noah-revenue-pack', ...items.map(item => item.id)]);
+    for (const toolId of toolIds) {
+      const card = cards.find(node => node.props['data-agent-pin-id'] === toolId);
+      assert.ok(home.nodes(card).some(node => node.type === 'a' && node.props.href === `/noah/tools/${toolId}`));
+    }
     assert.equal(home.find('ul').filter(node=>node.props['data-agent-pin-grid']).length,1);
     assert.ok(ui.calls.every(call=>(call.url.startsWith('/api/noah/discover?') || call.url === '/api/noah/combinations')));
   }

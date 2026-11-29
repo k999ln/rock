@@ -42,7 +42,7 @@ const dollars = (minor: number) =>
   new Intl.NumberFormat('ja-JP', { style: 'currency', currency: 'USD' }).format(
     minor / 100,
   );
-export default function SkyLinuxService({ resultsOnly = false }: { resultsOnly?: boolean } = {}) {
+export default function SkyLinuxService({ resultsOnly = false, embedded = false }: { resultsOnly?: boolean; embedded?: boolean } = {}) {
   const [view, setView] = useState<View | null>(null),
     [error, setError] = useState(''),
     [busy, setBusy] = useState(false);
@@ -226,6 +226,7 @@ export default function SkyLinuxService({ resultsOnly = false }: { resultsOnly?:
   if (resultsOnly) {
     const readable = readState === 'ready' && visible() && view?.access?.canRead === true;
     return <NoahContractResults
+      embedded={embedded}
       state={readState}
       workspace={readable ? workspace : undefined}
       supported={view?.access?.reason !== 'dispatch_schema_unsupported'}

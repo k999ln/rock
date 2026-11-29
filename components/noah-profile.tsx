@@ -14,21 +14,30 @@ import NoahLoading from './noah-loading';
 import NoahContractLinks from './noah-contract-links';
 export const delegationLabels:Record<DelegationMode,string>={allow:'任せる',confirm:'確認して実行',deny:'任せない'};
 const profileDestinations = [
-  ['端末と接続', [
+  ['Agent・端末・接続', [
+    ['/leo', '自分のAgent'],
     ['/sagittarius', '端末・実行先'],
     ['/aquarius', '接続の管理'],
     ['/connect/device', '端末の追加・解除'],
     ['/noah/mac/connect', 'Mac Runnerの接続承認'],
   ]],
+  ['仕事と保存', [
+    ['/scorpio', '実行中のAgent'],
+    ['/noah/outbox', '送信履歴'],
+    ['/taurus', '保存したもの'],
+    ['/noah/saved?tab=results', '成果'],
+    ['/noah/saved?tab=boards', 'ボード'],
+    ['/noah/saved?tab=roles', '担当'],
+    ['/noah/saved?tab=files', 'ファイル'],
+  ]],
   ['利用状況とクラウド', [
-    ['/noah/usage', 'Agentの利用状況'],
-    ['/noah/my/cloud-results', 'クラウドの成果と利用明細'],
+    ['/noah/usage', '利用状況とクラウド明細'],
     ['/noah/free-cloud', 'クラウドの設定'],
   ]],
   ['登録と取引', [
     ['/noah/registration/browser', '外部サービスの登録確認'],
     ['/noah/purchases', '購入履歴'],
-    ['/noah/sell', '販売管理'],
+    ['/noah/first-earning', '初回の売上'],
   ]],
 ] as const;
 

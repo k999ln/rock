@@ -1,5 +1,5 @@
 'use client';
-import { useEffect, useState } from 'react';
+import { useEffect, useState, type ReactNode } from 'react';
 import Link from 'next/link';
 import WorkspaceShell from './workspace-shell';
 import type { NoahCloudUsageReport, NoahUsageReport, NoahUsageScope, NoahUsageSource } from '@/lib/noah-usage';
@@ -34,7 +34,7 @@ function CloudUsage({ cloud }: { cloud: NoahCloudUsageReport }) {
     </table></div>}
   </section>;
 }
-export default function NoahUsageDashboard({ initialScope, agent }: { initialScope: 'personal' | 'publisher'; agent: string }) {
+export default function NoahUsageDashboard({ initialScope, agent, children }: { initialScope: 'personal' | 'publisher'; agent: string; children?: ReactNode }) {
   const [scope, setScope] = useState<NoahUsageScope>(initialScope);
   const [days, setDays] = useState(30), [source, setSource] = useState<NoahUsageSource>('platform_agent');
   const [report, setReport] = useState<NoahUsageReport | null>(null), [error, setError] = useState(''), [attempt, setAttempt] = useState(0);
@@ -59,7 +59,7 @@ export default function NoahUsageDashboard({ initialScope, agent }: { initialSco
     {agent && <p className={styles.notice}>特定のAgentを表示中。<Link href="/noah/usage">すべて表示する</Link></p>}
     {scope === 'publisher' && <p className={styles.muted}>提供したAgentだけを表示します。Noahの利用者は匿名化ID、外部Agentの利用元は提供者からの申告として表示します。</p>}
     {scope === 'operator' && <p className={styles.muted}>全体表示はサーバーで許可された運営アカウント限定です。</p>}
-    {scope === 'personal' && <p className={styles.notice}>ここには選んだ期間の実行記録と、確認できた費用を表示します。契約月の金額は<Link href="/noah/linux#monthly-statement">専用クラウドの使用額・請求明細</Link>、回線の購入代金は<Link href="/noah/purchases">購入履歴</Link>、照合済みの仕事の収入は<Link href="/noah/esim#reward-observations">自分のAgentの月間実績</Link>で確認できます。</p>}
+    {scope === 'personal' && <p className={styles.notice}>ここには選んだ期間の実行記録と、確認できた費用を表示します。クラウドの成果と明細は<Link href="#cloud-results">このページのクラウド明細</Link>、回線の購入代金は<Link href="/noah/purchases">購入履歴</Link>、照合済みの仕事の収入は<Link href="/noah/esim#reward-observations">自分のAgentの月間実績</Link>で確認できます。</p>}
     {error && <div role="alert" className={styles.error}>{error}<button onClick={() => { reset(); setAttempt(n => n + 1); }}>再確認</button></div>}
     {!report && !error && <output>記録を読み込んでいます…</output>}
     {report && <>
@@ -77,5 +77,6 @@ export default function NoahUsageDashboard({ initialScope, agent }: { initialSco
         <section><div className={styles.sectionTitle}><h2>実行履歴</h2><span>直近50件</span></div><div className={styles.tableWrap}><table><thead><tr><th>記録時刻</th><th>Agent</th><th>利用元</th><th>結果</th><th>費用</th></tr></thead><tbody>{selected.recent.map(r => <tr key={r.id}><td>{new Date(r.occurredAt).toLocaleString('ja-JP')}</td><td>{r.name}</td><td>{r.actorId}</td><td>{r.outcome === 'succeeded' ? '成功の記録' : ['failed','rejected'].includes(r.outcome) ? '失敗' : '進行中・その他'}</td><td>{r.costMinor === null || !r.currency ? '未計測・未確定' : amount(r.costMinor,r.currency)}</td></tr>)}</tbody></table></div></section>
       </>}
     </>}
+    {children}
   </div></WorkspaceShell>;
 }
