@@ -147,6 +147,7 @@
   pointer-events: none;
   fill: none;
   stroke-width: 2.5;
+  stroke-linecap: round;
 }
 .accountUsageTrack { stroke: var(--noah-theme-line, #e8e5ee); }
 .accountUsageFill { stroke: var(--noah-theme-link, var(--noah-action)); }

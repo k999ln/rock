@@ -3,38 +3,42 @@ import { noahSignInHref } from '@/lib/noah-navigation';
 import {noahOperationLabel} from '@/lib/noah-operation-labels';
 import { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
-import { ArrowUpRight, Check, Fingerprint, Pause, Play, Plus, Trash2, UserRound, ChevronDown, Pencil } from 'lucide-react';
+import { ArrowUpRight, BarChart3, Bookmark, Briefcase, Cable, Check, Receipt, Fingerprint, Pause, Play, Plus, Trash2, UserRound, ChevronDown, Pencil } from 'lucide-react';
 import { NOAH_PROFILE_FIELDS, NOAH_PROFILE_SIGNED_IN_GROUPS, NOAH_PROFILE_SIGNED_IN_ONLY, PROFILE_CONSENT_VERSION, PROFILE_CONSENT_TEXT, PROFILE_CONSENT_DETAILS, type NoahProfileView, type ProfileField, type DelegationMode } from '@/lib/noah-profile-contract';
 import { useNoahProfile } from './use-noah-profile';
 import styles from './noah-profile.module.css';
 import NoahProfileReadiness from './noah-profile-readiness';
+import { useNoahSurface } from './noah-surface-context';
+import { noahRemainingPercent } from './use-noah-usage-meter';
 import { useNoahLocale } from './noah-locale';
 import NoahLoading from './noah-loading';
 import NoahContractLinks from './noah-contract-links';
 import NoahProfileAppearance from './noah-profile-appearance';
 export const delegationLabels:Record<DelegationMode,string>={allow:'任せる',confirm:'確認して実行',deny:'任せない'};
 const profileDestinations = [
-  ['Agent・端末・接続', [
-    ['/leo', '自分のAgent'],
-    ['/sagittarius', '端末・実行先'],
-    ['/aquarius', '接続の管理'],
-    ['/connect/device', '端末の追加・解除'],
-    ['/noah/mac/connect', 'Mac Runnerの接続承認'],
-  ]],
-  ['仕事と保存', [
+  ['仕事', Briefcase, [
     ['/scorpio', '実行中のAgent'],
     ['/noah/outbox', '送信履歴'],
-    ['/taurus', '保存したもの'],
+    ['/leo', '自分のAgent'],
+  ]],
+  ['保存したもの', Bookmark, [
+    ['/taurus', '保存一覧'],
     ['/noah/saved?tab=results', '成果'],
     ['/noah/saved?tab=boards', 'ボード'],
     ['/noah/saved?tab=roles', '担当'],
     ['/noah/saved?tab=files', 'ファイル'],
   ]],
-  ['利用状況とクラウド', [
+  ['利用状況とクラウド', BarChart3, [
     ['/noah/usage', '利用状況とクラウド明細'],
     ['/noah/free-cloud', 'クラウドの設定'],
   ]],
-  ['登録と取引', [
+  ['端末と接続', Cable, [
+    ['/sagittarius', '端末・実行先'],
+    ['/aquarius', '接続の管理'],
+    ['/connect/device', '端末の追加・解除'],
+    ['/noah/mac/connect', 'Mac Runnerの接続承認'],
+  ]],
+  ['登録と取引', Receipt, [
     ['/noah/registration/browser', '外部サービスの登録確認'],
     ['/noah/purchases', '購入履歴'],
     ['/noah/first-earning', '初回の売上'],
@@ -42,7 +46,12 @@ const profileDestinations = [
 ] as const;
 
 export default function NoahProfile(){
-  const {t}=useNoahLocale();
+  const {t, locale}=useNoahLocale();
+  const usageMeter = useNoahSurface()?.usageMeter;
+  const resetTime = usageMeter ? new Intl.DateTimeFormat(locale, {
+    month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit',
+    timeZone: 'Asia/Tokyo', timeZoneName: 'short',
+  }).format(usageMeter.resetsAt) : null;
 
   const state = useNoahProfile();
   const displayName = state.profile?.fields.displayName?.trim();
@@ -70,6 +79,10 @@ export default function NoahProfile(){
         }}>{t('登録情報')}<ChevronDown size={16} aria-hidden="true" /></a>
       </div>
     </header>
+    {usageMeter && resetTime && <div className={styles.usageSummary}>
+      <p>{t('今日の無料クラウド枠の残り')} <strong>{noahRemainingPercent(usageMeter, locale)}</strong></p>
+      <p>{t('次のリセット')} <time dateTime={new Date(usageMeter.resetsAt).toISOString()}>{resetTime}</time></p>
+    </div>}
     {editingAppearance && state.profile?.available && <NoahProfileAppearance
       key={state.profile.ownerScope}
       profile={state.profile}
@@ -83,9 +96,10 @@ export default function NoahProfile(){
     {editingAppearance && !state.profile && state.error && <div role="alert" className={styles.error}>
       {state.error}<button type="button" onClick={() => void state.reload()}>{t('読み直す')}</button>
     </div>}
-    <nav className={styles.destinations} aria-label={t('プロフィールの管理メニュー')}>
-      {profileDestinations.map(([label, links]) => <section key={label}>
-        <h2>{t(label)}</h2>
+    <h2 className={styles.managementTitle} id="profile-management">{t('プロフィールの管理メニュー')}</h2>
+    <nav className={styles.destinations} aria-labelledby="profile-management">
+      {profileDestinations.map(([label, Icon, links]) => <section key={label}>
+        <h3><Icon size={18} aria-hidden="true"/>{t(label)}</h3>
         <ul>{links.map(([href, title]) => <li key={href}><Link href={href}>{t(title)}<ArrowUpRight size={16} aria-hidden="true" /></Link></li>)}</ul>
       </section>)}
     </nav>
