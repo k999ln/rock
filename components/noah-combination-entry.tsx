@@ -1,33 +1,27 @@
 'use client';
 
-import { useEffect, useRef } from 'react';
+import Link from 'next/link';
 import type { ServiceCombination } from '@/lib/noah-combinations';
-import { NoahAgentPin } from './noah-agent-pin';
+import NoahDetailTemplate from './noah-detail-template';
 import NoahCombinationForm from './noah-combination-form';
-import styles from './noah-pins.module.css';
+import styles from './noah-project-detail.module.css';
 
-function RevenueAgent({ item, initiallyOpen }: { item: ServiceCombination; initiallyOpen: boolean }) {
-  const dialog = useRef<HTMLDialogElement>(null);
-  useEffect(() => {
-    if (initiallyOpen) dialog.current?.showModal();
-  }, [initiallyOpen]);
-  return <NoahAgentPin
+export default function RevenueAgentDetail({ item, returnHref }: { item: ServiceCombination; returnHref: string }) {
+  return <NoahDetailTemplate
     id={item.id}
     name={item.title}
     summary={item.summary}
-    onSelect={() => dialog.current?.showModal()}
-    meta={item.state === 'ready' ? '準備票を作る · 広告を含む場合があります' : '利用条件を確認する'}
-    actions={<dialog ref={dialog} aria-label={item.title} className={styles.sheet} style={{ background: 'var(--noah-theme-panel, #fff)' }}>
-      <header><h2>{item.title}</h2><button type="button" aria-label="閉じる" onClick={() => dialog.current?.close()}>×</button></header>
-      <p>{item.summary}</p>
+    action={<a className={styles.primary} href="#noah-revenue-input">自分の準備を確認する</a>}
+    intro={<>
+      <Link className={styles.back} href={returnHref}>タイムラインへ戻る</Link>
       <p>{item.note}</p>
-      <ol>{item.preparation.map(step => <li key={step}>{step}</li>)}</ol>
       <ul>{item.exclusions.map(condition => <li key={condition}>{condition}</li>)}</ul>
-      <NoahCombinationForm schemeId={item.id} />
-      <ul>{item.references.map(ref => <li key={ref.url}><a href={ref.url} target="_blank" rel="noopener noreferrer">{ref.note}</a></li>)}</ul>
-      <p>確認日 {item.checkedAt.slice(0, 10)}。金融商品の元本や利益は保証されません。</p>
-    </dialog>}
-  />;
+    </>}
+    requestForm={<div className={styles.toolInput} id="noah-revenue-input"><NoahCombinationForm schemeId={item.id} /></div>}
+    detailsLabel="利用条件と参照資料"
+  >
+    <ol>{item.preparation.map(step => <li key={step}>{step}</li>)}</ol>
+    <ul>{item.references.map(ref => <li key={ref.url}><a href={ref.url} target="_blank" rel="noopener noreferrer">{ref.note}</a></li>)}</ul>
+    <p>確認日 {item.checkedAt.slice(0, 10)}。金融商品の元本や利益は保証されません。</p>
+  </NoahDetailTemplate>;
 }
-
-export default RevenueAgent;

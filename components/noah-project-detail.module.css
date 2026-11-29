@@ -151,3 +151,37 @@
 }
 
 .sharedDefinition { white-space: pre-wrap; overflow-wrap: anywhere; font-size: 12px; }
+
+
+.toolInput :global(.rock-service-notice) {
+  margin: 0 0 16px;
+  padding: 14px 16px;
+  border: 1px solid var(--noah-theme-line, #e7e4eb);
+  border-radius: 12px;
+  background: var(--noah-theme-raised, #f5f4f5);
+  color: var(--noah-theme-text, #242128);
+}
+
+.toolInput :global(.rock-service-notice p),
+.toolInput :global(.outline-tag) { color: var(--noah-theme-muted, #69656e); }
+
+.toolInput :global(.rock-service-notice .rock-button) {
+  background: var(--noah-theme-panel, #fff);
+  color: var(--noah-theme-text, #242128);
+  border: 1px solid var(--noah-theme-line, #e7e4eb);
+}
+
+
+.combinationForm { display: grid; gap: 14px; }
+.combinationForm label:has(select) { display: grid; gap: 6px; }
+.combinationForm select {
+  width: 100%;
+  min-height: 44px;
+  padding: 8px 10px;
+  border: 1px solid var(--noah-theme-line, #e7e4eb);
+  border-radius: 10px;
+  background: var(--noah-theme-raised, #f5f4f5);
+  color: var(--noah-theme-text, #242128);
+  font: inherit;
+}
+.combinationForm button { justify-self: start; }

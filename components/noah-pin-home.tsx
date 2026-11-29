@@ -8,8 +8,9 @@ import { NOAH_PIN_TOPIC_LABELS } from '@/lib/noah-pins';
 import { NOAH_COLLECTION_LABELS, NOAH_COLLECTION_SOURCES } from '@/lib/noah-collection';
 import { NoahAgentPin } from './noah-agent-pin';
 import NoahPinGrid, {type NoahPinView} from './noah-pin-grid';
-import { NoahRevenuePackCard } from './noah-revenue-pack';
-import RevenueAgent from './noah-combination-entry';
+import { NoahRevenuePackCard, NoahRevenuePackDetail } from './noah-revenue-pack';
+import Link from 'next/link';
+import RevenueAgentDetail from './noah-combination-entry';
 import type { ServiceCombination } from '@/lib/noah-combinations';
 import NoahLoading from './noah-loading';
 import { useNoahAutoPage } from './use-noah-auto-page';
@@ -23,7 +24,7 @@ type Page={items:NoahPinView[];nextCursor:string|null;ownerScope:string|null;tot
 export default function NoahPinHome({fallback,searchQuery='',initialSource='',onClearQuery,showFirstJobs=false}:{fallback?:ReactNode;searchQuery?:string;initialSource?:string;onClearQuery?:()=>void;showFirstJobs?:boolean}) {
   const params=useSearchParams();
   const {t}=useNoahLocale();
-  const [revenueAgents, setRevenueAgents] = useState<ServiceCombination[]>([]);
+  const [revenueAgents, setRevenueAgents] = useState<ServiceCombination[] | null>(null);
   const [source,setSource]=useState(params.get('collectionSource')??initialSource),[attempt,setAttempt]=useState(0);
   const [topic,setTopic]=useState(params.get('collectionTopic')??'');
   const [order,setOrder]=useState<'hot'|'new'>('hot');
@@ -64,10 +65,11 @@ export default function NoahPinHome({fallback,searchQuery='',initialSource='',on
     const abort = new AbortController();
     void fetch('/api/noah/combinations', { signal: abort.signal })
       .then(async response => {
-        if (!response.ok) return;
+        if (!response.ok) throw Error();
         const items = await response.json() as ServiceCombination[];
-        if (!abort.signal.aborted && Array.isArray(items)) setRevenueAgents(items);
-      }).catch(() => {});
+        if (!Array.isArray(items)) throw Error();
+        if (!abort.signal.aborted) setRevenueAgents(items);
+      }).catch(() => { if (!abort.signal.aborted) setRevenueAgents([]); });
     return () => abort.abort();
   }, [showFirstJobs]);
   async function more(){
@@ -108,14 +110,36 @@ export default function NoahPinHome({fallback,searchQuery='',initialSource='',on
   }
   const end=useNoahAutoPage(Boolean(current?.page && !current.more && !current.error),current?.page?.nextCursor,more);
   const selectedRevenueAgent = params.get('revenueAgent');
+  const revenueParams = new URLSearchParams(params.toString());
+  revenueParams.delete('revenueAgent');
+  revenueParams.delete('pack');
+  const timelineHref = revenueParams.size ? `/noah?${revenueParams}#timeline` : '/noah#timeline';
+  if (showFirstJobs && params.get('pack') === 'revenue') return <NoahRevenuePackDetail returnHref={timelineHref} />;
+  if (showFirstJobs && selectedRevenueAgent) {
+    const item = revenueAgents?.find(agent => agent.id === selectedRevenueAgent);
+    if (item) return <RevenueAgentDetail item={item} returnHref={timelineHref} />;
+    if (!revenueAgents) return <NoahLoading variant="page" />;
+    return <section className={styles.status} role="alert">
+      <p>このAgentの詳細を読み込めませんでした。</p>
+      <Link href={timelineHref}>タイムラインへ戻る</Link>
+    </section>;
+  }
+  const packParams = new URLSearchParams(revenueParams);
+  packParams.set('pack', 'revenue');
   const timelineEntries = showFirstJobs && !source && !topic
     ? [
         ...timelineTools.map(tool => (
           <NoahAgentPin key={tool.id} id={tool.id} name={tool.name} summary={tool.description}
             href={`/noah/tools/${tool.id}`} />
         )),
-        <NoahRevenuePackCard key="noah-revenue-pack" />,
-        ...revenueAgents.map(item => <RevenueAgent key={item.id} item={item} initiallyOpen={selectedRevenueAgent === item.id} />),
+        <NoahRevenuePackCard key="noah-revenue-pack" href={`/noah?${packParams}`} />,
+        ...(revenueAgents ?? []).map(item => {
+          const next = new URLSearchParams(revenueParams);
+          next.set('revenueAgent', item.id);
+          return <NoahAgentPin key={item.id} id={item.id} name={item.title} summary={item.summary}
+            href={`/noah?${next}`}
+            meta={item.state === 'ready' ? '準備票を作る · 広告を含む場合があります' : '利用条件を確認する'} />;
+        }),
       ]
     : [];
   const availableJobs=current?.page?.firstJobs?.filter((job):job is NoahFirstJob & {href:string}=>job.href!==null);
