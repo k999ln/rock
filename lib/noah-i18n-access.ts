@@ -12,6 +12,8 @@ export const NOAH_ACCESS_MESSAGES: Record<string, readonly [string, string, stri
   '使い方・制限': ['Usage guide and limits', '使用指南与限制', '사용 안내 및 제한', 'Guía de uso y límites', 'دليل الاستخدام والحدود'],
   '仕事と保存': ['Work and saved items', '工作与收藏', '작업 및 저장 항목', 'Trabajos y elementos guardados', 'العمل والعناصر المحفوظة'],
   '初回の売上': ['First sale', '首笔收入', '첫 매출', 'Primera venta', 'أول عملية بيع'],
+  '保存一覧': ['All saved items', '收藏列表', '저장 목록', 'Todos los guardados', 'كل العناصر المحفوظة'],
+  '端末と接続': ['Devices and connections', '设备与连接', '기기 및 연결', 'Dispositivos y conexiones', 'الأجهزة والاتصالات'],
   'プロフィールの管理メニュー': ['Profile settings', '个人资料管理', '프로필 관리 메뉴', 'Gestión del perfil', 'إدارة الملف الشخصي'],
   'Agent・端末・接続': ['Agents, devices and connections', 'Agent、设备与连接', 'Agent, 기기 및 연결', 'Agents, dispositivos y conexiones', 'الوكلاء والأجهزة والاتصالات'],
   '利用状況とクラウド': ['Usage and cloud', '用量与云服务', '사용 현황 및 클라우드', 'Uso y nube', 'الاستخدام والسحابة'],
