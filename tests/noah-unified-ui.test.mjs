@@ -67,14 +67,14 @@ void test('saved task detail remains accessible even beyond the fifty-item list 
  assert.match(page.text(),/Older saved result/);assert.equal(ui.calls.length,1);
 });
 
-void test('timeline usage reads personal history on demand and displays separate measured counts', async () => {
+void test('profile usage reads personal history on demand and displays separate measured counts', async () => {
   const ui = screen({
     fetch: async () => ({ body: { scope: 'personal', sources: [
       { source: 'platform_agent', metrics: { runs: 7 } },
       { source: 'model', metrics: { runs: 2 } },
     ] } }),
   });
-  const panel = ui.mount('components/noah-timeline-usage.tsx', {});
+  const panel = ui.mount('components/noah-profile-usage.tsx', {});
   assert.equal(ui.calls.length, 0);
   panel.find('details')[0].props.onToggle({ currentTarget: { open: true } });
   await panel.flush();

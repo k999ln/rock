@@ -16,6 +16,7 @@ export const NOAH_ACCESS_MESSAGES: Record<string, readonly [string, string, stri
   '端末と接続': ['Devices and connections', '设备与连接', '기기 및 연결', 'Dispositivos y conexiones', 'الأجهزة والاتصالات'],
   'プロフィールの管理メニュー': ['Profile settings', '个人资料管理', '프로필 관리 메뉴', 'Gestión del perfil', 'إدارة الملف الشخصي'],
   'Agent・端末・接続': ['Agents, devices and connections', 'Agent、设备与连接', 'Agent, 기기 및 연결', 'Agents, dispositivos y conexiones', 'الوكلاء والأجهزة والاتصالات'],
+  '過去7日の利用状況': ['Usage over the past 7 days','过去7天的用量','최근 7일 사용 현황','Uso de los últimos 7 días','الاستخدام خلال آخر 7 أيام'],
   '利用状況とクラウド': ['Usage and cloud', '用量与云服务', '사용 현황 및 클라우드', 'Uso y nube', 'الاستخدام والسحابة'],
   '登録と取引': ['Registration and transactions', '注册与交易', '등록 및 거래', 'Registro y transacciones', 'التسجيل والمعاملات'],
   '端末の追加・解除': ['Add or remove devices', '添加或移除设备', '기기 추가 또는 제거', 'Añadir o quitar dispositivos', 'إضافة الأجهزة أو إزالتها'],

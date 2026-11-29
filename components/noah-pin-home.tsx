@@ -11,7 +11,6 @@ import NoahPinGrid, {type NoahPinView} from './noah-pin-grid';
 import { NoahRevenuePackCard } from './noah-revenue-pack';
 import RevenueAgent from './noah-combination-entry';
 import type { ServiceCombination } from '@/lib/noah-combinations';
-import NoahTimelineUsage from './noah-timeline-usage';
 import NoahLoading from './noah-loading';
 import { useNoahAutoPage } from './use-noah-auto-page';
 import styles from './noah-pins.module.css';
@@ -122,10 +121,7 @@ export default function NoahPinHome({fallback,searchQuery='',initialSource='',on
   const availableJobs=current?.page?.firstJobs?.filter((job):job is NoahFirstJob & {href:string}=>job.href!==null);
   return <><span id="timeline" /><span id="first-jobs" tabIndex={-1} />
   <section id="noah-collection" className={styles.home} aria-label="Agent一覧">
-    <div className={styles.timelineHeading}>
-      <h1 className={styles.feedTitle}>{t(searchQuery ? '検索結果' : 'Agentを見つける')}</h1>
-      {showFirstJobs && <NoahTimelineUsage />}
-    </div>
+    <h1 className={styles.feedTitle}>{t(searchQuery ? '検索結果' : 'Agentを見つける')}</h1>
     <div className={styles.timelineTools}>
       <div className={styles.timelineTabs} aria-label="Agentを絞り込む">
         {[['','すべて'],['noah','接続できる'],['discovered','新しく見つかった']].map(([value,label])=><button key={value} type="button" aria-pressed={source===value && !topic} onClick={()=>{chooseSource(value);chooseTopic('');}}>{label}</button>)}

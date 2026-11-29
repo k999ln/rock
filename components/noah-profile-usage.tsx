@@ -4,7 +4,7 @@ import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { ChartNoAxesColumnIncreasing } from 'lucide-react';
 import type { NoahUsageReport, NoahUsageSource } from '@/lib/noah-usage';
-import styles from './noah-pins.module.css';
+import styles from './noah-profile.module.css';
 import { useNoahLocale } from './noah-locale';
 
 const labels: Record<NoahUsageSource, string> = {
@@ -14,7 +14,7 @@ const labels: Record<NoahUsageSource, string> = {
   reported: 'Agentからの利用報告',
 };
 
-export default function NoahTimelineUsage() {
+export default function NoahProfileUsage() {
   const { t, locale } = useNoahLocale();
   const [open, setOpen] = useState(false);
   const [sources, setSources] = useState<NoahUsageReport['sources'] | null>(null);
@@ -43,19 +43,18 @@ export default function NoahTimelineUsage() {
 
   const max = Math.max(1, ...(sources ?? []).map(row => row.metrics.runs));
   const formatted = new Intl.NumberFormat(locale);
-  return <details className={styles.timelineUsage} onToggle={event => {
+  return <details className={styles.profileUsage} onToggle={event => {
     const next = event.currentTarget.open;
     if (next === open) return;
     setSources(null);
     setStatus('');
     setOpen(next);
   }}>
-    <summary aria-label={t('利用状況')}>
+    <summary aria-label={t('過去7日の利用状況')}>
       <ChartNoAxesColumnIncreasing size={19} aria-hidden="true" />
-      <span>{t('利用状況')}</span>
+      <span>{t('過去7日の利用状況')}</span>
     </summary>
     <div className={styles.usagePanel} aria-label={t('過去7日')}>
-      <h2>{t('過去7日')}</h2>
       {status ? <output>{t(status)}</output> : sources ? (
         sources.length ? <ul>{sources.map(row => (
           <li key={row.source}>

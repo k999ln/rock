@@ -8,6 +8,7 @@ import { NOAH_PROFILE_FIELDS, NOAH_PROFILE_SIGNED_IN_GROUPS, NOAH_PROFILE_SIGNED
 import { useNoahProfile } from './use-noah-profile';
 import styles from './noah-profile.module.css';
 import NoahProfileReadiness from './noah-profile-readiness';
+import NoahProfileUsage from './noah-profile-usage';
 import { useNoahSurface } from './noah-surface-context';
 import { noahRemainingPercent } from './use-noah-usage-meter';
 import { useNoahLocale } from './noah-locale';
@@ -103,6 +104,7 @@ export default function NoahProfile(){
     <nav className={styles.destinations} aria-labelledby="profile-management">
       {profileDestinations.map(([label, Icon, links]) => <section key={label}>
         <h3><Icon size={18} aria-hidden="true"/>{t(label)}</h3>
+        {label === '利用状況とクラウド' && <NoahProfileUsage/>}
         <ul>{links.map(([href, title]) => {
           const label = <>{t(title)}<ArrowUpRight size={16} aria-hidden="true" /></>;
           return <li key={href}>{href === '/api/noah/cloud-work'
