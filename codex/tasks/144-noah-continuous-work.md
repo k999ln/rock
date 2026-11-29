@@ -51,3 +51,18 @@ main `1bf5d961bf` と前回PR123を統合。前回資料タスクはmainの体�
 ### 起動Workerの本番構成
 
 専用 `noah-automation-wake` のソース配備は成功したが、cron追加はCloudflare無料枠の5件上限で拒否された。既存 `rockstar-sky-free-cloud-wake` の毎分cronを共用し、`NOAH_AUTOMATION_WAKE_KEY` が設定された時だけ固定のNoah起動先も呼ぶ。両処理は独立して完了を待ち、失敗は記録する。既存の鍵・設定・cronを削除せず、専用Workerを追加起動しない。単独配備用ソースは残す。
+
+## 2026-11-29 OAuth本番準備（継続）
+
+別チャットのフロント・事業設計は変更しない。最新main b162fe9から専用ブランチで実施。NotionとLinearの公式メタデータを読み、S256・authorization_code/refresh_token・noneを確認して本番callbackをDCR登録した（各HTTP 201）。資格情報は再登録せずSitesのNOAH_OAUTH_PROVIDERSに保存する。今回はpublic clientでclient secretなし。本人のaccess/refresh tokenは従来どおり暗号化R2にのみ保存する。
+
+| 接続先 | MCP / resource | scope | 本番callback |
+| --- | --- | --- | --- |
+| Notion | https://mcp.notion.com/mcp | default（選択workspaceの読み取り・更新） | https://avoado.si/api/noah/oauth/callback/notion |
+| Linear | https://mcp.linear.app/mcp | read（読み取り） | https://avoado.si/api/noah/oauth/callback/linear |
+
+各issuerはMCP URLのorigin、authorizationUrlは/authorize、tokenUrlは/token。NOAH_OAUTH_PROVIDERSの追加任意キーissuer/resourceで固定する。resourceはBearer送信先resourcesに含まれる完全一致URLだけを許可し、認可・code交換・refreshの全てに送る。issuer設定時はcallbackのissが一つだけで完全一致しなければ交換しない。従来の設定は互換維持。Noahで接続を解除すると保存tokenを削除する。提供元の権限取消は提供元の設定で行う。
+
+GitHub・Google系などは別のアプリ所有者設定/権限審査が必要で、この2件の認証と混同しない。MCPの設定は {"mcpServers":{"notion":{"url":"https://mcp.notion.com/mcp"},"linear":{"url":"https://mcp.linear.app/mcp"}}}。Noahへの取込・利用時の確認と本人のOAuth許可は別々に必要。Notion Agent製品そのものの利用可否とは区別する。
+
+根拠: [Notion client仕様](https://developers.notion.com/guides/mcp/build-mcp-client)、[Linear MCP仕様](https://linear.app/docs/mcp)、各公式 /.well-known/oauth-authorization-server と /.well-known/oauth-protected-resource/mcp。実ユーザー認証・Tool成功・refresh交換の本番結果はPR本文に記録し、合成試験から推定しない。
