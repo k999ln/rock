@@ -1,4 +1,9 @@
 export const NOAH_ACCESS_MESSAGES: Record<string, readonly [string, string, string, string, string]> = {
+  'プロフィールを編集': ['Edit profile', '编辑个人资料', '프로필 편집', 'Editar perfil', 'تعديل الملف الشخصي'],
+  'プロフィール画像': ['Profile image', '头像', '프로필 이미지', 'Imagen de perfil', 'صورة الملف الشخصي'],
+  '画像を削除': ['Remove image', '移除图片', '이미지 삭제', 'Quitar imagen', 'إزالة الصورة'],
+  '10 MB以下のJPEG・PNG・WebPを選んでください。': ['Choose a JPEG, PNG, or WebP image up to 10 MB.', '请选择不超过 10 MB 的 JPEG、PNG 或 WebP 图片。', '10 MB 이하의 JPEG, PNG 또는 WebP 이미지를 선택하세요.', 'Elige una imagen JPEG, PNG o WebP de hasta 10 MB.', 'اختر صورة JPEG أو PNG أو WebP بحجم لا يتجاوز 10 ميغابايت.'],
+
   'プロフィール': ['Profile', '个人资料', '프로필', 'Perfil', 'الملف الشخصي'],
   '登録情報と任せる範囲': ['Registration details and permissions', '注册资料与授权范围', '등록 정보와 권한 범위', 'Datos de registro y permisos', 'بيانات التسجيل ونطاق التفويض'],
 

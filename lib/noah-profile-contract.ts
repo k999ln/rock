@@ -30,7 +30,8 @@ export const PROFILE_CONSENT_DETAILS = [
   { title: '停止・削除', text: '再利用への同意は回線契約への同意とは別です。同意しなくても、必要な項目をその都度入力して手続きを進められます。「登録情報」から再利用を停止し、保存した項目や書類を削除できます。送信済みの情報の削除・退会は、送信先の手続きに従います。' },
 ] as const;
 export type ProfileConsent = { version: string; at: number; action: 'save' | 'reuse-stop' | 'reuse-resume'; fields: ProfileField[]; documents: string[] };
-export type NoahProfile = { revision: number; fields: Partial<Record<ProfileField, string>>; documents: NoahIdentityDocument[]; grants: NoahDelegation[]; paused: boolean; reuseEnabled: boolean; consents: ProfileConsent[] };
+export const PROFILE_AVATAR_MAX_LENGTH = 24_000;
+export type NoahProfile = { avatar?: string; revision: number; fields: Partial<Record<ProfileField, string>>; documents: NoahIdentityDocument[]; grants: NoahDelegation[]; paused: boolean; reuseEnabled: boolean; consents: ProfileConsent[] };
 /** Reuse is available only after an explicit receipt for the current explanation version. */
 export const hasCurrentProfileConsent = (profile: Pick<NoahProfile, 'consents'>): boolean =>
   profile.consents.some(consent => consent.version === PROFILE_CONSENT_VERSION && consent.action !== 'reuse-stop');
