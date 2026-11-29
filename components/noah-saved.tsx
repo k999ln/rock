@@ -57,6 +57,7 @@ export default function NoahSaved({ params }: { params: NoahPageParams }) {
         <>
           <section id="noah-workspace"><NoahWorkspacePanel initialId={workspaceUuid(params.workspace) ? params.workspace : undefined} /></section>
           <div className={styles.libraryActions}>
+            <Link href="/noah/shared-compute#review-book">{t('参加端末の成果を開く')}</Link>
             <Link href="/noah/my/cloud-results">{t('専用クラウドの成果と利用明細')}</Link>
           </div>
           <NoahWorkPage

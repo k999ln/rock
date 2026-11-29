@@ -119,3 +119,10 @@
 :global([data-noah-standalone]) .primary { background:var(--noah-action,#a14206); color:#fff; }
 :global([data-noah-standalone]) .primary:hover { background:#843300; }
 :global([data-noah-standalone]) .checkbox input { accent-color:#a14206; }
+
+.rewardConditions summary { min-height: 44px; align-content: center; cursor: pointer; }
+.rewardConditions fieldset { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 185px), 1fr)); margin: 0 0 14px; padding: 0; border: 0; gap: 13px; }
+.rewardConditions label { display: grid; align-content: end; gap: 5px; color: #d0dde6; font-size: 13px; }
+.rewardConditions input { box-sizing: border-box; width: 100%; min-height: 44px; padding: 7px 9px; font: inherit; color: inherit; background: #0e161d; border: 1px solid #354751; border-radius: 8px; }
+.rewardConditions p { line-height: 1.7; font-size: 14px; }
+.esimPlanCard button:enabled { min-height: 44px; cursor: pointer; }

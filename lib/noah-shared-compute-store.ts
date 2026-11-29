@@ -1,3 +1,9 @@
+import {
+  createComputeReviewBook,
+  preservesSourceNumbers,
+  reviewGroup,
+  reviewModeSql,
+} from './noah-compute-review-book.ts';
 import type { BillingScope } from './noah-shared-compute-plan.ts';
 import { PILOT_JOB_LIMIT, type ComputePilot } from './noah-compute-pilot.ts';
 import { NoahAgentError, noahSha256 } from './noah-agent-upload.ts';
@@ -46,7 +52,7 @@ type Recipe = ReturnType<typeof normalizeEveRecipe>;
 type Bind = string | number;
 const hash = (text: string) => noahSha256(new TextEncoder().encode(text));
 const activeDevice = `EXISTS (SELECT 1 FROM noah_compute_devices WHERE id=? AND token_hash=? AND revoked_at IS NULL AND consent_version=?)`;
-const liveReservation = `(status='completed' OR (deadline>? AND (status='queued' OR (status='leased' AND (attempts<3 OR lease_until>?)))))`;
+const pendingReservation = `(deadline>? AND (status='queued' OR (status='leased' AND (attempts<3 OR lease_until>?))))`;
 const revisionAllowed = `NOT EXISTS (SELECT 1 FROM noah_compute_delegation_fences WHERE owner_scope=? AND action=? AND min_revision>?)`;
 const noAdmission = () =>
   new NoahAgentError('このアカウントでの参加型計算は受付していません。', 403);
@@ -66,9 +72,11 @@ export function createSharedComputeStore(
   billing: BillingScope | null,
   pilot: ComputePilot | null = null,
   paidEve = false,
+  reviewEnabled = false,
 ) {
   const q = (sql: string, ...bindings: Bind[]) =>
     db.prepare(sql).bind(...bindings);
+  const book = createComputeReviewBook(db);
   const pilotFor = (owner: string, now: number) =>
     pilot && now < pilot.expiresAt && pilot.owners.includes(owner)
       ? pilot
@@ -88,8 +96,8 @@ export function createSharedComputeStore(
     if (scope.mode === 'pilot') {
       if (!pilot || pilot.id !== scope.accountId) throw noAdmission();
       return {
-        sql: `SELECT ? AS owner_scope,? AS attempt,0 AS period_start,? AS period_end,? AS monthly_jobs
-        UNION ALL SELECT ?,?,0,?,?`,
+        sql: `SELECT ? AS owner_scope,? AS attempt,0 AS period_start,? AS period_end,? AS monthly_jobs,NULL AS subscription_id
+        UNION ALL SELECT ?,?,0,?,?,NULL`,
         bind: pilot.owners.flatMap((owner) => [
           owner,
           pilot.id,
@@ -99,7 +107,7 @@ export function createSharedComputeStore(
       };
     }
     return {
-      sql: `SELECT owner_scope,attempt,period_start,period_end,monthly_jobs FROM noah_compute_subscriptions
+      sql: `SELECT owner_scope,attempt,period_start,period_end,monthly_jobs,subscription_id FROM noah_compute_subscriptions
       WHERE mode=? AND stripe_account=? AND closed=0 AND status IN ('active','ending')`,
       bind: [scope.mode, scope.accountId],
     };
@@ -168,7 +176,19 @@ export function createSharedComputeStore(
           ).first()
         : null,
     ]);
+    const reviews = reviewEnabled
+      ? await book.decorate(
+          owner,
+          jobs.results
+            .filter((x) => x.workload === EVE_WORKLOAD)
+            .map((x) => x.id),
+        )
+      : new Map();
     return {
+      reviewEnabled,
+      ...(reviewEnabled
+        ? { quotaAdjustments: await book.adjustments(owner, billing) }
+        : {}),
       acceptingDevices: !!billing,
       canHostChain: !!(trial || (billing && paidEve)),
       canSubmitChain: !!(trial || entitled),
@@ -199,6 +219,8 @@ export function createSharedComputeStore(
       jobs: jobs.results.map(
         ({ result_label, result_score, result_json, workload, ...job }) => ({
           ...job,
+          ...reviews.get(job.id),
+          status: result_label === 'review-rework' ? 'cancelled' : job.status,
           title:
             workload === EVE_WORKLOAD
               ? 'EveのAgentの組み合わせ'
@@ -211,7 +233,9 @@ export function createSharedComputeStore(
                 : 'sample',
           result:
             workload === EVE_WORKLOAD
-              ? job.status === 'completed' && result_json
+              ? job.status === 'completed' &&
+                result_label !== 'review-rework' &&
+                result_json
                 ? JSON.parse(result_json)
                 : null
               : result_label === null
@@ -323,6 +347,26 @@ export function createSharedComputeStore(
       throw new NoahAgentError('同じ依頼番号の内容を変更できません。', 409);
     return row ? { jobId: row.id } : null;
   }
+  function reviewEnvironment(owner: string, now: number, funding: unknown) {
+    const scope = selectScope(owner, now, true);
+    if (funding !== (scope.mode === 'pilot' ? 'pilot' : 'monthly'))
+      throw new NoahAgentError('利用枠が変更されました。', 409);
+    return JSON.stringify([scope.mode, scope.accountId]);
+  }
+  async function reviewPreview(
+    owner: string,
+    now: number,
+    funding: unknown,
+    agents: unknown,
+  ) {
+    const group = reviewGroup(
+      owner,
+      reviewEnvironment(owner, now, funding),
+      agents,
+    );
+    const { mode, requestConfirmation, taskKind } = await book.plan(group, now);
+    return { reviewPlan: { mode, requestConfirmation, taskKind } };
+  }
   async function submit(
     owner: string,
     requestId: string,
@@ -345,11 +389,59 @@ export function createSharedComputeStore(
     const id = crypto.randomUUID(),
       g = grants(scope),
       grant = fence(owner, 'run', revision, chain);
+    const ledgerAvailable = reviewEnabled || (await book.ledgerAvailable());
+    const candidate =
+      recipe && ledgerAvailable
+        ? reviewGroup(
+            owner,
+            JSON.stringify([scope.mode, scope.accountId]),
+            recipe.agents,
+          )
+        : null;
+    if (
+      !reviewEnabled &&
+      candidate &&
+      (await book.usesBook(owner, candidate.environment, candidate.kind))
+    ) {
+      throw new NoahAgentError('この種類の仕事の検収は一時停止中です。', 503);
+    }
+    const group = reviewEnabled ? candidate : null;
+    const review = group ? await book.plan(group, now) : null;
+    if (review?.mode === 'paused')
+      throw new NoahAgentError(
+        'この組み合わせは使われない成果が続いたため停止中です。組み合わせと採否を確認してください。',
+        409,
+      );
+    if (review?.waiting)
+      throw new NoahAgentError(
+        '先に、同じ仕事の前の成果を確認してください。',
+        409,
+      );
+    // The watermark prevents parallel submits / edits from using the same review slot.
+    const reviewArgs =
+      group && review
+        ? [
+            group.owner,
+            group.environment,
+            group.kind,
+            group.version,
+            review.watermark,
+          ]
+        : [];
+    const completedReservation = ledgerAvailable
+      ? "(status='completed' AND NOT EXISTS (SELECT 1 FROM noah_compute_review_jobs b WHERE b.job_id=noah_compute_jobs.id AND b.quota_released=1))"
+      : "status='completed'";
+    const reserve = `(${completedReservation} OR ${pendingReservation})`;
+    const allowance =
+      ledgerAvailable && scope.mode !== 'pilot'
+        ? 'max(0,s.monthly_jobs + COALESCE((SELECT SUM(a.delta) FROM noah_compute_review_quota_adjustments a WHERE a.contract_attempt=s.attempt AND a.provider_subscription=s.subscription_id AND a.period_start=s.period_start),0))'
+        : 's.monthly_jobs';
     const insert = q(
-      `INSERT INTO noah_compute_jobs(id,owner_scope,request_id,sample_id,contract_attempt,workload,artifact_hash,consent_version,profile_revision,period_start,created_at,deadline,status)
-      SELECT ?,s.owner_scope,?,?,s.attempt,?,?,?,?,s.period_start,?,min(s.period_end,?),'queued' FROM (${g.sql}) s
+      `INSERT INTO noah_compute_jobs(id,owner_scope,request_id,sample_id,contract_attempt,workload,artifact_hash,consent_version,profile_revision,period_start,created_at,deadline,status,result_label)
+      SELECT ?,s.owner_scope,?,?,s.attempt,?,?,?,?,s.period_start,?,min(s.period_end,?),'queued',${group ? "'review-pending'" : 'NULL'} FROM (${g.sql}) s
       WHERE s.owner_scope=? AND s.period_start<=? AND s.period_end>? AND ${grant.sql}
-      AND (SELECT count(*) FROM noah_compute_jobs WHERE owner_scope=s.owner_scope AND contract_attempt=s.attempt AND period_start=s.period_start AND ${liveReservation})<s.monthly_jobs
+      AND (SELECT count(*) FROM noah_compute_jobs WHERE owner_scope=s.owner_scope AND contract_attempt=s.attempt AND period_start=s.period_start AND ${reserve})<${allowance}
+      ${group ? 'AND (' + reviewModeSql + ')=?' : ''}
       AND (SELECT count(*) FROM noah_compute_jobs WHERE owner_scope=s.owner_scope AND created_at>?)<30
       ON CONFLICT(owner_scope,request_id) DO NOTHING`,
       id,
@@ -368,6 +460,7 @@ export function createSharedComputeStore(
       ...grant.bind,
       now,
       now,
+      ...reviewArgs,
       now - 60_000,
     );
     const result = recipe
@@ -380,12 +473,38 @@ export function createSharedComputeStore(
               JSON.stringify(recipe),
               id,
             ),
+            ...(group && review
+              ? [
+                  q(
+                    `INSERT INTO noah_compute_review_jobs(job_id,owner_scope,environment,task_kind,agent_version,mode,request_confirmation,period_end,provider_subscription)
+              SELECT j.id,j.owner_scope,?,?,?,?,?,s.period_end,s.subscription_id FROM noah_compute_jobs j JOIN (${g.sql}) s
+              ON s.attempt=j.contract_attempt AND s.owner_scope=j.owner_scope AND s.period_start=j.period_start WHERE j.id=?`,
+                    group.environment,
+                    group.kind,
+                    group.version,
+                    review.mode,
+                    Number(review.requestConfirmation),
+                    ...g.bind,
+                    id,
+                  ),
+                ]
+              : []),
           ])
         )[0]
       : await insert.run();
     if (result.meta.changes) return { jobId: id };
     const raced = await submitted(owner, requestId, sampleId, scope);
     if (raced) return raced;
+    if (
+      group &&
+      review &&
+      (await book.plan(group, now)).watermark !== review.watermark
+    ) {
+      throw new NoahAgentError(
+        'ほかの依頼または採否が更新されました。もう一度試してください。',
+        409,
+      );
+    }
     if (
       !(await q(
         `SELECT 1 FROM (${g.sql}) s WHERE owner_scope=? AND period_start<=? AND period_end>?`,
@@ -456,7 +575,7 @@ export function createSharedComputeStore(
     const row = await q(
       `UPDATE noah_compute_jobs AS j SET status='leased',device_id=?,lease_id=?,lease_start=?,lease_until=min(?,deadline),attempts=attempts+1
       WHERE id=(SELECT j.id FROM noah_compute_jobs j WHERE created_at>? AND (status='queued' OR (status='leased' AND lease_until<=?)) AND deadline>? AND attempts<3
-      AND owner_scope<>? AND consent_version=? AND workload=? AND artifact_hash=? AND ${validPeriod(g)} ORDER BY created_at,j.id LIMIT 1)
+      AND ${reviewEnabled ? '1' : "COALESCE(result_label,'')<>'review-pending'"} AND owner_scope<>? AND consent_version=? AND workload=? AND artifact_hash=? AND ${validPeriod(g)} ORDER BY created_at,j.id LIMIT 1)
       AND ${activeDevice} AND NOT EXISTS (SELECT 1 FROM noah_compute_jobs WHERE device_id=? AND status='leased' AND lease_until>?)
       RETURNING id AS jobId,lease_id AS leaseId,sample_id AS sampleId,workload,artifact_hash AS artifactSha256,lease_until AS expiresAt,
         (SELECT recipe_json FROM noah_compute_chain_payloads c WHERE c.job_id=noah_compute_jobs.id) AS recipeJson`,
@@ -539,7 +658,7 @@ export function createSharedComputeStore(
   ) {
     const read = () =>
       q(
-        `SELECT j.status,j.sample_id,j.receipt_id,j.workload,j.artifact_hash,c.recipe_json,c.result_json FROM noah_compute_jobs j
+        `SELECT j.status,j.sample_id,j.receipt_id,j.workload,j.artifact_hash,j.result_label,c.recipe_json,c.result_json FROM noah_compute_jobs j
       LEFT JOIN noah_compute_chain_payloads c ON c.job_id=j.id WHERE j.id=? AND j.device_id=? AND j.lease_id=?`,
         id,
         d.id,
@@ -550,18 +669,26 @@ export function createSharedComputeStore(
         receipt_id: string | null;
         workload: string;
         artifact_hash: string;
+        result_label: string | null;
         recipe_json: string | null;
         result_json: string | null;
       }>();
     const row = await read();
     if (!row) throw missingLease();
     const chain = row.workload === EVE_WORKLOAD;
+    const reviewPending = chain && row.result_label === 'review-pending';
+    if (reviewPending && !reviewEnabled)
+      throw new NoahAgentError('この依頼の検収は一時停止中です。', 503);
+    const bookGate = reviewPending
+      ? ' AND EXISTS(SELECT 1 FROM noah_compute_review_jobs b WHERE b.job_id=j.id)'
+      : '';
     if (
       row.artifact_hash !==
         (chain ? EVE_AGENT_SHA256 : SHARED_WORKLOAD_SHA256) ||
       d.consent !== (chain ? EVE_COMPUTE_CONSENT : SHARED_COMPUTE_CONSENT)
     )
       throw missingLease();
+    let missingNumbers = false;
     let label: string,
       score: number,
       rendered: string | null = null;
@@ -579,6 +706,12 @@ export function createSharedComputeStore(
         JSON.stringify(result.steps) !== JSON.stringify(expected.steps)
       )
         throw mismatch();
+      if (reviewEnabled && row.recipe_json)
+        missingNumbers = !preservesSourceNumbers(
+          JSON.parse(row.recipe_json).source,
+          expected.text,
+          expected.steps.includes('market:tool:rockstar-csv-cleanup'),
+        );
       rendered = JSON.stringify({ text: expected.text, steps: expected.steps });
       label = EVE_WORKLOAD;
       score = expected.steps.length;
@@ -593,7 +726,7 @@ export function createSharedComputeStore(
     const receiptId = crypto.randomUUID(),
       live = liveLease(d, id, lease, now);
     const update = q(
-      `UPDATE noah_compute_jobs AS j SET status='completed',receipt_id=?,result_label=?,result_score=?,elapsed_ms=?,finished_at=? WHERE ${live.sql} AND ?<=?-lease_start+1`,
+      `UPDATE noah_compute_jobs AS j SET status='completed',receipt_id=?,result_label=?,result_score=?,elapsed_ms=?,finished_at=? WHERE ${live.sql} AND ?<=?-lease_start+1${bookGate}`,
       receiptId,
       label,
       score,
@@ -615,6 +748,40 @@ export function createSharedComputeStore(
               id,
               receiptId,
             ),
+            ...(missingNumbers
+              ? [
+                  q(
+                    `UPDATE noah_compute_review_jobs AS target SET needs_revision=1,quota_released=1,revision=revision+1
+              WHERE target.job_id=? AND EXISTS (SELECT 1 FROM noah_compute_jobs j WHERE j.id=target.job_id AND j.receipt_id=?)
+              AND EXISTS (SELECT 1 FROM noah_compute_review_jobs b JOIN noah_compute_review_events e ON e.operation_id=b.last_operation
+              WHERE b.owner_scope=target.owner_scope AND b.environment=target.environment AND b.task_kind=target.task_kind
+              AND b.forgotten=0 AND e.require_numbers=1)`,
+                    id,
+                    receiptId,
+                  ),
+                  q(
+                    `UPDATE noah_compute_jobs SET result_label='review-rework' WHERE id=? AND receipt_id=?
+                    AND EXISTS (SELECT 1 FROM noah_compute_review_jobs b WHERE b.job_id=? AND b.needs_revision=1)`,
+                    id,
+                    receiptId,
+                    id,
+                  ),
+                ]
+              : []),
+            ...(reviewPending
+              ? [
+                  q(
+                    `UPDATE noah_compute_review_jobs AS target SET request_confirmation=(
+              SELECT count(*) % 5 = 0 FROM noah_compute_review_jobs b JOIN noah_compute_jobs j ON j.id=b.job_id
+              WHERE b.owner_scope=target.owner_scope AND b.environment=target.environment AND b.task_kind=target.task_kind
+              AND b.agent_version=target.agent_version AND b.mode='sample' AND b.needs_revision=0 AND j.status='completed')
+              WHERE target.job_id=? AND target.mode='sample' AND target.needs_revision=0
+              AND EXISTS(SELECT 1 FROM noah_compute_jobs j WHERE j.id=target.job_id AND j.receipt_id=?)`,
+                    id,
+                    receiptId,
+                  ),
+                ]
+              : []),
           ])
         )[0]
       : await update.run();
@@ -625,6 +792,8 @@ export function createSharedComputeStore(
   }
   return {
     status,
+    reviewPreview,
+    book,
     enroll,
     revoke,
     submit,

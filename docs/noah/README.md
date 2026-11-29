@@ -1,5 +1,19 @@
 # Noah 実装仕様書（作業単位ごと）
 
+[Noah参加型計算の事業設計書](shared-compute-business.md)には、月額で仕事を依頼する顧客、端末を提供する人への還元、運営の採算と有料化条件をまとめた。 [フロントエンド仕様](business-frontend-spec.md)・[バックエンド仕様](business-backend-spec.md)・[データの関係を示すER図](business-er.md)。
+
+11月28日版のPDFは[事業設計書](../assets/avokado-business-plan-20261128.pdf)・[フロントエンド仕様書](../assets/noah-business-frontend-spec-20261128.pdf)・[バックエンド仕様書](../assets/noah-business-backend-spec-20261128.pdf)・[ER図](../assets/noah-business-er-20261128.pdf)。eSIMの支払方法と定期便の比較は事業設計書20〜21ページ、対応するデータの関係はER図6〜7ページに掲載した。
+
+[成果の採否と次の検収](shared-compute-business.md#依頼者の採否を次の検収に使う)は[比較試験の集計方法](business-backend-spec.md#見本帳の比較試験)と[見本帳のER図](business-er.md#依頼者の見本帳と次の検収)からも確認できる。
+
+[個人Agentの利益と300人の定期便・最低給付の一枚図](../assets/noah-personal-agent-pool-300.pdf)では、本人に残る90％、当月の等分、3か月分の準備金を確認できる。[対象案件・原資・開始条件](shared-compute-business.md#個人agentの利益を共同還元する案)
+
+[eSIM月800円と生活必需品の定期便を比べる一枚図](../assets/noah-esim-agent-income-300.pdf)と[Agentの平均利益から必要な仕事量を逆算する設計](shared-compute-business.md#agentの平均利益から受注目標を決める)を収録。
+
+[プラグインを追加してから解除するまでの一枚図](../assets/noah-agent-plugin-routes.pdf)で、4つの実行先の送信内容・成果と停止範囲を比較できる。[図の説明と具体例](shared-compute-business.md#プラグインを追加してから解除するまで)
+
+[Agentのモデル選択とジャンル別データ設計](agent-models-and-data.md)では、現在の実行モデルと、7種類の仕事で材料をどんな成果に変えるかを確認できる。
+
 2026-11-20。[Noah の設計書（全体）](../noah-design.md) と [詳細設計書](../noah-detailed-design.md) の下の層。**作業単位 1 つ（＝ `codex/tasks/` の 1 枚＝ 1 PR）につき 1 本**で、その単位を実装するのに要る事を全部書く: 今あるコードのどこをどう変えるか、入出力の形、規則の全表、画面と文言、処理の順、試験、完了の定義。
 
 まず[Eve・Noah 図解設計書](illustrated-specifications.md)で、製品の全体設計、機能仕様と事業スキームを8枚の図でたどれる。[PDF版](../assets/noah-illustrated-specifications.pdf)
@@ -74,3 +88,4 @@
 接続／頼む／止める／切る／受け取る／直してもらう／あなたの番。置き場所は「相手のサーバー」「あなたの端末」「スマホの中」「雲の端末」。技術の言葉（MCP、OAuth、token、runner、lease、container、hash）は画面に出さない。失敗の文は「何が起きたか。次に何をすればいいか。」の 2 文。
 
 - [127: 786系列の接続と稼働表示](spec-127-live-agent-families.md)・[初回本番受入](acceptance-127-live-agent-families.md)
+- [次世代設計の研究と発明案（見本帳と切替検収）](next-design-research-20261128.md)（2026-11-28。研究の報告で、中身は提案。実装仕様書ではない）

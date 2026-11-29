@@ -1,19 +1,51 @@
 ## 2026-11-28
 
 - Noahの無料クラウド予定実行・画面外通知・OAuth更新と再認証・環境別候補選定を既存Work/実行/接続へ追加（task144、[PR #123](https://github.com/iceiceice999/rock/pull/123)。本番有効化・外部アカウントの実接続は未実施）。
+- PR #125のeSIM両案とPR #133の採否・見本帳・切替検収を事業設計、画面、API、ER図へ統合し、比較試験の集計を追加（[PR #124](https://github.com/iceiceice999/rock/pull/124)）。
+
+- eSIM月800円の還元控除・カード別払いを両案として残し、定期便の本人回答を最新の決定台帳と統合（[PR #125](https://github.com/iceiceice999/rock/pull/125)）。
+
+- Eve・Noahの次世代設計の研究を、提案として公開した（本人の依頼。本人決定「gitには出していいよ」。特許は追わない）。依頼者が成果に付ける3択（そのまま使う・直して使う・使わない）を「見本帳」にため、次の仕事の検収条件にする案（見本帳と切替検収）、ほかの2案、5人・7日の最小実験、設計書4冊への差し込み本文、公開を強みに変える方法を書いた。設計の決定ではなく、効果は未測定。コードと本番は変えていない（[PR #133](https://github.com/iceiceice999/rock/pull/133)。`docs/noah/next-design-research-20261128.md`。本人決定の記録は `docs/structure/07-decisions-from-minutes.md` の先頭）。
+- Noahのホームと検索のカードで、丸い「…」と「保存」が、説明付きのカードでは絵の上に出たままで、絵の中の題（例: 「Enzo's」の「Enz」）を隠していた。2026-11-25の本人の決定「乗せた時だけ出す」を、題名だけのカードに限らず全部のカードに使う: PCはマウスを乗せた時（キーで選んだ時）だけ絵の上に出し、スマホは絵に何も重ねず、カードの右下の「…」から「保存」と「表示しない」を選ぶ（ログインしていない人は「保存」だけ）。説明付きのカードの評価の行はそのまま、Noahの外のカードには出さない（[PR #132](https://github.com/iceiceice999/rock/pull/132)。`docs/noah/spec-115-pin-grid.md` の9章。試験 `tests/noah-card-menu.test.mjs`）。
+- Noahのホームに5枚に1枚入る見つかった物（GitHubなど）の詳細でも、説明の日本語の1行を頭に出すようにした。カードは日本語なのに、押すと韓国語・中国語・英語の説明が頭に出ていた。提供者が書いた元の説明は「自動翻訳 · 原文」で読める（spec-74）。頭の絵はカードと同じ（[PR #132](https://github.com/iceiceice999/rock/pull/132)。[task 128 の 9.9](codex/tasks/128-noah-agent-explain.md#99-説明の日本語の-1-行2026-11-28)）。
+- Noahの紹介（ホーム・検索・紹介のAPI・収集機の公開）に、公式の製品を名乗る、作者の違うインストーラーを出さないようにした。偽物を配ってマルウェアを入れさせる型で、本番のホームの145枚目に「claude-code-cli-windows-native-installer」（作者の違う「Claude Code CLI Windows Native Installer」）が出ていた（その日のうちにGitHubから読めなくなった）。本番の1,200枚と掲載中の212系列で当たるのはその1件だけ。自分の物を入れる道具や、道具の追加の手伝いは外さない（[PR #132](https://github.com/iceiceice999/rock/pull/132)。`docs/services/noah-agent-collection.md`）。
+- Noahの紹介（ホーム・検索・紹介のAPI・収集機の公開）に、利用規約やライセンスをすり抜ける道具（試用のリセット・機械IDの書き換え・クラック・キー生成・ゲームの不正の実行器・個人向けの定額の契約をAPIに変える中継）を出さないようにした。本番のホームの59枚目に「Claude Code Pro Trial Reset & Machine ID」、74枚目に「Codex Roblox Script Executor」が出ていた。本番の1,200枚と掲載中の212系列で当たるのは、その2件と同じ種類のRobloxの実行器2件と、「Claude Pro/Maxの契約をAPIに変える」中継1件だけ（[PR #131](https://github.com/iceiceice999/rock/pull/131)。`docs/services/noah-agent-collection.md`）。
+- NoahのAgentの説明を日本語で出すようにした（本人指示「今日ローンチするから大事なことから細部までよろしく」）。掲載中の212系列すべての英語の説明に、日本語の1行を付けた（`data/noah-summary-ja.json`。元の説明に無い数は足さない。試験で確かめる）。ホームと検索のカード・カードの絵の中の字・詳細の頭の説明・共有のカード（og・X・共有の絵）に出し、日本語の語でも検索に当たる。詳細では「自動翻訳 · 原文」を開くと提供者が書いた元の説明が読める。詳細の「こんな事を頼めます」の道具の説明（掲載中の210系列の、写しごとの最初の4つ、779件。`data/noah-tool-summary-ja.json`）も日本語にした（元の文は下の「操作の流れと道具」にそのまま出し、その事を1行で示す）。ホームの「すべて」に5枚に1枚入る、見つかった物（GitHubなど）も、今日の最初の400枚の207件の説明を日本語にした（`data/noah-project-summary-ja.json`。名前だけの説明2件と、怪しい物2件は訳していない）。今日の並びでは、最初の100枚のうち98枚、400枚のうち378枚が日本語で読める。英語の説明が写しを書いた時と1字でも違えば英語のまま出し、取り込みが日本語の1行（`summary_ja`）を書いた時はそちらを使う。カードの絵は元の英語の説明で選ぶので、一覧と詳細の頭で同じ絵になる（日本語で選ぶと6系列で絵が変わっていた）。体調ノートの頁の共有のカードに、題と説明を出した（[PR #131](https://github.com/iceiceice999/rock/pull/131)。[task 128 の 9.9](codex/tasks/128-noah-agent-explain.md#99-説明の日本語の-1-行2026-11-28)）。
 - NoahのAgentの詳細で道具の一覧（「こんな事を頼めます」）が出ていなかった54系列のうち39系列について、道具の定義の写しを取り直した（相手が道具を足したり書き直したりして、同梱の写しと合わなくなっていた）。取り直す道具 `scripts/noah-tool-catalog-refresh.mjs` を足し、写しを系列ごとに2つまで持てるようにした（本番の巡回が相手を確かめ直すまでの間も、一覧を消さない）。道具は呼ばず、握手と道具の一覧を読むだけ。カードの「要る情報」は、必須の項目の名前と任意の項目の数だけにした（[PR #130](https://github.com/iceiceice999/rock/pull/130)。[task 128 の 9.8](codex/tasks/128-noah-agent-explain.md#98-道具の定義の写しを取り直す2026-11-28)）。
 - NoahのAgentの詳細を、見ただけでやる事がわかる並びにした（本人指示）。名前の行の「接続」の下に、押すと何が起きるか（例: 利用開始の画面に進み、パスキーで始められる）の1行と、料金・道具の数・利用の数などの札を出す。その下に「こんな事を頼めます」（道具ごとの説明と要る情報）、「使い方」（接続する → やる事を選んで要る情報を入れる → 結果がこの画面に出る）、「安全のために」（送り先・Noahが作った物ではない事・いつでもやめられる事）。技術の詳しい情報（操作の流れと道具）はその下に残す。並びは、オープンソースのFlathubのアプリの頁（Apache-2.0）と、Docker MCP Hub・Chromeウェブストアを参考にした（コードは借りていない）。詳細の頭の文字が、下へ読み進めた時に本文と重ならないよう後ろをぼかし、ダークモードで出どころの欄が白い箱になっていたのを直した（[PR #130](https://github.com/iceiceice999/rock/pull/130)）。
 
 - NoahのAgentの詳細で、「操作の流れと道具」（ほかのAgentでは「使い方を読む」）を最初から開いた状態にした（本人指示。開かないと、そのAgentでできる事と使い方の流れが見えなかった。閉じることはできる）。体調ノートの「保存しました」「全部消しました」と保存できない時の文を、押したボタンのすぐ下に出すようにした（スマホではページの上に出て、画面の外になっていた）。本番の確かめの道具で、本番の決済がまだ設定されていない時の503（「決済の接続設定が完了していません」）を、壊れた物と分けて「設定していない」と出すようにした（[PR #130](https://github.com/iceiceice999/rock/pull/130)）。
 
+- 事業設計書、フロント・バックエンド仕様書、ER図の11月28日版PDFを[設計資料の一覧](docs/noah/README.md)から開けるようGitに保存（[PR #124](https://github.com/iceiceice999/rock/pull/124)）。
+
+- 生活必需品の定期便とeSIM月800円の還元控除・別払いを[300人の一枚図](docs/assets/noah-esim-agent-income-300.pdf)と事業・画面・バックエンド・ERに反映し、Agentの平均利益から箱に必要な受注件数を逆算（[PR #124](https://github.com/iceiceice999/rock/pull/124)、料金案は[PR #125](https://github.com/iceiceice999/rock/pull/125)）。
+
+- 個人Agent利益の本人90%・共同還元10%案と[300人の定期便・最低給付の一枚図](docs/assets/noah-personal-agent-pool-300.pdf)を事業設計書・フロント・バックエンド・ER図に反映（[PR #124](https://github.com/iceiceice999/rock/pull/124)）。
+
+- 4枚のメモと事業・技術仕様の対応を照合し、事業設計書に「スキーム × 目標」の成立例・反例と初心者の相談例を追補。定期便の解説を決定済みの原資・配分条件に統一（[PR #124](https://github.com/iceiceice999/rock/pull/124)）。
+
+- Agentの追加、依頼時に渡す入力、計算と返却、解除後に残るものを[4経路の一枚図](docs/assets/noah-agent-plugin-routes.pdf)にまとめ、事業設計書・フロント／バックエンド仕様・ER図に反映（task130、[PR #124](https://github.com/iceiceice999/rock/pull/124)）。
+
+- [Eve Newsのローカル記事下書き](toolkits/eve-news/draft.mjs)に工程の見本でのモデル自動選択と本人指定を実装し、[モデル選択と7ジャンルのデータ設計](docs/noah/agent-models-and-data.md)を事業設計書・フロント・バックエンド仕様・ER図に反映（task130、[PR #124](https://github.com/iceiceice999/rock/pull/124)）。
+
+- [eSIMの専用クラウド](docs/structure/03-esim.md#8-esimで開く本人専用クラウド2026-11-25本人確定)を運営が管理する場所、参加型Agentの主計算を各利用者の端末と定め、事業・画面・実行・ERの設計を訂正（[PR #124](https://github.com/iceiceice999/rock/pull/124)）。
+
+- Eveの[Agentの公式](docs/services/eve-si.md#agentの公式)に「スキーム × 目標」の成立条件、同じスキームで成立する例と成立しない例、実行・検収の判定を記録（task130、[PR #124](https://github.com/iceiceice999/rock/pull/124)）。
+
+- 4枚のメモからEveのAgentの構成、Noahの専用クラウドと参加端末の責任分担、成果と還元の対応を[事業設計](docs/noah/shared-compute-business.md)・事業全体のWord版・フロント／バックエンド仕様・ER図に反映（task130、[PR #124](https://github.com/iceiceice999/rock/pull/124)）。
+
+- Eve・Noahの開発・受注・参加型計算・還元を、[フロント仕様](docs/noah/business-frontend-spec.md)・[バックエンド仕様](docs/noah/business-backend-spec.md)・[ER図](docs/noah/business-er.md)に記録（task130、[PR #124](https://github.com/iceiceice999/rock/pull/124)）。
+
 ## 2026-11-27
 
 - Noahの本人用Workに資料・固定条件・検品を保存し、原文を保った修正と次の依頼への引継ぎ、既存の確認待ち一覧を接続（task143、[PR #123](https://github.com/iceiceice999/rock/pull/123)。本番未公開）。
+- [Noah参加型計算の事業設計書](docs/noah/shared-compute-business.md)に顧客・提供価値・月額収入・提供者の作業料・採算・有料化条件を整理し、クラウド配置と事業正本に接続（task130、設計のみ、[PR #124](https://github.com/iceiceice999/rock/pull/124)）。
 
 - Noahの「まだ誰も動かしていない」Agent（その日167件）を、本人の許可で本番で1件ずつ確かめた（task129 D6）。読み取りだけと宣言され入力の要らない道具だけを1回頼み、73件が動いて一覧で「動いた」に。鍵や相手のアカウントが要る23件・入力が要る24件・相手の混雑で一時的に失敗1件・読み取りだけの道具が無い37件・握手が通らない9件（6時間あけて確かめ直し、2回続けて通らない物を外す候補に）を記録。同じ確かめを `node scripts/noah-prod-check.mjs unverified --write` で繰り返せるようにした。目的型のAgent「体調ノート」（/noah/goals/health、無料）を追加。毎朝の睡眠・体・気分を5段で記録し、週の平均と先週との違いを振り返る。記録は端末のブラウザにだけ置き、書き出しと全部消すができる。病気の判断や薬の指示はしない（task142、[PR #126](https://github.com/iceiceice999/rock/pull/126)）。
 
 - Noahの公開前の残りを修正（task129 D2・D7・D8）。1人が1つのAgentへ頼めるのは、そのAgentの1分の枠（30回）の3分の1まで（本人の1分の上限を上げても変わらない。1人が30回送った後も別の人が頼めることを回帰検証）。Noahの全部の画面（73画面と星座名のURL）で、押す所を390px・1280pxとも44px以上に（ボタン・リンク・選ぶ欄・開く印・チェックボックスの行に共通の下限。各画面の36〜43pxの指定も44pxへ）。「初回の売上」のサインインと「参加型計算」のログインを、元の画面へ戻るChatGPTのサインインへ変更（/noah/accountでは同じ画面へ戻り続けて進めなかった）。Noahの画面に /noah/account へ行く「サインイン」「ログイン」が無いことを検証。本番の確かめを `npm run noah:prod:check` 1つで行えるようにした（全部の画面を2つの幅・本人の有無で測る、APIのprobe、端末の違い、`--write` で受入と一周）（[PR #127](https://github.com/iceiceice999/rock/pull/127)）。Turnstileは未導入（本人の判断）。
 
+- 11-25 の会話への本人回答（2026-11-27）を設計書に入れた（Opus / Noelle）: 07 に本人回答 3 行と、本人が任せた既定（作者の分は「入金 − 費用」の 20%、手数料は今の決まり、予備の率 5%）。定期便は中身おまかせ・生活に必要な物だけ・基本は物、従量は本人の予算から引き報酬はまず会社に入る、有料 600 円は eSIM 月 800 円に置き換え、予算の配り方に参加型計算の記録を使う（spec-124・04・05）。trial-300 に招待の既定案（Clubhouse・Muse の例から。4.1）、「これしたらお金稼げる」を優先する時の特定商取引法の条件、初回の体験の位置づけ。登録Agent に初回の 1 ボタンの自動入力。貼り直した会話で外れた段落を元にした行を 07・05・spec-115・01・安全の下書きから外した。コードの変更はなし。 [PR #125](https://github.com/iceiceice999/rock/pull/125)
 - Eveから出典整理・無料記事作成・CSV整理を同意した別アカウントの端末に依頼し、検収結果を受け取れるようにした。本人限定の無料試験と端末ごとの停止に対応（[PR #122](https://github.com/iceiceice999/rock/pull/122)）。
 
 - 参加型計算の月額契約、同意した別の利用者のAndroid／Linux端末での公開英文の分類、結果検収、提供停止・自動更新停止を実装（task130、[PR #121](https://github.com/iceiceice999/rock/pull/121)）。

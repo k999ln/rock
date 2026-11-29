@@ -2822,6 +2822,16 @@ export const noahTrialReports = sqliteTable('noah_trial_reports', {
   index('noah_trial_reports_package').on(t.packageId),
 ]);
 
+// The comparison preference has no payment authority.
+export const noahRewardScenarios = sqliteTable('noah_reward_scenarios', {
+  ownerId: text('owner_id').primaryKey().notNull(),
+  mode: text('mode'),
+  revision: integer('revision').notNull(),
+}, t => [
+  check('noah_reward_scenarios_mode', sql`${t.mode} IS NULL OR ${t.mode} IN ('reward','card')`),
+  check('noah_reward_scenarios_revision', sql`${t.revision} > 0`),
+]);
+
 // 定期便の台帳（受け取る人・入金と費用・寄与・月の締め・人ごとの結果）。DDL は drizzle/0055_noah_teikibin.sql（task 124。docs/noah/spec-124-teikibin-ledger.md の 4 章）。
 // 生の口座番号・回線番号は持たない（identity_key は HMAC）。お金は送らない（振込は運営が行い、結果だけを書く）。
 export const noahTeikibinPeople = sqliteTable('noah_teikibin_people', {
@@ -3119,3 +3129,42 @@ export const noahComputeChainPayloads = sqliteTable('noah_compute_chain_payloads
   expiresAt: integer('expires_at').notNull(),
   resultJson: text('result_json'),
 }, t => [index('noah_compute_chain_expiry').on(t.expiresAt).where(sql`${t.recipeJson} IS NOT NULL`)]);
+
+export const noahComputeReviewJobs = sqliteTable('noah_compute_review_jobs', {
+  jobId: text('job_id').primaryKey().notNull().references(() => noahComputeJobs.id, { onDelete: 'cascade' }),
+  ownerScope: text('owner_scope').notNull(),
+  environment: text('environment').notNull(),
+  taskKind: text('task_kind').notNull(),
+  agentVersion: text('agent_version').notNull(),
+  periodEnd: integer('period_end').notNull(),
+  providerSubscription: text('provider_subscription'),
+  mode: text('mode').notNull(),
+  requestConfirmation: integer('request_confirmation').notNull(),
+  revision: integer('revision').notNull().default(0),
+  lastOperation: text('last_operation'),
+  forgotten: integer('forgotten').notNull().default(0),
+  needsRevision: integer('needs_revision').notNull().default(0),
+  quotaReleased: integer('quota_released').notNull().default(0),
+}, t => [index('noah_compute_review_group').on(t.ownerScope, t.environment, t.taskKind, t.agentVersion)]);
+
+export const noahComputeReviewEvents = sqliteTable('noah_compute_review_events', {
+  operationId: text('operation_id').primaryKey().notNull(),
+  jobId: text('job_id').notNull().references(() => noahComputeReviewJobs.jobId, { onDelete: 'cascade' }),
+  priorOperation: text('prior_operation'),
+  decision: text('decision').notNull(),
+  reason: text('reason'),
+  editedHash: text('edited_hash'),
+  outputHash: text('output_hash').notNull(),
+  requireNumbers: integer('require_numbers').notNull(),
+  recordedAt: integer('recorded_at').notNull(),
+}, t => [index('noah_compute_review_history').on(t.jobId, t.recordedAt)]);
+
+export const noahComputeReviewQuotaAdjustments = sqliteTable('noah_compute_review_quota_adjustments', {
+  operationId: text('operation_id').primaryKey().notNull(),
+  jobId: text('job_id').notNull().references(() => noahComputeReviewJobs.jobId, { onDelete: 'cascade' }),
+  contractAttempt: text('contract_attempt').notNull(),
+  providerSubscription: text('provider_subscription').notNull(),
+  delta: integer('delta').notNull(),
+  recordedAt: integer('recorded_at').notNull(),
+  periodStart: integer('period_start'),
+}, t => [index('noah_compute_review_quota_period').on(t.contractAttempt,t.providerSubscription,t.periodStart),index('noah_compute_review_quota_source').on(t.jobId)]);
