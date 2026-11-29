@@ -182,7 +182,7 @@
 @media (max-width: 520px) {
   .gridTopbar { gap: 5px; min-height: 58px; padding: 6px 8px; }
   .gridBrand, .gridMenuButton, .gridAccount { padding-inline: 6px; }
-  .gridBrand strong, .gridMenuButton span { display: none; }
+  .gridBrand strong { display: none; }
   .gridBody { padding-inline: 8px; }
 }
 /* Every Noah page uses the top menu; no rail or fixed bottom navigation. */
@@ -255,7 +255,7 @@
   }
   .gridTopbar[data-store-header] .gridBrand { margin-inline-end: auto; gap: 6px; }
   .gridTopbar[data-store-header] .gridBrand strong { display: inline; }
-  .gridTopbar[data-store-header] :is(.gridSearchSlot,.gridMenuButton span) { display: none; }
+  .gridTopbar[data-store-header] .gridSearchSlot { display: none; }
   .gridTopbar[data-store-header] :is(.mobileStoreSearch,.gridMenuButton,.gridAccount) {
     display: inline-grid; place-items: center; width: 44px; height: 44px; min-width: 44px; padding: 0; border: 0;
     border-radius: 50%; background: transparent; color: var(--noah-theme-link, var(--noah-action)); cursor: pointer;
