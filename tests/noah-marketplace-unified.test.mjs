@@ -49,22 +49,23 @@ void test('legacy entry keeps selected package, model and search but cannot redi
   assert.equal(url.pathname,'/noah');assert.equal(url.searchParams.get('package'),'memo@1');assert.equal(url.searchParams.get('q'),'memo');assert.equal(url.searchParams.has('returnTo'),false);
   assert.equal(new URL(noahMarketplaceHref({package:'https://evil.test'}),'https://avoado.si').origin,'https://avoado.si');
 });
-void test('timeline renders the package within its single grid and opens existing purchase detail lazily', async () => {
-  const rows=await mergeNoahMarketplaceDirectory([],[item()]), card=rows.find(row=>row.card.marketplace.kind==='package').card;
-  const ui=screen({search:'?package='+encodeURIComponent(card.marketplace.key)+'&model=openai',fetch:async()=>({body:{items:[card],nextCursor:null,ownerScope:null,total:1}})});
+void test('selecting a timeline package replaces the grid with the detail and keeps the return filters',async()=>{
+  const ui=screen({search:'?package=memo-agent%40100&model=openai&collectionTopic=work',fetch:async()=>({body:{items:[],nextCursor:null,ownerScope:null,total:0}})});
   const page=ui.mount('components/noah-home.tsx',{mode:'public'});await page.flush();
-  assert.equal(page.find('ul').filter(node=>node.props['data-agent-pin-grid']).length,1);
-  assert.equal(page.find('a', 'Agentを買う').length,0);
-  assert.equal(page.find('a', '購入履歴').length,0);
-  const overlay=page.find('dynamic-component')[0];assert.equal(overlay.props.initialPackageKey,card.marketplace.key);assert.equal(overlay.props.detailsOnly,true);assert.equal(overlay.props.initialModel,null,'a package link takes priority over a conflicting model selection');
-  assert.ok(ui.calls.every(call=>call.method==='GET' && (call.url.startsWith('/api/noah/discover?') || call.url==='/api/noah/combinations')));
+  assert.equal(page.find('ul').length,0);
+  const detail=page.find('dynamic-component')[0];
+  assert.equal(detail.props.initialPackageKey,'memo-agent@100');
+  assert.equal(detail.props.detailsOnly,true);
+  assert.equal(detail.props.initialModel,null,'a package link takes priority over a conflicting model selection');
+  assert.equal(detail.props.returnHref,'/noah?collectionTopic=work#timeline');
+  assert.deepEqual(ui.calls,[]);
 });
 function detailScreen(packages, entitlementStatus=401) {
   return screen({navigator:{userAgent:'Macintosh',maxTouchPoints:0},modules:{
     '@/lib/catalog':{catalog:[]}, '@/lib/noah-agent-package-view':packageView,
     '@/lib/sky-tool-compatibility':compatibility, '@/lib/sky-tool-ui':{},
     '@/lib/use-sky-tool-context':{useSkyToolContext:()=>({})},
-    '@/lib/sky-ai-marketplace':{skyAiMarketplaceEntries:[]},
+    '@/lib/sky-ai-marketplace':{skyAiMarketplaceEntries},
     '@/lib/rockstar-service-package-access':{includedRockstarServicePackageKeys},
     '@/components/sky-tool-card':{default:()=>null}, '@/components/sky-tool-overview':{default:()=>null},
     '@/components/workspace-shell':{default:'main'},
@@ -76,11 +77,27 @@ function detailScreen(packages, entitlementStatus=401) {
 void test('home detail keeps purchase gates, excludes the second list, and never buys on open',async()=>{
   for(const status of [401,503]) {
     const ui=detailScreen([item()],status),page=ui.mount('components/sky-marketplace.tsx',{initialPackageKey:item().packageKey,detailsOnly:true});await page.flush();
-    assert.equal(page.find('main').length,0);assert.equal(page.find('ul').length,0);
-    assert.equal(page.find('dialog').length,1);assert.equal(page.find('purchase').length,status===401?1:0);
+    assert.equal(page.find('main').length,1);
+    assert.equal(page.find('dialog').length,0);
+    assert.equal(page.find('purchase').length,0);
+    await page.click('利用条件を見る');
+    assert.equal(page.find('purchase').length,status===401?1:0);
     if(status===503)assert.match(page.text(),/購入を保留/);
     assert.ok(ui.calls.every(call=>call.method==='GET'));
   }
   const ui=detailScreen([{...item(),status:'revoked'}]),page=ui.mount('components/sky-marketplace.tsx',{initialPackageKey:item().packageKey,detailsOnly:true});await page.flush();
+  assert.equal(page.find('dialog').length,0);
   assert.equal(page.find('purchase').length,0);assert.match(page.text(),/現在の公開一覧にありません/);
+});
+
+void test('every listed model uses the full detail, preserves its connection link, and opens no dialog', async () => {
+  for (const model of skyAiMarketplaceEntries) {
+    const ui = detailScreen([]);
+    const page = ui.mount('components/sky-marketplace.tsx', { initialModel: model.id, detailsOnly: true });
+    await page.flush();
+    assert.equal(page.find('main').length, 1, model.id);
+    assert.equal(page.find('dialog').length, 0, model.id);
+    assert.equal(page.find('a', '接続設定')[0].props.href, '/noah/network');
+    assert.ok(ui.calls.every(call => call.method === 'GET'));
+  }
 });

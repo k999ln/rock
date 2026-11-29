@@ -5,7 +5,7 @@ import type { NoahAgentSource } from '@/lib/noah-agent-cards';
 import { eveNoahProjectHref, type NoahProjectDetail as Detail } from '@/lib/noah-project-view';
 import { NOAH_COLLECTION_LABELS } from '@/lib/noah-collection';
 import NoahAgentSourceRatings from './noah-agent-source-ratings';
-import NoahDetailTemplate from './noah-detail-template';
+import NoahGuidedDetail from './noah-guided-detail';
 import NoahTrainingPlugin from './noah-training-plugin';
 import NoahReadyDetail from './noah-ready-detail';
 import NoahLoading from './noah-loading';
@@ -80,8 +80,10 @@ export default function NoahProjectDetail({ id, firstJob, initialDetail }: { id:
       </>)}
       <Link className={styles.back} href="/noah/saved?tab=results">{t('保存した成果を見る')}</Link>
     </div>;
-    return detail && job ? <NoahDetailTemplate id={id} mediaId={`${id}:job:${firstJob}`} name={t(job.title)} provider={detail.card.provider}
-      summary={t(job.output)} feedbackId={id}>{content}</NoahDetailTemplate> : content;
+    return detail && job ? <NoahGuidedDetail id={id} mediaId={`${id}:job:${firstJob}`} name={t(job.title)} provider={detail.card.provider}
+      topic={detail.card.topic} summary={t(job.output)} facts={[t('Noahで利用')]}
+      steps={[t(job.input), t('依頼内容を確認する'), t('結果を確認する')]}
+      feedbackId={id}>{content}</NoahGuidedDetail> : content;
   }
   const sourceNotes = detail?.card.sources?.length ? <ProjectSources sources={detail.card.sources} /> : null;
   const trailer = detail && id === noahTrainingFilm.projectId ? <details className={styles.trailer}>
@@ -95,13 +97,19 @@ export default function NoahProjectDetail({ id, firstJob, initialDetail }: { id:
   // 見つかった物（GitHub など）の説明の日本語の 1 行（`data/noah-project-summary-ja.json`。ホームのカードと同じ物）。spec-74: 提供者が書いた元の説明は「自動翻訳 · 原文」で読める。
   // 絵の場面は、カードと同じく元の説明で選び、絵の中の字だけを日本語にする（一覧と詳細で同じ絵）。
   const translated = locale === 'ja' && detail.card.summaryJa && detail.card.summaryJa !== detail.card.summary ? detail.card.summaryJa : null;
-  return <NoahDetailTemplate id={id} name={detail.card.pin?.title ?? detail.card.name} provider={detail.card.provider} summary={translated ?? detail.card.summary} pin={detail.card.pin}
+  const card = detail.card;
+  return <NoahGuidedDetail id={id} name={detail.card.pin?.title ?? detail.card.name} provider={detail.card.provider} summary={translated ?? detail.card.summary} pin={detail.card.pin}
     artSummary={translated ? detail.card.summary : undefined} original={translated ? detail.card.summary : undefined}
     intro={!training && detail.connection.kind === 'setup' ? <NoahRegistrationStatus key={id} id={id} /> : undefined}
     feedbackId={id} category={detail.card.topic ? `${t('カテゴリ')} · ${t(NOAH_PIN_TOPIC_LABELS[detail.card.topic])}` : undefined}
+    topic={card.topic}
+    detailsLabel={training ? t('使い方を読む') : undefined}
+    facts={[detail.connection.kind === 'cloud' ? 'Noahクラウド' : detail.connection.kind === 'space' ? '提供元の利用画面' : '提供元の接続条件を確認']}
+    actionNote={training ? undefined : '利用方法と、どこに接続するかをこのページで確認できます。'}
+    steps={training ? undefined : ['提供元と利用条件を確認する', '対応する利用方法を選ぶ', '入力や接続先を確かめて使う']}
+    safety={detail.connection.kind === 'space' ? ['提供元の利用画面に入れた内容は、そのサービスに送られます。'] : undefined}
     action={training ? <NoahTrainingPlugin /> : undefined}>
       {training ? <ol>{noahTrainingFilm.scenes.map(scene => <li key={scene.caption}>{t(scene.detail)}</li>)}</ol> : <>
-        {!translated && <p>{detail.card.summary}</p>}
         <div id="noah-project-use" tabIndex={-1} className={styles.usage}>
           {detail.connection.kind === 'cloud' ? <NoahCloudAgent key={id} projectId={id} profile={detail.connection.profile} providerFamilyId={detail.connection.providerFamilyId} /> : <NoahProviderRunner key={id} projectId={id}/>}
         </div>
@@ -121,5 +129,5 @@ export default function NoahProjectDetail({ id, firstJob, initialDetail }: { id:
         <p>通常は「使う」から提供元の接続先を確認できます。自分で接続を追加する場合だけ、取込・設定を開いてください。</p>
         <Link className={styles.back} href={detail.connection.importHref ?? '/noah/agents/new'}>取込・設定</Link>
       </details>}
-  </NoahDetailTemplate>;
+  </NoahGuidedDetail>;
 }

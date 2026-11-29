@@ -18,7 +18,7 @@ const render = (locale, detailCard) => {
   const ui = screen({ locale, modules: {
     './noah-agent-feedback': quiet, './noah-ready-detail': quiet, './noah-training-plugin': quiet, './noah-cloud-agent': quiet,
     './noah-provider-runner': quiet, './noah-registration-status': quiet,
-    './noah-art-motion': { NoahPinMotion: (props) => { drawn.push({ ...props }); return null; } },
+    './noah-art-motion': { useArtEntrance: () => undefined, NoahPinMotion: (props) => { drawn.push({ ...props }); return null; } },
   } });
   const page = ui.mount('components/noah-project-detail.tsx', {
     id: detailCard.id, initialDetail: { card: detailCard, connection: { kind: 'setup', importHref: null } },
