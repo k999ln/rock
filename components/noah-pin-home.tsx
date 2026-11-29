@@ -1,6 +1,7 @@
 'use client';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { useSearchParams } from 'next/navigation';
+import { catalog, noahTimelineToolIds } from '@/lib/catalog';
 import type { NoahFirstJob } from '@/lib/noah-first-jobs';
 import { useNoahLocale } from './noah-locale';
 import { NOAH_PIN_TOPIC_LABELS } from '@/lib/noah-pins';
@@ -13,6 +14,11 @@ import NoahLoading from './noah-loading';
 import { useNoahAutoPage } from './use-noah-auto-page';
 import { NoahStoreServices } from './noah-store-entry';
 import styles from './noah-pins.module.css';
+const timelineTools = noahTimelineToolIds.flatMap(id => {
+  const tool = catalog.find(item => item.id === id && item.status === 'ready');
+  return tool ? [tool] : [];
+});
+
 type Page={items:NoahPinView[];nextCursor:string|null;ownerScope:string|null;total:number;firstJobs?:NoahFirstJob[]};
 export default function NoahPinHome({fallback,searchQuery='',initialSource='',onClearQuery,showFirstJobs=false}:{fallback?:ReactNode;searchQuery?:string;initialSource?:string;onClearQuery?:()=>void;showFirstJobs?:boolean}) {
   const params=useSearchParams();
@@ -102,8 +108,12 @@ export default function NoahPinHome({fallback,searchQuery='',initialSource='',on
   }
   const end=useNoahAutoPage(Boolean(current?.page && !current.more && !current.error),current?.page?.nextCursor,more);
   const selectedRevenueAgent = params.get('revenueAgent');
-  const revenueEntries = showFirstJobs && !source && !topic
+  const timelineEntries = showFirstJobs && !source && !topic
     ? [
+        ...timelineTools.map(tool => (
+          <NoahAgentPin key={tool.id} id={tool.id} name={tool.name} summary={tool.description}
+            href={`/noah/tools/${tool.id}`} />
+        )),
         <NoahAgentPin key="noah-revenue-pack" id="noah-revenue-pack" name="収益業務パック"
           href="/noah/revenue-pack" summary="商品設計、納品サンプル、提案書を3つの担当で作る" />,
         ...revenueAgents.map(item => <RevenueAgent key={item.id} item={item} initiallyOpen={selectedRevenueAgent === item.id} />),
@@ -131,7 +141,7 @@ export default function NoahPinHome({fallback,searchQuery='',initialSource='',on
     {!current && <NoahLoading label="読み込んでいます…" variant="cards"/>}
     {current?.error && <div role="alert" className={styles.status}>{current.error}<button type="button" className={styles.recovery} onClick={()=>current.page&&!current.restart?void more():setAttempt(n=>n+1)}>{current.restart?'一覧を読み直す':'再試行'}</button></div>}
     {current?.page?.items.length===0 && <p className={styles.status}>この条件のAgentはまだありません。</p>}
-    {(current?.page || revenueEntries.length > 0) && <NoahPinGrid entries={revenueEntries} jobs={availableJobs} items={current?.page?.items ?? []} signedIn={Boolean(current?.page?.ownerScope)} ownerScope={current?.page?.ownerScope ?? null} onChange={(id,savedIn)=>setState(old=>old?.key===key && old.page?{...old,page:{...old.page,items:old.page.items.map(i=>i.id===id?{...i,savedIn}:i)}}:old)} onHide={id=>void hide(id)}/>}
+    {(current?.page || timelineEntries.length > 0) && <NoahPinGrid entries={timelineEntries} jobs={availableJobs} items={current?.page?.items ?? []} signedIn={Boolean(current?.page?.ownerScope)} ownerScope={current?.page?.ownerScope ?? null} onChange={(id,savedIn)=>setState(old=>old?.key===key && old.page?{...old,page:{...old.page,items:old.page.items.map(i=>i.id===id?{...i,savedIn}:i)}}:old)} onHide={id=>void hide(id)}/>}
     {current?.page?.nextCursor && <output ref={end} className={styles.moreRow} data-noah-feed-end aria-live="polite">{current.more?'読み込み中…':''}</output>}
     {current?.error && !current.page && fallback}
   </section>{showFirstJobs && <NoahStoreServices />}</>;

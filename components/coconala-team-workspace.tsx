@@ -107,8 +107,8 @@ const fields: Field[] = [
   { key: 'workerTermsReference', label: '担当者へ発注条件を明示した記録', help: '送付した発注書・メッセージの参照など。' },
 ];
 
-export default function CoconalaTeamWorkspace({ workspace = false }: { workspace?: boolean }) {
-  const returnTo = workspace ? '/zema/tools/coconala' : '/sky/tools/coconala';
+export default function CoconalaTeamWorkspace({ workspace = false, noah = false }: { workspace?: boolean; noah?: boolean }) {
+  const returnTo = noah ? '/noah/tools/coconala' : workspace ? '/zema/tools/coconala' : '/sky/tools/coconala';
   const [view, setView] = useState<'management' | 'check'>('management');
   const [infoOpen, setInfoOpen] = useState(false);
   const [cases, setCaseState] = useState<TeamCase[]>([]);
@@ -356,10 +356,10 @@ export default function CoconalaTeamWorkspace({ workspace = false }: { workspace
       <div className={styles.toolAccess} onClickCapture={(event) => {
         if (locked && event.target instanceof Element && event.target.closest('a[href]')) event.preventDefault();
       }}>
-        {workspace ? <ZemaNavigation active="library" /> : <SkyLibrarySave toolId="coconala" returnTo={returnTo} disabled={locked} />}
+        {!noah && (workspace ? <ZemaNavigation active="library" /> : <SkyLibrarySave toolId="coconala" returnTo={returnTo} disabled={locked} />)}
       </div>
       <nav className={styles.skyNav} aria-label="ココナラの機能">
-        <Link href={workspace ? '/zema/library' : '/sky'}><ArrowLeft size={15} />{workspace ? 'ライブラリへ戻る' : 'smisへ戻る'}</Link>
+        <Link href={noah ? '/noah#timeline' : workspace ? '/zema/library' : '/sky'}><ArrowLeft size={15} />{noah ? 'タイムラインへ戻る' : workspace ? 'ライブラリへ戻る' : 'smisへ戻る'}</Link>
         <button type="button" disabled={locked} aria-current={view === 'management' ? 'page' : undefined} onClick={() => setView('management')}>案件管理</button>
         <button type="button" disabled={locked} aria-current={view === 'check' ? 'page' : undefined} onClick={() => setView('check')}>応募前チェック</button>
       </nav>

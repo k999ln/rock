@@ -1,3 +1,4 @@
+import * as toolCatalog from '../../../lib/catalog.ts';
 import * as workspace from '../../../lib/noah-workspace.ts';
 import * as eveParticipant from '../../../lib/noah-eve-participant.ts';
 import * as collection from '../../../lib/noah-collection.ts';
@@ -165,6 +166,7 @@ export function screen(options = {}) {
       if (id === '@/lib/noah-agent-art' || id === './noah-agent-art.ts') return load('lib/noah-agent-art.ts');
       if (id === '@/lib/noah-cover') return load('lib/noah-cover.ts');
       if (id === '@/lib/noah-card-video-paint') return load('lib/noah-card-video-paint.ts');
+      if (id === '@/lib/catalog') return toolCatalog;
       if (id === '@/lib/noah-intake-import-parts') return importParts;
       // 詳細の頁へのリンクを作るだけの式（集めたAgentのカードの「Noahで開く」。task 121）。
       if (id === '@/lib/noah-ready-view') return readyView;
