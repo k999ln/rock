@@ -84,6 +84,13 @@ async function world(t, usage, bindings = {}) {
 
 await test('1 件ごとに、使ったトークンと neuron を記録して、結果と一緒に Noah へ送る', async t => {
   const w = await world(t, () => ({ prompt_tokens: 3000, completion_tokens: 200 }));
+  const quota = async owner => {
+    const response = await w.rpc(owner, { action: 'owner-usage' });
+    assert.equal(response.status, 200);
+    return response.json();
+  };
+  const limit = NOAH_FREE_CLOUD_LIMITS.ownerDailyNeurons;
+  assert.deepEqual(await quota(ownerA), { used: 0, limit });
   await w.connect(ownerA, 1);
   assert.equal((await w.start(ownerA, 1, 2)).status, 202);
   await w.wait(() => w.received.length === 1);
@@ -91,6 +98,8 @@ await test('1 件ごとに、使ったトークンと neuron を記録して、�
   assert.equal(job.state, 'returned');
   assert.equal(job.calls, 2);
   assert.deepEqual(job.usage, { inputTokens: 6000, outputTokens: 400, neurons: 122 });
+  assert.deepEqual(await quota(ownerA), { used: 122, limit });
+  assert.deepEqual(await quota(ownerB), { used: 0, limit });
 });
 
 await test('全体の 1 日の neuron を使い切る時は、新しい依頼を、戻る時刻つきで断る', async t => {

@@ -136,6 +136,20 @@
 .gridBrand strong { font-size: 23px; letter-spacing: -1px; }
 .gridMenuButton { cursor: pointer; }
 .gridMenuButton svg { flex-shrink: 0; }
+.gridAccount { position: relative; }
+.accountUsageRing {
+  position: absolute;
+  inset-block: 0;
+  inset-inline: 0;
+  width: 44px;
+  height: 44px;
+  margin: auto;
+  pointer-events: none;
+  fill: none;
+  stroke-width: 2.5;
+}
+.accountUsageTrack { stroke: var(--noah-theme-line, #e8e5ee); }
+.accountUsageFill { stroke: var(--noah-theme-link, var(--noah-action)); }
 .gridSearchSlot { flex: 1; min-width: 0; }
 .gridSearch {
   display: flex;
