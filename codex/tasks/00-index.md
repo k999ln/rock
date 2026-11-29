@@ -172,4 +172,4 @@
 
 | 142 | [142-noah-goal-health.md](142-noah-goal-health.md) | 目的型のAgent「体調ノート」（ヘルスケア・無料。毎朝の体調を記録して週ごとに振り返る。記録は端末だけ） | 🔶 作った（Claude、2026-11-27、[PR #126](https://github.com/iceiceice999/rock/pull/126)）。目的・窓口・名前は本人の答えを待つ（既定で作った）。本番の確かめは公開の後。 |
 
-| 144 | [144-noah-continuous-work.md](144-noah-continuous-work.md) | 予定実行・画面外通知・OAuth更新・環境に合う候補選定。task143の残る4機能 | ✅ 実装・追加27試験成功。ビルド/APIを含むverify後半も成功。GitHub全体CIはPR記録。[PR #123](https://github.com/iceiceice999/rock/pull/123)。本番未有効化 |
+| 144 | [144-noah-continuous-work.md](144-noah-continuous-work.md) | 予定実行・画面外通知・OAuth更新・環境に合う候補選定。task143の残る4機能 | ✅ 実装・追加27試験成功。ビルド/APIを含むverify後半も成功。GitHub全体CIはPR記録。[PR #123](https://github.com/iceiceice999/rock/pull/123)。本番v273で予定・通知有効。OAuth接続先の本番登録を継続 |
