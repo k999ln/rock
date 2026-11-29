@@ -744,15 +744,3 @@
 }
 
 .noahRoot :is(.hero p, .checkPanel > p, .eyebrow) { color: var(--sky-muted); }
-
-.noahAction {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  min-height: 44px;
-  padding: 6px 16px;
-  background: var(--noah-theme-text, #242128);
-  color: var(--noah-theme-panel, #fff);
-  font-weight: 650;
-  text-align: center;
-}

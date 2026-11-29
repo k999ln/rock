@@ -129,3 +129,25 @@
 :global([data-theme="dark"]) .compactPage .actionNote { color: #aaa; }
 :global([data-theme="dark"]) .compactPage .templateFacts li { border-color: #333; background: #161616; color: #dedede; }
 :global([data-theme="dark"]) .compactPage .templateFacts li:first-child { color: #ffb27a; background: #2a1a0f; }
+
+
+.toolInput { min-width: 0; scroll-margin-top: 80px; }
+.toolInput :global(.mr-workbench) {
+  color: var(--noah-theme-text, #242128);
+  background: var(--noah-theme-panel, #fff);
+  border-color: var(--noah-theme-line, #e7e4eb);
+}
+.toolInput :global(.bench-helper),
+.toolInput :global(.subnote) { color: var(--noah-theme-muted, #69656e); }
+.toolInput :global(.bench-field input),
+.toolInput :global(.bench-field textarea),
+.toolInput :global(.bench-field [data-slot='select-trigger']),
+.toolInput :global(.bench-output),
+.toolInput :global(.bench-output textarea),
+.toolInput :global(.mr-workbench pre) {
+  color: inherit;
+  background: var(--noah-theme-raised, #f5f4f5);
+  border-color: var(--noah-theme-line, #e7e4eb);
+}
+
+.sharedDefinition { white-space: pre-wrap; overflow-wrap: anywhere; font-size: 12px; }

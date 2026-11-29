@@ -7,6 +7,7 @@ import { readOwnerScope, OWNER_SCOPE_HEADER, OWNER_CHANGED, OWNER_CHECK_REQUIRED
 import { operationRequest, OperationRequestError } from '@/lib/operations-client';
 import { ArrowLeft, ArrowRight, CircleCheck, ExternalLink, Plus, RefreshCw } from 'lucide-react';
 import NoahDetailTemplate from '@/components/noah-detail-template';
+import detailStyles from '@/components/noah-project-detail.module.css';
 import skyStyles from '@/components/sky-surface.module.css';
 import WorkspaceShell from '@/components/workspace-shell';
 import { usePendingSaveNavigation } from '@/components/use-pending-save-navigation';
@@ -492,7 +493,7 @@ export default function CoconalaTeamWorkspace({ workspace = false, noah = false 
     name={coconalaTool.name}
     category={coconalaTool.category}
     summary={coconalaTool.description}
-    action={<a className={styles.noahAction} href="#coconala-workspace">ココナラを使う</a>}
+    action={<a className={detailStyles.primary} href="#coconala-workspace">ココナラを使う</a>}
     requestForm={content}
   />;
 
