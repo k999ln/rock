@@ -2,10 +2,10 @@
 
 - 本人が言う一言: 「agentを載せる際にファイルをアップして載せるのだが、そこでリファクタしてあげたり、モバイル用に使えるように圧縮したりできるようにしたい」「Eveはagentをビルドする役割」（11-20）「開発者が入りやすいビルドを作る」（10-07）
 - Goal（Eveが作る）: 目的＝作者のファイルを、他の人が 1 クリックでつなげる版にして載せる / 入力＝ファイル・貼付・ZIP・リポジトリの URL・Eve の担当・接続先の URL、権利の確認 / 期待成果＝保存版、公開仕様の下書き、接続要件、接続証明、作れた時はスマホ内版 / 予算上限＝作者の無料ビルド枠（候補: 1 日 5 回）/ 要る権限＝作者自身の下書きと登録の読み書き
-- Noaがつなぐもの: `noah_agent_drafts`、`/api/noah/import`、`/api/noah/agents`、`/api/noah/publisher`、構文整理（`noah-upload-refactor`）、固定テスト付きの si 整理（`noah-project-refactor/1`）、専用の端末（[noah-own-device.md](noah-own-device.md)。雲か、作者の家の端末）、Spider
+- Eveがつなぐもの: `noah_agent_drafts`、`/api/noah/import`、`/api/noah/agents`、`/api/noah/publisher`、構文整理（`noah-upload-refactor`）、固定テスト付きの si 整理（`noah-project-refactor/1`）、専用の端末（[noah-own-device.md](noah-own-device.md)。雲か、作者の家の端末）、Spider
 - AMCの工程:
   1. 受け取る（担当: Eve）— 合格条件: 既存の上限内。権利の確認が 1 回ある。
-  2. 見分ける（担当: Noa）— 合格条件: 何も実行しない。読み取った内容が既存の parser を通る下書きになる。
+  2. 見分ける（担当: Eve）— 合格条件: 何も実行しない。読み取った内容が既存の parser を通る下書きになる。
   3. 整える（担当: Work）— 合格条件: 各変更で、変更の前後に同じ固定テストが通る。
   4. 縮める（担当: Work）— 合格条件: [noah-mobile-variant.md](noah-mobile-variant.md) の合格条件。
   5. 試す（担当: Jev）— 合格条件: 何も入っていない環境で接続を再現し、手数・秒数・通信先が宣言と一致する。
@@ -70,3 +70,21 @@
 - 状態: `queued → classifying → normalizing → shrinking → probing → reviewing → ready`。作者待ちは `needs_author`。ほかに `failed`・`stopped`・`unknown`。
 - 上限は既存どおり（ファイル 10MiB、貼付 64KiB、ZIP 128 entry、下書き 32 件）。1 ビルドの時間は候補 10 分。
 - 既存の `/noah/agents/new`・`/noah/publisher` は「細かく直す」入口として残す。API と保存先は変えない。
+
+## 登録時のSpider検査（2026-11-28）
+
+- `/api/noah/agents` はファイル・貼付・取得済みZIPをSpiderで読み取り検査してから既存の構文整理を行い、変更後も再検査する。原本・保存版のhashと値を含まない報告を既存processing_jsonに保存する。URLだけの登録は相手のコードを取得・変更しない。
+- 固定テスト付き整理では同じ検知をローカル担当へ渡す。原本と候補の固定テストを通し、検査不足やファイル別のルール・深刻度ごとの件数増加があれば候補を破棄する。秘密・個人情報候補を含む原本は担当へ送らない。
+- Web単独で行う自動変更は既存のJS/TS条件分岐整理。任意コードの修正には既存の認証済みローカル実行器・固定テストが必要。外部有料モデルへの切替、公開Webからローカル実行器への権限拡張はしない。
+- ZIPは既存展開上限の内側で検査し、入れ子ZIP・バイナリ・未対応言語・容量/行数上限・検知上限は検査不足として残す。検査不足の版は自動変更せず、原本を本人専用に保存する。
+- 合格条件: 原本downloadのbytes一致、変更前後と保存版hashの一致、秘密/個人情報候補のモデル送信0、新規検知が増える候補の採用0、別ownerの取得0、同一ID再送で二重整理0。静的検査終了・構文確認をJevの実行/掲載合格にしない。
+- 掲載用コピーの作成時に保存版を再検査し、秘密/個人情報候補または検査不足を含むコードの配布を拒否する。その他の検知・未対応範囲は作者の確認と既存の独立審査へ残す。
+
+## モデル由来の攻撃の検知（2026-11-29）
+
+- Spiderはアップロード/ZIP内のPickle・PyTorch等の直列化形式、拡張子偽装されたPickle/実行ファイル、未検査の重みを検知する。Pythonの危険なデシリアライズ、`trust_remote_code=True` 等も静的パターンで検査する。
+- これらの検知があれば自動整理・固定テスト・モデルへの送信・掲載用コピーを止め、原本を本人用に保持する。疑わしいファイルを読み込んで検査したり、自動変換して「無害化済み」と扱わない。Spiderは読むだけ。
+- Hugging Faceから取得するLinux文章モデルはGGUFのみ。取得後・キャッシュ再利用・実行直前に、既存のSHA-256/bytesと、上限付きGGUF構造検査（版、metadata、tensor型・寸法・範囲）を確認する。未知形式・上限超過・不完全な検査は拒否する。任意のPythonモデルコードを有効化しない。
+- 合格条件: 偽装Pickle/実行ファイルと危険な読込設定の自動実行0、異常GGUFの推論起動0、保存済みキャッシュの検査省略0。合成入力だけで拒否を検証し、実マルウェアを取得/実行しない。
+- 範囲: パターンとファイル構造の検査。一般的なアンチウイルス、未知の実行器の脆弱性、学習データ汚染・モデル内部の振る舞いのバックドア、全モデルの安全認証は提供しない。HFソース取得は従来どおりコードだけで、除外された重みを検査済みとしない。Ollamaの既存固定カタログとdigest制約は維持。
+- 一次資料（2026-11-29確認）: [Hugging Face Pickle検査](https://huggingface.co/docs/hub/en/security-pickle)、[ReversingLabsのnullifAI報告](https://www.reversinglabs.com/press-releases/reversinglabs-identifies-novel-ml-malware-hosted-on-leading-hugging-face-ai-model-platform)、[GGUF仕様](https://github.com/ggml-org/ggml/blob/master/docs/gguf.md)。

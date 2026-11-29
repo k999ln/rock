@@ -12,8 +12,17 @@ import signal
 import urllib.request
 import urllib.parse
 import re
+import importlib.util
 
 ROOT = Path.home() / 'sky-private'
+
+
+def inspect_model(path):
+    # Fixed sibling worker ships on both PC and Pixel; no model-provided code.
+    spec = importlib.util.spec_from_file_location('spider_fixed_worker', Path(__file__).with_name('worker.py'))
+    worker = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(worker)
+    return worker.inspect_gguf(path)
 
 
 def progress(label, received=0):
@@ -47,6 +56,8 @@ def acquire(model, distribution):
     temporary = destination.with_suffix('.part')
     temporary.unlink(missing_ok=True)
     if destination.exists() and destination.stat().st_size == model['bytes'] and sha(destination) == model['sha256']:
+        regular(destination)
+        inspect_model(destination)
         progress('保存済みのAIを確認して再利用します')
         return destination
     if shutil.disk_usage(ROOT).free < model['bytes'] + 256 * 1024 * 1024:
@@ -85,6 +96,7 @@ def acquire(model, distribution):
             magic = file.read(4)
         if temporary.stat().st_size != model['bytes'] or sha(temporary) != model['sha256'] or magic != b'GGUF':
             raise ValueError('取得したAIの中身が設定と一致しません。追加した設定を確認してください。')
+        inspect_model(temporary)
         temporary.replace(destination)
         os.chmod(destination, 0o600)
     finally:
@@ -155,9 +167,7 @@ def inspect_cached(model, distribution):
         raise ValueError('CACHE_MODEL_PIN_MISMATCH')
     if cached.stat().st_size != model['bytes'] or sha(cached) != model['sha256']:
         raise ValueError('CACHE_MODEL_BYTES_MISMATCH')
-    with cached.open('rb') as source:
-        if source.read(4) != b'GGUF':
-            raise ValueError('CACHE_MODEL_FORMAT_INVALID')
+    inspect_model(cached)
     runtime = ROOT / 'runtime'
     verified = set()
     with tarfile.open(archive) as package:

@@ -247,7 +247,7 @@ export default function NoahAgentUploadForm({ engineeringMode, onRegistered }: U
           const form = new FormData(); form.set('payload', payload); form.set('cover', coverFile); body = form;
         } else { body = payload; Object.assign(headers, { 'Content-Type': 'application/json' }); }
       }
-      controller.signal.throwIfAborted(); setProcessingMessage('原本と確認済みの結果を保存中…');
+      controller.signal.throwIfAborted(); setProcessingMessage('Spiderの検査・自動整理・保存中…');
       const response = await fetch('/api/noah/agents', { method: 'POST', headers, body, signal: controller.signal });
       const data = await response.json() as { agent: { id: string }; error?: string }; if (!response.ok) throw new Error(data.error || '保存できませんでした。');
       draft.current.saved = draftSignature;
@@ -279,12 +279,12 @@ export default function NoahAgentUploadForm({ engineeringMode, onRegistered }: U
     </section>
     {scope && <NoahDraftStoragePanel key={scope} scope={scope} refresh={storageTick} disabled={pending || draftLoading || hashing} onRestored={(restoredId)=>{ void openDraft(restoredId); }} />}
     <form onSubmit={save}><fieldset disabled={!scope || accountChecking || pending || draftLoading || restoreFailed} className={styles.fields}>
-      {externalForm ? <label className={styles.check}><input type="checkbox" required checked={rights} onChange={e => setRights(e.target.checked)} />提供元の利用条件を確認し、この接続情報を自分のNoahに保存します。</label> : <section className={styles.notice} aria-labelledby="source-heading"><h2 id="source-heading">Agentのコード</h2><p>登録時に自動リファクタ · 元コードを保管</p>
+      {externalForm ? <label className={styles.check}><input type="checkbox" required checked={rights} onChange={e => setRights(e.target.checked)} />提供元の利用条件を確認し、この接続情報を自分のNoahに保存します。</label> : <section className={styles.notice} aria-labelledby="source-heading"><h2 id="source-heading">Agentのコード</h2><p>Spiderで検査 → 自動リファクタ → 再検査 · 元コードを保管</p>
         <p>専用画面を作らずに始められます。ターミナル用テンプレートには処理コードと固定テストが入っています。</p>
         <div className={styles.actions}>{(['node', 'python'] as const).map(language => <button key={language} type="button" onClick={() => {
           const t = noahTerminalTemplate(language); setManifest(t.manifest); setSource(new File([new Uint8Array(t.bytes)], t.name, { type: 'application/zip' })); setCodeMode('file'); setId(''); setRights(false);
         }}>{language === 'node' ? 'Nodeのテンプレートを使う' : 'Pythonのテンプレートを使う'}</button>)}</div>
-        <label className={styles.check}><input type="checkbox" required checked={rights} onChange={e => setRights(e.target.checked)} />このAgentの内容・利用条件を確認し、登録するファイルを保存する権利があります。</label>
+        <label className={styles.check}><input type="checkbox" required checked={rights} onChange={e => setRights(e.target.checked)} />このAgentの内容・利用条件を確認し、登録するファイルを保存・整理する権利があり、Spiderの検査と自動整理を許可します。</label>
         <div className={styles.actions}><button type="button" aria-pressed={codeMode === 'file'} onClick={() => { setCodeMode('file'); setId(''); }}>ファイルを選ぶ</button><button type="button" aria-pressed={codeMode === 'paste'} onClick={() => { setCodeMode('paste'); setId(''); }}>コードを貼り付ける</button></div>
         {codeMode === 'file' ? <label>コード・配布ファイル（任意・10MiBまで）{source && <span>{source.name}（{source.size.toLocaleString()}バイト）</span>}<input type="file" onChange={e => { setSource(e.target.files?.[0] || null); setId(''); }} /></label> : <div className={styles.fields}>
           <label>コードのファイル名<input required maxLength={120} value={codeName} onChange={e => { setCodeName(e.target.value); setId(''); }} placeholder="agent.ts" /></label>

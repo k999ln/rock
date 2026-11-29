@@ -70,3 +70,19 @@ await test('API resolves results from fixed local host; refuses public transport
     assert.equal(calls, 1, 'redirected receipt requests must not leak owner credentials or tokens');
   }
 });
+
+await test('both Spider stages retain single-flight and cancellation boundaries', async () => {
+  for (const stage of ['inspecting_original', 'inspecting_candidate']) {
+    const manager = createUploadProcessingManager({ installations: {}, executions: {}, process: ({ signal, onStage }) => {
+      onStage(stage);
+      return new Promise((_resolve, reject) => signal.addEventListener('abort', () => reject(signal.reason), { once: true }));
+    } });
+    const value = input();
+    await manager.start(scope, value, {}, async () => {}); await flush();
+    assert.equal(manager.status(scope, value.id).state, stage);
+    await assert.rejects(manager.start(scope, input(), {}, async () => {}), e => e.status === 429);
+    assert.equal((await manager.stop(scope, value.id)).state, 'cancelled');
+    assert.throws(() => manager.receipt(scope, value.id, 'a'.repeat(64)));
+    await manager.close();
+  }
+});

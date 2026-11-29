@@ -2,6 +2,7 @@
 import concurrent.futures
 import fcntl
 import hashlib
+import runpy
 import importlib.util
 import json
 import os
@@ -30,7 +31,7 @@ class DiagnosticsTest(unittest.TestCase):
         self.root = Path(self.tmp.name)
         self.addCleanup(patch.stopall)
         patch.object(w, 'ROOT', self.root).start()
-        model = b'fixture only, no inference'
+        model = runpy.run_path(str(Path(__file__).parent / 'fixtures/gguf-fixture.py'))['minimal_gguf']()
         (self.root / 'model.gguf').write_bytes(model)
         self.descriptor = {'id': 'fixture', 'bytes': len(model), 'sha256': hashlib.sha256(model).hexdigest()}
         (self.root / 'runtime-lock.json').write_text(json.dumps({'directory': 'fixture', 'model': self.descriptor}))

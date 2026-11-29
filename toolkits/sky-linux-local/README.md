@@ -49,6 +49,14 @@ Skyで担当を選ぶと、その担当が使うAIを準備する案内が出ま
 
 開発者の初回導入だけ、既存Linuxに`install-startup.py`で固定サービスを登録し、固定runtime archiveをSHA照合して`~/sky-private/distribution`へ保存します。導入後はDownload内の転送用コピーを回収でき、日々の起動/準備はそのコピーに依存しません。以後の本人操作はSkyからです。設定4GB、端末内ポート5199、固定版配布物を使います。スリープ防止は試験時間だけ設定します。常時稼働や電池消費は未受入。元のAPKの保存、同じ署名での更新、元の文章と選択先の読戻しを別々に確認します。新入口の証拠は`docs/evidence/sky-pixel-linux-entry.json`、旧ブラウザ経路は既存証拠に保持します。
 
+## モデルの読み込み前検査（2026-11-29）
+
+`worker.py` の読み取り専用 `inspect_gguf` を、取得後の保存前、保存済みモデルの再利用、推論プロセスの起動前に呼びます。既存の固定revision・SHA・容量照合も維持します。モデル由来のPythonコードやPickleは実行しません。不正・未対応の場合は準備/推論を停止し、新規取得の不正な一時ファイルは保存版へ昇格させません。
+
+対応はlittle-endian GGUF v2/v3、F32/F16・Q4/Q5/Q8・K系です。ヘッダー64MiB、metadata/tensor各10万、配列要素合計200万までを読み、文字列長、重複、次元、量子化ブロック、alignment、範囲外・重複tensor領域と過剰な末尾を確認します。未知の量子化形式など正当でも未対応のモデルは拒否します。構造合格はマルウェア不存在・学習されたバックドア不存在・推論器の脆弱性不存在を保証しません。別経路のOllamaモデル管理やsource-only importで除外した重みを検査済みとは扱いません。
+
+検証: `node --experimental-strip-types --test tests/spider-model-security.test.mjs tests/sky-linux-models.test.mjs tests/pixel-worker-contract.test.mjs`。合成データで拒否を確認し、既存の固定Qwen GGUF約986MBの構造検査も実施。今回の変更を端末へ配備した、または実推論で受け入れたという記録ではありません。
+
 ## PC専用VMの先行経路を使う場合の準備
 
 - 現在の管理側はApple Silicon Mac、Lima 2.2以降、Node 22.13以降。
