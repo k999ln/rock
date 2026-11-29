@@ -29,6 +29,7 @@ const profileDestinations = [
     ['/noah/registration/browser', '外部サービスの登録確認'],
     ['/noah/purchases', '購入履歴'],
     ['/noah/sell', '販売管理'],
+    ['/noah/first-earning', '初回の売上'],
   ]],
 ] as const;
 

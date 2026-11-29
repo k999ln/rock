@@ -1,4 +1,5 @@
 export const NOAH_ACCESS_MESSAGES: Record<string, readonly [string, string, string, string, string]> = {
+  '初回の売上': ['First sale', '首笔收入', '첫 매출', 'Primera venta', 'أول عملية بيع'],
   'プロフィールの管理メニュー': ['Profile settings', '个人资料管理', '프로필 관리 메뉴', 'Gestión del perfil', 'إدارة الملف الشخصي'],
   '端末と接続': ['Devices and connections', '设备与连接', '기기 및 연결', 'Dispositivos y conexiones', 'الأجهزة والاتصالات'],
   '利用状況とクラウド': ['Usage and cloud', '用量与云服务', '사용 현황 및 클라우드', 'Uso y nube', 'الاستخدام والسحابة'],

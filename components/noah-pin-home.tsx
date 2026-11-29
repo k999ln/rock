@@ -8,6 +8,7 @@ import { NOAH_PIN_TOPIC_LABELS } from '@/lib/noah-pins';
 import { NOAH_COLLECTION_LABELS, NOAH_COLLECTION_SOURCES } from '@/lib/noah-collection';
 import { NoahAgentPin } from './noah-agent-pin';
 import NoahPinGrid, {type NoahPinView} from './noah-pin-grid';
+import { NoahRevenuePackCard } from './noah-revenue-pack';
 import RevenueAgent from './noah-combination-entry';
 import type { ServiceCombination } from '@/lib/noah-combinations';
 import NoahLoading from './noah-loading';
@@ -114,8 +115,7 @@ export default function NoahPinHome({fallback,searchQuery='',initialSource='',on
           <NoahAgentPin key={tool.id} id={tool.id} name={tool.name} summary={tool.description}
             href={`/noah/tools/${tool.id}`} />
         )),
-        <NoahAgentPin key="noah-revenue-pack" id="noah-revenue-pack" name="収益業務パック"
-          href="/noah/revenue-pack" summary="商品設計、納品サンプル、提案書を3つの担当で作る" />,
+        <NoahRevenuePackCard key="noah-revenue-pack" />,
         ...revenueAgents.map(item => <RevenueAgent key={item.id} item={item} initiallyOpen={selectedRevenueAgent === item.id} />),
       ]
     : [];

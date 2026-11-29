@@ -1,6 +1,9 @@
 'use client';
 import Link from 'next/link';
 import {useCallback,useEffect,useRef,useState} from 'react';
+import { useSearchParams } from 'next/navigation';
+import { NoahAgentPin } from './noah-agent-pin';
+import pinStyles from './noah-pins.module.css';
 import {BriefcaseBusiness} from 'lucide-react';
 import styles from './noah-cloud-agent.module.css';
 type Job={id:string;title:string;state:string;text?:string;error?:string;chargeMinor?:number;status?:string};
@@ -10,19 +13,40 @@ class ApiError extends Error { constructor(message:string,public status:number){
 const labels:Record<string,string>={prepared:'開始待ち',sending:'生成中',waiting:'無料枠の回復待ち',completed:'保存済み・要確認',unconfirmed:'応答未確認・再送なし'};
 async function api<T>(action:string,body?:unknown):Promise<T>{const response=await fetch(`/api/noah/revenue-pack/${action}`,{method:body===undefined?'GET':'POST',headers:body===undefined?{}:{'Content-Type':'application/json'},body:body===undefined?undefined:JSON.stringify(body),cache:'no-store'});const data:unknown=await response.json();if(!response.ok)throw new ApiError(data&&typeof data==='object'&&'error' in data&&typeof data.error==='string'?data.error:'接続できません。',response.status);return data as T;}
 /** Only already paired browsers see the private entry in the common Noah menu. */
-export function NoahRevenuePackMenuItem({onClick}:{onClick?:()=>void}){const [connected,setConnected]=useState(false);useEffect(()=>{let live=true;const check=(event?:Event)=>{let known=!!event;try{known ||= localStorage.getItem('noah-revenue-connected')==='1';}catch{}if(!known)return;void api<State>('status').then(()=>{if(live)setConnected(true);}).catch(()=>{if(live)setConnected(false);});};check();window.addEventListener('noah-revenue-connected',check);return()=>{live=false;window.removeEventListener('noah-revenue-connected',check);};},[]);return connected?<Link href="/noah/revenue-pack" onClick={onClick}><BriefcaseBusiness size={19}/><span>収益業務パック</span></Link>:null;}
+export function NoahRevenuePackMenuItem({onClick}:{onClick?:()=>void}){const [connected,setConnected]=useState(false);useEffect(()=>{let live=true;const check=(event?:Event)=>{let known=!!event;try{known ||= localStorage.getItem('noah-revenue-connected')==='1';}catch{}if(!known)return;void api<State>('status').then(()=>{if(live)setConnected(true);}).catch(()=>{if(live)setConnected(false);});};check();window.addEventListener('noah-revenue-connected',check);return()=>{live=false;window.removeEventListener('noah-revenue-connected',check);};},[]);return connected?<Link href="/noah?pack=revenue" onClick={onClick}><BriefcaseBusiness size={19}/><span>収益業務パック</span></Link>:null;}
+export function NoahRevenuePackCard() {
+  const params = useSearchParams();
+  const dialog = useRef<HTMLDialogElement>(null);
+  const [opened, setOpened] = useState(false);
+  const open = useCallback(() => {
+    dialog.current?.showModal();
+    setOpened(true);
+  }, []);
+  const linked = params.get('pack') === 'revenue';
+  useEffect(() => {
+    if (linked) open();
+  }, [linked, open]);
+  return <NoahAgentPin id="noah-revenue-pack" name="収益業務パック"
+    summary="商品設計、納品サンプル、提案書を3つの担当で作る" onSelect={open}
+    actions={<dialog ref={dialog} aria-label="収益業務パック" className={`${pinStyles.sheet} ${pinStyles.revenueSheet}`}>
+      <header><h2>収益業務パック</h2><button type="button" aria-label="閉じる" onClick={() => dialog.current?.close()}>×</button></header>
+      {opened && <NoahRevenuePack />}
+    </dialog>}
+  />;
+}
+
 export default function NoahRevenuePack(){
   const [state,setState]=useState<State|null>(null),[brief,setBrief]=useState(''),[consent,setConsent]=useState(false),[message,setMessage]=useState('接続を確認しています。'),[busy,setBusy]=useState(false),[pending,setPending]=useState<Run|null>(null);
   const initialization=useRef<Promise<void>|null>(null),submitting=useRef(false);
   const refresh=useCallback(async()=>{try{const value=await api<State>('status');setState(value);setPending(old=>old&&(old.generation!==value.generation||old.id===value.operation?.id)?null:old);return value;}catch(e){setMessage(e instanceof Error?e.message:'接続を確認できません。');setState(null);return null;}},[]);
   useEffect(()=>{
-    if(!initialization.current){const token=new URLSearchParams(window.location.hash.slice(1)).get('pair');if(token)history.replaceState(null,'',window.location.pathname);initialization.current=(async()=>{try{if(token){await api('pair',{token});try{localStorage.setItem('noah-revenue-connected','1');}catch{}window.dispatchEvent(new Event('noah-revenue-connected'));}const value=await refresh();if(value)setMessage('本人用クラウドに接続済みです。');}catch(e){setMessage(e instanceof Error?e.message:'接続できません。');}})();}
+    if(!initialization.current){const token=new URLSearchParams(window.location.hash.slice(1)).get('pair');if(token)history.replaceState(history.state,'',window.location.pathname+window.location.search);initialization.current=(async()=>{try{if(token){await api('pair',{token});try{localStorage.setItem('noah-revenue-connected','1');}catch{}window.dispatchEvent(new Event('noah-revenue-connected'));}const value=await refresh();if(value)setMessage('本人用クラウドに接続済みです。');}catch(e){setMessage(e instanceof Error?e.message:'接続できません。');}})();}
     const timer=setInterval(()=>{if(!document.hidden)void refresh();},15000);return()=>clearInterval(timer);
   },[refresh]);
   const locked=busy||state?.active||!!pending;
   async function submit(event:{preventDefault:()=>void}){event.preventDefault();if(!state||!consent||submitting.current||state.active)return;submitting.current=true;setBusy(true);const input=pending??{id:crypto.randomUUID(),brief,consent:'anonymous-free-direct-v1',generation:state.generation};setPending(input);try{await api('run',input);setPending(null);setMessage('受け付けました。画面やMacを閉じても処理を続けます。');}catch(e){const rejected=e instanceof ApiError&&e.status>=400&&e.status<500;if(rejected)setPending(null);setMessage((e instanceof Error?e.message:'応答を確認できません。')+(rejected?'':' 同じ依頼IDを保持しています。'));}finally{submitting.current=false;setBusy(false);await refresh();}}
   return <div style={{maxWidth:780,margin:'0 auto',padding:'16px 16px 32px'}}>
-    <Link href="/noah">Agentストア</Link><h1>収益業務パック</h1><p>商品設計・納品サンプル・提案書を、3担当で順番に作ります。</p>
+    <p>商品設計・納品サンプル・提案書を、3担当で順番に作ります。</p>
     <section className={styles.panel} aria-label="収益業務の依頼">
       <div className={styles.heading}><h2>仕事を依頼する</h2><span>本人用・無料</span></div>
       <p className={styles.note}>Macを閉じてもクラウドで実行・保存します。携帯とPCで同じ画面を使えます。</p>
