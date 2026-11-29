@@ -384,7 +384,7 @@ export function OfferEditor({ item, offer, ready, onSave }: { item: Seller['pack
     </section>}
     <button className={styles.primary} type="submit" disabled={saving || reviewing || conflict || !validPrice || !ready || !item.installable}>{saving ? '保存中…' : reviewed ? '確認した最新版を基に再保存' : '販売条件を保存'} <ArrowRight size={16} /></button>
     {saved && <output className={styles.success}><Check size={16} />販売条件を保存しました。</output>}
-    <ErrorNotice error={error} returnTo={embedded ? "/noah/engineering?step=publish&manage=sales" : "/sky/sell"} />
+    <ErrorNotice error={error} returnTo="/sky/sell" />
   </form>;
 }
 
