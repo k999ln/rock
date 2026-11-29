@@ -1,10 +1,10 @@
 ## 2026-11-29
 
-- モデル取込のSpider検査に危険な保存形式・外部コード読込の停止と、GGUF取得後/再利用/推論前の構造検査を追加（toolkits/spider-guard、toolkits/sky-linux-local、task77、PR未作成・未公開）。
+- モデル取込のSpider検査に危険な保存形式・外部コード読込の停止と、GGUF取得後/再利用/推論前の構造検査を追加（toolkits/spider-guard、toolkits/sky-linux-local、task77、[PR #134](https://github.com/iceiceice999/rock/pull/134)・本番未公開）。
 
 ## 2026-11-28
 
-- Agent登録の前後にSpider検査を接続し、自動整理・固定テスト付き修正の採否、原本保持、検知表示と掲載用コピーの再検査を追加（lib/noah-registration-refactor.tsほか、task77、PR未作成・未公開）。
+- Agent登録の前後にSpider検査を接続し、自動整理・固定テスト付き修正の採否、原本保持、検知表示と掲載用コピーの再検査を追加（lib/noah-registration-refactor.tsほか、task77、[PR #134](https://github.com/iceiceice999/rock/pull/134)・本番未公開）。
 
 - PR #125のeSIM両案とPR #133の採否・見本帳・切替検収を事業設計、画面、API、ER図へ統合し、比較試験の集計を追加（[PR #124](https://github.com/iceiceice999/rock/pull/124)）。
 

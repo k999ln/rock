@@ -46,3 +46,7 @@
 
 - 最新`origin/main` `c69bcea411932963cb4dcbfacec2fe2e1fa6a7d0`から専用ブランチ`codex/spider-agent-model-inspection-20261129`を作成し、今回の35ファイルだけを移植。元の作業場所の他タスクの変更は保持。
 - 最新main上の関連試験は303成功・2skip、生成モジュール未作成によるSpider試験の読み込み失敗1ファイルを生成後に再実行し、7件成功。製品全体lint成功。全体verifyの結果はPR本文へ記録する。
+
+- Git保存先: [PR #134](https://github.com/iceiceice999/rock/pull/134)（draft）。`codex/spider-agent-model-inspection-20261129`へpush済み。mainへのマージ・本番配備は行っていない。
+
+- PR保存時の全体verify: 最新main上で5,798成功・2失敗・5skip。共有node_modulesでvendor/bracesの絶対パスが元の作業場所を指す試験と、Mini専用node_modules未配置によるunifont/undici解決の試験が失敗。元の作業場所で該当2ファイルを再実行し9件+4件成功。テストの削除/緩和なし。全体verify成功とは扱わず、残りのパッケージ/ビルド工程は未到達。型・製品lint・sky:checkは成功（`/tmp/spider-pr-verify.log`）。
