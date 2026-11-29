@@ -57,7 +57,7 @@ void test('timeline renders the package within its single grid and opens existin
   assert.equal(page.find('a', 'Agentを買う').length,0);
   assert.equal(page.find('a', '購入履歴').length,1);
   const overlay=page.find('dynamic-component')[0];assert.equal(overlay.props.initialPackageKey,card.marketplace.key);assert.equal(overlay.props.detailsOnly,true);assert.equal(overlay.props.initialModel,null,'a package link takes priority over a conflicting model selection');
-  assert.ok(ui.calls.every(call=>call.method==='GET' && call.url.startsWith('/api/noah/discover?')));
+  assert.ok(ui.calls.every(call=>call.method==='GET' && (call.url.startsWith('/api/noah/discover?') || call.url==='/api/noah/combinations')));
 });
 function detailScreen(packages, entitlementStatus=401) {
   return screen({navigator:{userAgent:'Macintosh',maxTouchPoints:0},modules:{

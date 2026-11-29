@@ -59,7 +59,8 @@ void test('the public home has one collection and available task links inside th
   assert.equal(home.find('a',choices[0].title).length,0);
   assert.equal(home.find('a','eSIM専用クラウド（準備中）')[0].props.href,'/connect');
   assert.equal(home.find('a','接続状況を確認')[0].props.href,'/api/noah/cloud-work');
-  assert.equal(ui.calls.length,1); assert.equal(ui.calls[0].method,'GET');
+  assert.deepEqual(ui.calls.map(call => call.url.split('?')[0]), ['/api/noah/discover', '/api/noah/combinations']);
+  assert.ok(ui.calls.every(call => call.method === 'GET'));
 });
 
 void test('catalog cards appear once with or without an available featured job', async () => {
@@ -68,9 +69,9 @@ void test('catalog cards appear once with or without an available featured job',
   for(const jobs of [[choices.find(job=>job.id==='memory')],[]]) {
     const ui=feedScreen({modules:realModules,fetch:async()=>({body:{...pageReply(jobs),items,total:items.length}})});
     const home=ui.mount('components/noah-home.tsx',{mode:'public'});await home.flush();
-    assert.deepEqual(home.find('li').filter(node=>node.props['data-agent-pin-id']).map(node=>node.props['data-agent-pin-id']),items.map(item=>item.id));
+    assert.deepEqual(home.find('li').filter(node=>node.props['data-agent-pin-id'] && node.props['data-agent-pin-id'] !== 'noah-revenue-pack').map(node=>node.props['data-agent-pin-id']),items.map(item=>item.id));
     assert.equal(home.find('ul').filter(node=>node.props['data-agent-pin-grid']).length,1);
-    assert.ok(ui.calls.every(call=>call.url.startsWith('/api/noah/discover?')));
+    assert.ok(ui.calls.every(call=>(call.url.startsWith('/api/noah/discover?') || call.url === '/api/noah/combinations')));
   }
 });
 
@@ -136,8 +137,10 @@ void test('loading the next page of cards preserves the selected task links with
   const home = ui.mount('components/noah-home.tsx', { mode: 'public' });
   await home.flush();
   await ui.advance(home);
-  assert.equal(ui.calls.length, 2);
-  assert.ok(!ui.calls[1].url.includes('firstJobs'));
+  const catalogCalls = ui.calls.filter(call => call.url.startsWith('/api/noah/discover?'));
+  assert.equal(catalogCalls.length, 2);
+  assert.ok(!catalogCalls[1].url.includes('firstJobs'));
+  assert.equal(ui.calls.filter(call => call.url === '/api/noah/combinations').length, 1);
   assert.deepEqual(passed, choices);
 });
 

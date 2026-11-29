@@ -86,7 +86,7 @@ function RegisteredAgent({ step, agent }: { step: 'test' | 'publish'; agent: str
   </>;
 }
 
-export default function NoahEngineering({ step, agent, draftLocale }: { step: NoahEngineeringStep | null; agent: string | null; draftLocale?: NoahLocale }) {
+export default function NoahEngineering({ step, agent, draftLocale, manageListings = false }: { step: NoahEngineeringStep | null; agent: string | null; draftLocale?: NoahLocale; manageListings?: boolean }) {
   const { t, locale } = useNoahLocale();
   const links = eveEngineeringNavigation(step, draftLocale ?? locale);
   const [actionsOpen, setActionsOpen] = useState(false);
@@ -101,7 +101,10 @@ export default function NoahEngineering({ step, agent, draftLocale }: { step: No
           <h2 id="engineering-work-title">{t(actions[step].label)}</h2>
           {step === 'create' || step === 'connect'
             ? <NoahAgentUploadForm key={step} engineeringMode={step} onRegistered={id => window.location.assign(noahEngineeringHref('test', id) + '#engineering-work')} />
-            : <RegisteredAgent key={step + (agent ?? '')} step={step} agent={agent} />}
+            : step === 'publish' && manageListings
+              ? <NoahPublisher embedded />
+              : <RegisteredAgent key={step + (agent ?? '')} step={step} agent={agent} />}
+          {step === 'publish' && !manageListings && <a className={styles.textLink} href="/noah/engineering?step=publish&manage=listings#engineering-work">{t('掲載・公開を管理')} <ArrowRight size={16} /></a>}
         </section>}
       </div>
       <div className={`${styles.chooser} ${columns.secondary}`} data-engineering-secondary data-actions-open={actionsOpen}>

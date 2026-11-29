@@ -1,5 +1,7 @@
 ## 2026-11-29
 
+- Noahの収益Agentをタイムラインに載せ、制作・掲載・端末画面を整理し、プロフィールに管理画面への入口を集約（PR #137）。
+
 - NoahのNotion/Linear本番OAuth登録、resource指定とissuer照合を追加（task144、PR #135）。
 
 ## 2026-11-29

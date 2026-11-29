@@ -13,12 +13,37 @@ import { NoahLanguageSetting, useNoahLocale } from './noah-locale';
 import NoahLoading from './noah-loading';
 import NoahContractLinks from './noah-contract-links';
 export const delegationLabels:Record<DelegationMode,string>={allow:'任せる',confirm:'確認して実行',deny:'任せない'};
+const profileDestinations = [
+  ['端末と接続', [
+    ['/sagittarius', '端末・実行先'],
+    ['/aquarius', '接続の管理'],
+    ['/connect/device', '端末の追加・解除'],
+    ['/noah/mac/connect', 'Mac Runnerの接続承認'],
+  ]],
+  ['利用状況とクラウド', [
+    ['/noah/usage', 'Agentの利用状況'],
+    ['/noah/my/cloud-results', 'クラウドの成果と利用明細'],
+    ['/noah/free-cloud', 'クラウドの設定'],
+  ]],
+  ['登録と取引', [
+    ['/noah/registration/browser', '外部サービスの登録確認'],
+    ['/noah/purchases', '購入履歴'],
+    ['/noah/sell', '販売管理'],
+  ]],
+] as const;
+
 export default function NoahProfile(){
   const {t}=useNoahLocale();
 
   const state=useNoahProfile();
   return <main className={styles.page}>
     <header className={styles.heading}><h1>{t("登録情報")}</h1><p>{t('次のAgentでも、入力は少なく。')}</p></header>
+    <nav className={styles.destinations} aria-label={t('プロフィールの管理メニュー')}>
+      {profileDestinations.map(([label, links]) => <section key={label}>
+        <h2>{t(label)}</h2>
+        <ul>{links.map(([href, title]) => <li key={href}><Link href={href}>{t(title)}<ArrowUpRight size={16} aria-hidden="true" /></Link></li>)}</ul>
+      </section>)}
+    </nav>
     <section className={styles.information} aria-label={t('保存・送信・料金')}>
       <p>{t('全部を埋める必要はありません。Agentを使う途中で、必要な情報だけ追加できます。')}</p>
       <dl>
@@ -32,7 +57,6 @@ export default function NoahProfile(){
     {state.error&&<div role="alert" className={styles.error}>{state.error}<button type="button" onClick={()=>void state.reload()}>{t("読み直す")}</button></div>}
     <NoahContractLinks/>
     <NoahLanguageSetting/><NoahHapticsSetting/>
-    <p><Link href="/noah/devices">{t('端末・実行先')}</Link></p>
     {state.profile?.browserOwned&&<details className={styles.receipts}><summary>{t('このブラウザへの保存について')}</summary><p>{t('登録情報と成果は、このブラウザで再び開けます。共有端末では同じ保存先を開けるため、個人の端末を使ってください。')}</p><p>{t('ブラウザのデータを消した場合、別の端末を使う場合、180日以上利用しない場合は、保存先を引き継げません。')}</p></details>}
   </main>;
 }

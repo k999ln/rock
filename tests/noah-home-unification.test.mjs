@@ -13,7 +13,7 @@ void test('short URLs reach the Noah app with the original URL and stay out of t
     seen.push(request.url);
     return new Response();
   }}, () => assert.fail('unexpected Mini proxy'));
-  assert.equal(new Set(NOAH_SHORT_PAGES.map(([short]) => short)).size, 12);
+  assert.equal(new Set(NOAH_SHORT_PAGES.map(([short]) => short)).size, 11);
   for (const [short] of NOAH_SHORT_PAGES) {
     const target = `${short}?source=fixture&tag=a&tag=b#section`;
     assert.equal(noahReturnPath(target), target);
@@ -100,7 +100,7 @@ void test('all Noah pages keep every primary destination in one top menu without
     const base = pathname.startsWith('/noah/public') ? '/noah/public' : '/noah';
     const menuLinks = shell.nodes(panel).filter(node=>node.type==='a');
     const urls = menuLinks.map(node=>node.props.href);
-    const destinations = mode==='public'||base==='/noah/public' ? [base,'/noah/engineering',`${base}/my?view=agents`,`${base}/activity`,`${base}/saved?tab=results`,`${base}/preferences`] : [base,`${base}/activity`,`${base}/saved`,`${base}/registration`,`${base}/preferences`];
+    const destinations = mode==='public'||base==='/noah/public' ? [base,'/noah/engineering','/leo',`${base}/activity`,`${base}/saved?tab=results`,`${base}/preferences`] : [base,`${base}/activity`,`${base}/saved`,`${base}/engineering`,`${base}/preferences`];
     for (const href of destinations) assert.equal(urls.filter(url=>url===href).length,1,`${pathname} → ${href}`);
     assert.equal(shell.find('nav').length,1,pathname);
     const profileHref = mode === 'public' && base === '/noah' ? '/aries' : `${base}/profile`;

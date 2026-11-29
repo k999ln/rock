@@ -17,7 +17,7 @@ const labels = { submitted:'仕様を保存済み・未提出', published_declar
 const confirmations = { rights:'コード・配布元の権利とライセンスを確認した', pricing:'料金・外部サービスの実費を確認した', sideEffects:'権限・送信先・副作用を確認した', tests:'試験条件と実施結果を確認した' };
 type Check = keyof typeof confirmations;
 const emptyChecks=()=>({rights:false,pricing:false,sideEffects:false,tests:false});
-export default function NoahPublisher({ engineeringAgentId }: { engineeringAgentId?: string } = {}) {
+export default function NoahPublisher({ engineeringAgentId, embedded = false }: { engineeringAgentId?: string; embedded?: boolean } = {}) {
   const [rows,setRows]=useState<StoredSkyToolPackage[]>([]), [scope,setScope]=useState(''), [error,setError]=useState(''), [notice,setNotice]=useState(''), [busy,setBusy]=useState(false), [loading,setLoading]=useState(true);
   const owner=useRef(''), mounted=useRef(true), [blocked,setBlocked]=useState(false);
   const [code,setCode]=useState(''), [checks,setChecks]=useState(emptyChecks), [confirmWithdraw,setConfirmWithdraw]=useState('');
@@ -90,9 +90,9 @@ export default function NoahPublisher({ engineeringAgentId }: { engineeringAgent
       }, 'file' in cover ? cover.file : undefined);
     } catch(e) {setError(e instanceof Error?e.message:'仕様を確認してください。');}
   }
-  const Container = engineeringAgentId ? 'section' : 'main';
-  return <Container className={engineeringAgentId ? styles.formPage : `${styles.page} ${styles.formPage}`}>
-    {!engineeringAgentId && <><nav className={styles.nav}><Link href="/noah/explore">見つける</Link><Link href="/noah/saved?tab=agents">自分のAgent</Link><Link href="/noah/sell">販売管理</Link><Link href="/noah/usage?scope=publisher">利用状況</Link><Link href="/noah/developers">継続改善を依頼</Link></nav>
+  const Container = engineeringAgentId || embedded ? 'section' : 'main';
+  return <Container className={engineeringAgentId || embedded ? styles.formPage : `${styles.page} ${styles.formPage}`}>
+    {!engineeringAgentId && !embedded && <><nav className={styles.nav}><Link href="/noah/explore">見つける</Link><Link href="/noah/saved?tab=agents">自分のAgent</Link><Link href="/noah/sell">販売管理</Link><Link href="/noah/usage?scope=publisher">利用状況</Link><Link href="/noah/developers">継続改善を依頼</Link></nav>
     <header className={styles.hero}><div><span className={styles.eyebrow}>PUBLISH YOUR AGENT</span><h1>Agentを公開する</h1><p>使い方・料金・接続方法を登録して審査へ提出します。本人用のコードは自動公開されません。</p></div></header></>}
     {error&&<p role="alert" className={styles.error}>{error} {!blocked&&<button onClick={()=>void load()}>読み直す</button>}</p>}
     {notice&&<output className={styles.notice}>{notice}</output>}
