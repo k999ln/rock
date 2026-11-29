@@ -21,7 +21,6 @@ import { ToolIcon } from '@/components/tool-icon';
 import SkyToolOverview from '@/components/sky-tool-overview';
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from '@/components/ui/dialog';
 import { catalog } from '@/lib/catalog';
-import { noahPinTopic } from '@/lib/noah-pins';
 import { skyToolUiState } from '@/lib/sky-tool-ui';
 import {
   teamMoney, parseTeamTerms, teamId, type TeamCase, type TeamTerms,
@@ -529,7 +528,7 @@ export default function CoconalaTeamWorkspace({ workspace = false, noah = false 
   if (noah && coconalaTool) return <NoahDetailTemplate
     id={coconalaTool.id}
     name={coconalaTool.name}
-    icon={<NoahAppIcon name={coconalaTool.name} topic={noahPinTopic(coconalaTool.name, coconalaTool.description)} className={overviewStyles.appMark} />}
+    icon={<NoahAppIcon name={coconalaTool.name} topic="work" className={overviewStyles.appMark} />}
     category={coconalaTool.category}
     summary={coconalaTool.description}
     overviewTitle="応募前の確認から、受注後の案件管理まで。"
