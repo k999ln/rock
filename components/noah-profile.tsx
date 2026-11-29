@@ -21,6 +21,15 @@ const profileDestinations = [
     ['/connect/device', '端末の追加・解除'],
     ['/noah/mac/connect', 'Mac Runnerの接続承認'],
   ]],
+  ['仕事と保存', [
+    ['/scorpio', '実行中のAgent'],
+    ['/noah/outbox', '送信履歴'],
+    ['/taurus', '保存したもの'],
+    ['/noah/saved?tab=results', '成果'],
+    ['/noah/saved?tab=boards', 'ボード'],
+    ['/noah/saved?tab=roles', '担当'],
+    ['/noah/saved?tab=files', 'ファイル'],
+  ]],
   ['利用状況とクラウド', [
     ['/noah/usage', 'Agentの利用状況'],
     ['/noah/my/cloud-results', 'クラウドの成果と利用明細'],
