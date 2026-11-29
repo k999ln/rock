@@ -43,6 +43,9 @@ import {
 } from '@/lib/sky-ai-marketplace';
 import { noahReleaseCoverUrl } from '@/lib/noah-cover';
 import styles from '@/components/sky-marketplace.module.css';
+import NoahGuidedDetail from './noah-guided-detail';
+import NoahLoading from './noah-loading';
+import detailStyles from './noah-project-detail.module.css';
 import { CommerceNavigation, MarketplacePurchase, commerceAmount, usePublicCommerceOffers } from '@/components/sky-commerce';
 import { includedRockstarServicePackageKeys } from '@/lib/rockstar-service-package-access';
 
@@ -76,7 +79,7 @@ const getHostSnapshot = (): SkyHostEnvironment | null =>
   detectSkyHost(navigator.userAgent, navigator.maxTouchPoints);
 const getServerHostSnapshot = (): SkyHostEnvironment | null => null;
 
-export default function SkyMarketplace({ initialPackageKey = null, initialModel = null, detailsOnly = false, onClose }: { initialPackageKey?: string | null; initialModel?: string | null; detailsOnly?: boolean; onClose?: () => void }) {
+export default function SkyMarketplace({ initialPackageKey = null, initialModel = null, detailsOnly = false, onClose, returnHref = '/noah#timeline' }: { initialPackageKey?: string | null; initialModel?: string | null; detailsOnly?: boolean; returnHref?: string; onClose?: () => void }) {
   const runtimeContext = useSkyToolContext();
   const commerce = usePublicCommerceOffers();
   const [query, setQuery] = useState(initialPackageKey ?? '');
@@ -216,9 +219,77 @@ export default function SkyMarketplace({ initialPackageKey = null, initialModel 
         : activeOffer ? `${commerceAmount(activeOffer.amountMinor, activeOffer.currency)} · 買い切り`
           : `${pricingLabel[activeSelection?.manifest.pricing.model ?? 'external_contract']} · ${activeSelection?.manifest.pricing.note ?? ''}`;
 
+  const packageNote = detailsOnly ? detailStyles.muted : styles.modalNote;
+  const packageAction = detailsOnly ? detailStyles.primary : styles.modalAction;
+  const packageUse = activeSelection && (entitlementReadState === 'loading'
+    ? <p className={packageNote}>SIM/eSIMに含まれる利用権を確認しています。確認が終わるまで別の購入は開始できません。</p>
+    : entitlementReadState === 'unavailable'
+      ? <p className={packageNote}>SIM/eSIMの利用権を確認できません。重複購入を避けるため購入を保留しました。接続を確認して再度開いてください。</p>
+      : activePackageIncluded ? <>
+        <p className={packageNote}>このPackageは購入済みSIM/eSIMのサービス構成に含まれています。Eveへ依頼仕様として渡せます。実行先Agentは別途選び、Providerへ送る内容・見積・上限を確認してください。このPackage自体が選んだAgent上で実行できる保証はありません。</p>
+        <Link className={packageAction} href={`/chat?view=work&package=${encodeURIComponent(activeSelection.packageKey)}`}>Eveでクラウド依頼を作る</Link>
+      </> : activeOffer ? <MarketplacePurchase key={activeSelection.packageKey} offer={activeOffer} mode={commerce.data?.mode ?? null}
+        compatible={Boolean(host && !registryHostMismatch(activeSelection.manifest.capabilities.executionTargets, host))} onOfferChanged={commerce.refresh} />
+        : <>
+          <p className={packageNote}>{commerce.loading ? '販売情報を確認しています。' : commerce.error ? '販売情報を取得できませんでした。購入履歴を確認するか、再度開いてください。' : 'Noahでの販売設定はありません。料金と利用方法は提供元の案内を確認してください。'}審査済みは実行・購入・自動接続の完了を意味しません。</p>
+          <Link className={packageAction} href="/noah/network">Noahで接続先を確認</Link>
+        </>);
+
+  if (detailsOnly) {
+    const back = <Link className={detailStyles.back} href={returnHref}>タイムラインへ戻る</Link>;
+    if (initialPackageState === 'pending') return <NoahLoading label="利用条件を確認しています…" variant="page" />;
+    if (activeSelection) {
+      const { manifest, packageKey, manifestSha256 } = activeSelection;
+      return <NoahGuidedDetail
+        id={manifest.id}
+        name={manifest.name}
+        provider={manifest.developer.displayName}
+        summary={manifest.summary}
+        actionNote="料金・利用条件と、この端末で使えるかを確認できます。"
+        cover={manifest.cover ? { type: manifest.cover.type, url: noahReleaseCoverUrl(packageKey, manifestSha256) } : undefined}
+        facts={['審査済み', activePackagePrice]}
+        intro={back}
+        steps={['料金と実行環境を確認する', '利用権や購入条件を確認する', '対応する接続先で使う']}
+        safety={['実行前に、このPackageが使用する権限と実行先を確認してください。']}
+        workspace={{ id: 'noah-market-package-use', label: '利用条件を見る', content: packageUse }}
+      >
+        <dl className={detailStyles.jobFacts}>
+          <div><dt>バージョン</dt><dd>{manifest.version}</dd></div>
+          <div><dt>実行先</dt><dd>{manifest.capabilities.executionTargets.join(' / ')}</dd></div>
+          <div><dt>権限</dt><dd>{manifest.capabilities.permissions.join(' / ') || '追加権限なし'}</dd></div>
+        </dl>
+        {host && registryHostMismatch(manifest.capabilities.executionTargets, host) && <p>{registryHostMismatch(manifest.capabilities.executionTargets, host)}</p>}
+      </NoahGuidedDetail>;
+    }
+    if (selectedAi) return <NoahGuidedDetail
+      id={selectedAi.id}
+      name={selectedAi.name}
+      topic="dev"
+      summary={selectedAi.detail}
+      action={<Link className={detailStyles.primary} href="/noah/network">接続設定</Link>}
+      actionNote="Noahの接続設定から、対応する実行先と認証方法を確認できます。"
+      facts={[selectedAi.defaultModel, selectedAi.connectionLabel]}
+      intro={back}
+      steps={['標準モデルと実行場所を確認する', '接続設定で必要な認証を確認する', '依頼ごとに使うToolと権限を選ぶ']}
+      safety={['Noah BrokerがToolの権限・確認・結果検証を通してMCPを呼び出します。']}
+    >
+      <dl className={detailStyles.jobFacts}>
+        <div><dt>MCP経路</dt><dd>{selectedAi.mcpRoute}</dd></div>
+        <div><dt>認証</dt><dd>{selectedAi.credentialEnv ? 'Noahの接続設定で管理' : '追加の外部鍵なし'}</dd></div>
+      </dl>
+    </NoahGuidedDetail>;
+    return <section className={detailStyles.page}>
+      <h1>利用条件</h1>
+      <p role="alert">{initialPackageState === 'lookup_failed'
+        ? '利用条件を取得できませんでした。時間をおいて再度開いてください。'
+        : 'この項目は現在の公開一覧にありません。購入済みの権利は購入履歴で確認できます。'}</p>
+      <p><Link href="/noah/purchases">購入履歴</Link></p>{back}
+    </section>;
+  }
+
   const content = (
     <>
-      {!detailsOnly && <div className={styles.page}>
+      <div className={styles.page}>
         <nav className={styles.breadcrumb} aria-label="現在位置">
           <Link href="/noah"><ArrowLeft size={14} /> Noahに戻る</Link>
           <span>/</span>
@@ -440,11 +511,7 @@ export default function SkyMarketplace({ initialPackageKey = null, initialModel 
           </div>
           <Link href="/noah/publish">Studioを開く <ArrowRight size={17} /></Link>
         </section>
-      </div>}
-      {detailsOnly && (initialPackageState === 'pending' || initialPackageState === 'missing' || initialPackageState === 'lookup_failed' || (initialModel && !selectedAi)) && <Dialog open onOpenChange={open => { if (!open) onClose?.(); }}><DialogContent className={styles.modal}>
-        <DialogTitle>利用条件</DialogTitle><DialogDescription>{initialPackageState === 'pending' ? '利用条件を確認しています…' : initialPackageState === 'lookup_failed' ? '利用条件を取得できませんでした。時間をおいて再度開いてください。' : 'この項目は現在の公開一覧にありません。購入済みの権利は購入履歴で確認できます。'}</DialogDescription>
-        <Link href="/noah/purchases">購入履歴</Link>
-      </DialogContent></Dialog>}
+      </div>
 
       <Dialog open={Boolean(selectedCatalog)} onOpenChange={(open) => { if (!open) setSelectedCatalog(null); }}>
         {selectedCatalog && (
@@ -478,15 +545,7 @@ export default function SkyMarketplace({ initialPackageKey = null, initialModel 
             {host && registryHostMismatch(activeSelection.manifest.capabilities.executionTargets, host) && (
               <p className={styles.hostMismatch}>この端末では対象外 · {registryHostMismatch(activeSelection.manifest.capabilities.executionTargets, host)}</p>
             )}
-            {entitlementReadState === 'loading' ? <p className={styles.modalNote}>SIM/eSIMに含まれる利用権を確認しています。確認が終わるまで別の購入は開始できません。</p>
-              : entitlementReadState === 'unavailable' ? <p className={styles.modalNote}>SIM/eSIMの利用権を確認できません。重複購入を避けるため購入を保留しました。接続を確認して再度開いてください。</p>
-                : activePackageIncluded ? <>
-                  <p className={styles.modalNote}>このPackageは購入済みSIM/eSIMのサービス構成に含まれています。Eveへ依頼仕様として渡せます。実行先Agentは別途選び、Providerへ送る内容・見積・上限を確認してください。このPackage自体が選んだAgent上で実行できる保証はありません。</p>
-                  <Link className={styles.modalAction} href={`/chat?view=work&package=${encodeURIComponent(activeSelection.packageKey)}`}>Eveでクラウド依頼を作る <ArrowRight size={17} /></Link>
-                </> : activeOffer ? <MarketplacePurchase key={activeSelection.packageKey} offer={activeOffer} mode={commerce.data?.mode ?? null} compatible={Boolean(host && !registryHostMismatch(activeSelection.manifest.capabilities.executionTargets, host))} onOfferChanged={commerce.refresh} /> : <>
-              <p className={styles.modalNote}>{commerce.loading ? '販売情報を確認しています。' : commerce.error ? '販売情報を取得できませんでした。購入履歴を確認するか、再度開いてください。' : 'Noahでの販売設定はありません。料金と利用方法は提供元の案内を確認してください。'}審査済みは実行・購入・自動接続の完了を意味しません。</p>
-              <Link className={styles.modalAction} href="/noah/network">Noahで接続先を確認 <ArrowRight size={17} /></Link>
-            </>}
+            {packageUse}
           </DialogContent>
         )}
       </Dialog>
@@ -510,5 +569,5 @@ export default function SkyMarketplace({ initialPackageKey = null, initialModel 
       </Dialog>
     </>
   );
-  return detailsOnly ? content : <WorkspaceShell title="Noah Market" tone="sky" contentClassName={styles.shell} hideTopActions>{content}</WorkspaceShell>;
+  return <WorkspaceShell title="Noah Market" tone="sky" contentClassName={styles.shell} hideTopActions>{content}</WorkspaceShell>;
 }

@@ -117,7 +117,7 @@ export default function NoahPinHome({fallback,searchQuery='',initialSource='',on
   if (showFirstJobs && params.get('pack') === 'revenue') return <NoahRevenuePackDetail returnHref={timelineHref} />;
   if (showFirstJobs && selectedRevenueAgent) {
     const item = revenueAgents?.find(agent => agent.id === selectedRevenueAgent);
-    if (item) return <RevenueAgentDetail item={item} returnHref={timelineHref} />;
+    if (item) return <RevenueAgentDetail key={item.id} item={item} returnHref={timelineHref} />;
     if (!revenueAgents) return <NoahLoading variant="page" />;
     return <section className={styles.status} role="alert">
       <p>このAgentの詳細を読み込めませんでした。</p>

@@ -2,26 +2,28 @@
 
 import Link from 'next/link';
 import type { ServiceCombination } from '@/lib/noah-combinations';
-import NoahDetailTemplate from './noah-detail-template';
+import NoahGuidedDetail from './noah-guided-detail';
 import NoahCombinationForm from './noah-combination-form';
 import styles from './noah-project-detail.module.css';
 
 export default function RevenueAgentDetail({ item, returnHref }: { item: ServiceCombination; returnHref: string }) {
-  return <NoahDetailTemplate
+  return <NoahGuidedDetail
     id={item.id}
     name={item.title}
+    topic="money"
     summary={item.summary}
-    action={<a className={styles.primary} href="#noah-revenue-input">自分の準備を確認する</a>}
-    intro={<>
-      <Link className={styles.back} href={returnHref}>タイムラインへ戻る</Link>
-      <p>{item.note}</p>
-      <ul>{item.exclusions.map(condition => <li key={condition}>{condition}</li>)}</ul>
-    </>}
-    requestForm={<div className={styles.toolInput} id="noah-revenue-input"><NoahCombinationForm schemeId={item.id} /></div>}
-    detailsLabel="利用条件と参照資料"
+    overviewTitle="利用条件と、始める前の準備を確認する。"
+    actionNote={item.note}
+    facts={[item.state === 'ready' ? '準備票を作成できます' : '対応条件を確認', '取引や入金の操作は提供元で行う']}
+    intro={<Link className={styles.back} href={returnHref}>タイムラインへ戻る</Link>}
+    example="持っている口座や利用目的に合わせて、始める前に確認すべき条件を整理したい。"
+    uses={[{ name: '準備票を作る', description: '目的・口座の有無などを選ぶと、確認すべき準備を整理できます。' }]}
+    steps={item.preparation}
+    safety={item.exclusions}
+    workspace={{ id: 'noah-revenue-input', label: '準備を確認する', content: <NoahCombinationForm schemeId={item.id} /> }}
   >
-    <ol>{item.preparation.map(step => <li key={step}>{step}</li>)}</ol>
+    <h3>利用条件と参照資料</h3>
     <ul>{item.references.map(ref => <li key={ref.url}><a href={ref.url} target="_blank" rel="noopener noreferrer">{ref.note}</a></li>)}</ul>
     <p>確認日 {item.checkedAt.slice(0, 10)}。金融商品の元本や利益は保証されません。</p>
-  </NoahDetailTemplate>;
+  </NoahGuidedDetail>;
 }

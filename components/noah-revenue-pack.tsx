@@ -2,7 +2,7 @@
 import Link from 'next/link';
 import {useCallback,useEffect,useRef,useState} from 'react';
 import { NoahAgentPin } from './noah-agent-pin';
-import NoahDetailTemplate from './noah-detail-template';
+import NoahGuidedDetail from './noah-guided-detail';
 import detailStyles from './noah-project-detail.module.css';
 import {BriefcaseBusiness} from 'lucide-react';
 import styles from './noah-cloud-agent.module.css';
@@ -22,14 +22,28 @@ export function NoahRevenuePackCard({ href = '/noah?pack=revenue' }: { href?: st
 }
 
 export function NoahRevenuePackDetail({ returnHref }: { returnHref: string }) {
-  return <NoahDetailTemplate
+  return <NoahGuidedDetail
     id="noah-revenue-pack"
     name={packTitle}
+    topic="work"
     summary={packSummary}
-    action={<a className={detailStyles.primary} href="#noah-revenue-pack-input">使う</a>}
+    overviewTitle="商品案から、納品サンプルと提案書まで作る。"
+    actionNote="依頼欄を開きます。初回は本人用の接続リンクが必要です。"
+    facts={['本人用クラウド', '無料枠で実行', '3担当']}
     intro={<Link className={detailStyles.back} href={returnHref}>タイムラインへ戻る</Link>}
-    requestForm={<div className={detailStyles.toolInput} id="noah-revenue-pack-input"><NoahRevenuePack /></div>}
-  />;
+    example="架空の店舗向けに、サービスの案と納品見本、提案書の下書きを作りたい。"
+    uses={[
+      { name: '商品設計', description: '依頼をもとに商品やサービスの案を整理します。' },
+      { name: '納品サンプル', description: '設計に沿った納品物の下書きを作ります。' },
+      { name: '提案書', description: '商品案と納品見本をもとに提案をまとめます。' },
+    ]}
+    steps={['本人用の接続リンクを開く', '依頼を書き、送信内容を確認する', '進捗と各担当の成果を確認する']}
+    safety={['入力と前段の下書きを匿名無料クラウドへ送ります。秘密や顧客の個人情報は含めないでください。', '成果は下書きとして保存されます。公開・送信・受注は本人が行います。']}
+    workspace={{ id: 'noah-revenue-pack-input', label: '使う', fragmentKey: 'pair', content: <NoahRevenuePack /> }}
+  >
+    <p>1日4回・12担当まで。無料枠不足時は待機または停止します。</p>
+    <a href="https://avokado-noah-revenue-runtime.mr-kirin999.workers.dev/license" target="_blank" rel="noopener noreferrer">Agentの出典・ライセンス</a>
+  </NoahGuidedDetail>;
 }
 
 export default function NoahRevenuePack(){
