@@ -19,3 +19,41 @@
 .reuseExplanation{margin-top:24px;font-size:1rem;line-height:1.8}
 .reuseExplanation summary{display:flex;align-items:center;min-height:44px;cursor:pointer}
 .reuseExplanation p{margin:12px 0}
+
+.destinations {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr));
+  gap: 16px;
+  margin-block: 20px;
+}
+
+.destinations section {
+  padding: 14px;
+  border: 1px solid var(--noah-theme-line, #e7e4eb);
+  background: var(--noah-theme-panel, #fff);
+  border-radius: 12px;
+}
+
+.destinations h2 {
+  font-size: 16px;
+  margin: 0 0 8px;
+}
+
+.destinations ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.destinations a {
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  color: inherit;
+}
+
+.destinations a svg {
+  flex-shrink: 0;
+}

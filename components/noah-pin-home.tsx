@@ -18,17 +18,6 @@ export default function NoahPinHome({fallback,searchQuery='',initialSource='',on
   const params=useSearchParams();
   const {t}=useNoahLocale();
   const [revenueAgents, setRevenueAgents] = useState<ServiceCombination[]>([]);
-  useEffect(() => {
-    if (!showFirstJobs) return;
-    const abort = new AbortController();
-    void fetch('/api/noah/combinations', { signal: abort.signal })
-      .then(async response => {
-        if (!response.ok) return;
-        const items = await response.json() as ServiceCombination[];
-        if (!abort.signal.aborted) setRevenueAgents(items);
-      }).catch(() => {});
-    return () => abort.abort();
-  }, [showFirstJobs]);
   const [source,setSource]=useState(params.get('collectionSource')??initialSource),[attempt,setAttempt]=useState(0);
   const [topic,setTopic]=useState(params.get('collectionTopic')??'');
   const [order,setOrder]=useState<'hot'|'new'>('hot');
@@ -64,6 +53,17 @@ export default function NoahPinHome({fallback,searchQuery='',initialSource='',on
     }).catch(e=>{if(!controller.signal.aborted && version===generation.current)setState({key,error:e.message});});
     return ()=>controller.abort();
   },[key,attempt]);
+  useEffect(() => {
+    if (!showFirstJobs) return;
+    const abort = new AbortController();
+    void fetch('/api/noah/combinations', { signal: abort.signal })
+      .then(async response => {
+        if (!response.ok) return;
+        const items = await response.json() as ServiceCombination[];
+        if (!abort.signal.aborted && Array.isArray(items)) setRevenueAgents(items);
+      }).catch(() => {});
+    return () => abort.abort();
+  }, [showFirstJobs]);
   async function more(){
     if(!current?.page?.nextCursor || current.more || inFlight.current)return;
     const cursor=current.page.nextCursor,version=generation.current, requestKey=`${key}:${version}:${cursor}`;
@@ -130,7 +130,7 @@ export default function NoahPinHome({fallback,searchQuery='',initialSource='',on
     {(searchQuery && onClearQuery) && <button type="button" className={styles.recovery} onClick={()=>{onClearQuery?.();}}>検索条件をクリア</button>}
     {!current && <NoahLoading label="読み込んでいます…" variant="cards"/>}
     {current?.error && <div role="alert" className={styles.status}>{current.error}<button type="button" className={styles.recovery} onClick={()=>current.page&&!current.restart?void more():setAttempt(n=>n+1)}>{current.restart?'一覧を読み直す':'再試行'}</button></div>}
-    {current?.page?.items.length===0 && revenueEntries.length===0 && <p className={styles.status}>この条件のAgentはまだありません。</p>}
+    {current?.page?.items.length===0 && <p className={styles.status}>この条件のAgentはまだありません。</p>}
     {(current?.page || revenueEntries.length > 0) && <NoahPinGrid entries={revenueEntries} jobs={availableJobs} items={current?.page?.items ?? []} signedIn={Boolean(current?.page?.ownerScope)} ownerScope={current?.page?.ownerScope ?? null} onChange={(id,savedIn)=>setState(old=>old?.key===key && old.page?{...old,page:{...old.page,items:old.page.items.map(i=>i.id===id?{...i,savedIn}:i)}}:old)} onHide={id=>void hide(id)}/>}
     {current?.page?.nextCursor && <output ref={end} className={styles.moreRow} data-noah-feed-end aria-live="polite">{current.more?'読み込み中…':''}</output>}
     {current?.error && !current.page && fallback}

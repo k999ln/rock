@@ -403,3 +403,5 @@ Eveがスキームと目標から入力・出力・検収条件を定義し、No
 2026-11-29 Noah OAuth本番準備: NotionとLinearの公式MCPを固定登録し、PKCEに加えてresourceとcallback issuerを照合する。Linearはreadだけ、Notionのdefaultは選択したworkspaceの読み取り・更新を含む。本人の許可は提供元で行う。詳細・設定・受入は[task144](../../codex/tasks/144-noah-continuous-work.md)。
 
 2026-11-29: 収益Agentの組み合わせはNoahのタイムラインに掲載する。作者によるビルドと掲載はAgentエンジニアリングにまとめる。利用者向けの外部アカウント登録は、対象Agentから進める。
+
+2026-11-29: Noahのプロフィールから端末と接続、利用状況とクラウド、登録確認と取引を開ける。登録確認や端末承認の既存URLを各手続きで使う。
