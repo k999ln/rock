@@ -154,3 +154,22 @@
 .appearanceForm label { display: grid; gap: 6px; }
 .appearanceForm input { min-width: 0; max-width: 100%; }
 .appearanceForm .actions { margin: 0; display: flex; flex-wrap: wrap; gap: 12px; }
+
+
+.usageSummary {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 4px 16px;
+  padding: 12px 16px;
+  margin-bottom: 16px;
+  border: 1px solid var(--noah-theme-line, #e7e4eb);
+  border-radius: 12px;
+  background: var(--noah-theme-panel, #fff);
+  font-size: 14px;
+}
+
+.usageSummary p { margin: 0; }
+.usageSummary strong { font-size: 20px; font-variant-numeric: tabular-nums; }
+.usageSummary time { color: var(--noah-theme-muted, #77717e); }

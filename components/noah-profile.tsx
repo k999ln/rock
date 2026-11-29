@@ -8,6 +8,8 @@ import { NOAH_PROFILE_FIELDS, NOAH_PROFILE_SIGNED_IN_GROUPS, NOAH_PROFILE_SIGNED
 import { useNoahProfile } from './use-noah-profile';
 import styles from './noah-profile.module.css';
 import NoahProfileReadiness from './noah-profile-readiness';
+import { useNoahSurface } from './noah-surface-context';
+import { noahRemainingPercent } from './use-noah-usage-meter';
 import { useNoahLocale } from './noah-locale';
 import NoahLoading from './noah-loading';
 import NoahContractLinks from './noah-contract-links';
@@ -42,7 +44,12 @@ const profileDestinations = [
 ] as const;
 
 export default function NoahProfile(){
-  const {t}=useNoahLocale();
+  const {t, locale}=useNoahLocale();
+  const usageMeter = useNoahSurface()?.usageMeter;
+  const resetTime = usageMeter ? new Intl.DateTimeFormat(locale, {
+    month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit',
+    timeZone: 'Asia/Tokyo', timeZoneName: 'short',
+  }).format(usageMeter.resetsAt) : null;
 
   const state = useNoahProfile();
   const displayName = state.profile?.fields.displayName?.trim();
@@ -70,6 +77,10 @@ export default function NoahProfile(){
         }}>{t('登録情報')}<ChevronDown size={16} aria-hidden="true" /></a>
       </div>
     </header>
+    {usageMeter && resetTime && <div className={styles.usageSummary}>
+      <p>{t('今日の無料クラウド枠の残り')} <strong>{noahRemainingPercent(usageMeter, locale)}</strong></p>
+      <p>{t('次のリセット')} <time dateTime={new Date(usageMeter.resetsAt).toISOString()}>{resetTime}</time></p>
+    </div>}
     {editingAppearance && state.profile?.available && <NoahProfileAppearance
       key={state.profile.ownerScope}
       profile={state.profile}
