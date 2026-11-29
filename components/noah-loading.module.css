@@ -2,6 +2,26 @@
 .loading { min-height:96px; padding:20px 0; }
 .page { min-height:calc(100svh - 64px); padding:24px; }
 .compact { display:inline; color:var(--noah-theme-muted, #71717a); }
-.spinner { width:24px; height:24px; border:2px solid color-mix(in srgb, currentColor 20%, transparent); border-top-color:var(--noah-theme-accent, #d45113); border-radius:50%; animation:noah-loading-turn .85s linear infinite; }
-@keyframes noah-loading-turn { to { transform:rotate(360deg); } }
-@media (prefers-reduced-motion:reduce) { .spinner { animation:none; } }
+.mark {
+  position: relative;
+  width: 56px;
+  height: 56px;
+  background: color-mix(in srgb, currentColor 42%, transparent);
+  mask: url('/brand/noah-icon-v2.png') center / contain no-repeat;
+}
+.page .mark { width: 80px; height: 80px; }
+.mark::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: var(--noah-theme-accent, #d45113);
+  animation: noah-loading-color 2s ease-in-out infinite;
+}
+@keyframes noah-loading-color {
+  0% { clip-path: inset(100% 0 0); }
+  65%, 85% { clip-path: inset(0); opacity: 1; }
+  100% { clip-path: inset(0); opacity: 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .mark::after { animation: none; }
+}

@@ -31,6 +31,8 @@ const profileDestinations = [
   ['利用状況とクラウド', BarChart3, [
     ['/noah/usage', '利用状況とクラウド明細'],
     ['/noah/free-cloud', 'クラウドの設定'],
+    ['/noah/esim', 'eSIM専用クラウド（準備中）'],
+    ['/api/noah/cloud-work', '接続状況を確認'],
   ]],
   ['端末と接続', Cable, [
     ['/sagittarius', '端末・実行先'],
@@ -41,6 +43,7 @@ const profileDestinations = [
   ['登録と取引', Receipt, [
     ['/noah/registration/browser', '外部サービスの登録確認'],
     ['/noah/purchases', '購入履歴'],
+    ['/noah/engineering?step=publish#engineering-work', 'ストアに載せる'],
     ['/noah/first-earning', '初回の売上'],
   ]],
 ] as const;
@@ -100,7 +103,12 @@ export default function NoahProfile(){
     <nav className={styles.destinations} aria-labelledby="profile-management">
       {profileDestinations.map(([label, Icon, links]) => <section key={label}>
         <h3><Icon size={18} aria-hidden="true"/>{t(label)}</h3>
-        <ul>{links.map(([href, title]) => <li key={href}><Link href={href}>{t(title)}<ArrowUpRight size={16} aria-hidden="true" /></Link></li>)}</ul>
+        <ul>{links.map(([href, title]) => {
+          const label = <>{t(title)}<ArrowUpRight size={16} aria-hidden="true" /></>;
+          return <li key={href}>{href === '/api/noah/cloud-work'
+            ? <a href={href} aria-label={t('専用クラウドの接続状況を確認')}>{label}</a>
+            : <Link href={href}>{label}</Link>}</li>;
+        })}</ul>
       </section>)}
     </nav>
     <details ref={registration} className={styles.registration} id="profile-registration">

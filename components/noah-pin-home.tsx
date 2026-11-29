@@ -14,7 +14,6 @@ import type { ServiceCombination } from '@/lib/noah-combinations';
 import NoahTimelineUsage from './noah-timeline-usage';
 import NoahLoading from './noah-loading';
 import { useNoahAutoPage } from './use-noah-auto-page';
-import { NoahStoreServices } from './noah-store-entry';
 import styles from './noah-pins.module.css';
 const timelineTools = noahTimelineToolIds.flatMap(id => {
   const tool = catalog.find(item => item.id === id && item.status === 'ready');
@@ -148,5 +147,5 @@ export default function NoahPinHome({fallback,searchQuery='',initialSource='',on
     {(current?.page || timelineEntries.length > 0) && <NoahPinGrid entries={timelineEntries} jobs={availableJobs} items={current?.page?.items ?? []} signedIn={Boolean(current?.page?.ownerScope)} ownerScope={current?.page?.ownerScope ?? null} onChange={(id,savedIn)=>setState(old=>old?.key===key && old.page?{...old,page:{...old.page,items:old.page.items.map(i=>i.id===id?{...i,savedIn}:i)}}:old)} onHide={id=>void hide(id)}/>}
     {current?.page?.nextCursor && <output ref={end} className={styles.moreRow} data-noah-feed-end aria-live="polite">{current.more?'読み込み中…':''}</output>}
     {current?.error && !current.page && fallback}
-  </section>{showFirstJobs && <NoahStoreServices />}</>;
+  </section></>;
 }

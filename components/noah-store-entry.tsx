@@ -1,8 +1,7 @@
 'use client';
-/* oxlint-disable next/no-html-link-for-pages -- The dedicated cloud Worker serves a separate document with a fresh line check. */
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
-import { Cloud, SquareTerminal, ShoppingBag, Signal } from 'lucide-react';
+import { SquareTerminal } from 'lucide-react';
 import type { NoahAgentCard } from '@/lib/noah-agent-cards';
 import type { NoahFirstJob } from '@/lib/noah-first-jobs';
 import { noahCardHref } from '@/lib/noah-project-view';
@@ -93,18 +92,4 @@ export default function NoahStoreEntry({ jobs, items }: { jobs?: (NoahFirstJob &
       </section>}
     </div>}
   </div>;
-}
-
-export function NoahStoreServices() {
-  const { t } = useNoahLocale();
-  return <aside className={styles.services}>
-    <nav aria-label={t('ストアのサービス')}>
-      <Link href="/noah/purchases"><ShoppingBag size={17} aria-hidden="true" />{t('購入履歴')}</Link>
-      <Link href="/noah/engineering?step=publish#engineering-work">{t('ストアに載せる')}</Link>
-    </nav>
-    <nav aria-label={t('eSIMでつなぐ専用クラウド')}>
-      <Link href="/connect"><Signal size={17} aria-hidden="true" />{t('eSIM専用クラウド（準備中）')}</Link>
-      <a href="/api/noah/cloud-work" aria-label={t('専用クラウドの接続状況を確認')}><Cloud size={17} aria-hidden="true" />{t('接続状況を確認')}</a>
-    </nav>
-  </aside>;
 }
