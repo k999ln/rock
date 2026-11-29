@@ -26,7 +26,9 @@ export function noahBrowserRequestAllowed(request: Request): boolean {
     '/api/noah/devices', '/api/noah/launch', '/api/noah/session', '/api/noah/connect', '/api/noah/ask', '/api/noah/provider', '/api/noah/profile', '/api/noah/cloud-agents', '/api/noah/eve-chat',
     '/api/noah/registration', '/api/noah/registration/browser',
     '/api/noah/data', '/api/noah/feedback', '/api/noah/boards',
+    '/api/noah/schedules', '/api/noah/push', '/api/noah/oauth', '/api/noah/environment',
   ].includes(path)) return true;
+  if (method === 'GET' && /^\/api\/noah\/oauth\/callback\/[a-z][a-z0-9_-]{0,39}$/.test(path)) return true;
   if (['GET', 'POST'].includes(method) && /^\/api\/noah\/(connect|ask)\/[A-Za-z0-9._:-]{1,160}$/.test(path)) return true;
   if (method === 'GET' && /^\/api\/noah\/connect\/[A-Za-z0-9._:-]{1,160}\/tools$/.test(path)) return true;
   if (method === 'POST' && path === '/api/noah/profile/documents') return true;

@@ -73,6 +73,25 @@ void test('existing identities and auth outages never mint replacement owners', 
   assert.equal((await missing(request(undefined, { method: 'POST' }))).status, 503);
 });
 
+void test('continuous work retains browser ownership and does not grant the scheduler or other callbacks', async () => {
+  const sessions = createNoahBrowserSessions(keyset());
+  const cookie = (await sessions.issue(request())).split(';')[0];
+  const owner = await sessions.authenticate(request(undefined, { cookie }));
+  for (const path of ['/api/noah/schedules', '/api/noah/push', '/api/noah/oauth', '/api/noah/environment']) {
+    for (const method of ['GET', 'POST']) {
+      assert.equal(await sessions.authenticate(request(path, { method, cookie })), owner);
+      await assert.rejects(() => sessions.authenticate(request(path, { method })), /UNAUTHORIZED/);
+    }
+    await assert.rejects(() => sessions.authenticate(request(path, { method: 'POST', cookie, origin: 'https://attacker.test' })), /ORIGIN/);
+    await assert.rejects(() => sessions.authenticate(request(path, { method: 'DELETE', cookie })), /UNAUTHORIZED/);
+  }
+  assert.equal(await sessions.authenticate(request('/api/noah/oauth/callback/registered-provider', { cookie })), owner);
+  for (const path of ['/api/noah/automation/tick', '/api/noah/oauth/callback', '/api/noah/oauth/callback/provider/extra', '/api/noah/oauth/other', '/api/noah/schedules/other']) {
+    for (const method of ['GET', 'POST']) await assert.rejects(() => sessions.authenticate(request(path, { method, cookie })), /UNAUTHORIZED/);
+  }
+  await assert.rejects(() => sessions.authenticate(request('/api/noah/oauth/callback/registered-provider', { method: 'POST', cookie })), /UNAUTHORIZED/);
+});
+
 void test('expiry and signing-key rotation preserve boundaries and renew the same owner', async () => {
   const keys = keyset(); let now = Date.now();
   const sessions = createNoahBrowserSessions(keys, () => now), initial = (await sessions.issue(request())).split(';')[0];
