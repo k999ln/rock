@@ -1,6 +1,6 @@
 ## 2026-11-29
 
-- NoahのNotion/Linear本番OAuth登録、resource指定とissuer照合を追加（task144、PR番号は作成後に記録）。
+- NoahのNotion/Linear本番OAuth登録、resource指定とissuer照合を追加（task144、PR #135）。
 
 ## 2026-11-29
 
