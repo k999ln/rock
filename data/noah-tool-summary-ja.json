@@ -4564,6 +4564,32 @@
     }
    ]
   },
+  "mcp-registry:ai.dsght/public": {
+   "list_public_spaces": [
+    {
+     "summary": "List the DSGHT future-spaces published for public use (slug, topic, status, depth).",
+     "ja": "DSGHT が一般向けに公開している「未来の空間」の一覧を出します（スラッグ・題・状態・深さ）。"
+    }
+   ],
+   "get_public_tensions": [
+    {
+     "summary": "Get the structural tensions — the load-bearing contradictions — for a published future-space.",
+     "ja": "公開された未来の空間の、構造の緊張（全体を支えている矛盾）を取り出します。"
+    }
+   ],
+   "get_public_scenarios": [
+    {
+     "summary": "Get the scenario matrix with probabilities for a published future-space.",
+     "ja": "公開された未来の空間の、確率付きのシナリオの表を取り出します。"
+    }
+   ],
+   "get_public_forecasts": [
+    {
+     "summary": "Get the append-only forecast registry of a published future-space — every checkable signpost with the probability, threshold and date stated in advance, its re…",
+     "ja": "公開された未来の空間の、追記だけの予測の記録を取り出します。確かめられる目印ごとに、前もって示した確率・しきい値・日付が付きます…"
+    }
+   ]
+  },
   "mcp-registry:ai.dualsoft/aas": {
    "dsdx.start": [
     {

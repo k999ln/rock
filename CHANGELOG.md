@@ -1,3 +1,7 @@
+## 2026-11-29
+
+- NoahのAgentの詳細で道具の一覧（「こんな事を頼めます」）が出ていない24系列を数え直し、相手の道具が11-28の写しの後に変わった2系列（Bittuitive・dsght）の写しを足した。dsghtの最初の4つの道具の説明に日本語の1行も足した。残りの21系列は写しが相手の今の道具と同じで、本番の握手の記録が11-21〜11-25の古い物のため出ていない（本番の巡回が確かめ直すと出る）。1系列（Avasis）は応答しない（[PR #FINALTOOLS](https://github.com/iceiceice999/rock/pull/FINALTOOLS)。[task 128 の 9.8](codex/tasks/128-noah-agent-explain.md#98-道具の定義の写しを取り直す2026-11-28)）。
+
 ## 2026-11-28
 
 - PR #125のeSIM両案とPR #133の採否・見本帳・切替検収を事業設計、画面、API、ER図へ統合し、比較試験の集計を追加（[PR #124](https://github.com/iceiceice999/rock/pull/124)）。
