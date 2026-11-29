@@ -47,3 +47,7 @@ main `1bf5d961bf` と前回PR123を統合。前回資料タスクはmainの体�
 ## 2026-11-29 本番公開
 
 本人がPRマージ、本番設定、公開、実画面確認を承認。公開中v272のSitesソースとmain `c69bcea411` のtree一致を確認して取り込む。予定・通知の秘密鍵はSitesとwake Workerへ保存し、値をGitに残さない。OAuth接続先の本番登録は別途確認が必要。既存ブラウザの本人確認で4 APIとGET callbackへ進めるよう接続し、管理・課金・wake権限を付与しないことを検証する。実際の公開版・SHA・本番確認結果はPR #123本文に記録する。
+
+### 起動Workerの本番構成
+
+専用 `noah-automation-wake` のソース配備は成功したが、cron追加はCloudflare無料枠の5件上限で拒否された。既存 `rockstar-sky-free-cloud-wake` の毎分cronを共用し、`NOAH_AUTOMATION_WAKE_KEY` が設定された時だけ固定のNoah起動先も呼ぶ。両処理は独立して完了を待ち、失敗は記録する。既存の鍵・設定・cronを削除せず、専用Workerを追加起動しない。単独配備用ソースは残す。

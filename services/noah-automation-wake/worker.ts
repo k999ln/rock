@@ -4,6 +4,8 @@ export default {
     _event: ScheduledController,
     env: { NOAH_AUTOMATION_WAKE_KEY: string },
   ) {
+    if (typeof env.NOAH_AUTOMATION_WAKE_KEY !== 'string' || env.NOAH_AUTOMATION_WAKE_KEY.length < 32)
+      throw Error('Invalid Noah automation wake configuration');
     const time = String(Date.now());
     const response = await fetch('https://avoado.si/api/noah/automation/tick', {
       method: 'POST',
@@ -19,6 +21,7 @@ export default {
       body: '{}',
       signal: AbortSignal.timeout(240000),
     });
+    await response.body?.cancel();
     if (!response.ok) throw Error(`Noah wake HTTP ${response.status}`);
   },
 };
