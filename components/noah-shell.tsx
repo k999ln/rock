@@ -75,7 +75,7 @@ export default function NoahShell({ children, mode = 'local' }: { children: Reac
     ...secondary,
   ];
   const menu = <>
-    <button type="button" className={styles.gridMenuButton} popoverTarget={gridMenuId} aria-label={t('メニュー')}><MoreHorizontal size={22}/><span>{t('メニュー')}</span></button>
+    <button type="button" className={styles.gridMenuButton} popoverTarget={gridMenuId} aria-label={t('メニュー')}><MoreHorizontal size={22} aria-hidden="true"/></button>
     <div ref={gridMenu} id={gridMenuId} popover="auto" className={styles.gridMenuPanel}>
       <nav aria-label={t('メインメニュー')}><NoahRevenuePackMenuItem onClick={() => gridMenu.current?.hidePopover()}/>{gridItems.map(({ href, label, Icon }) => <a key={href} href={href} onClick={() => gridMenu.current?.hidePopover()}><Icon size={19}/><span>{t(label)}</span></a>)}</nav>
     </div>
