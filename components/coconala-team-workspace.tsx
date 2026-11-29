@@ -6,7 +6,10 @@ import { pendingOwnerStatus, isDefinitivePendingSaveFailure } from '@/lib/pendin
 import { readOwnerScope, OWNER_SCOPE_HEADER, OWNER_CHANGED, OWNER_CHECK_REQUIRED, OWNER_CHANGED_MESSAGE } from '@/lib/owner-intent';
 import { operationRequest, OperationRequestError } from '@/lib/operations-client';
 import { ArrowLeft, ArrowRight, CircleCheck, ExternalLink, Plus, RefreshCw } from 'lucide-react';
+import NoahAppIcon from '@/components/noah-app-icon';
 import NoahDetailTemplate from '@/components/noah-detail-template';
+import overviewStyles from '@/components/noah-detail-overview.module.css';
+import plainStyles from '@/components/noah-detail-plain.module.css';
 import detailStyles from '@/components/noah-project-detail.module.css';
 import skyStyles from '@/components/sky-surface.module.css';
 import WorkspaceShell from '@/components/workspace-shell';
@@ -18,6 +21,7 @@ import { ToolIcon } from '@/components/tool-icon';
 import SkyToolOverview from '@/components/sky-tool-overview';
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from '@/components/ui/dialog';
 import { catalog } from '@/lib/catalog';
+import { noahPinTopic } from '@/lib/noah-pins';
 import { skyToolUiState } from '@/lib/sky-tool-ui';
 import {
   teamMoney, parseTeamTerms, teamId, type TeamCase, type TeamTerms,
@@ -114,6 +118,8 @@ export default function CoconalaTeamWorkspace({ workspace = false, noah = false 
   const returnTo = noah ? '/noah/tools/coconala' : workspace ? '/zema/tools/coconala' : '/sky/tools/coconala';
   const [view, setView] = useState<'management' | 'check'>('management');
   const [infoOpen, setInfoOpen] = useState(false);
+  const [noahWorkspaceOpen, setNoahWorkspaceOpen] = useState(false);
+  const noahWorkspace = useRef<HTMLDivElement>(null);
   const [cases, setCaseState] = useState<TeamCase[]>([]);
   const currentCases = useRef<TeamCase[]>([]);
   const setCases = useCallback((value: TeamCase[] | ((previous: TeamCase[]) => TeamCase[])) => {
@@ -215,9 +221,30 @@ export default function CoconalaTeamWorkspace({ workspace = false, noah = false 
   useEffect(() => {
     mounted.current = true;
     const generation = listGeneration, mutations = mutationGeneration, mountedRef = mounted;
-    const timeout = window.setTimeout(() => void refresh(), 0);
+    const timeout = window.setTimeout(() => {
+      if (noah && window.location.hash === '#coconala-workspace') setNoahWorkspaceOpen(true);
+      void refresh();
+    }, 0);
     return () => { mountedRef.current = false; window.clearTimeout(timeout); generation.current++; mutations.current++; };
-  }, [refresh]);
+  }, [noah, refresh]);
+
+  const focusNoahWorkspace = useCallback(() => {
+    const element = noahWorkspace.current;
+    if (!element) return;
+    element.focus({ preventScroll: true });
+    element.scrollIntoView({ block: 'start' });
+  }, []);
+
+  useEffect(() => {
+    if (noahWorkspaceOpen) focusNoahWorkspace();
+  }, [noahWorkspaceOpen, focusNoahWorkspace]);
+
+  function openNoahWorkspace(nextView: typeof view) {
+    if (viewLocked) return;
+    setView(nextView);
+    if (noahWorkspaceOpen) focusNoahWorkspace();
+    else setNoahWorkspaceOpen(true);
+  }
 
   const selected = cases.find((item) => item.id === selectedId) ?? cases[0] ?? null;
   const deleteTarget = cases.find((item) => item.id === deleteCaseId);
@@ -337,12 +364,16 @@ export default function CoconalaTeamWorkspace({ workspace = false, noah = false 
     } finally { if (version === mutationGeneration.current) { saveInFlight.current = false; setBusy(false); } }
   }
 
-  const signinRecovery = <section className={styles.empty} aria-label="サインインの復帰">
+  const signinPanel = <section className={noah ? 'rock-service-notice' : styles.empty} aria-label="サインインの復帰">
     <h2>サインインして案件を管理</h2>
     <p>入力は元のアカウント用にこの画面のメモリへ保持します。元のアカウントでサインイン後、接続を確認してください。案件と報酬の記録はあなたのアカウントだけに保存されます。</p>
-    <Link href={`/signin-with-chatgpt?return_to=${encodeURIComponent(returnTo)}`} target="_blank" rel="noopener noreferrer">別タブでサインイン <ArrowRight size={15} /></Link>
-    <button type="button" className={styles.secondary} disabled={loading || busy} onClick={() => void refresh()}>{loading ? '確認中…' : 'サインイン後に接続を確認'}</button>
+    <div className={noah ? styles.actionRow : undefined}>
+      <Link className={noah ? 'rock-button' : undefined} href={`/signin-with-chatgpt?return_to=${encodeURIComponent(returnTo)}`} target="_blank" rel="noopener noreferrer">別タブでサインイン{!noah && <ArrowRight size={15} />}</Link>
+      <button type="button" className={noah ? 'rock-button' : styles.secondary} disabled={loading || busy} onClick={() => void refresh()}>{loading ? '確認中…' : 'サインイン後に接続を確認'}</button>
+    </div>
   </section>;
+
+  const signinRecovery = noah ? <div className={detailStyles.toolInput}>{signinPanel}</div> : signinPanel;
 
   const saveRecovery = pendingSave && <section className={styles.empty} aria-label="保存結果の確認">
     <p>保存結果の確認中です。最初のアカウントで同じ記録IDを確認します。別アカウントには再送しません。</p>
@@ -355,48 +386,7 @@ export default function CoconalaTeamWorkspace({ workspace = false, noah = false 
       onClick={() => void attemptSave(pendingSave, true)}>{busy ? '確認中…' : '同じ保存内容で結果を確認'}</button>
   </section>;
 
-  const Heading = noah ? 'h2' : 'h1';
-  const content = <>
-    <div className={noah ? `${skyStyles.sky} ${styles.root} ${styles.noahRoot}` : styles.root} id={noah ? 'coconala-workspace' : undefined}>
-      <div className={styles.toolAccess} onClickCapture={(event) => {
-        if (locked && event.target instanceof Element && event.target.closest('a[href]')) event.preventDefault();
-      }}>
-        {!noah && (workspace ? <ZemaNavigation active="library" /> : <SkyLibrarySave toolId="coconala" returnTo={returnTo} disabled={locked} />)}
-      </div>
-      <nav className={styles.skyNav} aria-label="ココナラの機能">
-        {!noah && <Link href={workspace ? '/zema/library' : '/sky'}><ArrowLeft size={15} />{workspace ? 'ライブラリへ戻る' : 'smisへ戻る'}</Link>}
-        <button type="button" disabled={viewLocked} aria-current={view === 'management' ? 'page' : undefined} onClick={() => setView('management')}>案件管理</button>
-        <button type="button" disabled={viewLocked} aria-current={view === 'check' ? 'page' : undefined} onClick={() => setView('check')}>応募前チェック</button>
-      </nav>
-      {parkedWork && <section className={styles.empty}><p>別のアカウントの未保存入力・未確認の保存をこの画面に保持しています。元のアカウントでサインインし、接続を確認すると再開できます。</p><button disabled={busy || loading} onClick={() => void refresh()}>保存先の接続を確認</button></section>}
-      {dirty && !pendingSave && <section className={styles.empty}><p>未保存の入力を保持しています。閉じても同じアカウントで再開できます。</p><button disabled={locked} onClick={openForm}>未保存の入力を開く</button><button disabled={locked} onClick={discardDraft}>未保存の入力を破棄</button></section>}
-      {!ownerScope && !needsSignin && <output>{OWNER_CHECK_REQUIRED}<button disabled={busy || loading} onClick={() => void refresh()}>保存先の接続を確認</button></output>}
-      {view === 'check' ? <section className={styles.checkPanel} aria-label="ココナラ応募前チェック">
-        <span className={styles.eyebrow}>COCONALA / BEFORE APPLYING</span>
-        <Heading>応募前に案件を確認</Heading>
-        <p>依頼文と提案文の条件を確認します。チェック結果は応募や受注の保証ではなく、ココナラへの送信も行いません。</p>
-        <MrToolRunner tool="coconala" onRunningChange={() => undefined} />
-      </section> : <>
-      <header className={styles.hero}>
-        <button
-          type="button"
-          className={styles.heroIcon}
-          aria-label="ココナラの機能と利用方法を見る"
-          aria-haspopup="dialog"
-          aria-expanded={infoOpen}
-          onClick={() => setInfoOpen(true)}
-        >
-          <ToolIcon id="coconala" size={25} />
-        </button>
-        <div><span className={styles.eyebrow}>COCONALA / ORDER MANAGEMENT</span>
-          <Heading>受注から制作・支払いまで。</Heading>
-          <p>顧客との取引と、制作担当者への業務委託を分けて管理します。受注・契約・納品・送金は本人が各公式画面で行います。</p>
-        </div>
-        <button className={styles.primary} disabled={locked} onClick={openForm}><Plus size={17} />案件を作る</button>
-      </header>
-
-      <details className={styles.guidance}>
-      <summary>報酬と取引条件の確認</summary>
+  const guidance = <>
       <div className={styles.policy}>
         <ShieldLine />
         <p>3%は自動控除ではなく、見積りの参考値です。担当者報酬・支払日を事前に明示し、再委託可否を案件ごとに確認してください。顧客入金が遅れても担当者への合意済み支払日を自動変更しません。</p>
@@ -406,9 +396,57 @@ export default function CoconalaTeamWorkspace({ workspace = false, noah = false 
         <a href="https://coconala.com/pages/terms_user" target="_blank" rel="noreferrer">ココナラ利用規約 <ExternalLink size={13} /></a>
         <a href="https://www.jftc.go.jp/freelancelaw_2025/" target="_blank" rel="noreferrer">公取委・フリーランス法 <ExternalLink size={13} /></a>
       </div>
-      </details>
+  </>;
 
-      {error && !formOpen && !deleteCaseId && <p className={styles.error} role="alert">{error}</p>}
+  const Heading = noah ? 'h2' : 'h1';
+  const content = <>
+    <div className={noah ? `${skyStyles.sky} ${styles.root} ${styles.noahRoot} ${detailStyles.toolInput}` : styles.root}
+      id={noah ? 'coconala-workspace' : undefined} ref={noah ? noahWorkspace : undefined} tabIndex={noah ? -1 : undefined}>
+      {!noah && <div className={styles.toolAccess} onClickCapture={(event) => {
+        if (locked && event.target instanceof Element && event.target.closest('a[href]')) event.preventDefault();
+      }}>
+        {workspace ? <ZemaNavigation active="library" /> : <SkyLibrarySave toolId="coconala" returnTo={returnTo} disabled={locked} />}
+      </div>}
+      <nav className={styles.skyNav} aria-label="ココナラの機能">
+        {!noah && <Link href={workspace ? '/zema/library' : '/sky'}><ArrowLeft size={15} />{workspace ? 'ライブラリへ戻る' : 'smisへ戻る'}</Link>}
+        <button type="button" disabled={viewLocked} aria-current={view === 'management' ? 'page' : undefined} onClick={() => setView('management')}>案件管理</button>
+        <button type="button" disabled={viewLocked} aria-current={view === 'check' ? 'page' : undefined} onClick={() => setView('check')}>応募前チェック</button>
+      </nav>
+      {parkedWork && <section className={styles.empty}><p>別のアカウントの未保存入力・未確認の保存をこの画面に保持しています。元のアカウントでサインインし、接続を確認すると再開できます。</p><button disabled={busy || loading} onClick={() => void refresh()}>保存先の接続を確認</button></section>}
+      {dirty && !pendingSave && <section className={styles.empty}><p>未保存の入力を保持しています。閉じても同じアカウントで再開できます。</p><button disabled={locked} onClick={openForm}>未保存の入力を開く</button><button disabled={locked} onClick={discardDraft}>未保存の入力を破棄</button></section>}
+      {(!noah || view === 'management') && !ownerScope && !needsSignin && <output>{OWNER_CHECK_REQUIRED}<button disabled={busy || loading} onClick={() => void refresh()}>保存先の接続を確認</button></output>}
+      {view === 'check' ? <section className={noah ? undefined : styles.checkPanel} aria-label="ココナラ応募前チェック">
+        {!noah && <>
+          <span className={styles.eyebrow}>COCONALA / BEFORE APPLYING</span>
+          <Heading>応募前に案件を確認</Heading>
+          <p>依頼文と提案文の条件を確認します。チェック結果は応募や受注の保証ではなく、ココナラへの送信も行いません。</p>
+        </>}
+        <MrToolRunner tool="coconala" onRunningChange={() => undefined} />
+      </section> : <>
+      <header className={noah ? styles.noahManagement : styles.hero}>
+        {!noah && <button
+          type="button"
+          className={styles.heroIcon}
+          aria-label="ココナラの機能と利用方法を見る"
+          aria-haspopup="dialog"
+          aria-expanded={infoOpen}
+          onClick={() => setInfoOpen(true)}
+        >
+          <ToolIcon id="coconala" size={25} />
+        </button>}
+        <div>{!noah && <span className={styles.eyebrow}>COCONALA / ORDER MANAGEMENT</span>}
+          <Heading>{noah ? '案件管理' : '受注から制作・支払いまで。'}</Heading>
+          <p>顧客との取引と、制作担当者への業務委託を分けて管理します。受注・契約・納品・送金は本人が各公式画面で行います。</p>
+        </div>
+        <button className={noah ? detailStyles.primary : styles.primary} disabled={locked} onClick={openForm}><Plus size={17} />案件を作る</button>
+      </header>
+
+      {!noah && <details className={styles.guidance}>
+        <summary>報酬と取引条件の確認</summary>
+        {guidance}
+      </details>}
+
+      {error && !(noah && needsSignin) && !formOpen && !deleteCaseId && <p className={styles.error} role="alert">{error}</p>}
       {!formOpen && saveRecovery}
       {notice && <output className={styles.notice}>{notice}</output>}
       {needsSignin ? signinRecovery :
@@ -483,19 +521,69 @@ export default function CoconalaTeamWorkspace({ workspace = false, noah = false 
       </Dialog>
       </>}
     </div>
-    <Dialog open={infoOpen} onOpenChange={setInfoOpen}>
+    {!noah && <Dialog open={infoOpen} onOpenChange={setInfoOpen}>
       {coconalaTool && <SkyToolOverview tool={coconalaTool} state={skyToolUiState(coconalaTool)} />}
-    </Dialog>
+    </Dialog>}
   </>;
 
   if (noah && coconalaTool) return <NoahDetailTemplate
     id={coconalaTool.id}
     name={coconalaTool.name}
+    icon={<NoahAppIcon name={coconalaTool.name} topic={noahPinTopic(coconalaTool.name, coconalaTool.description)} className={overviewStyles.appMark} />}
     category={coconalaTool.category}
     summary={coconalaTool.description}
-    action={<a className={detailStyles.primary} href="#coconala-workspace">ココナラを使う</a>}
-    requestForm={content}
-  />;
+    overviewTitle="応募前の確認から、受注後の案件管理まで。"
+    action={<button type="button" className={detailStyles.primary} disabled={viewLocked} onClick={() => openNoahWorkspace(view)}>使う</button>}
+    actionNote="案件管理と応募前チェックをこの画面で開けます。利用にはサインインが必要です。"
+    facts={<ul aria-label="利用条件"><li>サインインが必要</li><li>Noah内で利用</li><li>機能 2 個</li></ul>}
+    intro={<section className={overviewStyles.starter}>
+      <h2>依頼例</h2>
+      <p>依頼文と提案文を見比べて、応募前に確認すべき条件を整理したい。</p>
+      <button type="button" className={overviewStyles.starterAction} disabled={viewLocked} onClick={() => openNoahWorkspace('check')}>応募前チェックを開く</button>
+    </section>}
+    requestForm={noahWorkspaceOpen ? content : undefined}
+    explain={<>
+      <section className={plainStyles.section} aria-label="こんな事を頼めます">
+        <h2>こんな事を頼めます</h2>
+        <div className={plainStyles.uses}>
+          <article className={plainStyles.use}>
+            <h3>応募前チェック</h3>
+            <p>応募条件や先に確認する点を整理します。</p>
+            <p className={plainStyles.needs}>要る情報：案件の依頼文・送信前の提案文</p>
+            <button type="button" className={styles.noahTextAction} disabled={viewLocked} onClick={() => openNoahWorkspace('check')}>応募前チェックを使う</button>
+          </article>
+          <article className={plainStyles.use}>
+            <h3>案件管理</h3>
+            <p>制作担当者への発注、納品、入金と支払いを記録します。</p>
+            <p className={plainStyles.needs}>要る情報：受注条件・制作担当者への発注条件</p>
+            <button type="button" className={styles.noahTextAction} disabled={viewLocked} onClick={() => openNoahWorkspace('management')}>案件管理を使う</button>
+          </article>
+        </div>
+      </section>
+      <section className={plainStyles.section} aria-label="使い方">
+        <h2>使い方</h2>
+        <ol className={plainStyles.steps}>
+          <li><strong>使う機能を選ぶ</strong><span>応募前チェックか案件管理を開きます。</span></li>
+          <li><strong>サインインして入力する</strong><span>依頼文と提案文、または案件の条件を入力します。</span></li>
+          <li><strong>結果や記録を確認する</strong><span>チェック結果を確認し、案件は下書きとして保存できます。</span></li>
+        </ol>
+      </section>
+      <section className={plainStyles.section} aria-label="安全のために">
+        <h2>安全のために</h2>
+        <ul className={plainStyles.safety}>
+          <li>応募・契約・納品・送金は本人が各公式画面で行います。</li>
+          <li>案件と報酬の記録は本人のアカウントに保存されます。</li>
+          <li>チェック結果は、応募や受注を保証するものではありません。</li>
+        </ul>
+      </section>
+    </>}
+    detailsLabel="操作の流れと道具"
+  >
+    <section className={styles.noahGuidance} aria-label="報酬と取引条件の確認">
+      <h2>報酬と取引条件の確認</h2>
+      {guidance}
+    </section>
+  </NoahDetailTemplate>;
 
   return <WorkspaceShell title="ココナラ" tone="sky" contentClassName={styles.shell} hideTopActions>
     {content}
