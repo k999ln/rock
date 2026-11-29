@@ -226,7 +226,7 @@ void test('Memory opens an empty note field, accepts only a deliberate request, 
   const page = detail(ui, job.id);
   await page.flush(); await page.tick(0);
   assert.ok(page.text().includes(job.title) && page.text().includes(job.output));
-  const field = page.find('textarea')[0];
+  const field = page.find('textarea').find(node => node.props.id === 'cloud-prompt-memory');
   assert.equal(field.props.value, ''); assert.match(field.props.placeholder, /人と担当/);
   assert.equal(page.find('label', '整理したいメモ')[0].props.htmlFor, field.props.id);
   assert.ok(page.find('button', '依頼する')[0].props.disabled);
@@ -282,8 +282,8 @@ void test('the English Memory flow labels the destination, explicit connection, 
   await page.click('Connect to get started');
   assert.match(page.text(), /Review the input and its destination/);
   await page.click('Confirm connection');
-  assert.match(page.find('textarea')[0].props.placeholder, /responsible for what/);
-  await page.change(page.find('textarea')[0], 'Note text');
+  assert.match(page.find('textarea').find(node => node.props.id === 'cloud-prompt-memory').props.placeholder, /responsible for what/);
+  await page.change(page.find('textarea').find(node => node.props.id === 'cloud-prompt-memory'), 'Note text');
   await page.submit(page.find('form')[0]);
   await page.click('Confirm request');
   assert.match(page.text(), /Requests and results/);

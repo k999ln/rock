@@ -1,3 +1,4 @@
+import { NoahOAuthRequired } from './noah-oauth-error.ts';
 import { bindRevenueExecution, revenueDispatchMeta, revenueDispatchHash, isNoahRevenueOperation, noahRevenueOperationWorkView } from './noah-revenue-operation.ts';
 import { noahWorkRevenueDetail } from './noah-work-revenue-receipt.ts';
 import { noahRemoteUsageReceipt } from './noah-work-usage-receipt.ts';
@@ -194,6 +195,7 @@ export function createNoahAskService(deps: NoahAskDependencies) {
 
   /** 道具の呼び出しが失敗した時の、依頼の結果（spec-87 の 11.4 の表の「呼び出しの時」）。 */
   async function callFailure(target: NoahUserHandshakeTarget, error: unknown): Promise<{ state: 'failed' | 'unknown'; error: string }> {
+    if(error instanceof NoahOAuthRequired)return {state:'failed',error:error.message};
     // 401・402・429 は、握手の時と同じ後始末（一覧から外す・相手が言った時刻まで待つ）。
     const code = await hands.settle(target, error).catch(() => 'unreachable' as const);
     const detail = error instanceof NoahMouthError ? error.detail : {};

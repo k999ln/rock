@@ -1,5 +1,11 @@
+## 2026-11-29
+
+- 無料枠のcron上限に合わせ、既存の毎分起動WorkerにNoahの予定・通知起動を追加。署名鍵を分離し、片方の失敗時も他方へ到達することを検証（[PR #123](https://github.com/iceiceice999/rock/pull/123)）。
+- Noahの継続利用4機能を既存のブラウザ本人確認へ接続し、管理API・予定起動APIへの権限分離を回帰検証。本番設定と公開はtask144の受入記録で管理（[PR #123](https://github.com/iceiceice999/rock/pull/123)）。
+
 ## 2026-11-28
 
+- Noahの無料クラウド予定実行・画面外通知・OAuth更新と再認証・環境別候補選定を既存Work/実行/接続へ追加（task144、[PR #123](https://github.com/iceiceice999/rock/pull/123)。本番有効化・外部アカウントの実接続は未実施）。
 - PR #125のeSIM両案とPR #133の採否・見本帳・切替検収を事業設計、画面、API、ER図へ統合し、比較試験の集計を追加（[PR #124](https://github.com/iceiceice999/rock/pull/124)）。
 
 - eSIM月800円の還元控除・カード別払いを両案として残し、定期便の本人回答を最新の決定台帳と統合（[PR #125](https://github.com/iceiceice999/rock/pull/125)）。
@@ -37,6 +43,7 @@
 
 ## 2026-11-27
 
+- Noahの本人用Workに資料・固定条件・検品を保存し、原文を保った修正と次の依頼への引継ぎ、既存の確認待ち一覧を接続（task143、[PR #123](https://github.com/iceiceice999/rock/pull/123)。本番未公開）。
 - [Noah参加型計算の事業設計書](docs/noah/shared-compute-business.md)に顧客・提供価値・月額収入・提供者の作業料・採算・有料化条件を整理し、クラウド配置と事業正本に接続（task130、設計のみ、[PR #124](https://github.com/iceiceice999/rock/pull/124)）。
 
 - Noahの「まだ誰も動かしていない」Agent（その日167件）を、本人の許可で本番で1件ずつ確かめた（task129 D6）。読み取りだけと宣言され入力の要らない道具だけを1回頼み、73件が動いて一覧で「動いた」に。鍵や相手のアカウントが要る23件・入力が要る24件・相手の混雑で一時的に失敗1件・読み取りだけの道具が無い37件・握手が通らない9件（6時間あけて確かめ直し、2回続けて通らない物を外す候補に）を記録。同じ確かめを `node scripts/noah-prod-check.mjs unverified --write` で繰り返せるようにした。目的型のAgent「体調ノート」（/noah/goals/health、無料）を追加。毎朝の睡眠・体・気分を5段で記録し、週の平均と先週との違いを振り返る。記録は端末のブラウザにだけ置き、書き出しと全部消すができる。病気の判断や薬の指示はしない（task142、[PR #126](https://github.com/iceiceice999/rock/pull/126)）。

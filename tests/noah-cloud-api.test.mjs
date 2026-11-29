@@ -301,7 +301,7 @@ void test('CLI quota rejection does not retry or charge and saved results remain
     } });
   const page = ui.mount('components/noah-cloud-agent.tsx', { projectId: project, profile: 'hermes', providerFamilyId: null });
   await page.flush(); await page.tick(0);
-  await page.change(page.find('textarea')[0], 'another request');
+  await page.change(page.find('textarea').find(node => node.props.id === 'cloud-prompt-hermes'), 'another request');
   await page.submit(page.find('form')[0]);
   assert.match(page.text(), /利用枠が埋まっています/);
   assert.match(page.text(), /quota-independent saved result/);

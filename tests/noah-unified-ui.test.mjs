@@ -25,8 +25,8 @@ void test('primary screens have translations for every literal UI message',()=>{
   }
 });
 void test('work groups prioritize attention and never invent progress beyond remote protocol stages',()=>{
-  const asks=[{id:'done',state:'succeeded',finishedAt:10},{id:'running',state:'running'},{id:'failed',state:'failed',finishedAt:9},{id:'wait',state:'needs_user'}];
-  assert.deepEqual(noahWorkGroups(asks).map(g=>[g.label,g.items.map(a=>a.id)]),[['確認待ち',['failed','wait']],['作業中',['running']],['履歴',['done']]]);
+  const asks=[{id:'done',state:'succeeded',finishedAt:10},{id:'running',state:'running'},{id:'failed',state:'failed',finishedAt:9},{id:'wait',state:'needs_user'},{id:'uncertain',state:'unknown',finishedAt:11}];
+  assert.deepEqual(noahWorkGroups(asks).map(g=>[g.label,g.items.map(a=>a.id)]),[['確認待ち',['failed','wait','uncertain']],['作業中',['running']],['履歴',['done']]]);
   assert.deepEqual(noahWorkStages({state:'succeeded'}).map(s=>s.state),['done','done','active']);
   assert.equal(noahWorkState({state:'running',stopRequested:true}),'停止を確認中');
 });

@@ -1,10 +1,10 @@
 {
   "schema": "rockstaros-web-security-response-evidence/1",
-  "observedAt": "2026-11-27T14:44:47Z",
+  "observedAt": "2026-11-27T22:50:07Z",
   "scope": "LOCAL_PRODUCTION_BUILD_NOT_SITES_DEPLOYMENT",
   "server": {
     "runtime": "wrangler-local",
-    "origin": "http://127.0.0.1:8811",
+    "origin": "http://127.0.0.1:8787",
     "productionBuild": true
   },
   "inputs": {
@@ -19,7 +19,7 @@
     "next.config.ts": "76f8616e472ac8db4c5b0d2678d4df8f226e05364261421f7b1ce937371f0419",
     "scripts/check-web-security-response.mjs": "3cc398f98950d21b61571ae5f9d167fa351d58a16a8a480123d059914d9c6206",
     "scripts/web-security-evidence.mjs": "94407e4ff358599993bd08939c3fb1551ebde1cfb1180228dd4421ed4dad2cc6",
-    "public/sw.js": "d4cf54192afefde19c97414f2be8b45d4e9f3194818cb1de1482f0f7e662177d",
+    "public/sw.js": "b27db093e0cba46e6115cd5c6578b3fc490c4490c78d292bb9472eda023e8ff3",
     "app/web-app-manifests.ts": "a7361440c4de6f7a287ab2a429397f484654b30cbea430e52d380351a729436a",
     "app/manifest.webmanifest/route.ts": "65f3e46d6dd895af5a499270848e9fa6a3faea15dfe8be779237e0ceb980df44",
     "app/layout.tsx": "2fcc0de9f9d1def24d97098288a7715a08478e8cad3c63e249e79f6af59703e6",
@@ -39,7 +39,7 @@
   "result": {
     "schema": "rockstaros-web-security-response-check/1",
     "status": "PASS",
-    "baseOrigin": "http://127.0.0.1:8811",
+    "baseOrigin": "http://127.0.0.1:8787",
     "universalHeaders": 8,
     "routes": [
       "/",
@@ -50,7 +50,7 @@
       "/rock-icon-192.png",
       "/rock-icon-512.png",
       "/rock-icon-maskable.svg",
-      "/_next/static/chunks/index-BEJ1bZfH.js"
+      "/_next/static/chunks/index-Do1ciH_l.js"
     ],
     "evePwa": {
       "manifest": "/connect/eve.webmanifest",

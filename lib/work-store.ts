@@ -77,7 +77,7 @@ export function workStore(db: Pick<D1Database, 'prepare'>) {
     async list(user: string, excludeAmc: boolean | {kind:'news'|'tool';threadId?:string} = false) {
       const rows = await db
         .prepare(
-          'SELECT payload FROM work_jobs WHERE user_id = ?' +
+          "SELECT payload FROM work_jobs WHERE user_id = ? AND json_extract(payload, '$.templateId') != 'noah-automation'" +
             (typeof excludeAmc==='object'?(excludeAmc.kind==='tool'?" AND json_extract(payload,'$.eveTool.schema')='eve.tool-work/1' AND (?='' OR json_extract(payload,'$.eveTool.threadId')=?)":" AND json_extract(payload,'$.eveNews.schema')='eve.news-work/1' AND (?='' OR json_extract(payload,'$.eveNews.threadId')=?)"):excludeAmc
               ? " AND json_extract(payload, '$.templateId') != 'amc'"
               : '') +

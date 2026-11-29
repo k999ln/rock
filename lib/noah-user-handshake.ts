@@ -1,3 +1,4 @@
+import { NoahOAuthRequired } from './noah-oauth-error.ts';
 /**
  * 利用者の操作から始める握手（接続・道具の一覧・依頼）。接続先の枠を 1 つ取ってから、相手のサーバーと握手する。
  *
@@ -84,6 +85,7 @@ export function createNoahUserHandshake(deps: IntakeDependencies & { hostHandsha
    * 401・402 は、握手の表に書いて一覧から外す。429 は、相手が言った時刻まで待つ事を書く。それ以外は、何も書かない。
    */
   async function settle(target: NoahUserHandshakeTarget, error: unknown): Promise<NoahMouthCode> {
+    if(error instanceof NoahOAuthRequired)return 'auth_required';
     // 口の外の失敗（応答の本文を読む途中で切れた、時間切れ）は「応答しない」に数える。
     const code: NoahMouthCode = error instanceof NoahMouthError ? error.code : 'unreachable';
     if (code === 'auth_required' || code === 'payment_required') await unlist(target, code);
@@ -108,7 +110,7 @@ export function createNoahUserHandshake(deps: IntakeDependencies & { hostHandsha
       return { ok: true, handshake: result, ms: Math.max(0, now() - started), ctx, close: () => noahMcpClose(result.session, ctx) };
     } catch (error) {
       const code = await settle(target, error);
-      return { ok: false, code, message: NOAH_HANDSHAKE_MESSAGES[code] };
+      return { ok: false, code, message: error instanceof NoahOAuthRequired ? error.message : NOAH_HANDSHAKE_MESSAGES[code] };
     }
   }
 
