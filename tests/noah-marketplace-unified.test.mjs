@@ -55,7 +55,7 @@ void test('timeline renders the package within its single grid and opens existin
   const page=ui.mount('components/noah-home.tsx',{mode:'public'});await page.flush();
   assert.equal(page.find('ul').filter(node=>node.props['data-agent-pin-grid']).length,1);
   assert.equal(page.find('a', 'Agentを買う').length,0);
-  assert.equal(page.find('a', '購入履歴').length,1);
+  assert.equal(page.find('a', '購入履歴').length,0);
   const overlay=page.find('dynamic-component')[0];assert.equal(overlay.props.initialPackageKey,card.marketplace.key);assert.equal(overlay.props.detailsOnly,true);assert.equal(overlay.props.initialModel,null,'a package link takes priority over a conflicting model selection');
   assert.ok(ui.calls.every(call=>call.method==='GET' && (call.url.startsWith('/api/noah/discover?') || call.url==='/api/noah/combinations')));
 });

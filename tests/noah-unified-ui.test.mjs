@@ -105,5 +105,11 @@ void test('profile leads with the display name and keeps registration fields col
   assert.ok(registration);
   assert.equal(registration.props.open, undefined);
   assert.ok(page.nodes(registration).some(node => node.type === 'form'));
+  const management = page.find('nav').find(node => node.props['aria-labelledby'] === 'profile-management');
+  assert.ok(management);
+  for (const href of ['/noah/purchases', '/noah/engineering?step=publish#engineering-work', '/noah/esim', '/api/noah/cloud-work']) {
+    assert.equal(page.nodes(management).filter(node => node.type === 'a' && node.props.href === href).length, 1, href);
+  }
+  assert.ok(page.nodes(management).some(node => node.type === 'summary' && node.props['aria-label'] === '過去7日の利用状況'));
   assert.ok(page.find('a').some(node => node.props.href === '/virgo'));
 });
