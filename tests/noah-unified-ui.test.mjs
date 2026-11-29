@@ -67,14 +67,14 @@ void test('saved task detail remains accessible even beyond the fifty-item list 
  assert.match(page.text(),/Older saved result/);assert.equal(ui.calls.length,1);
 });
 
-void test('timeline usage reads personal history on demand and displays separate measured counts', async () => {
+void test('profile usage reads personal history on demand and displays separate measured counts', async () => {
   const ui = screen({
     fetch: async () => ({ body: { scope: 'personal', sources: [
       { source: 'platform_agent', metrics: { runs: 7 } },
       { source: 'model', metrics: { runs: 2 } },
     ] } }),
   });
-  const panel = ui.mount('components/noah-timeline-usage.tsx', {});
+  const panel = ui.mount('components/noah-profile-usage.tsx', {});
   assert.equal(ui.calls.length, 0);
   panel.find('details')[0].props.onToggle({ currentTarget: { open: true } });
   await panel.flush();
@@ -105,5 +105,11 @@ void test('profile leads with the display name and keeps registration fields col
   assert.ok(registration);
   assert.equal(registration.props.open, undefined);
   assert.ok(page.nodes(registration).some(node => node.type === 'form'));
+  const management = page.find('nav').find(node => node.props['aria-labelledby'] === 'profile-management');
+  assert.ok(management);
+  for (const href of ['/noah/purchases', '/noah/engineering?step=publish#engineering-work', '/noah/esim', '/api/noah/cloud-work']) {
+    assert.equal(page.nodes(management).filter(node => node.type === 'a' && node.props.href === href).length, 1, href);
+  }
+  assert.ok(page.nodes(management).some(node => node.type === 'summary' && node.props['aria-label'] === '過去7日の利用状況'));
   assert.ok(page.find('a').some(node => node.props.href === '/virgo'));
 });

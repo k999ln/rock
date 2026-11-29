@@ -181,3 +181,36 @@
 .usageSummary p { margin: 0; }
 .usageSummary strong { font-size: 20px; font-variant-numeric: tabular-nums; }
 .usageSummary time { color: var(--noah-theme-muted, #77717e); }
+
+
+.profileUsage {
+  margin-bottom: 4px;
+  border-bottom: 1px solid var(--noah-theme-line, #e7e4eb);
+}
+
+.profileUsage summary {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  cursor: pointer;
+  list-style: none;
+}
+
+.profileUsage summary::-webkit-details-marker { display: none; }
+.profileUsage summary::after {
+  content: '';
+  width: 7px;
+  height: 7px;
+  margin-inline-start: auto;
+  margin-inline-end: 4px;
+  border: solid currentColor;
+  border-width: 0 1px 1px 0;
+  transform: rotate(45deg);
+}
+.profileUsage[open] summary::after { transform: rotate(225deg); }
+.usagePanel { padding: 0 0 8px; font-size: 14px; }
+.usagePanel ul { display: grid; gap: 8px; }
+.usagePanel li + li { border: 0; }
+.usagePanel label { display: flex; justify-content: space-between; gap: 10px; }
+.usagePanel meter { width: 100%; accent-color: var(--noah-theme-accent, #b14e12); }

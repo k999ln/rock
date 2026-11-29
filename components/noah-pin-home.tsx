@@ -11,10 +11,8 @@ import NoahPinGrid, {type NoahPinView} from './noah-pin-grid';
 import { NoahRevenuePackCard } from './noah-revenue-pack';
 import RevenueAgent from './noah-combination-entry';
 import type { ServiceCombination } from '@/lib/noah-combinations';
-import NoahTimelineUsage from './noah-timeline-usage';
 import NoahLoading from './noah-loading';
 import { useNoahAutoPage } from './use-noah-auto-page';
-import { NoahStoreServices } from './noah-store-entry';
 import styles from './noah-pins.module.css';
 const timelineTools = noahTimelineToolIds.flatMap(id => {
   const tool = catalog.find(item => item.id === id && item.status === 'ready');
@@ -123,10 +121,7 @@ export default function NoahPinHome({fallback,searchQuery='',initialSource='',on
   const availableJobs=current?.page?.firstJobs?.filter((job):job is NoahFirstJob & {href:string}=>job.href!==null);
   return <><span id="timeline" /><span id="first-jobs" tabIndex={-1} />
   <section id="noah-collection" className={styles.home} aria-label="Agent一覧">
-    <div className={styles.timelineHeading}>
-      <h1 className={styles.feedTitle}>{t(searchQuery ? '検索結果' : 'Agentを見つける')}</h1>
-      {showFirstJobs && <NoahTimelineUsage />}
-    </div>
+    <h1 className={styles.feedTitle}>{t(searchQuery ? '検索結果' : 'Agentを見つける')}</h1>
     <div className={styles.timelineTools}>
       <div className={styles.timelineTabs} aria-label="Agentを絞り込む">
         {[['','すべて'],['noah','接続できる'],['discovered','新しく見つかった']].map(([value,label])=><button key={value} type="button" aria-pressed={source===value && !topic} onClick={()=>{chooseSource(value);chooseTopic('');}}>{label}</button>)}
@@ -148,5 +143,5 @@ export default function NoahPinHome({fallback,searchQuery='',initialSource='',on
     {(current?.page || timelineEntries.length > 0) && <NoahPinGrid entries={timelineEntries} jobs={availableJobs} items={current?.page?.items ?? []} signedIn={Boolean(current?.page?.ownerScope)} ownerScope={current?.page?.ownerScope ?? null} onChange={(id,savedIn)=>setState(old=>old?.key===key && old.page?{...old,page:{...old.page,items:old.page.items.map(i=>i.id===id?{...i,savedIn}:i)}}:old)} onHide={id=>void hide(id)}/>}
     {current?.page?.nextCursor && <output ref={end} className={styles.moreRow} data-noah-feed-end aria-live="polite">{current.more?'読み込み中…':''}</output>}
     {current?.error && !current.page && fallback}
-  </section>{showFirstJobs && <NoahStoreServices />}</>;
+  </section></>;
 }
