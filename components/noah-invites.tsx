@@ -2,7 +2,9 @@
 import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import Link from 'next/link';
 import { OWNER_SCOPE_HEADER } from '@/lib/owner-intent';
-import { NoahPinMotion } from './noah-art-motion';
+import NoahDetailTemplate from './noah-detail-template';
+import NoahLoading from './noah-loading';
+import detailStyles from './noah-project-detail.module.css';
 import { noahInviteCoverUrl } from '@/lib/noah-cover';
 import type { NoahInvite, NoahSharedAgent } from '@/lib/noah-invites';
 import NoahManagedInstallation from './noah-managed-installation';
@@ -95,18 +97,35 @@ export function NoahSharedDetail({id}:{id:string}) {
       setAgent(d.agent);window.history.replaceState(window.history.state,'',`/noah/invites/${id}`);setTick(n=>n+1);
     }catch(e){setError(e instanceof Error?e.message:'招待を確認できません。');}finally{lock.current=false;setBusy(false);}
   }
+  if(agent) {
+    const { manifest } = agent;
+    const canInstall = Boolean(agent.executionAllowed && agent.source && manifest.runtime);
+    return <NoahDetailTemplate
+      id={agent.uploadId}
+      name={manifest.name}
+      provider={manifest.author}
+      summary={manifest.summary}
+      meta={<span>v{manifest.version} · {manifest.license}</span>}
+      category="限定共有"
+      cover={manifest.cover ? {type:manifest.cover.type,url:noahInviteCoverUrl(agent.inviteId)} : undefined}
+      action={canInstall ? <a className={detailStyles.primary} href="#noah-shared-installation">接続する</a> : undefined}
+      intro={<section className={styles.notice}>
+        {error && <p className={styles.error} role="alert">{error}</p>}
+        <p>{manifest.priceNote}</p><p>共有の期限：{new Date(agent.expiresAt).toLocaleString('ja-JP')}</p>
+        {agent.source && <p><a href={`/api/noah/invites/${id}/source`}>保存版コードを取得（{agent.source.name}）</a></p>}
+        <p>{agent.executionAllowed?'接続すると専用環境を裏側で準備します。期限切れ・撤回時は実行を停止します。外部操作の許可は含みません。':'閲覧と、許可された場合のコード取得ができます。この招待では実行は許可されていません。'}</p>
+      </section>}
+      requestForm={canInstall && <div id="noah-shared-installation" className={detailStyles.toolInput}>
+        <NoahManagedInstallation key={`${id}/${scope}/${agent.revision}`} id={`invite-${id}`} terminal />
+      </div>}
+      detailsLabel="共有された定義"
+    ><pre className={detailStyles.sharedDefinition}>{JSON.stringify(manifest,null,2)}</pre></NoahDetailTemplate>;
+  }
+
   return <WorkspaceShell title="Noah" tone="sky"><main className={`${styles.page} ${styles.formPage}`}><nav className={styles.nav}><Link href="/noah/saved?tab=agents">自分のAgent</Link><Link href="/noah">タイムライン</Link></nav><h1>Agentの限定共有</h1>
-    {!loaded && <output>招待を確認中…</output>}
-    {!agent && loaded && token && scope && <section className={styles.notice}><p>このアカウントで招待を受け取ると、共有されたAgentの内容を確認できます。Agentの実行は開始しません。</p><button disabled={busy} onClick={()=>{void claim();}}>このアカウントで受け取る</button></section>}
+    {!loaded && <NoahLoading label="招待を確認中…" />}
+    {loaded && token && scope && <section className={styles.notice}><p>このアカウントで招待を受け取ると、共有されたAgentの内容を確認できます。Agentの実行は開始しません。</p><button disabled={busy} onClick={()=>{void claim();}}>このアカウントで受け取る</button></section>}
     {signedOut && <p><Link href={`/signin-with-chatgpt?return_to=${encodeURIComponent(`/noah/invites/${id}`)}`}>サインイン</Link>して、招待リンクをもう一度開いてください。</p>}
     {error && <p className={styles.error} role="alert">{error}</p>}
-    {agent && <article className={styles.notice}><header className={styles.storeProduct}><span className={styles.productMark} aria-hidden="true">
-        <NoahPinMotion id={agent.uploadId} name={agent.manifest.name} summary={agent.manifest.summary}
-          cover={agent.manifest.cover ? {type:agent.manifest.cover.type,url:noahInviteCoverUrl(agent.inviteId)} : undefined} />
-      </span><h2>{agent.manifest.name}</h2></header><p>{agent.manifest.summary}</p><p>{agent.manifest.author} · v{agent.manifest.version} · {agent.manifest.license}</p><p>{agent.manifest.priceNote}</p><p>共有の期限：{new Date(agent.expiresAt).toLocaleString('ja-JP')}</p>
-      {agent.source && <p><a href={`/api/noah/invites/${id}/source`}>保存版コードを取得（{agent.source.name}）</a></p>}
-      <p>{agent.executionAllowed?'接続すると専用環境を裏側で準備します。期限切れ・撤回時は実行を停止します。外部操作の許可は含みません。':'閲覧と、許可された場合のコード取得ができます。この招待では実行は許可されていません。'}</p><details><summary>共有された定義</summary><pre>{JSON.stringify(agent.manifest,null,2)}</pre></details>
-    </article>}
-    {agent?.executionAllowed && agent.source && agent.manifest.runtime && <NoahManagedInstallation key={`${id}/${scope}/${agent.revision}`} id={`invite-${id}`} terminal />}
   </main></WorkspaceShell>;
 }
