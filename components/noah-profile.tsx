@@ -45,6 +45,7 @@ export default function NoahProfile(){
 
   const state = useNoahProfile();
   const displayName = state.profile?.fields.displayName?.trim();
+  const registration = useRef<HTMLDetailsElement>(null);
   return <main className={styles.page}>
     <header className={styles.profileHeader}>
       <div className={styles.avatar} aria-hidden="true">
@@ -54,7 +55,12 @@ export default function NoahProfile(){
         <h1>{t('プロフィール')}</h1>
         {displayName && <p dir="auto">{displayName}</p>}
       </div>
-      <Link className={styles.settingsLink} href="/virgo">{t('操作の設定')}<ArrowUpRight size={16} aria-hidden="true" /></Link>
+      <div className={styles.profileActions}>
+        <Link className={styles.settingsLink} href="/virgo">{t('操作の設定')}<ArrowUpRight size={16} aria-hidden="true" /></Link>
+        <a className={styles.settingsLink} href="#profile-registration" onClick={() => {
+          if (registration.current) registration.current.open = true;
+        }}>{t('登録情報')}<ChevronDown size={16} aria-hidden="true" /></a>
+      </div>
     </header>
     <nav className={styles.destinations} aria-label={t('プロフィールの管理メニュー')}>
       {profileDestinations.map(([label, links]) => <section key={label}>
@@ -62,7 +68,7 @@ export default function NoahProfile(){
         <ul>{links.map(([href, title]) => <li key={href}><Link href={href}>{t(title)}<ArrowUpRight size={16} aria-hidden="true" /></Link></li>)}</ul>
       </section>)}
     </nav>
-    <details className={styles.registration} id="profile-registration">
+    <details ref={registration} className={styles.registration} id="profile-registration">
       <summary><span>{t('登録情報と任せる範囲')}</span><ChevronDown size={20} aria-hidden="true" /></summary>
       <div className={styles.registrationContent}>
         <section className={styles.information} aria-label={t('保存・送信・料金')}>

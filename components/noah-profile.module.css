@@ -110,3 +110,9 @@
   .avatar { width: 56px; height: 56px; }
   .profileHeader { gap: 12px; }
 }
+
+.profileActions { display: flex; gap: 14px; flex-wrap: wrap; }
+
+@media (max-width: 600px) {
+  .profileActions { flex-basis: 100%; margin-left: 68px; }
+}
