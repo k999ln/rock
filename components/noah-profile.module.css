@@ -117,3 +117,40 @@
   .profileActions { flex-basis: 100%; margin-left: 68px; }
   .destinations { grid-template-columns: minmax(0, 1fr); }
 }
+
+.avatar img, .avatarPreview {
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  object-fit: cover;
+}
+
+.avatarPreview { width: 72px; height: 72px; }
+
+.appearanceToggle, .appearanceForm button:not(.primary) {
+  display: inline-flex;
+  min-height: 44px;
+  align-items: center;
+  gap: 6px;
+  cursor: pointer;
+}
+
+.appearanceToggle {
+  border: 1px solid var(--noah-theme-line, #e7e4eb);
+  border-radius: 12px;
+  padding-inline: 10px;
+  background: var(--noah-theme-panel, #fff);
+  color: inherit;
+}
+
+.appearanceForm {
+  display: grid;
+  gap: 14px;
+  padding: 16px;
+  border: 1px solid var(--noah-theme-line, #e7e4eb);
+  border-radius: 12px;
+}
+
+.appearanceForm label { display: grid; gap: 6px; }
+.appearanceForm input { min-width: 0; max-width: 100%; }
+.appearanceForm .actions { margin: 0; display: flex; flex-wrap: wrap; gap: 12px; }

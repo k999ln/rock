@@ -121,3 +121,34 @@ void test('profile screen persists through the API, records consent and keeps fi
 });
 
 void test('a maximum-size identity file survives the encrypted round trip',async()=>{const f=fixture(),bytes=new Uint8Array(5*1024*1024);bytes.set(new TextEncoder().encode('%PDF-1.7\n'));bytes[bytes.length-1]=255;const p=await f.store.addDocument('alice',0,'synthetic.pdf','application/pdf',bytes,PROFILE_CONSENT_VERSION);assert.deepEqual((await f.store.document('alice',p.documents[0].id)).bytes,bytes);});
+
+void test('appearance updates only profile presentation and keeps the owner and revision checks', async () => {
+  const f = fixture();
+  const user = 'noah-browser:fixture';
+  const initial = await f.store.change(user, 0, profile => ({
+    ...profile, fields: { displayName: 'Old name', name: 'Legal name' }, reuseEnabled: true,
+    consents: [consent()],
+  }));
+  const avatar = 'data:image/jpeg;base64,/9j/2wBDAAYEBQYFBAYGBQYHBwYIChAKCgkJChQODwwQFxQYGBcUFhYaHSUfGhsjHBYWICwgIyYnKSopGR8tMC0oMCUoKSj/2wBDAQcHBwoIChMKChMoGhYaKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCj/wAARCAACAAIDASIAAhEBAxEB/8QAFQABAQAAAAAAAAAAAAAAAAAAAAj/xAAUEAEAAAAAAAAAAAAAAAAAAAAA/8QAFAEBAAAAAAAAAAAAAAAAAAAAAP/EABQRAQAAAAAAAAAAAAAAAAAAAAD/2gAMAwEAAhEDEQA/AKTAB//Z';
+  const appearance = { action: 'appearance', revision: initial.revision, displayName: ' New name ', avatar };
+  const response = await f.api.collection(await f.request(appearance, user));
+  assert.equal(response.status, 200);
+  const saved = await response.json();
+  assert.deepEqual(saved.fields, { displayName: 'New name', name: 'Legal name' });
+  assert.equal(saved.avatar, avatar);
+  assert.equal(saved.reuseEnabled, true);
+  assert.deepEqual(saved.consents, initial.consents);
+  assert.equal((await f.store.load('bob')).profile.avatar, undefined);
+  assert.ok([...f.objects.values()].every(item => !item.text.includes(avatar)));
+  assert.equal((await f.api.collection(await f.request(appearance, user))).status, 409);
+  const next = { ...appearance, revision: saved.revision };
+  assert.equal((await f.api.collection(await f.request({ ...next, avatar: 'data:image/svg+xml;base64,PHN2Zz4=' }, user))).status, 400);
+  const renamed = await f.api.collection(await f.request({ action: 'appearance', revision: saved.revision, displayName: '' }, user));
+  assert.equal(renamed.status, 200);
+  const unnamed = await renamed.json();
+  assert.equal(unnamed.fields.displayName, undefined);
+  assert.equal(unnamed.avatar, avatar);
+  const removed = await f.api.collection(await f.request({ ...next, revision: unnamed.revision, avatar: null }, user));
+  assert.equal(removed.status, 200);
+  assert.equal((await removed.json()).avatar, undefined);
+});
