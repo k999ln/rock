@@ -57,8 +57,8 @@ export default function NoahPublicationForm({upload,ownerScope,disabled,onDirty,
     <fieldset><legend>実行による変更</legend>{(['local_write','external_write','financial'] as const).map(p=><label key={p} className={styles.check}><input type="checkbox" checked={effects.includes(p)} onChange={e=>change(setEffects,e.target.checked?[...effects,p]:effects.filter(v=>v!==p))}/>{{local_write:'端末のファイルを変更',external_write:'外部サービスを変更・送信',financial:'資金に関わる操作'}[p]}</label>)}<small>実行ごとに利用者の確認を求める仕様で登録します。</small></fieldset>
     <Fields label="利用者から受け取る項目" value={input} change={v=>change(setInput,v)}/><Fields label="返す成果の項目" value={output} change={v=>change(setOutput,v)}/>
     </fieldset>
-    <label>料金方式<select value={pricing} onChange={e=>change(setPricing,e.target.value as SkyPricing)}><option value="free">無料</option><option value="external_contract">買い切り・外部契約</option><option value="usage">従量</option><option value="subscription">定額</option></select></label>
-    <label>料金・外部実費の説明<textarea value={priceNote} onChange={e=>change(setPriceNote,e.target.value)}/><small>買い切りの金額と販売条件は、審査後に販売管理で設定します。定額・従量の市場決済は準備中です。</small></label>
+    <label>公開時の料金<select value={pricing} onChange={e=>change(setPricing,e.target.value as SkyPricing)}><option value="free">無料で公開</option><option value="external_contract">有料で公開（買い切り・外部契約）</option><option value="usage">従量</option><option value="subscription">定額</option></select></label>
+    <label>料金・外部実費の説明<textarea value={priceNote} onChange={e=>change(setPriceNote,e.target.value)}/><small>買い切りの金額と販売条件は、審査後に同じ公開工程の「価格と販売を管理」で設定します。定額・従量の市場決済は準備中です。</small></label>
     <label>処理の制限時間（秒）<input type="number" min={1} max={86400} value={timeout} onChange={e=>change(setTimeoutValue,Number(e.target.value))}/></label>
     <label>成果を合格とする条件<textarea value={success} onChange={e=>change(setSuccess,e.target.value)} placeholder="入力に対して、どんな結果なら正しいか"/></label>
     <label>正常な入力で確認する試験<input value={valid} onChange={e=>change(setValid,e.target.value)}/></label>

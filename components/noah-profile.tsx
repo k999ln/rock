@@ -31,14 +31,12 @@ const profileDestinations = [
     ['/noah/saved?tab=files', 'ファイル'],
   ]],
   ['利用状況とクラウド', [
-    ['/noah/usage', 'Agentの利用状況'],
-    ['/noah/my/cloud-results', 'クラウドの成果と利用明細'],
+    ['/noah/usage', '利用状況とクラウド明細'],
     ['/noah/free-cloud', 'クラウドの設定'],
   ]],
   ['登録と取引', [
     ['/noah/registration/browser', '外部サービスの登録確認'],
     ['/noah/purchases', '購入履歴'],
-    ['/noah/sell', '販売管理'],
     ['/noah/first-earning', '初回の売上'],
   ]],
 ] as const;

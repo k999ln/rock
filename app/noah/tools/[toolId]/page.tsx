@@ -8,7 +8,7 @@ type Props = Parameters<typeof SkyToolPage>[0];
 
 export default async function NoahToolPage(props: Props) {
   const { toolId } = await props.params;
-  if (!noahTimelineToolIds.some(id => id === toolId)) return SkyToolPage(props);
+  if (!noahTimelineToolIds.some(id => id === toolId)) return <SkyToolPage {...props} />;
 
   const query = await props.searchParams;
   const language = [query?.lang].flat().includes('en') ? 'en' : 'ja';

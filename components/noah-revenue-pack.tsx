@@ -24,13 +24,13 @@ export function NoahRevenuePackCard() {
   }, []);
   const linked = params.get('pack') === 'revenue';
   useEffect(() => {
-    if (linked) open();
-  }, [linked, open]);
+    if (linked) dialog.current?.showModal();
+  }, [linked]);
   return <NoahAgentPin id="noah-revenue-pack" name="収益業務パック"
     summary="商品設計、納品サンプル、提案書を3つの担当で作る" onSelect={open}
     actions={<dialog ref={dialog} aria-label="収益業務パック" className={`${pinStyles.sheet} ${pinStyles.revenueSheet}`}>
       <header><h2>収益業務パック</h2><button type="button" aria-label="閉じる" onClick={() => dialog.current?.close()}>×</button></header>
-      {opened && <NoahRevenuePack />}
+      {(opened || linked) && <NoahRevenuePack />}
     </dialog>}
   />;
 }

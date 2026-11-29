@@ -66,3 +66,24 @@ void test('saved task detail remains accessible even beyond the fifty-item list 
  const page=ui.mount('components/noah-task-detail.tsx',{id:base.id});await page.flush();
  assert.match(page.text(),/Older saved result/);assert.equal(ui.calls.length,1);
 });
+
+void test('timeline usage reads personal history on demand and displays separate measured counts', async () => {
+  const ui = screen({
+    fetch: async () => ({ body: { scope: 'personal', sources: [
+      { source: 'platform_agent', metrics: { runs: 7 } },
+      { source: 'model', metrics: { runs: 2 } },
+    ] } }),
+  });
+  const panel = ui.mount('components/noah-timeline-usage.tsx', {});
+  assert.equal(ui.calls.length, 0);
+  panel.find('details')[0].props.onToggle({ currentTarget: { open: true } });
+  await panel.flush();
+  assert.deepEqual(ui.calls.map(call => [call.method, call.url]), [
+    ['GET', '/api/noah/usage?scope=personal&days=7'],
+  ]);
+  assert.deepEqual(panel.find('meter').map(meter => [meter.props.value, meter.props.max]), [[7, 7], [2, 7]]);
+  assert.equal(panel.find('a')[0].props.href, '/noah/usage');
+  panel.find('details')[0].props.onToggle({ currentTarget: { open: false } });
+  await panel.flush();
+  assert.equal(panel.find('meter').length, 0);
+});

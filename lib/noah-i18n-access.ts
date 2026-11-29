@@ -1,4 +1,6 @@
 export const NOAH_ACCESS_MESSAGES: Record<string, readonly [string, string, string, string, string]> = {
+  '価格と販売を管理': ['Manage prices and sales', '管理价格与销售', '가격 및 판매 관리', 'Gestionar precios y ventas', 'إدارة الأسعار والمبيعات'],
+  '利用状況とクラウド明細': ['Usage and cloud details', '用量与云服务明细', '사용 현황 및 클라우드 내역', 'Uso y detalle de la nube', 'الاستخدام وتفاصيل السحابة'],
   '使い方・制限': ['Usage guide and limits', '使用指南与限制', '사용 안내 및 제한', 'Guía de uso y límites', 'دليل الاستخدام والحدود'],
   '仕事と保存': ['Work and saved items', '工作与收藏', '작업 및 저장 항목', 'Trabajos y elementos guardados', 'العمل والعناصر المحفوظة'],
   '初回の売上': ['First sale', '首笔收入', '첫 매출', 'Primera venta', 'أول عملية بيع'],
