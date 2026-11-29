@@ -1,4 +1,16 @@
 export const NOAH_ACCESS_MESSAGES: Record<string, readonly [string, string, string, string, string]> = {
+  'プロフィールの管理メニュー': ['Profile settings', '个人资料管理', '프로필 관리 메뉴', 'Gestión del perfil', 'إدارة الملف الشخصي'],
+  '端末と接続': ['Devices and connections', '设备与连接', '기기 및 연결', 'Dispositivos y conexiones', 'الأجهزة والاتصالات'],
+  '利用状況とクラウド': ['Usage and cloud', '用量与云服务', '사용 현황 및 클라우드', 'Uso y nube', 'الاستخدام والسحابة'],
+  '登録と取引': ['Registration and transactions', '注册与交易', '등록 및 거래', 'Registro y transacciones', 'التسجيل والمعاملات'],
+  '端末の追加・解除': ['Add or remove devices', '添加或移除设备', '기기 추가 또는 제거', 'Añadir o quitar dispositivos', 'إضافة الأجهزة أو إزالتها'],
+  'Mac Runnerの接続承認': ['Approve Mac Runner connection', '批准 Mac Runner 连接', 'Mac Runner 연결 승인', 'Aprobar la conexión de Mac Runner', 'الموافقة على اتصال Mac Runner'],
+  'Agentの利用状況': ['Agent usage', 'Agent 用量', 'Agent 사용 현황', 'Uso de Agent', 'استخدام الوكيل'],
+  'クラウドの成果と利用明細': ['Cloud results and usage details', '云端成果与用量明细', '클라우드 결과 및 사용 내역', 'Resultados y detalle de uso en la nube', 'نتائج السحابة وتفاصيل الاستخدام'],
+  'クラウドの設定': ['Cloud settings', '云服务设置', '클라우드 설정', 'Configuración de la nube', 'إعدادات السحابة'],
+  '外部サービスの登録確認': ['Verify external service registration', '确认外部服务注册', '외부 서비스 등록 확인', 'Verificar el registro en un servicio externo', 'التحقق من التسجيل في خدمة خارجية'],
+  '掲載・公開を管理': ['Manage listings and publishing', '管理上架与发布', '등록 및 공개 관리', 'Gestionar publicaciones', 'إدارة الإدراج والنشر'],
+
   '利用開始': ['Get started', '开始使用', '시작하기', 'Empezar', 'البدء'],
   'パスキーで新しく始める': ['Start with a passkey', '用通行密钥注册', '패스키로 시작하기', 'Empezar con una llave de acceso', 'ابدأ بمفتاح مرور'],
   'ユーザーIDとパスワードで新規登録': ['Sign up with a user ID and password', '使用用户 ID 和密码注册', '사용자 ID와 비밀번호로 가입', 'Registrarse con ID de usuario y contraseña', 'سجّل بمعرّف مستخدم وكلمة مرور'],

@@ -26,7 +26,7 @@ export default function NoahContractResults({ state, workspace, supported, refre
   const money = (minor: number) => price.format(minor / 100);
   const number = new Intl.NumberFormat(locale);
   return <main className={styles.page}>
-    <Link href="/noah/my?view=saved&tab=results">‹ {t('成果')}</Link>
+    <Link href="/noah/saved?tab=results">‹ {t('成果')}</Link>
     <h1>{t('専用クラウドの成果と利用明細')}</h1>
     {state !== 'ready' ? <output>{t(noAccessText[state])}</output>
       : !workspace ? <p>{t('このアカウントで読める契約の仕事はありません。')}</p>

@@ -33,11 +33,11 @@ void test('Noah pages reuse the original features, including dynamic Tool/code p
     assert.ok(readFileSync(file,'utf8').includes('@/app/sky/'+source.replace(/:(\w+)/g,'[$1]')+'/page'),destination);
   }
 });
-void test('retired AMC cannot form a cycle or change the fixed work view',async()=>{
+void test('retired AMC aliases cannot reopen the retired Eve page',async()=>{
   for(const path of ['/amc','/zema/amc']){
     const response=await app.fetch(new Request('https://avoado.si'+path+'?mode=invalid&view=invalid&job=fixture'));
-    const target=new URL(response.headers.get('location'));
-    assert.equal(target.pathname,'/os/eve');assert.equal(target.searchParams.get('mode'),'tools');assert.equal(target.searchParams.get('view'),'work');assert.equal(target.searchParams.get('job'),'fixture');
+    assert.equal(response.status, 410);
+    assert.equal(response.headers.get('location'), null);
   }
 });
 void test('local labs get public guidance while local runtime and its permission checks remain reachable',async()=>{
