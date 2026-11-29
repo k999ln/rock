@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useRef, useState, type FormEvent } from 'react';
+import { useEffect, useRef, useState, type SubmitEvent } from 'react';
 import { NOAH_PROFILE_FIELDS, PROFILE_AVATAR_MAX_LENGTH, type NoahProfileView } from '@/lib/noah-profile-contract';
 import { useNoahLocale } from './noah-locale';
 import styles from './noah-profile.module.css';
@@ -61,7 +61,7 @@ export default function NoahProfileAppearance({
     finally { setPreparing(false); }
   }
 
-  async function submit(event: FormEvent<HTMLFormElement>) {
+  async function submit(event: SubmitEvent<HTMLFormElement>) {
     event.preventDefault();
     if (busy || preparing || imageError) return;
     const saved = await save({ action: 'appearance', displayName, ...(avatar === undefined ? {} : { avatar }) });
@@ -69,7 +69,7 @@ export default function NoahProfileAppearance({
   }
 
   return <form className={styles.appearanceForm} id="profile-appearance" onSubmit={event => void submit(event)}>
-    <label>{t('表示名')}<input autoComplete="nickname" maxLength={NOAH_PROFILE_FIELDS.displayName.max}
+    <label>{t('表示名')}<input name="displayName" autoComplete="off" maxLength={NOAH_PROFILE_FIELDS.displayName.max}
       value={displayName} onChange={event => setDisplayName(event.target.value)} disabled={busy} /></label>
     {preview && (
       /* oxlint-disable-next-line next/no-img-element -- Owner-only bounded JPEG from the editor or profile. */
