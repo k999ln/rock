@@ -1,6 +1,9 @@
 ## 2026-11-29
 
 - 「すべての人に、一人ひとりのAgentを」を全体・事業設計の目標に置き、Eveで作る人とNoahで選ぶ人の初成果・再依頼を画面、バックエンド、ER図の受入に反映（[PR #136](https://github.com/iceiceice999/rock/pull/136)）。
+- NoahのNotion/Linear本番OAuth登録、resource指定とissuer照合を追加（task144、PR #135）。
+
+## 2026-11-29
 
 - 無料枠のcron上限に合わせ、既存の毎分起動WorkerにNoahの予定・通知起動を追加。署名鍵を分離し、片方の失敗時も他方へ到達することを検証（[PR #123](https://github.com/iceiceice999/rock/pull/123)）。
 - Noahの継続利用4機能を既存のブラウザ本人確認へ接続し、管理API・予定起動APIへの権限分離を回帰検証。本番設定と公開はtask144の受入記録で管理（[PR #123](https://github.com/iceiceice999/rock/pull/123)）。

@@ -399,3 +399,5 @@ Eveがスキームと目標から入力・出力・検収条件を定義し、No
 ### 2026-11-28 プラグインの操作と四つの実行先
 
 法人研修の追加は本人用の定義保存、公開MCPの接続は提供元との疎通確認で、仕事の入力は本人が送信する段階で渡す。本人Mac・参加端末・運営クラウド・提供元の各経路で、入力を読む相手、処理、返却先、解除の効力を示す。仕事の取消、提供の撤回、外部へ送ったデータの削除、契約の終了を区別する。[一枚の図](../assets/noah-agent-plugin-routes.pdf)・[経路別の事業設計](../noah/shared-compute-business.md#プラグインを追加してから解除するまで)
+
+2026-11-29 Noah OAuth本番準備: NotionとLinearの公式MCPを固定登録し、PKCEに加えてresourceとcallback issuerを照合する。Linearはreadだけ、Notionのdefaultは選択したworkspaceの読み取り・更新を含む。本人の許可は提供元で行う。詳細・設定・受入は[task144](../../codex/tasks/144-noah-continuous-work.md)。

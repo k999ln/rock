@@ -23,6 +23,10 @@ export type OAuthProvider = {
   scopes: string[];
   resources: string[];
   redirectUri: string;
+  /** Verified authorization-server issuer; require RFC 9207 on its callback. */
+  issuer?: string;
+  /** RFC 8707 audience, independently of the exact Bearer destination allowlist. */
+  resource?: string;
 };
 const publicHttps = (s: string) => {
   const u = new URL(s);
@@ -60,6 +64,8 @@ export function parseOAuthProviders(raw: string | undefined): OAuthProvider[] {
               'scopes',
               'resources',
               'redirectUri',
+              'issuer',
+              'resource',
             ].includes(k),
         ) ||
         !/^[a-z][a-z0-9_-]{0,39}$/.test(p.id) ||
@@ -87,6 +93,20 @@ export function parseOAuthProviders(raw: string | undefined): OAuthProvider[] {
       ids.add(p.id);
       publicHttps(p.authorizationUrl);
       publicHttps(p.tokenUrl);
+      if (p.issuer !== undefined) {
+        publicHttps(p.issuer);
+        if (
+          new URL(p.authorizationUrl).origin !== p.issuer ||
+          new URL(p.tokenUrl).origin !== p.issuer
+        )
+          throw Error();
+      }
+      if (
+        p.resource !== undefined &&
+        (publicHttps(p.resource) !== p.resource ||
+          !p.resources.includes(p.resource))
+      )
+        throw Error();
       if (p.redirectUri !== `https://avoado.si/api/noah/oauth/callback/${p.id}`)
         throw Error();
       p.resources.forEach((r) => {
@@ -176,6 +196,7 @@ export function createNoahOAuth(deps: {
   ) {
     if (p.clientSecret) params.set('client_secret', p.clientSecret);
     params.set('client_id', p.clientId);
+    if (p.resource) params.set('resource', p.resource);
     try {
       const r = await fetcher(p.tokenUrl, {
         method: 'POST',
@@ -353,6 +374,12 @@ export function createNoahOAuth(deps: {
           u.searchParams.get('state') !== a.oauth.state
         )
           throw reauth();
+        if (
+          p.issuer &&
+          (u.searchParams.getAll('iss').length !== 1 ||
+            u.searchParams.get('iss') !== p.issuer)
+        )
+          throw reauth();
         if (u.searchParams.has('error')) {
           await clear(owner, p, old);
           throw reauth();
@@ -504,6 +531,7 @@ export function createNoahOAuth(deps: {
         });
         const u = new URL(p.authorizationUrl);
         u.searchParams.set('response_type', 'code');
+        if (p.resource) u.searchParams.set('resource', p.resource);
         u.searchParams.set('client_id', p.clientId);
         u.searchParams.set('redirect_uri', p.redirectUri);
         u.searchParams.set('scope', p.scopes.join(' '));

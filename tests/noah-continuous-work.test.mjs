@@ -1097,3 +1097,95 @@ void test('a new schedule attention event notifies again after an earlier event 
   await service.tick();
   assert.equal(sent, 2);
 });
+
+void test('OAuth binds authorization, code and refresh to the configured resource and rejects wrong/missing issuer', async (t) => {
+  const f = fixture(t),
+    calls = [];
+  const p = {
+    ...provider,
+    issuer: 'https://auth.example.com',
+    resource: provider.resources[0],
+  };
+  assert.equal(parseOAuthProviders(JSON.stringify([p])).length, 1);
+  for (const invalid of [
+    { ...p, issuer: 'https://other.example.com' },
+    { ...p, resource: 'https://other.example.com/mcp' },
+  ])
+    assert.deepEqual(parseOAuthProviders(JSON.stringify([invalid])), []);
+  const service = createNoahOAuth({
+    ...f,
+    store: f.secrets,
+    providers: [p],
+    fetcher: async (url, init) => {
+      calls.push(new URLSearchParams(init.body));
+      return Response.json({
+        access_token: 'ACCESS',
+        refresh_token: 'REFRESH',
+        token_type: 'Bearer',
+        expires_in: 120,
+        scope: 'read',
+      });
+    },
+  });
+  const begun = await f.call((r) => service.handle(r), {
+    action: 'connect',
+    provider: p.id,
+  });
+  const authorization = new URL(begun.authorizationUrl);
+  assert.equal(authorization.searchParams.get('resource'), p.resource);
+  const params = new URLSearchParams({
+    state: authorization.searchParams.get('state'),
+    code: 'code',
+  });
+  for (const issuer of [null, 'https://other.example.com', p.issuer + '/']) {
+    if (issuer) params.set('iss', issuer);
+    else params.delete('iss');
+    const response = await service.callback(
+      await f.request(
+        null,
+        'alice',
+        '/api/noah/oauth/callback/example?' + params,
+      ),
+      p.id,
+    );
+    assert.equal(
+      response.headers.get('location'),
+      '/noah/preferences?oauth=reauth',
+    );
+  }
+  params.set('iss', p.issuer);
+  params.append('iss', p.issuer);
+  assert.equal(
+    (
+      await service.callback(
+        await f.request(
+          null,
+          'alice',
+          '/api/noah/oauth/callback/example?' + params,
+        ),
+        p.id,
+      )
+    ).headers.get('location'),
+    '/noah/preferences?oauth=reauth',
+  );
+  assert.equal(calls.length, 0);
+  params.set('iss', p.issuer);
+  assert.equal(
+    (
+      await service.callback(
+        await f.request(
+          null,
+          'alice',
+          '/api/noah/oauth/callback/example?' + params,
+        ),
+        p.id,
+      )
+    ).headers.get('location'),
+    '/noah/preferences?oauth=connected',
+  );
+  assert.equal(calls[0].get('resource'), p.resource);
+  f.advance(61000);
+  await service.access('alice', p);
+  assert.equal(calls[1].get('resource'), p.resource);
+  assert.equal(calls[1].get('grant_type'), 'refresh_token');
+});
