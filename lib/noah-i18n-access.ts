@@ -1,4 +1,7 @@
 export const NOAH_ACCESS_MESSAGES: Record<string, readonly [string, string, string, string, string]> = {
+  'プロフィール': ['Profile', '个人资料', '프로필', 'Perfil', 'الملف الشخصي'],
+  '登録情報と任せる範囲': ['Registration details and permissions', '注册资料与授权范围', '등록 정보와 권한 범위', 'Datos de registro y permisos', 'بيانات التسجيل ونطاق التفويض'],
+
   '価格と販売を管理': ['Manage prices and sales', '管理价格与销售', '가격 및 판매 관리', 'Gestionar precios y ventas', 'إدارة الأسعار والمبيعات'],
   '利用状況とクラウド明細': ['Usage and cloud details', '用量与云服务明细', '사용 현황 및 클라우드 내역', 'Uso y detalle de la nube', 'الاستخدام وتفاصيل السحابة'],
   '使い方・制限': ['Usage guide and limits', '使用指南与限制', '사용 안내 및 제한', 'Guía de uso y límites', 'دليل الاستخدام والحدود'],

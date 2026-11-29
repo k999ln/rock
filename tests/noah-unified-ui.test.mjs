@@ -87,3 +87,23 @@ void test('timeline usage reads personal history on demand and displays separate
   await panel.flush();
   assert.equal(panel.find('meter').length, 0);
 });
+
+void test('profile leads with the display name and keeps registration fields collapsed', () => {
+  const ui = screen({ modules: {
+    './use-noah-profile': { useNoahProfile: () => ({ profile: {
+      ownerScope: 'fixture', available: true, fields: { displayName: 'Noah User', name: 'Private Legal Name' },
+      documents: [], grants: [], consents: [],
+    } }) },
+    './noah-profile-readiness': { default: () => null },
+  } });
+  const page = ui.mount('components/noah-profile.tsx', {});
+  const [heading] = page.find('header');
+  assert.match(page.text(heading), /プロフィール/);
+  assert.match(page.text(heading), /Noah User/);
+  assert.doesNotMatch(page.text(heading), /Private Legal Name/);
+  const registration = page.find('details').find(node => node.props.id === 'profile-registration');
+  assert.ok(registration);
+  assert.equal(registration.props.open, undefined);
+  assert.ok(page.nodes(registration).some(node => node.type === 'form'));
+  assert.ok(page.find('a').some(node => node.props.href === '/virgo'));
+});

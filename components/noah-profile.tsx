@@ -3,13 +3,12 @@ import { noahSignInHref } from '@/lib/noah-navigation';
 import {noahOperationLabel} from '@/lib/noah-operation-labels';
 import { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
-import { ArrowUpRight, Check, Fingerprint, Pause, Play, Plus, Trash2 } from 'lucide-react';
+import { ArrowUpRight, Check, Fingerprint, Pause, Play, Plus, Trash2, UserRound, ChevronDown } from 'lucide-react';
 import { NOAH_PROFILE_FIELDS, NOAH_PROFILE_SIGNED_IN_GROUPS, NOAH_PROFILE_SIGNED_IN_ONLY, PROFILE_CONSENT_VERSION, PROFILE_CONSENT_TEXT, PROFILE_CONSENT_DETAILS, type NoahProfileView, type ProfileField, type DelegationMode } from '@/lib/noah-profile-contract';
 import { useNoahProfile } from './use-noah-profile';
 import styles from './noah-profile.module.css';
 import NoahProfileReadiness from './noah-profile-readiness';
-import { NoahHapticsSetting } from './noah-interaction';
-import { NoahLanguageSetting, useNoahLocale } from './noah-locale';
+import { useNoahLocale } from './noah-locale';
 import NoahLoading from './noah-loading';
 import NoahContractLinks from './noah-contract-links';
 export const delegationLabels:Record<DelegationMode,string>={allow:'任せる',confirm:'確認して実行',deny:'任せない'};
@@ -44,29 +43,43 @@ const profileDestinations = [
 export default function NoahProfile(){
   const {t}=useNoahLocale();
 
-  const state=useNoahProfile();
+  const state = useNoahProfile();
+  const displayName = state.profile?.fields.displayName?.trim();
   return <main className={styles.page}>
-    <header className={styles.heading}><h1>{t("登録情報")}</h1><p>{t('次のAgentでも、入力は少なく。')}</p></header>
+    <header className={styles.profileHeader}>
+      <div className={styles.avatar} aria-hidden="true">
+        {displayName ? Array.from(displayName)[0] : <UserRound size={32} />}
+      </div>
+      <div className={styles.profileIdentity}>
+        <h1>{t('プロフィール')}</h1>
+        {displayName && <p dir="auto">{displayName}</p>}
+      </div>
+      <Link className={styles.settingsLink} href="/virgo">{t('操作の設定')}<ArrowUpRight size={16} aria-hidden="true" /></Link>
+    </header>
     <nav className={styles.destinations} aria-label={t('プロフィールの管理メニュー')}>
       {profileDestinations.map(([label, links]) => <section key={label}>
         <h2>{t(label)}</h2>
         <ul>{links.map(([href, title]) => <li key={href}><Link href={href}>{t(title)}<ArrowUpRight size={16} aria-hidden="true" /></Link></li>)}</ul>
       </section>)}
     </nav>
-    <section className={styles.information} aria-label={t('保存・送信・料金')}>
-      <p>{t('全部を埋める必要はありません。Agentを使う途中で、必要な情報だけ追加できます。')}</p>
-      <dl>
-        <div><dt>{t('保存')}</dt><dd>{t('Noahのサーバーに暗号化して保存。再利用はいつでも停止できます。')}</dd></div>
-        <div><dt>{t('送信')}</dt><dd>{t('外部への登録時に、送信先と必要な項目を確認します。')}</dd></div>
-        <div><dt>{t('料金')}</dt><dd>{t('情報の保存で有料実行は始まりません。Agentの利用料は提供元の条件によります。')}</dd></div>
-      </dl>
-      <Link href="/noah/explore">{t('Agentを探す')}<ArrowUpRight size={16}/></Link>
-    </section>
-    {state.guest?<div className={styles.empty}><Fingerprint size={32}/><h2>{t("次のAgentでも、入力は少なく。")}</h2><p>{t("保存すると、必要な項目だけ使い回せます。")}</p><a className={styles.primary} href={noahSignInHref('/noah/profile')}>{t("接続を確認して続ける")}<ArrowUpRight size={17}/></a></div>:state.profile?<ProfileEditor key={state.profile.ownerScope} profile={state.profile} busy={state.busy} save={state.save} beginFileSelection={state.beginFileSelection} endFileSelection={state.endFileSelection} cancelFileSelection={state.cancelFileSelection}/>:!state.error?<NoahLoading label={t("保存情報を読み込んでいます…")}/>:null}
-    {state.error&&<div role="alert" className={styles.error}>{state.error}<button type="button" onClick={()=>void state.reload()}>{t("読み直す")}</button></div>}
-    <NoahContractLinks/>
-    <NoahLanguageSetting/><NoahHapticsSetting/>
-    {state.profile?.browserOwned&&<details className={styles.receipts}><summary>{t('このブラウザへの保存について')}</summary><p>{t('登録情報と成果は、このブラウザで再び開けます。共有端末では同じ保存先を開けるため、個人の端末を使ってください。')}</p><p>{t('ブラウザのデータを消した場合、別の端末を使う場合、180日以上利用しない場合は、保存先を引き継げません。')}</p></details>}
+    <details className={styles.registration} id="profile-registration">
+      <summary><span>{t('登録情報と任せる範囲')}</span><ChevronDown size={20} aria-hidden="true" /></summary>
+      <div className={styles.registrationContent}>
+        <section className={styles.information} aria-label={t('保存・送信・料金')}>
+          <p>{t('全部を埋める必要はありません。Agentを使う途中で、必要な情報だけ追加できます。')}</p>
+          <dl>
+            <div><dt>{t('保存')}</dt><dd>{t('Noahのサーバーに暗号化して保存。再利用はいつでも停止できます。')}</dd></div>
+            <div><dt>{t('送信')}</dt><dd>{t('外部への登録時に、送信先と必要な項目を確認します。')}</dd></div>
+            <div><dt>{t('料金')}</dt><dd>{t('情報の保存で有料実行は始まりません。Agentの利用料は提供元の条件によります。')}</dd></div>
+          </dl>
+          <Link href="/noah/explore">{t('Agentを探す')}<ArrowUpRight size={16}/></Link>
+        </section>
+        {state.guest?<div className={styles.empty}><Fingerprint size={32}/><h2>{t("次のAgentでも、入力は少なく。")}</h2><p>{t("保存すると、必要な項目だけ使い回せます。")}</p><a className={styles.primary} href={noahSignInHref('/noah/profile')}>{t("接続を確認して続ける")}<ArrowUpRight size={17}/></a></div>:state.profile?<ProfileEditor key={state.profile.ownerScope} profile={state.profile} busy={state.busy} save={state.save} beginFileSelection={state.beginFileSelection} endFileSelection={state.endFileSelection} cancelFileSelection={state.cancelFileSelection}/>:!state.error?<NoahLoading label={t("保存情報を読み込んでいます…")}/>:null}
+        {state.error&&<div role="alert" className={styles.error}>{state.error}<button type="button" onClick={()=>void state.reload()}>{t("読み直す")}</button></div>}
+        <NoahContractLinks/>
+        {state.profile?.browserOwned&&<details className={styles.receipts}><summary>{t('このブラウザへの保存について')}</summary><p>{t('登録情報と成果は、このブラウザで再び開けます。共有端末では同じ保存先を開けるため、個人の端末を使ってください。')}</p><p>{t('ブラウザのデータを消した場合、別の端末を使う場合、180日以上利用しない場合は、保存先を引き継げません。')}</p></details>}
+      </div>
+    </details>
   </main>;
 }
 function ProfileEditor({profile,busy,save,beginFileSelection,endFileSelection,cancelFileSelection}:{beginFileSelection:()=>void;endFileSelection:()=>void;cancelFileSelection:()=>void;profile:NoahProfileView;busy:boolean;save:(body:Record<string,unknown>|File)=>Promise<NoahProfileView|null>}){

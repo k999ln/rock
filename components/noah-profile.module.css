@@ -57,3 +57,56 @@
 .destinations a svg {
   flex-shrink: 0;
 }
+
+.profileHeader {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 16px;
+  padding-block: 12px 20px;
+}
+
+.avatar {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 72px;
+  height: 72px;
+  border-radius: 50%;
+  border: 1px solid var(--noah-theme-line, #e7e4eb);
+  background: var(--noah-theme-panel, #fff);
+  color: var(--noah-theme-text, #202024);
+  font-size: 28px;
+  font-weight: 700;
+}
+
+.profileIdentity { flex: 1; min-width: 0; }
+.profileIdentity h1 { font-size: clamp(24px, 4vw, 32px); margin: 0; }
+.profileIdentity p { margin: 6px 0 0; font-weight: 600; overflow-wrap: anywhere; }
+.settingsLink { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; }
+
+.registration {
+  border: 1px solid var(--noah-theme-line, #e7e4eb);
+  border-radius: 12px;
+  margin-top: 24px;
+}
+
+.registration > summary {
+  min-height: 52px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-inline: 16px;
+  gap: 10px;
+  cursor: pointer;
+  list-style: none;
+}
+
+.registration > summary::-webkit-details-marker { display: none; }
+.registration[open] > summary svg { transform: rotate(180deg); }
+.registrationContent { padding: 8px 16px 20px; }
+
+@media (max-width: 600px) {
+  .avatar { width: 56px; height: 56px; }
+  .profileHeader { gap: 12px; }
+}
