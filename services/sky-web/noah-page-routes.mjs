@@ -18,7 +18,7 @@ export const NOAH_SHORT_PAGES = [
   [NOAH_PROFILE_PATH, '/noah/profile'],
   ['/taurus', '/noah/saved'],
   ['/gemini', '/noah'],
-  ['/leo', '/noah/my?view=agents'],
+  ['/leo', '/noah/saved?tab=agents'],
   ['/virgo', '/noah/preferences'],
   ['/libra', '/noah/combinations'],
   ['/scorpio', '/noah/activity'],

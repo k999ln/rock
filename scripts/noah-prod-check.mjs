@@ -31,6 +31,7 @@ import { join, relative, resolve } from 'node:path';
 import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { measureNoahPage } from './noah-page-measure.mjs';
+import { mainPageStatus } from '../services/sky-web/main-page-policy.mjs';
 import { NOAH_SHORT_PAGES } from '../services/sky-web/noah-page-routes.mjs';
 import { PROFILE_CONSENT_VERSION } from '../lib/noah-profile-contract.ts';
 
@@ -59,7 +60,7 @@ export function noahPagePaths() {
     }
   };
   walk('app/noah');
-  const fixed = found.filter((path) => !path.includes('[') && !/^\/noah\/review(?:\/|$)/.test(path)).sort((a, b) => a.localeCompare(b));
+  const fixed = found.filter((path) => mainPageStatus(path) !== 410 && !path.includes('[') && !/^\/noah\/review(?:\/|$)/.test(path)).sort((a, b) => a.localeCompare(b));
   return [...fixed, ...NOAH_SHORT_PAGES.map(([source]) => source), '/noah/tools/mr-citations', '/noah/tools/mr-free-article'];
 }
 

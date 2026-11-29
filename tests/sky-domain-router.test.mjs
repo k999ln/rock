@@ -83,7 +83,7 @@ void test('claim registration stays on Sky without proxying link credentials to 
 
   const requests = [
     new Request(
-      'https://avoado.si/connect?source=invitation#rockstar-claim=fixture-link-package',
+      'https://avoado.si/connect/device?source=invitation#rockstar-claim=fixture-link-package',
       {
         headers: {
           cookie: 'rock_session_fixture=1',
@@ -143,12 +143,12 @@ void test('Mini proxy preserves the browser hostname and does not forward Sky id
       forwarded = request;
       return new Response(null, {
         status: 302,
-        headers: { location: '/privacy/', 'set-cookie': 'private=1' },
+        headers: { location: '/pro/', 'set-cookie': 'private=1' },
       });
     },
   );
   const response = await app.fetch(
-    new Request('https://avoado.si/legal/?ref=sky', {
+    new Request('https://avoado.si/pro/?ref=sky', {
       headers: {
         cookie: 'session=private',
         'oai-authenticated-user-id': 'owner',
@@ -157,13 +157,13 @@ void test('Mini proxy preserves the browser hostname and does not forward Sky id
   );
   assert.equal(
     forwarded.url,
-    'https://avocadomini.noellesugar1.chatgpt.site/legal/?ref=sky',
+    'https://avocadomini.noellesugar1.chatgpt.site/pro/?ref=sky',
   );
   assert.equal(forwarded.headers.has('cookie'), false);
   assert.equal(forwarded.headers.has('oai-authenticated-user-id'), false);
   assert.equal(
     response.headers.get('location'),
-    'https://avoado.si/privacy/',
+    'https://avoado.si/pro/',
   );
   assert.equal(response.headers.has('set-cookie'), false);
 });
@@ -342,8 +342,8 @@ void test('generated Sites hosts cannot become a second Jennifer origin', async 
   const chat = await app.fetch(new Request(
     'https://rockstaros-kaiya.noellesugar1.chatgpt.site/chat?thread=fixture',
   ));
-  assert.equal(chat.status, 307);
-  assert.equal(chat.headers.get('location'), 'https://avoado.si/chat?thread=fixture');
+  assert.equal(chat.status, 410);
+  assert.equal(chat.headers.get('location'), null);
 
   for (const path of ['/api/jennifer/access', '/api/amc', '/api/work-jobs']) {
     const response = await app.fetch(new Request(
@@ -376,10 +376,10 @@ void test('OS and Sky documents point to their own install manifests', async () 
   );
 });
 
-void test('retired duplicate OS pages redirect before Mini proxy and preserve the guide', async () => {
+void test('retired duplicate OS pages redirect before Mini proxy and honor the guide retirement', async () => {
  let proxied=0;const app=withMiniSite({fetch:async()=>new Response('native-guide')},async()=>{proxied++;return new Response('mini');});
  for(const path of ['/rockstaros','/rockstaros/','/rockstaros/crowdfunding']) {const r=await app.fetch(new Request(`https://avoado.si${path}?entry=legacy`));assert.equal(r.status,308);assert.equal(r.headers.get('location'),'https://avoado.si/noah?entry=legacy');}
- assert.equal(await(await app.fetch(new Request('https://avoado.si/rockstaros/guide'))).text(),'native-guide');assert.equal(proxied,0);
+ assert.equal((await app.fetch(new Request('https://avoado.si/rockstaros/guide'))).status,410);assert.equal(proxied,0);
 });
 
 void test('main-domain root runs WebOS and preserves the existing authenticated request', async () => {
@@ -433,7 +433,8 @@ void test('every outer OS route enforces the exact source security policy, inclu
     ['https://avoado.si/sky', 308],
     ['https://avoado.si/rockstaros', 308],
     ['https://avoado.si/sw.js', 200],
-    ['https://avoado.si/os/eve?fail=1', 503],
+    ['https://avoado.si/os/eve?fail=1', 410],
+    ['https://avoado.si/noah?fail=1', 503],
     ['https://avoado.si/api/eve/history', 200],
     ['https://columbia.avoado.si/api/work-jobs', 409],
     ['https://fixture.chatgpt.site/api/work-jobs', 409],

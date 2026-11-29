@@ -56,10 +56,9 @@ export default function SkyConnectedRuntime({ initialAgent, embedded = false }: 
           aria-label="接続した能力の操作"
           className={styles.deviceActions}
         >
-          <Link href="/os/eve">Eveで続きを見る</Link>
           <Link href="/connect/device">端末の追加・解除</Link>
           <Link href="#mac">自分のMacでAgentを動かす</Link>
-          <Link href="/noah/my?view=agents">自分のAgentを見る</Link>
+          <Link href="/leo">自分のAgentを見る</Link>
         </nav>
         {status === 'loading' && <p>接続した能力を確認しています…</p>}
         {status === 'signed_out' && (

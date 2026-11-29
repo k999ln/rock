@@ -111,10 +111,10 @@ void test('old links keep the theater and personal readers without duplicating t
   assert.equal(ui.calls.length,0);
  }
  assert.deepEqual(myRoutes.noahMySelection({},'saved'),{view:'saved',saved:'boards'});
- assert.equal(myRoutes.noahMyHref('theater'),'/noah/my');
- assert.equal(myRoutes.noahMyHref('agents'),'/noah/my?view=agents');
- assert.equal(myRoutes.noahMyHref('saved','files',{job:'saved-one',owner:'another',board:'wrong'}),'/noah/my?view=saved&tab=files&job=saved-one');
- assert.equal(myRoutes.noahMyHref('saved','boards',{board:'ボード 1',run:'yes'}),'/noah/my?view=saved&tab=boards&board=%E3%83%9C%E3%83%BC%E3%83%89+1');
+ assert.equal(myRoutes.noahMyHref('theater'),'/noah');
+ assert.equal(myRoutes.noahMyHref('agents'),'/leo');
+ assert.equal(myRoutes.noahMyHref('saved','files',{job:'saved-one',owner:'another',board:'wrong'}),'/noah/saved?tab=files&job=saved-one');
+ assert.equal(myRoutes.noahMyHref('saved','boards',{board:'ボード 1',run:'yes'}),'/noah/saved?tab=boards&board=%E3%83%9C%E3%83%BC%E3%83%89+1');
 });
 void test('retired Noah pages are gone while shared implementations and data APIs remain',()=>{
  const file=p=>new URL('../'+p,import.meta.url);
