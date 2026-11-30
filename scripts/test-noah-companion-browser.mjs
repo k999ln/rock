@@ -8,6 +8,7 @@ import { createNoahProfileStore } from '../lib/noah-profile-store.ts';
 import { createNoahBrowserSessions, createNoahBrowserSessionApi, NOAH_BROWSER_COOKIE } from '../lib/noah-browser-session.ts';
 import { ownerScopeFor } from '../lib/owner-intent.ts';
 import { noahCharacter } from '../lib/noah-companion.ts';
+import { registrationCompanionLine } from '../lib/noah-companion-registration.ts';
 
 const registrationProvider = {
   id: 'fixture', name: 'サンプル', agentIds: ['fixture-agent'], revision: 1,
@@ -45,6 +46,10 @@ const api = createNoahProfileApi({ store, authenticate: sessions.authenticate })
 
 async function fixture(context) {
   let ownerScope = null;
+  const saveResponse = Promise.withResolvers();
+  const provider = structuredClone(registrationProvider);
+  const starts = [];
+  let job;
   const unexpected = [];
   const writes = [];
   await context.route('**/*', async route => {
@@ -62,8 +67,20 @@ async function fixture(context) {
     }
     if (path === '/api/noah/profile' || path === '/api/noah/profile/companion') {
       if (request.method() === 'POST') writes.push({ path, body: request.postDataJSON() });
+      if (path === '/api/noah/profile' && request.method() === 'POST') await saveResponse.promise;
       const result = path.endsWith('/companion') ? await api.companion(input) : await api.collection(input);
       return route.fulfill({ status: result.status, contentType: 'application/json', body: await result.text() });
+    }
+    if (path === '/api/noah/registration' && request.method() === 'POST') {
+      const start = request.postDataJSON();
+      starts.push(start);
+      job = { id: start.id, state: 'running', providerName: provider.name, providerOrigin: provider.providerOrigin,
+        expiresAt: Date.now() + 600_000, returnTo: '/noah/ready/agent?id=fixture-agent' };
+      return route.fulfill({ json: { job } });
+    }
+    if (path === '/api/noah/registration' && request.method() === 'GET' && url.searchParams.has('job')) {
+      assert.equal(url.searchParams.get('job'), job?.id);
+      return route.fulfill({ json: { job } });
     }
     if (request.method() !== 'GET') {
       unexpected.push(path);
@@ -77,13 +94,13 @@ async function fixture(context) {
         section: 'ran', tools: 1, users: 0, checkedAt: Date.now(), connection: null,
         connect: { badge: 'one_click', taps: 1, typed: 0, placeLabel: '提供元', price: { model: 'unknown' }, level: 2 },
       } : { items: [] },
-      '/api/noah/registration': { providers: [registrationProvider] },
+      '/api/noah/registration': { providers: [provider] },
       '/api/noah/combinations': [],
       '/api/noah/usage': { meter: null },
     }[path] ?? {};
     await route.fulfill({ json });
   });
-  return { writes, unexpected };
+  return { writes, unexpected, releaseSave: saveResponse.resolve, provider, starts, completeJob: () => { job.state = 'completed'; } };
 }
 
 const browser = await chromium.launch({
@@ -93,8 +110,9 @@ const browser = await chromium.launch({
 const reports = [];
 try {
   for (const width of [390, 1280]) {
-    const context = await browser.newContext({ viewport: { width, height: 844 }, locale: 'ja-JP', serviceWorkers: 'block' });
-    const { writes, unexpected } = await fixture(context);
+    const reducedMotion = width === 1280 ? 'reduce' : 'no-preference';
+    const context = await browser.newContext({ viewport: { width, height: 844 }, locale: 'ja-JP', reducedMotion, serviceWorkers: 'block' });
+    const { writes, unexpected, releaseSave, provider, starts, completeJob } = await fixture(context);
     const page = await context.newPage();
     const errors = [];
     page.on('pageerror', error => errors.push(error.message));
@@ -119,24 +137,33 @@ try {
     const { companion } = (await store.load(owner)).profile;
     assert.ok(companion?.id);
     const character = noahCharacter(companion.characterId).name;
-    const assertPortrait = async (scope = page) => {
-      const portrait = scope.locator('img[src="/brand/companions/' + companion.characterId + '.png"]').first();
+    const assertPortrait = async (scope = page, mood) => {
+      const stage = mood ? scope.locator('[data-companion-mood="' + mood + '"]') : scope;
+      const portrait = stage.locator('img[src="/brand/companions/' + companion.characterId + '.png"]').first();
       await portrait.waitFor();
       await portrait.evaluate(async img => { await img.decode(); });
+      if (mood && reducedMotion === 'reduce') {
+        assert.equal(await portrait.evaluate(img => img.closest('[data-companion-mood]').getAnimations({ subtree: true }).filter(a => a.playState === 'running').length), 0);
+      }
     };
     assert.ok((await page.locator('body').innerText()).includes(character));
-    await assertPortrait();
+    await assertPortrait(page, 'celebrate');
     assert.equal(writes.length, 1);
     await capture('revealed');
     await page.reload();
     await profileLink.first().waitFor();
     assert.equal(await draw.count(), 0);
     assert.deepEqual((await store.load(owner)).profile.companion, companion);
+    const returning = page.locator('aside').filter({ has: profileLink }).first();
+    assert.ok((await returning.innerText()).includes(character));
+    assert.ok((await returning.innerText()).includes(noahCharacter(companion.characterId).welcome));
+    await assertPortrait(returning, 'idle');
+    await capture('returning');
 
     await profileLink.first().click();
     await input.waitFor();
     assert.ok((await page.locator('main').last().innerText()).includes(character));
-    await assertPortrait();
+    await assertPortrait(page, 'idle');
     await capture('profile');
     await page.getByText('今はスキップ', { exact: true }).click();
     await page.waitForURL(url => url.pathname === '/noah');
@@ -146,7 +173,14 @@ try {
     await profileLink.first().click();
     await input.fill('テスト用の表示名');
     await page.getByRole('button', { name: '同意して保存', exact: true }).click();
+    try {
+      await assertPortrait(page, 'working');
+      await capture('saving');
+    } finally { releaseSave(); }
     await page.getByRole('link', { name: /とホームへ/ }).waitFor();
+    await assertPortrait(page, 'celebrate');
+    assert.ok((await page.locator('main').last().innerText()).includes(noahCharacter(companion.characterId).saved));
+    await capture('saved');
     assert.deepEqual((await store.load(owner)).profile.fields, { displayName: 'テスト用の表示名' });
     assert.equal(writes.length, 2);
     assert.equal(writes[1].body.action, 'displayName');
@@ -154,23 +188,64 @@ try {
     assert.deepEqual((await store.load(owner)).profile.companion, companion);
     await page.reload();
     await page.getByRole('link', { name: /とホームへ/ }).waitFor();
+    await assertPortrait(page, 'ready');
     assert.equal(await input.count(), 0);
     assert.equal(writes.length, 2);
     await page.goto(base + '/noah/ready/agent?id=fixture-agent');
     await page.getByRole('button', { name: '必要な情報を確認して使う' }).click();
     const sheet = page.getByRole('dialog', { name: 'このAgentの登録' });
+    const assertDialogue = async (scope, stage, saved = 0, missing = 0) => {
+      const line = registrationCompanionLine(companion.characterId, stage).source
+        .replace('{saved}', String(saved)).replace('{missing}', String(missing));
+      await scope.getByText(line, { exact: true }).waitFor();
+      assert.ok(await scope.getByText(character, { exact: true }).isVisible());
+    };
     await sheet.getByRole('heading', { name: '入力は、もうできています。' }).waitFor();
-    await assertPortrait(sheet);
-    assert.ok(await sheet.getByText(character, { exact: true }).isVisible());
+    await assertPortrait(sheet, 'ready');
+    const registerMessage = sheet.locator('main > header');
+    await assertDialogue(registerMessage, 'ready', 1);
     assert.ok(await sheet.getByText('テスト用の表示名', { exact: true }).first().isVisible());
     assert.equal(await sheet.locator('input[name="nickname"]').count(), 0);
     assert.ok(await sheet.getByRole('button', { name: '同意して登録・続ける' }).isEnabled());
     assert.ok(await sheet.evaluate(element => element.scrollWidth <= element.clientWidth));
     await capture('registration');
+    await sheet.getByRole('button', { name: 'Agentに戻る' }).click();
+    provider.fields.push(
+      { key: 'contact', label: '連絡用メール', type: 'email', profileField: 'email', required: true, maxLength: 80 },
+      { key: 'intro', label: '紹介文', type: 'text', required: false, maxLength: 100 },
+    );
+    await page.getByRole('button', { name: '必要な情報を確認して使う' }).click();
+    await assertPortrait(sheet, 'idle');
+    await assertDialogue(registerMessage, 'missing', 1, 1);
+    assert.ok(await sheet.getByRole('button', { name: '同意して登録・続ける' }).isDisabled());
+    await capture('registration-missing');
+    await sheet.getByLabel('連絡用メール').fill('demo@example.test');
+    await assertPortrait(sheet, 'ready');
+    await assertDialogue(registerMessage, 'ready', 1);
+    assert.equal(starts.length, 0);
+    await sheet.getByRole('switch', { name: '新しい入力を保存して再利用' }).click();
+    await sheet.getByRole('button', { name: '同意して登録・続ける' }).click();
+    const progress = sheet.getByRole('region', { name: '登録の進捗' });
+    await assertDialogue(progress, 'running');
+    await assertPortrait(progress, 'working');
+    await capture('registration-working');
+    assert.equal(starts.length, 1);
+    assert.deepEqual(starts[0].profile.fields, ['nickname']);
+    assert.deepEqual(starts[0].values, { contact: 'demo@example.test' });
+    assert.equal(starts[0].consent, true);
+    completeJob();
+    await progress.getByRole('button', { name: '登録の状況を確認' }).click();
+    await assertDialogue(progress, 'completed');
+    await assertPortrait(progress, 'celebrate');
+    await capture('registration-completed');
+    assert.equal(starts.length, 1);
     assert.equal(writes.length, 2);
+    assert.deepEqual((await store.load(owner)).profile.fields, { displayName: 'テスト用の表示名' });
     assert.deepEqual(unexpected, []);
     assert.deepEqual(errors, []);
-    reports.push({ width, characterId: companion.characterId, draws: 1, profileSaves: 1, pageErrors: errors.length });
+    reports.push({ width, reducedMotion, characterId: companion.characterId, draws: 1, profileSaves: 1,
+      savedFieldsReused: 1, missingRequiredBeforeInput: 1, missingRequiredAfterInput: 0,
+      syntheticRegistrations: starts.length, pageErrors: errors.length });
     await context.close();
   }
 } finally {

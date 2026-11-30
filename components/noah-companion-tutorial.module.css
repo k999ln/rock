@@ -22,8 +22,6 @@
   background-image: radial-gradient(#ebc793 1px, transparent 1px);
   background-size: 9px 9px;
 }
-.stage img { animation: arrive .35s ease-out; }
-@keyframes arrive { from { transform: translateY(6px) scale(.93); } }
 .capsule {
   display: block;
   box-sizing: border-box;
@@ -56,11 +54,14 @@
 .primary { margin-top: 5px; background: var(--noah-action, #a14206); color: white; }
 .primary:disabled { opacity: .65; }
 .later, .retry button { background: transparent; color: inherit; }
-.returning a { background: var(--noah-theme-raised, #fff5e8); color: inherit; width: fit-content; }
+.returning a { color: inherit; gap: 12px; max-width: 100%; width: fit-content; padding: 6px 2px; box-sizing: border-box; }
+.returning a > svg { flex: none; }
+.welcome { display: grid; gap: 3px; min-width: 0; }
+.welcome strong { font-size: 15px; line-height: 1.45; }
+.welcome > span { color: var(--noah-theme-muted, #71665b); font-size: 12px; font-weight: 500; }
 @media (max-width: 580px) {
   .tutorial { grid-template-columns: 1fr; gap: 12px; }
   .stage { min-height: 130px; padding: 12px; }
   .copy { padding: 0 0 10px; }
   .capsule { width: 62px; height: 68px; }
 }
-@media (prefers-reduced-motion: reduce) { .stage img { animation: none; } }

@@ -10,3 +10,5 @@
 }
 .line > :first-child { flex: none; }
 .line strong { font-size: 13px; }
+.line > div { min-width: 0; }
+.line h2 { margin: 0; font-size: inherit; font-weight: 500; line-height: inherit; }

@@ -213,8 +213,11 @@ void test('the drawn companion asks only for an optional display name and reuses
   assert.deepEqual(saved.consents[0].fields, ['displayName']);
   assert.equal(saved.reuseEnabled, true);
   assert.deepEqual(saved.companion, companion);
-  page = await visit();
   assert.match(page.text(), /よろしく、Mintさん/);
+  assert.ok(page.find('span').some(node => node.props['data-companion-mood'] === 'celebrate'));
+  page = await visit();
+  assert.match(page.text(), /Mintさん、おかえり/);
+  assert.ok(page.find('span').some(node => node.props['data-companion-mood'] === 'ready'));
   assert.equal(page.find('input').length, 0);
   assert.equal(ui.calls.filter(call => call.method === 'POST').length, 1);
 });

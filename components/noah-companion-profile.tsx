@@ -9,12 +9,6 @@ import NoahCompanionPortrait from './noah-companion-portrait';
 import { useNoahLocale } from './noah-locale';
 import styles from './noah-profile.module.css';
 
-const firstQuestion = {
-  tora: 'なんて呼べばいい？',
-  mugi: '呼んでほしい名前、教えてくれる？',
-  sora: '次の登録で使う名前は何にしよう？',
-} as const;
-
 type Props = {
   profile: NoahProfileView;
   companion: NonNullable<NoahProfileView['companion']>;
@@ -25,19 +19,21 @@ type Props = {
 
 export default function NoahCompanionProfile({ profile, companion, busy, error, save }: Props) {
   const { t } = useNoahLocale();
-  const name = t(noahCharacter(companion.characterId).name);
+  const character = noahCharacter(companion.characterId);
+  const name = t(character.name);
   const [draft, setDraft] = useState('');
+  const [justSaved, setJustSaved] = useState(false);
   const savedName = profile.fields.displayName;
   const mayReuse = companionNameReuseEnabled(profile);
   return <main className={styles.page}>
     <Link className={styles.back} href="/noah"><ArrowLeft size={17}/>{t('ホームへ戻る')}</Link>
     <section className={styles.companionPanel}>
       <header className={styles.companionGreeting}>
-        <NoahCompanionPortrait characterId={companion.characterId} size={80}/>
-        <div><p>{name}</p><h1>{savedName ? t('よろしく、{displayName}さん。', { displayName: savedName }) : t(firstQuestion[companion.characterId])}</h1></div>
+        <NoahCompanionPortrait characterId={companion.characterId} size={80} mood={savedName ? (justSaved ? 'celebrate' : 'ready') : (busy ? 'working' : 'idle')}/>
+        <div><p>{name}</p><h1>{savedName ? t(justSaved ? 'よろしく、{displayName}さん。' : '{displayName}さん、おかえり。', { displayName: savedName }) : t(character.firstQuestion)}</h1></div>
       </header>
       {savedName ? <>
-        <p>{t(mayReuse ? '登録先で表示名を聞かれたら、この名前を用意するよ。送る前に一緒に確認しよう。' : '登録情報の再利用は停止中')}</p>
+        <p>{t(mayReuse ? character.saved : '登録情報の再利用は停止中')}</p>
         <Link className={styles.primary} href="/noah">{t('{name}とホームへ',{ name })}<ArrowRight size={17}/></Link>
         <Link className={styles.history} href="/aries">{t('登録情報')}</Link>
       </> : <>
@@ -45,7 +41,8 @@ export default function NoahCompanionProfile({ profile, companion, busy, error, 
         <form onSubmit={async event => {
           event.preventDefault();
           if (!busy && profile.available && draft.trim()) {
-            await save({ action: 'displayName', value: draft.trim(), consentVersion: PROFILE_CONSENT_VERSION });
+            const updated = await save({ action: 'displayName', value: draft.trim(), consentVersion: PROFILE_CONSENT_VERSION });
+            if (updated?.fields.displayName) setJustSaved(true);
           }
         }}>
           <div className={styles.inputs}><label htmlFor="noah-companion-display-name">{t('表示名')}

@@ -6,6 +6,7 @@ import { noahAgentTemplate } from '../lib/noah-agent-upload.ts';
 // 見た目（CSS・幅 390 で、はみ出さない事）は、ここでは確かめない（実ブラウザで確かめる）。
 // 仕様: docs/noah/spec-87-tool-agent.md の 11.5・11.6。
 import test from 'node:test';
+import { agentCharacterId } from '../lib/noah-companion.ts';
 import assert from 'node:assert/strict';
 import * as ownerIntent from '../lib/owner-intent.ts';
 import * as askView from '../lib/noah-ask-view.ts';
@@ -190,6 +191,12 @@ void test('the work list: progress is read while something is unfinished; stoppi
   await page.change(field('Player'), 'cobalt');
   await page.submit(form());
   // 受け付けた直後。相手のサーバーは、まだ返していない。
+  const firstWorkPortrait = () => {
+    const item = page.find('li').find(node => node.props.id?.startsWith('noah-work-'));
+    return item && page.nodes(item).find(node => node.props['data-companion-mood'])?.props;
+  };
+  assert.equal(firstWorkPortrait()?.['data-character'], agentCharacterId(familyId(1)));
+  assert.equal(firstWorkPortrait()?.['data-companion-mood'], 'working');
   assert.match(rows()[0], /^進んでいます（0 秒）止める情報を検索$/);
   const reads = () => ui.calls.filter((call) => call.method === 'GET' && call.url.startsWith('/api/noah/ask?')).length;
   const before = reads();
@@ -199,6 +206,7 @@ void test('the work list: progress is read while something is unfinished; stoppi
   assert.match(rows()[0], /^進んでいます（3 秒）/);
   // 「止める」: 止める事を頼む。まだ「止めました」とは出さない。
   await page.click('止める');
+  assert.equal(firstWorkPortrait()?.['data-companion-mood'], 'idle');
   assert.match(rows()[0], /^止めています…（相手のサーバーで始まっていれば、止められません）情報を検索$/);
   assert.equal(page.find('button', '止める').length, 0);
   // 相手が返した後: 止めた依頼の成果は、採らない。
@@ -218,6 +226,7 @@ void test('the work list: progress is read while something is unfinished; stoppi
   await Promise.all(waiting);
   await page.tick(1000);
   assert.match(rows()[0], /^結果を受け取りました統計を見る提供者の説明/);
+  assert.equal(firstWorkPortrait()?.['data-companion-mood'], 'celebrate');
   assert.match(rows()[0], /届いた一覧1件Cobalt/);
   assert.equal(page.find('a','詳細を開く →')[0].props.href, `/noah/tasks/${asksSent(ui).at(-1).body.id}`);
   // 道具が「できなかった」と返した時は、理由を出す。
@@ -227,6 +236,7 @@ void test('the work list: progress is read while something is unfinished; stoppi
   await Promise.all(waiting);
   await page.tick(1000);
   assert.match(rows()[0], /^できませんでした。No data yet\.統計を見る$/);
+  assert.equal(firstWorkPortrait()?.['data-companion-mood'], 'idle');
 });
 
 void test('a request that did not get through is sent again with the same ID; refusals are shown where the button is', async (t) => {

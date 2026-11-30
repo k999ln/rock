@@ -87,16 +87,19 @@ export default function NoahCompanionTutorial() {
 
   const companion = owner.companion;
   if (companion && !revealed) return <aside className={styles.returning}>
-    <Link href="/aries?from=companion">
-      <NoahCompanionPortrait characterId={companion.characterId} size={32}/>
-      {t('相棒の{name}と登録情報を見る', { name: t(noahCharacter(companion.characterId).name) })}
+    <Link href="/aries?from=companion" aria-label={t('相棒の{name}と登録情報を見る', { name: t(noahCharacter(companion.characterId).name) })}>
+      <NoahCompanionPortrait characterId={companion.characterId} size={48}/>
+      <span className={styles.welcome}>
+        <strong>{t(noahCharacter(companion.characterId).welcome)}</strong>
+        <span>{t('相棒の{name}と登録情報を見る', { name: t(noahCharacter(companion.characterId).name) })}</span>
+      </span>
       <ArrowRight size={16} aria-hidden="true"/>
     </Link>
   </aside>;
 
   return <section className={styles.tutorial} aria-labelledby="noah-companion-title">
     <div className={styles.stage} aria-hidden="true">
-      {companion ? <NoahCompanionPortrait characterId={companion.characterId} size={100}/> : <span className={styles.capsule}/>}
+      {companion ? <NoahCompanionPortrait characterId={companion.characterId} size={100} mood="celebrate"/> : <span className={styles.capsule}/>}
     </div>
     {companion ? <div className={styles.copy}>
       <h2 id="noah-companion-title" ref={title} tabIndex={-1}>{t('あなたの相棒、{name}', { name: t(noahCharacter(companion.characterId).name) })}</h2>
