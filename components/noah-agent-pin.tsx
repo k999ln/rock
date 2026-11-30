@@ -122,7 +122,10 @@ export function NoahAgentPinFace({ id, name, href, prefetch, topic, shape, summa
   if (href) return <Link {...attributes} href={href} data-noah-swipe={onSwipeDismiss ? '' : undefined}
     onPointerDown={onSwipeDismiss ? start : undefined} onPointerMove={onSwipeDismiss ? move : undefined}
     onPointerUp={onSwipeDismiss ? finish : undefined} onPointerCancel={onSwipeDismiss ? finish : undefined}
-    onLostPointerCapture={onSwipeDismiss ? finish : undefined}
+    onLostPointerCapture={onSwipeDismiss ? event => {
+      // Touch first belongs to the cover. Taking capture on the link releases that child.
+      if (event.target === event.currentTarget) finish(event);
+    } : undefined}
     onClickCapture={onSwipeDismiss ? event => {
       if (suppressTap.current && event.detail !== 0) {
         event.preventDefault();

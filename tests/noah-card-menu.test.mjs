@@ -104,6 +104,7 @@ void test('phone swipes reuse the card link or dismiss it and a scroll never sel
     const swipe = (x, y, end = 'pointerup', pointerType) => {
       link.onPointerDown(pointer('pointerdown', 140, 180, pointerType));
       link.onPointerMove(pointer('pointermove', x, y, pointerType));
+      link.onLostPointerCapture({ ...pointer('lostpointercapture', x, y, pointerType), target: {} });
       (end === 'pointerup' ? link.onPointerUp : link.onPointerCancel)(pointer(end, x, y, pointerType));
     };
     return { calls, link, swipe };
