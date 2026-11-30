@@ -20,6 +20,11 @@ export const engineeringAdvice = {
   },
 } as const satisfies Record<NoahEngineeringStep, { tip: string; question: string }>;
 
+export const engineeringStarters = {
+  'club-agenda': 'Help me design an agent for our Princeton student club. Turn our meeting notes into a short agenda for the next meeting and a list of follow-up tasks. Keep any owners and deadlines stated in the notes. Mark missing owners or deadlines as “to confirm.” Show me the draft so I can review it before sharing it with the club.',
+} as const;
+export type EngineeringStarter = keyof typeof engineeringStarters;
+
 // Only a known stage and a UI language travel in the URL. Eve receives an editable draft.
 export function engineeringEveHref(stage: NoahEngineeringStep, locale: NoahLocale) {
   const params = new URLSearchParams({ step: stage, lang: locale });
