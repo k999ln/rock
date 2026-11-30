@@ -68,6 +68,8 @@ export const NOAH_MESSAGES: Record<
   '← 見送る / 接続 →': ['← Skip / Connect →', '← 跳过 / 连接 →', '← 건너뛰기 / 연결 →', '← Saltar / Conectar →', '← تخطي / اتصال →'],
   'サインインして接続': ['Sign in to connect', '登录后连接', '로그인하여 연결', 'Iniciar sesión para conectar', 'سجّل الدخول للاتصال'],
   'このAgentの接続・利用条件を確認してください。': ['Review the connection and usage requirements for this Agent.', '请查看此 Agent 的连接和使用条件。', '이 Agent의 연결 및 사용 조건을 확인하세요.', 'Revisa los requisitos de conexión y uso de este Agent.', 'راجع شروط الاتصال واستخدام هذا الوكيل.'],
+  '次へ': ['Next', '下一张', '다음', 'Siguiente', 'التالي'],
+  '詳細を開く': ['Open details', '打开详情', '상세 열기', 'Abrir detalles', 'فتح التفاصيل'],
   '接続済み · 使う': ['Connected · Use', '已连接 · 使用', '연결됨 · 사용', 'Conectado · Usar', 'متصل · استخدام'],
   '表示できるAgentはここまでです。': ['You have reached the end of the available Agents.', '已浏览完可用的 Agent。', '표시할 수 있는 Agent를 모두 확인했습니다.', 'Has llegado al final de los Agent disponibles.', 'لقد وصلت إلى نهاية الوكلاء المتاحين.'],
   '依頼に入力した内容は、依頼を送るときに提供元へ送信されます。': ['The provider receives the information you enter when you submit a request.', '发送请求时，填写的信息将发送给提供方。', '요청을 보낼 때 입력한 정보가 제공자에게 전달됩니다.', 'El proveedor recibe los datos introducidos al enviar la solicitud.', 'يتلقى المزوّد المعلومات المدخلة عند إرسال الطلب.'],

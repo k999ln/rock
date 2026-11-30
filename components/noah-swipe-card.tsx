@@ -5,7 +5,8 @@ import Link from 'next/link';
 import { ArrowRight, Check, X } from 'lucide-react';
 import type { NoahAgentCard } from '@/lib/noah-agent-cards';
 import { noahCardOrigin } from '@/lib/noah-pins';
-import { noahReadyAccountHref, noahReadyDetailHref, type NoahReadyConnection } from '@/lib/noah-ready-view';
+import { noahSignInHref } from '@/lib/noah-navigation';
+import { noahReadyDetailHref, type NoahReadyConnection } from '@/lib/noah-ready-view';
 import { NoahAgentPinFace } from './noah-agent-pin';
 import NoahConnectButton from './noah-connect-button';
 import { useNoahLocale } from './noah-locale';
@@ -43,10 +44,10 @@ export default function NoahSwipeCard({ card, href, ownerScope, onNext }: {
       caption={locale === 'ja' ? card.summaryJa ?? undefined : undefined}
       diagram={card.pin ? { scene: card.pin.scene, tone: 0 } : undefined} video={card.pinVideo}
       cover={card.marketplace?.cover} onSwipeDismiss={advance} onSwipeConnect={connect} />
-    <p className={styles.provider}>{noahCardOrigin(card)}{direct && card.host ? <> · <bdi>{card.host}</bdi></> : null}</p>
+    <p className={styles.provider}><bdi>{noahCardOrigin(card)}</bdi></p>
     <div className={styles.actions}>
       <button type="button" disabled={busy} onClick={advance}><X size={18} aria-hidden="true" />{t(connected ? '次へ' : '見送る')}</button>
-      {direct && ownerScope && !review && <NoahConnectButton agentId={card.id} listed signedIn ownerScope={ownerScope}
+      {direct && ownerScope && !review && !connected && <NoahConnectButton agentId={card.id} listed signedIn ownerScope={ownerScope}
         connection={connection} onChange={setConnection} askAs="none" inline={{
           button, host: card.host!, onReview: () => setReview(true),
           onBusy: value => { connecting.current = value; setBusy(value); },
@@ -56,7 +57,7 @@ export default function NoahSwipeCard({ card, href, ownerScope, onNext }: {
     </div>
     {review && !connected && <div className={styles.requirements} aria-live="polite">
       {direct && !ownerScope
-        ? <Link href={noahReadyAccountHref(noahReadyDetailHref(card.id))}>{t('サインインして接続')}</Link>
+        ? <Link href={noahSignInHref(noahReadyDetailHref(card.id))}>{t('サインインして接続')}</Link>
         : <><p>{t('このAgentの接続・利用条件を確認してください。')}</p><Link href={href}>{t('詳細を開く')}</Link></>}
     </div>}
   </article>;
