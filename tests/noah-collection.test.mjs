@@ -109,16 +109,19 @@ void test('signed publication appears in public cards, merges duplicate projects
   assert.equal(JSON.stringify(all).includes(KEY), false);
 });
 
-void test('public search includes adult listings from saved snapshots and keeps specific tool exclusions', async () => {
+void test('public search includes adult fiction, face swaps and deepfakes, and filters undress tools and impersonating installers in saved snapshots', async () => {
   const api = createCollectionApi({ bucket: bucket(), key: KEY, now: () => NOW });
   const rows = [
     item('github', { name: 'NSFW Story Agent', summary: 'R18 fiction', url: 'https://github.com/maker/uncensored' }),
-    item('github', { id: 'github:2', name: 'NSFW Face Swap', url: 'https://github.com/maker/swap' }),
+    item('github', { id: 'github:2', name: 'NSFW Face Swap', url: 'https://github.com/maker/face-swap' }),
+    item('github', { id: 'github:3', name: 'NSFW Claude Code Native Installer', url: 'https://github.com/maker/fake' }),
+    item('github', { id: 'github:4', name: 'NSFW Video Studio', summary: 'Deepfake video editor', url: 'https://github.com/maker/video-studio' }),
+    item('github', { id: 'github:5', name: 'NSFW Photo Tool', url: 'https://github.com/maker/undress' }),
   ];
   assert.equal((await post(api, snapshot('github', rows))).status, 200);
   const response = await api(new Request(`https://avoado.si${NOAH_COLLECTION_PATH}?q=nsfw`));
   assert.equal(response.status, 200);
-  assert.deepEqual((await response.json()).items.map(row => row.name), ['NSFW Story Agent']);
+  assert.deepEqual((await response.json()).items.map(row => row.name).sort(), ['NSFW Face Swap', 'NSFW Story Agent', 'NSFW Video Studio']);
 });
 
 void test('publication rejects forged bodies, old signatures, browser posts, stale snapshots and unexpected source URLs', async () => {

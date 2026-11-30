@@ -25,6 +25,21 @@ void test('Japanese without spaces is split on dictionary words; particles and u
   assert.equal(match('画像生成', 'Image upscaler'), false, 'every dictionary word must match');
 });
 
+void test('colloquial adult, monetization and face-swap queries find relevant catalog descriptions', () => {
+  for (const description of ['NSFW roleplay', 'Adult fiction', '成人向け創作']) {
+    assert.ok(match('エロ系', description), description);
+  }
+  for (const description of ['Channel monetization', '動画の収益化', 'Monetisation for creators']) {
+    assert.ok(match('稼げる系', description), description);
+  }
+  for (const description of ['Video face swap', 'Face-swap editor', 'Local FaceSwap', 'Deepfake video editor']) {
+    assert.ok(match('顔の差し替え', description), description);
+  }
+  assert.equal(match('ピエロ', 'Adult fiction'), false);
+  assert.equal(match('稼げる系', 'Personal money manager'), false);
+  assert.equal(match('顔の差し替え', 'Interface editor'), false);
+});
+
 void test('every word must match, in any order, and English endings are folded', () => {
   assert.ok(match('generate image', 'Image generator'));
   assert.ok(match('translation', 'Translator MCP'));

@@ -14,8 +14,8 @@ export const NOAH_COLLECTION_LABELS: Record<NoahCollectionSource, string> = {
   'mcp-registry': 'MCP Registry', github: 'GitHub', huggingface: 'Hugging Face', hackernews: 'Hacker News', npm: 'npm', docker: 'Docker',
   smithery: 'Smithery', awesome: 'awesome一覧', producthunt: 'Product Hunt', 'noah-read': 'Noahが読んだ', x: 'X', reddit: 'Reddit', bluesky: 'Bluesky',
 };
-/** 名前・説明・配布元の URL から、脱衣・ディープフェイク・顔の差し替えを示す語を判定する。 */
-export const NOAH_COLLECTION_BLOCKED = /\b(?:undress\w*|deepfakes?|face[ -]?swap\w*)(?![\w])/iu;
+/** 脱衣専用ツールを示す語。名前・説明・配布元URLを照合する。 */
+export const NOAH_COLLECTION_BLOCKED = /\bundress\w*/iu;
 /**
  * 利用規約やライセンスをすり抜ける道具（試用のリセット・機械 ID の書き換え・クラック・キー生成・ゲームの不正の実行器・個人向けの定額の契約を API に変える中継）も紹介しない。
  * 2026-11-28 に本番のホームの 59 枚目に「Claude Code Pro Trial Reset & Machine ID」、74 枚目に「Codex Roblox Script Executor」が出ていた。
