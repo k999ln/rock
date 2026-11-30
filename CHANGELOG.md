@@ -1,3 +1,7 @@
+## 2026-12-01
+
+- Noahの収集・公開検索に成人向けAgentを含め、創作Agent「Uncensia」を掲載候補に追加した（[PR #156](https://github.com/iceiceice999/rock/pull/156)）。
+
 ## 2026-11-30
 
 - Princeton 向けの英語ガイドと、Eve で編集できるクラブ会議の相談例を追加した（PR #154）。
