@@ -70,7 +70,7 @@ void test('the public home has one collection and available task links inside th
   }
   assert.equal(home.find('summary', '利用状況').length, 0);
   assert.equal(home.find('a', '相棒のムギと登録情報を見る').length, 1);
-  assert.deepEqual(ui.calls.map(call => call.url.split('?')[0]).sort(), ['/api/noah/combinations', '/api/noah/discover', '/api/noah/profile/companion']);
+  assert.deepEqual(ui.calls.map(call => call.url.split('?')[0]).sort((a, b) => a.localeCompare(b)), ['/api/noah/combinations', '/api/noah/discover', '/api/noah/profile/companion']);
   assert.ok(ui.calls.every(call => call.method === 'GET'));
 });
 

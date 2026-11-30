@@ -5,6 +5,7 @@ import { createRequire } from 'node:module';
 import { mkdir, writeFile } from 'node:fs/promises';
 import { createNoahProfileApi } from '../lib/noah-profile-api.ts';
 import { createNoahProfileStore } from '../lib/noah-profile-store.ts';
+import { createNoahBrowserSessions, createNoahBrowserSessionApi, NOAH_BROWSER_COOKIE } from '../lib/noah-browser-session.ts';
 import { ownerScopeFor } from '../lib/owner-intent.ts';
 import { noahCharacter } from '../lib/noah-companion.ts';
 
@@ -36,11 +37,14 @@ const bucket = {
     return item;
   },
 };
-const store = createNoahProfileStore(bucket, { active: 'test', keys: { test: randomBytes(32).toString('hex') } });
+const keys = { active: 'test', keys: { test: randomBytes(32).toString('hex') } };
+const store = createNoahProfileStore(bucket, keys);
+const sessions = createNoahBrowserSessions(keys);
+const sessionApi = createNoahBrowserSessionApi({ sessions, authenticate: sessions.authenticate });
+const api = createNoahProfileApi({ store, authenticate: sessions.authenticate });
 
-async function fixture(context, owner) {
-  const api = createNoahProfileApi({ store, authenticate: async () => owner });
-  const ownerScope = await ownerScopeFor(owner);
+async function fixture(context) {
+  let ownerScope = null;
   const unexpected = [];
   const writes = [];
   await context.route('**/*', async route => {
@@ -49,13 +53,18 @@ async function fixture(context, owner) {
     if (url.origin !== base) return route.abort();
     if (!url.pathname.startsWith('/api/')) return route.continue();
     const path = url.pathname;
+    const input = new Request(url, { method: request.method(), headers: await request.allHeaders(), body: request.postData() });
+    if (path === '/api/noah/session') {
+      const result = await sessionApi(input);
+      const incoming = await sessions.read(input);
+      if (incoming) ownerScope = await ownerScopeFor(incoming.owner);
+      return route.fulfill({ status: result.status, headers: Object.fromEntries(result.headers), body: await result.text() });
+    }
     if (path === '/api/noah/profile' || path === '/api/noah/profile/companion') {
       if (request.method() === 'POST') writes.push({ path, body: request.postDataJSON() });
-      const input = new Request(url, { method: request.method(), headers: await request.allHeaders(), body: request.postData() });
       const result = path.endsWith('/companion') ? await api.companion(input) : await api.collection(input);
       return route.fulfill({ status: result.status, contentType: 'application/json', body: await result.text() });
     }
-    if (path === '/api/noah/session') return route.fulfill({ json: { connected: true } });
     if (request.method() !== 'GET') {
       unexpected.push(path);
       return route.fulfill({ status: 403, json: {} });
@@ -85,8 +94,7 @@ const reports = [];
 try {
   for (const width of [390, 1280]) {
     const context = await browser.newContext({ viewport: { width, height: 844 }, locale: 'ja-JP', serviceWorkers: 'block' });
-    const owner = 'noah-browser:companion-fixture-' + width;
-    const { writes, unexpected } = await fixture(context, owner);
+    const { writes, unexpected } = await fixture(context);
     const page = await context.newPage();
     const errors = [];
     page.on('pageerror', error => errors.push(error.message));
@@ -100,6 +108,11 @@ try {
 
     await page.goto(base + '/noah');
     await draw.waitFor();
+    const cookie = (await context.cookies(base)).find(item => item.name === NOAH_BROWSER_COOKIE);
+    assert.ok(cookie?.secure && cookie.httpOnly, 'Chrome accepted the issued session cookie');
+    const owner = await sessions.authenticate(new Request(base + '/api/noah/profile', {
+      headers: { Cookie: cookie.name + '=' + cookie.value },
+    }));
     await capture('before-draw');
     await draw.click();
     await profileLink.first().waitFor();
