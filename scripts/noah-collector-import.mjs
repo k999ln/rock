@@ -59,35 +59,54 @@ export async function importFamilies({ local, origin, key, fetcher, now = Date.n
   const order = new Map(listed.families.map((row, index) => [row.id, index]));
   const sentRows = new Map(local.sql.prepare('SELECT family_id,sha256,listed FROM _noah_collector_sent').all().map(row => [row.family_id, row]));
   const hashes = familyHashes(listed);
-  // 成人向けの語に当たる系列は、一覧へ自動では入れない（紹介と同じ決まり。lib/noah-collection.ts）。
+  // 自動取り込みにも公開の紹介と同じ掲載条件を適用する。
   const representative = new Map(listed.candidates.map(row => [row.id, row]));
   const blocked = row => { const c = representative.get(row.representative_id); return !!c && noahCollectionBlocked({ name: String(c.name ?? ''), summary: String(c.summary ?? ''), url: String(c.repository ?? '') }); };
   const changed = listed.families.filter(row => !blocked(row) && sentRows.get(row.id)?.sha256 !== hashes.get(row.id))
     .sort((a, b) => (Number(b.one_tap) - Number(a.one_tap)) || (l1.get(b.representative_id) - l1.get(a.representative_id)) || (order.get(a.id) - order.get(b.id)));
   // 手元で載らなくなった系列（握手が通らなくなった・取り下げ）。本番で載せない側へ直すため、今の行を送る。
   const gone = [...sentRows.values()].filter(row => row.listed === 1 && !order.has(row.family_id)).map(row => row.family_id);
-  const delisted = gone.length ? await noahIntakeExport(local.db, at, { ids: gone.slice(0, room), includePins, includePinFor }) : null;
-  // 手元から消えた系列（名寄せで ID が変わった物）は、送る行が無い。印だけを「載っていない」にする（本番の行は、次の名寄せの結果が上書きする）。
-  for (const id of gone.slice(0, room)) if (!delisted.families.some(row => row.id === id)) local.sql.prepare('UPDATE _noah_collector_sent SET listed=0,sent_at=? WHERE family_id=?').run(at, id);
-  const plan = [
-    ...(delisted ? noahIntakeImportParts(delisted).map(part => ({ part, listed: 0, hashes: familyHashes(part) })) : []),
-    ...(changed.length ? noahIntakeImportParts(pick(listed, changed.slice(0, room).map(row => row.id))).map(part => ({ part, listed: 1, hashes })) : []),
-  ];
+  const plan = [];
+  let delistCount = 0, missingRepresentative = 0, removed = 0;
+  // A regroup can move the candidate away from its old family. Its withdrawal is
+  // not importable until the representative belongs to that family again.
+  for (let offset = 0; offset < gone.length && delistCount < room;) {
+    const ids = gone.slice(offset, offset + room - delistCount);
+    offset += ids.length;
+    const delisted = await noahIntakeExport(local.db, at, { ids, includePins, includePinFor });
+    const memberOf = new Map(delisted.candidates.map(row => [row.id, row.family_id]));
+    const validIds = delisted.families.filter(row => memberOf.get(row.representative_id) === row.id).map(row => row.id);
+    missingRepresentative += delisted.families.length - validIds.length;
+    delistCount += validIds.length;
+    for (const part of noahIntakeImportParts(pick(delisted, validIds))) {
+      plan.push({ part, listed: 0, hashes: familyHashes(part) });
+    }
+    // 手元から系列の行自体が消えた場合は、従来どおり手元の掲載印だけを落とす。
+    const stillPresent = new Set(delisted.families.map(row => row.id));
+    for (const id of ids) if (!stillPresent.has(id)) {
+      local.sql.prepare('UPDATE _noah_collector_sent SET listed=0,sent_at=? WHERE family_id=?').run(at, id);
+      removed++;
+    }
+  }
+  const additions = changed.slice(0, room - delistCount).map(row => row.id);
+  if (additions.length) for (const part of noahIntakeImportParts(pick(listed, additions))) {
+    plan.push({ part, listed: 1, hashes });
+  }
+  const diagnostics = missingRepresentative ? { deferred: { missing_representative: missingRepresentative } } : {};
   let sent = 0, rowsWritten = 0;
   for (const { part, listed: isListed, hashes: partHashes } of plan) {
-    if (sent + part.families.length > room) break;
     const body = JSON.stringify(part), time = String(now());
     const response = await fetcher(new URL(NOAH_INTAKE_IMPORT_PATH, target), { method: 'POST', redirect: 'manual', signal: AbortSignal.timeout(30_000), body,
       headers: { 'Content-Type': 'application/json', 'x-noah-collector-time': time, 'x-noah-collector-signature': await collectionSignature(key, time, body, NOAH_INTAKE_IMPORT_PATH) } });
     // 本番が、まだ収集機からの取り込みを受け付けない版（配備の前）なら、失敗ではなく「準備中」。次の巡回で、もう一度。
-    if ([401, 403, 404, 405, 503].includes(response.status)) { await response.body?.cancel(); return { status: 'not_ready', code: response.status, sent, rowsWritten }; }
+    if ([401, 403, 404, 405, 503].includes(response.status)) { await response.body?.cancel(); return { status: 'not_ready', code: response.status, sent, rowsWritten, ...diagnostics }; }
     if (!response.ok) {
       if (response.status === 400) {
         const category = await importErrorCategory(response);
-        return { status: `http_${response.status}`, category, sent, rowsWritten };
+        return { status: `http_${response.status}`, category, sent, rowsWritten, ...diagnostics };
       }
       await response.body?.cancel();
-      return { status: `http_${response.status}`, sent, rowsWritten };
+      return { status: `http_${response.status}`, sent, rowsWritten, ...diagnostics };
     }
     const result = await response.json().catch(() => ({}));
     rowsWritten += Number(result.rowsWritten) || 0; sent += part.families.length;
@@ -101,5 +120,7 @@ export async function importFamilies({ local, origin, key, fetcher, now = Date.n
       local.sql.exec('COMMIT');
     } catch (error) { local.sql.exec('ROLLBACK'); throw error; }
   }
-  return { status: changed.length + gone.length > sent ? 'more' : 'updated', sent, rowsWritten, waiting: Math.max(0, changed.length + gone.length - sent) };
+  const waiting = changed.length + gone.length - sent - removed;
+  const status = waiting > missingRepresentative ? 'more' : missingRepresentative ? 'deferred' : 'updated';
+  return { status, sent, rowsWritten, waiting, ...diagnostics };
 }

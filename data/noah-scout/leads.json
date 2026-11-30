@@ -13,6 +13,18 @@
         "run": "mac",
         "summary": "Slack・Discord・Telegram・Mattermost のチャンネルを「部屋」にして、人と複数の AI（Claude Code・Codex・Cursor・OpenCode など）が同じ会話と文脈で一緒に働けるようにする、無料公開のソフト（Teams は外から届くサーバーが要る）。案内役の Switch Buddy に話しかけるだけで、Agent と部屋を作り、チャットアプリをつなぐ所まで進む。動かすには Mac・Windows・Linux に画面アプリ（Switch Console）を入れ、自分のパソコンかサーバーで Switch を動かす。スマホのチャットアプリから話しかけられるが、スマホだけでは動かない（Switch Cloud は準備中）。Switch は無料で、AI は自分の Claude や ChatGPT の契約を使う。使用許諾は Apache 2.0 に Commons Clause が付き、Switch を動かす事自体を有料のサービスとして売る事はできない。画面アプリは匿名の利用統計を送る設定が最初から入っている（切れる）。"
       }
+    },
+    {
+      "project": "https://github.com/s-JoL/Uncensia",
+      "foundAt": "2026-11-30T16:47:50Z",
+      "readBy": "Codex（2026-12-01 JST。公式リポジトリの説明、README、LICENSEを確認）",
+      "understanding": {
+        "name": "Uncensia",
+        "maker": "s-JoL",
+        "page": "https://github.com/s-JoL/Uncensia",
+        "run": "key",
+        "summary": "成人向け（NSFW）の創作に対応するAgent。登場人物のカードを読み込んで会話したり、小説のあらすじや設定を記録しながら続きを書いたりできる。自分のサーバーで動かし、標準設定ではOpenRouterのAPIキーを使う。本体はMITライセンスで、モデルの利用料金は提供元の条件に従う。"
+      }
     }
   ]
 }
