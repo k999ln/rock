@@ -7,7 +7,8 @@
 // 作られたのが前でも急に伸びた物（github-rising）を拾う。Product Hunt の公開フィードも読む。
 import { NOAH_COLLECTION_LIMITS, collectionUrl, collectionMaxAge } from '../lib/noah-collection.ts';
 import { looksLikeNoahSecret } from '../lib/noah-connect-requirements.ts';
-import { xAgentProject } from './noah-collector-x.mjs';
+import { projectUrl, xAgentProject } from '../lib/noah-collection-project.mjs';
+export { projectUrl };
 
 const HOUR = 3_600_000, DAY = 24 * HOUR;
 /** 出所ごとの間隔と、1 回に読む量。相手の制限（GitHub の未認証の検索は 1 分 10 回など）より十分少なく。 */
@@ -38,17 +39,6 @@ const safe = value => (looksLikeNoahSecret(value) ? '' : value);
 const iso = value => { const at = Date.parse(value ?? ''); return Number.isFinite(at) && at > 0 ? at : undefined; };
 const count = value => (Number.isSafeInteger(value) && value >= 0 ? value : undefined);
 const metricsOf = entries => { const out = {}; for (const [key, value] of entries) if (count(value) !== undefined) out[key] = value; return Object.keys(out).length ? out : undefined; };
-/** 配布元の URL を、比べられる形にする。GitHub と HF の Space は小文字の決まった形、他は https の origin と path だけ。 */
-export function projectUrl(value) {
-  const known = xAgentProject(value);
-  if (known) return known;
-  try {
-    const url = new URL(value);
-    if (url.protocol !== 'https:') return null;
-    return collectionUrl(`${url.origin}${url.pathname.replace(/\/+$/u, '') || '/'}`);
-  } catch { return null; }
-}
-
 export class FeedFailure extends Error {
   constructor(code, retryAt = 0) { super(code); this.code = code; this.retryAt = retryAt; }
 }

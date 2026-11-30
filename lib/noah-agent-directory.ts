@@ -1,4 +1,5 @@
-import { collectionUrl, NOAH_COLLECTION_SOURCES, noahCollectionBlocked, noahCollectionCards, parseCollectionSnapshot } from './noah-collection.ts';
+import { readNoahCollectionSource } from './noah-collection-reader.ts';
+import { collectionUrl, NOAH_COLLECTION_SOURCES, noahCollectionBlocked, noahCollectionCards } from './noah-collection.ts';
 import { sha256Hex } from './noah-connect-requirements.ts';
 import { noahPinShape, noahPinTopic } from './noah-pins.ts';
 import type { NoahAgentCard, NoahAgentSource } from './noah-agent-cards.ts';
@@ -38,16 +39,12 @@ export function noahFamilyUrl(row: Pick<Family, 'repository' | 'record_json' | '
 }
 export async function readNoahDirectory(deps: DirectoryDependencies, target?: { id: string; family: string | null }): Promise<DirectoryEntry[]> {
   const now = (deps.now ?? Date.now)();
-  const [rows, snapshots] = await Promise.all([
+  const [rows, sources] = await Promise.all([
     deps.listed ? deps.db.prepare(`SELECT f.id,c.name,c.summary,c.external_key,c.repository,c.record_json,k.connect_json
       FROM noah_intake_families f JOIN noah_intake_candidates c ON c.id=f.representative_id
       LEFT JOIN noah_intake_checks k ON k.candidate_id=f.representative_id
       WHERE f.listed=1 AND f.withdrawn_at IS NULL AND f.hidden_at IS NULL ORDER BY f.id`).all<Family>() : Promise.resolve({ results: [] as Family[] }),
-    Promise.all(NOAH_COLLECTION_SOURCES.map(async source => {
-      const object = await deps.bucket?.get(`noah/collection/v1/${source}.json`);
-      if (!object) return null;
-      try { return parseCollectionSnapshot(await object.json(), now); } catch { return null; }
-    })),
+    Promise.all(NOAH_COLLECTION_SOURCES.map(source => readNoahCollectionSource(deps.bucket, source, now))),
   ]);
   const familyPins = new Map<string, NoahPin>();
   if (deps.showGeneratedPins && deps.listed) {
@@ -82,8 +79,8 @@ export async function readNoahDirectory(deps: DirectoryDependencies, target?: { 
       ...(familyPins.has(row.id) ? { pin: familyPins.get(row.id) } : {}) } });
   }
   const listedIds = new Set(rows.results.map(row => row.id));
-  const records = snapshots.flatMap(snapshot => snapshot?.items ?? [])
-    .filter(item => item.expiresAt > now && !noahCollectionBlocked(item))
+  const records = sources.flat()
+    .filter(item => !noahCollectionBlocked(item))
     .map(item => ({ ...item, url: noahProjectUrl(item.url) ?? item.url,
       run: item.run === 'phone' && !listedIds.has(item.familyId ?? '') ? undefined : item.run }));
   const urls = [...new Set(records.map(item => item.url))];

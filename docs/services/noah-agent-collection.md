@@ -86,6 +86,8 @@ GitHub ActionsのLinux runnerで5分ごとに期限を確認し、同じ収集�
 | Product Hunt（`producthunt`） | 公開の Atom フィード。Agent・AI の道具の語がある物だけ。作った人の名前は載せない | 6 時間 |
 | Noahが読んだ（`noah-read`） | Codex の Luna Max が、Noah 用の X アカウントのリスト「Noah scouts」（`data/noah-scout-curators.json`）を 1 日 1 回読み、投稿・引用元・配布元まで読んで日本語で書いた理解。`data/noah-scout/leads.json` に書き、クラウドの収集機が毎回まとめて載せる（2026-11-23 から。運営の Mac に鍵を置かない）。1 枚のカードの説明の先頭に出る | 1 日 |
 
+2026-12-01 から、公開一覧と検索は正本の `data/noah-scout/leads.json` にある「Noahが読んだ」の紹介も読む。配布元を確認した日時から7日間表示し、収集機の更新があればその観測期限を使う。同じ紹介は1枚にまとめる。
+
 本番の受け口が新しい出所をまだ知らない間（Sites の配備の前）は、収集機はその出所を `not_ready` として飛ばし、失敗にしない。
 
 ## 図解ピンの生成（task 131）

@@ -1,5 +1,6 @@
+import { readNoahCollectionSource } from './noah-collection-reader.ts';
 import { boundedNoahBody } from './noah-agent-api.ts';
-import { NOAH_COLLECTION_LIMITS, NOAH_COLLECTION_PATH, NOAH_COLLECTION_SOURCES, noahCollectionBlocked, noahCollectionCards, parseCollectionSnapshot, verifyCollectionSignature, type NoahCollectionSnapshot } from './noah-collection.ts';
+import { NOAH_COLLECTION_LIMITS, NOAH_COLLECTION_PATH, NOAH_COLLECTION_SOURCES, noahCollectionBlocked, noahCollectionCards, parseCollectionSnapshot, verifyCollectionSignature, type NoahCollectionSnapshot, type NoahCollectionSource } from './noah-collection.ts';
 
 type Bucket = Pick<R2Bucket, 'get' | 'put'>;
 const keyFor = (source: string) => `noah/collection/v1/${source}.json`;
@@ -13,16 +14,11 @@ export function createCollectionApi({ bucket, key, now = Date.now }: { bucket?: 
         const selected = url.searchParams.get('source') ?? '', q = (url.searchParams.get('q') ?? '').trim().toLowerCase();
         const cursor = url.searchParams.get('cursor') ?? '0', order = url.searchParams.get('order') ?? 'hot';
         if (selected && !NOAH_COLLECTION_SOURCES.includes(selected as never) || q.length > 200 || !/^(0|[1-9]\d{0,4})$/.test(cursor) || !['hot', 'new'].includes(order)) return json({ error: 'collection_invalid' }, 400);
-        if (!bucket) return json({ items: [], total: 0, nextCursor: null, configured: false });
-        const sources = selected ? [selected] : NOAH_COLLECTION_SOURCES;
-        const snapshots = await Promise.all(sources.map(async source => {
-          const value = await bucket.get(keyFor(source));
-          if (!value) return null;
-          // A malformed or older-schema snapshot of one source must not hide the others.
-          try { return parseCollectionSnapshot(await value.json(), now()); } catch { return null; }
-        }));
+        const sources = selected ? [selected as NoahCollectionSource] : NOAH_COLLECTION_SOURCES;
+        const at = now();
+        const itemsBySource = await Promise.all(sources.map(source => readNoahCollectionSource(bucket, source, at)));
         // 古いスナップショットにも現在の掲載条件を適用する。
-        const records = snapshots.flatMap(snapshot => snapshot?.items ?? []).filter(item => item.expiresAt > now() && !noahCollectionBlocked(item) && (!q || `${item.name} ${item.summary} ${item.author}`.toLowerCase().includes(q)));
+        const records = itemsBySource.flat().filter(item => !noahCollectionBlocked(item) && (!q || `${item.name} ${item.summary} ${item.author}`.toLowerCase().includes(q)));
         // Several sources may point at the same project; show one card with all its provenance. New and easy first (lib/noah-collection.ts).
         let all = noahCollectionCards(records, order as 'hot' | 'new').map(({ pin: _pin, ...card }) => ({ ...card, status: 'discovered' }));
         if (url.searchParams.get('view') === 'home' && !selected) {
@@ -34,7 +30,7 @@ export function createCollectionApi({ bucket, key, now = Date.now }: { bucket?: 
           all = balanced;
         }
         const offset = Number(cursor), items = all.slice(offset, offset + 20);
-        return json({ items, total: all.length, nextCursor: offset + 20 < all.length ? String(offset + 20) : null, configured: true });
+        return json({ items, total: all.length, nextCursor: offset + 20 < all.length ? String(offset + 20) : null, configured: !!bucket });
       }
       if (request.method !== 'POST') return json({ error: 'method_not_allowed' }, 405);
       if (request.headers.has('origin')) return json({ error: 'collector_only' }, 403);
