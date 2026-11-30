@@ -517,3 +517,27 @@ void test('mobile shows one Agent, advances across pages when skipped, and resto
   assert.deepEqual(visible(), ['second']);
   assert.ok(ui.calls.every(call => call.method === 'GET'));
 });
+
+
+void test('homepage puts an assigned video above editorial pins and inline agents on both layouts', async () => {
+  const cover = { id: 'video-first', name: 'Video first', topic: 'media', shape: 0, summary: 'Video Agent',
+    provider: 'Example', host: null, external: true, savedIn: [], homeVideo: true,
+    pinVideo: { url: '/cover.mp4', poster: '/cover.jpg' } };
+  const regular = { ...cover, id: 'regular', name: 'Regular Agent', homeVideo: undefined,
+    pinVideo: undefined, host: 'agent.example', external: false };
+  for (const mobile of [false, true]) {
+    const ui = feedScreen({ matchMedia: () => ({ matches: mobile }), fetch: async ({ url }) =>
+      url === '/api/noah/combinations' ? { body: [] } : { body: { ...pageReply([]), items: [cover, regular], total: 2 } } });
+    const home = ui.mount('components/noah-pin-home.tsx', { showFirstJobs: true });
+    await home.flush();
+    assert.ok(ui.calls.some(call => call.url.includes('homeVideos=1')));
+    const articles = home.find('article');
+    assert.equal(articles[0].props['aria-label'], 'Video first');
+    if (mobile) {
+      await home.click('見送る');
+      assert.equal(home.find('article')[0].props['aria-label'], 'Regular Agent');
+    } else {
+      assert.ok(articles.some(article => article.props['aria-label'] === 'Regular Agent'));
+    }
+  }
+});

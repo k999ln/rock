@@ -16,11 +16,12 @@ import { NoahAgentPin, NoahAgentPinGrid } from './noah-agent-pin';
 import { NOAH_COLLECTION_RUN_LABELS } from '@/lib/noah-collection';
 
 /** グリッドの 1 枚（GET /api/noah/pins の items の 1 件）。 */
-export type NoahPinView = NoahAgentCard;
+export type NoahPinView = NoahAgentCard & { homeVideo?: true };
 type BoardView = { id: string; name: string; visibility: 'private' | 'public'; pins: number; revision: number };
 
-export default function NoahPinGrid({ items, signedIn, ownerScope, onChange, onHide, jobs, entries }: {
+export default function NoahPinGrid({ items, signedIn, ownerScope, onChange, onHide, jobs, entries, entriesAfter = 0 }: {
   entries?: ReactNode;
+  entriesAfter?: number;
   jobs?: (NoahFirstJob & { href: string })[];
   items: NoahPinView[]; signedIn: boolean; ownerScope: string | null;
   onChange?: (id: string, savedIn: string[]) => void; onHide?: (id: string) => void;
@@ -28,8 +29,7 @@ export default function NoahPinGrid({ items, signedIn, ownerScope, onChange, onH
   const { t, locale } = useNoahLocale();
   const params = useSearchParams();
   const [saving, setSaving] = useState<NoahPinView | null>(null);
-  return <>
-    <NoahAgentPinGrid>{entries}{items.map((item, index) => {
+  const cards = items.map((item, index) => {
       const taskLinks = jobs?.filter(job => new URL(job.href, 'https://avoado.si').searchParams.get('id') === (item.feedbackId ?? item.id));
       const tasks = taskLinks?.map(job => <Link key={job.id} className={styles.taskLink} href={job.href}>{t(job.title)}</Link>);
       const runStatus = item.external ? 'Noahで接続を確認'
@@ -60,7 +60,9 @@ export default function NoahPinGrid({ items, signedIn, ownerScope, onChange, onH
             </div>
           </details>}
         </>} />;
-    })}</NoahAgentPinGrid>
+  });
+  return <>
+    <NoahAgentPinGrid>{cards.slice(0, entriesAfter)}{entries}{cards.slice(entriesAfter)}</NoahAgentPinGrid>
     {saving && <NoahSaveSheet pin={saving} signedIn={signedIn} ownerScope={ownerScope} onClose={() => setSaving(null)} onChange={savedIn => { onChange?.(saving.id, savedIn); setSaving(old => old ? { ...old, savedIn } : old); }} />}
   </>;
 }
