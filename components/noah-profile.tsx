@@ -61,7 +61,7 @@ export default function NoahProfile(){
   const displayName = state.profile?.fields.displayName?.trim();
   const registration = useRef<HTMLDetailsElement>(null);
   const [editingAppearance, setEditingAppearance] = useState(false);
-  return <main className={styles.page}>
+  return <main className={styles.page} data-noah-profile>
     <header className={styles.profileHeader}>
       <div className={styles.avatar} aria-hidden="true">
         {state.profile?.avatar ? (
