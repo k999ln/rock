@@ -109,7 +109,14 @@ void test('every page of catalog results uses pins and keeps the catalog actions
   assert.equal(nodes.some(node => node.props?.['aria-label'] === 'その他の操作'), true);
   const last = home.nodes(pins().at(-1));
   assert.equal(last.find(node => node.type === 'a').props.href, '/noah/discover/agent?id=catalog-6');
-  assert.equal(last.some(node => node.type === 'button'), false);
+  assert.deepEqual(last.filter(node => node.type === 'button').map(node => node.props['aria-label']), ['Agent 6を見送る']);
+
+  last.find(node => node.props['aria-label'] === 'Agent 6を見送る').props.onClick();
+  await home.flush();
+  assert.equal(pins().some(row => row.props['data-agent-pin-id'] === 'catalog-6'), false);
+  await home.click('元に戻す');
+  assert.equal(pins().at(-1).props['data-agent-pin-id'], 'catalog-6');
+  assert.ok(ui.calls.every(call => call.method === 'GET'));
 });
 
 void test('only available matching tasks are passed to the shared grid without a separate purpose section', async () => {
