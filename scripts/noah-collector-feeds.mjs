@@ -218,8 +218,7 @@ async function huggingfaceMcp({ fetcher, now }) {
     if (!Array.isArray(page)) throw new FeedFailure('invalid_response');
     for (const space of page) {
       const project = typeof space?.id === 'string' ? xAgentProject(`https://huggingface.co/spaces/${space.id}`) : null;
-      // 提供元が「全年齢向けではない」と付けた Space は読まない。
-      if (!project || space.private || (Array.isArray(space.tags) && space.tags.includes('not-for-all-audiences'))) continue;
+      if (!project || space.private || space.gated) continue;
       const card = space.cardData && typeof space.cardData === 'object' ? space.cardData : {};
       items.set(space.id, lead('huggingface', {
         id: `huggingface-mcp:${space.id}`, name: safe(text(card.title, 200)) || space.id.split('/')[1], summary: safe(text(card.short_description, 500)), author: text(space.author ?? space.id.split('/')[0], 200),

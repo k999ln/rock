@@ -85,11 +85,13 @@ void test('unified discovery retains source ranking, run hints and malformed-sou
   const records = {github:[
     collected('github','https://github.com/a/popular',{id:'popular',createdAt:NOW-1000,metrics:{stars:1000},run:'mac'}),
     collected('github','https://github.com/a/recent',{id:'recent',createdAt:NOW,metrics:{stars:0},run:'key'}),
-    collected('github','https://github.com/a/blocked',{id:'blocked',name:'NSFW generator',createdAt:NOW}),
+    collected('github','https://github.com/a/story',{id:'story',name:'NSFW story agent',createdAt:NOW-2000}),
+    collected('github','https://github.com/a/blocked',{id:'blocked',name:'Face Swap Studio',createdAt:NOW}),
   ]};
   const valid=bucket(records);
   const entries=await readNoahDirectory({db:db([]),listed:true,now:()=>NOW,bucket:{get:async key=>key.endsWith('/huggingface.json')?{json:async()=>({schema:'broken'})}:valid.get(key)}});
-  assert.equal(entries.length,2);
+  assert.equal(entries.length,3);
+  assert.deepEqual(selectNoahDirectory(entries,'github','nsfw').map(entry=>entry.card.name),['NSFW story agent']);
   assert.match(selectNoahDirectory(entries,'github','')[0].card.href,/popular$/);
   assert.match(selectNoahDirectory(entries,'github','','new')[0].card.href,/recent$/);
   assert.equal(selectNoahDirectory(entries,'github','')[0].card.run,'mac');

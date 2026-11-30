@@ -109,6 +109,18 @@ void test('signed publication appears in public cards, merges duplicate projects
   assert.equal(JSON.stringify(all).includes(KEY), false);
 });
 
+void test('public search includes adult listings from saved snapshots and keeps specific tool exclusions', async () => {
+  const api = createCollectionApi({ bucket: bucket(), key: KEY, now: () => NOW });
+  const rows = [
+    item('github', { name: 'NSFW Story Agent', summary: 'R18 fiction', url: 'https://github.com/maker/uncensored' }),
+    item('github', { id: 'github:2', name: 'NSFW Face Swap', url: 'https://github.com/maker/swap' }),
+  ];
+  assert.equal((await post(api, snapshot('github', rows))).status, 200);
+  const response = await api(new Request(`https://avoado.si${NOAH_COLLECTION_PATH}?q=nsfw`));
+  assert.equal(response.status, 200);
+  assert.deepEqual((await response.json()).items.map(row => row.name), ['NSFW Story Agent']);
+});
+
 void test('publication rejects forged bodies, old signatures, browser posts, stale snapshots and unexpected source URLs', async () => {
   const store = bucket(), api = createCollectionApi({ bucket: store, key: KEY, now: () => NOW });
   assert.equal((await post(api, snapshot(), { signedBody: '{}' })).status, 401);

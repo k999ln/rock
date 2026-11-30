@@ -15,7 +15,7 @@ import { collectFeeds, feedLeads, parseAwesome, projectUrl } from '../scripts/no
 import { collectionSnapshots } from '../scripts/noah-collector-publish.mjs';
 import { importFamilies, importedFamilies } from '../scripts/noah-collector-import.mjs';
 import { socialLead, runSocial } from '../scripts/noah-collector-social.mjs';
-import { fixture } from './fixtures/noah/intake.mjs';
+import { entry, fixture } from './fixtures/noah/intake.mjs';
 import { mcpServer, tool } from './fixtures/noah/mcp-server.mjs';
 import { world, familyId, hostOf, ORIGIN } from './fixtures/noah/connect-world.mjs';
 
@@ -86,7 +86,12 @@ function sources({ readme = '- [acme/old-tool](https://github.com/acme/old-tool)
       return Response.json({ items: [{ full_name: 'New/Server', name: 'server', description: 'A new MCP server', stargazers_count: 40, created_at: new Date(NOW - DAY).toISOString(), owner: { login: 'New' } }] });
     }
     if (url.hostname === 'www.producthunt.com') return new Response('<feed xmlns="http://www.w3.org/2005/Atom"></feed>');
-    if (url.hostname === 'huggingface.co') return Response.json([{ id: 'maker/mcp-space', author: 'maker', likes: 3, createdAt: new Date(NOW - 2 * DAY).toISOString(), cardData: { title: 'MCP Space', short_description: '画像を作る' } }]);
+    if (url.hostname === 'huggingface.co') return Response.json([
+      { id: 'maker/mcp-space', author: 'maker', likes: 3, createdAt: new Date(NOW - 2 * DAY).toISOString(), cardData: { title: 'MCP Space', short_description: '画像を作る' } },
+      { id: 'maker/story', tags: ['mcp-server', 'not-for-all-audiences'], cardData: { title: 'R18 Story', short_description: '成人向けの創作を支援する' } },
+      { id: 'maker/private-story', tags: ['not-for-all-audiences'], private: true },
+      { id: 'maker/gated-story', tags: ['not-for-all-audiences'], gated: 'manual' },
+    ]);
     if (url.hostname === 'registry.npmjs.org') return Response.json({ objects: url.searchParams.get('from') === '0' && url.searchParams.get('text') === 'keywords:mcp-server' ? [{ package: { name: '@acme/mcp', description: 'Acme MCP', date: new Date(NOW - 5 * DAY).toISOString(), links: { repository: 'git+https://github.com/acme/mcp.git' }, publisher: { username: 'acme' } }, downloads: { weekly: 5000 } }] : [] });
     if (url.hostname === 'hub.docker.com') return Response.json({ results: [{ name: 'github', description: 'GitHub MCP', pull_count: 100000, star_count: 3, date_registered: new Date(NOW - 90 * DAY).toISOString() }, { name: 'signatures', pull_count: 9 }], next: 'https://hub.docker.com/v2/namespaces/mcp/repositories?page=2' });
     if (url.hostname === 'raw.githubusercontent.com') {
@@ -128,6 +133,9 @@ void test('feeds: each source is read on its own schedule, keeps no post text, a
   assert.equal(switchItems[0].sourceUrl, release.sourceUrl);
   assert.equal(switchItems[0].metrics.stars, 4700);
   assert.equal(by('huggingface-mcp:maker/mcp-space').run, 'space');
+  assert.equal(by('huggingface-mcp:maker/story').name, 'R18 Story');
+  assert.equal(by('huggingface-mcp:maker/private-story'), undefined);
+  assert.equal(by('huggingface-mcp:maker/gated-story'), undefined);
   assert.equal(by('npm:@acme/mcp').url, 'https://github.com/acme/mcp'); assert.equal(by('npm:@acme/mcp').metrics.downloads, 5000);
   assert.equal(by('npm:@acme/mcp').createdAt, NOW - 30 * DAY, 'the first npm search is not news either (its date is the last publish)');
   assert.equal(by('docker:mcp/github').run, 'mac'); assert.equal(by('docker:mcp/signatures'), undefined);
@@ -186,21 +194,23 @@ void test('snapshots: ranked inside each source, one card per project, X only wi
     { ...card({ id: 'gh-3', name: 'Two again', url: 'https://github.com/a/two', createdAt: NOW - DAY }) },
     { ...card({ id: 'gh-4', name: 'two', url: 'https://github.com/b/two-copy', createdAt: NOW - 2 * DAY }) },
     { ...card({ id: 'gh-5', name: 'Face Swap Studio', url: 'https://github.com/a/swap', createdAt: NOW }) },
+    card({ id: 'gh-6', name: 'NSFW Story', summary: '18+ fiction', url: 'https://github.com/a/r18', createdAt: NOW - DAY }),
     { ...card({ id: 'hn-1', source: 'hackernews', sourceUrl: 'https://news.ycombinator.com/item?id=9', createdAt: NOW, metrics: { points: 10 } }) },
   ];
   const x = { status: 'needs_credentials', items: [] };
   const snapshots = collectionSnapshots({ exported, discoveries: [], x, now: NOW, leads });
   assert.equal(snapshots.some((s) => s.source === 'x'), false, 'no key: the X snapshot is left as the Codex lane published it');
   const github = snapshots.find((s) => s.source === 'github');
-  // 同じ配布元（gh-3）と、同じ名前の写し（gh-4）は 1 件に。成人向けの語に当たる物（gh-5）は載せない。
-  assert.deepEqual(github.items.map((i) => i.id), ['gh-2', 'gh-1']);
+  // 配布元・名前の写し（gh-3、gh-4）はまとめ、顔の差し替え（gh-5）は除く。
+  assert.deepEqual(github.items.map((i) => i.id), ['gh-2', 'gh-6', 'gh-1']);
   assert.equal(snapshots.find((s) => s.source === 'hackernews').items.length, 1);
   assert.ok(collectionSnapshots({ exported, discoveries: [], x: { status: 'updated', items: [] }, now: NOW, leads }).some((s) => s.source === 'x'));
 });
 
 void test('import: the collector signs, sends only changed families under a daily cap, delists failures, and the cards link to Noah only after that', async (t) => {
   const lookup = tool('lookup', true, { inputSchema: { type: 'object', required: ['q'], properties: { q: { type: 'string' } } } });
-  const w = await world(t, { [hostOf(1)]: mcpServer({ tools: [lookup] }), [hostOf(2)]: mcpServer({ tools: [tool('read_thing')] }), [hostOf(3)]: mcpServer({ tools: [tool('other')] }) });
+  const w = await world(t, { [hostOf(1)]: mcpServer({ tools: [lookup] }), [hostOf(2)]: mcpServer({ tools: [tool('read_thing')] }), [hostOf(3)]: mcpServer({ tools: [tool('other')] }) },
+    { records: [entry(1, { title: 'NSFW Story Agent', description: 'Creates outlines for 18+ fiction.' }), entry(2), entry(3)] });
   const prod = fixture(t, w.net.fetch);
   // 「本番」の時計は、収集機が送った時刻に合わせる（翌日の取り込みも、署名の時刻の幅の中で受け付ける）。
   let clock = w.f.time();

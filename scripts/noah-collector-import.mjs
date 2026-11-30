@@ -59,7 +59,7 @@ export async function importFamilies({ local, origin, key, fetcher, now = Date.n
   const order = new Map(listed.families.map((row, index) => [row.id, index]));
   const sentRows = new Map(local.sql.prepare('SELECT family_id,sha256,listed FROM _noah_collector_sent').all().map(row => [row.family_id, row]));
   const hashes = familyHashes(listed);
-  // 成人向けの語に当たる系列は、一覧へ自動では入れない（紹介と同じ決まり。lib/noah-collection.ts）。
+  // 自動取り込みにも公開の紹介と同じ掲載条件を適用する。
   const representative = new Map(listed.candidates.map(row => [row.id, row]));
   const blocked = row => { const c = representative.get(row.representative_id); return !!c && noahCollectionBlocked({ name: String(c.name ?? ''), summary: String(c.summary ?? ''), url: String(c.repository ?? '') }); };
   const changed = listed.families.filter(row => !blocked(row) && sentRows.get(row.id)?.sha256 !== hashes.get(row.id))
