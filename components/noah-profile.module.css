@@ -66,6 +66,17 @@
   flex-shrink: 0;
 }
 
+.homeLink {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  margin-block-end: 16px;
+  border-radius: 50%;
+}
+
+.homeLink:hover { background: var(--noah-theme-raised, #fff8f1); }
+
 .profileHeader {
   display: flex;
   align-items: center;

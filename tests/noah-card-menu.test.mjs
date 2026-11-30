@@ -88,3 +88,46 @@ void test('カードは menu か題名だけの時に data-menu を持ち、CSS 
   assert.match(phone, /\.card\[data-menu\]:not\(\[data-plain\]\) \.meta \{ padding-inline-end: 24px; word-break: keep-all; \}/, '説明付きのカードの下の行は、「…」の点の分だけ空け、語の途中で折り返さない');
   assert.doesNotMatch(css, /\.card\[data-plain\] \.actions/, '保存と「…」の決まりを、題名だけのカードに限らない');
 });
+
+void test('phone swipes reuse the card link or dismiss it and a scroll never selects it', () => {
+  const face = (width = 390) => {
+    const calls = { open: 0, dismiss: 0, capture: 0 };
+    const ui = screen({ width, modules: { './noah-art-motion': { NoahPinMotion: () => null } } });
+    const page = ui.mount('components/noah-agent-pin.tsx#NoahAgentPinFace', {
+      id: 'agent', name: 'Agent', href: '/noah/tools/coconala', onSwipeDismiss: () => { calls.dismiss++; },
+    });
+    const link = page.find('a')[0].props;
+    const target = { click: () => { calls.open++; }, setPointerCapture: () => { calls.capture++; } };
+    const pointer = (type, x, y, pointerType = 'touch') => ({
+      type, isPrimary: true, pointerType, pointerId: 1, clientX: x, clientY: y, currentTarget: target,
+    });
+    const swipe = (x, y, end = 'pointerup', pointerType) => {
+      link.onPointerDown(pointer('pointerdown', 140, 180, pointerType));
+      link.onPointerMove(pointer('pointermove', x, y, pointerType));
+      (end === 'pointerup' ? link.onPointerUp : link.onPointerCancel)(pointer(end, x, y, pointerType));
+    };
+    return { calls, link, swipe };
+  };
+
+  const right = face();
+  right.swipe(222, 184);
+  assert.deepEqual(right.calls, { open: 1, dismiss: 0, capture: 1 });
+  const left = face();
+  left.swipe(60, 181);
+  assert.deepEqual(left.calls, { open: 0, dismiss: 1, capture: 1 });
+  let suppressed = false;
+  left.link.onClickCapture({ detail: 1, preventDefault: () => { suppressed = true; }, stopPropagation: () => {} });
+  assert.equal(suppressed, true);
+
+  for (const [x, y, end, type, width] of [
+    [162, 268, 'pointerup', 'touch', 390],
+    [170, 181, 'pointerup', 'touch', 390],
+    [215, 184, 'pointercancel', 'touch', 390],
+    [215, 184, 'pointerup', 'mouse', 390],
+    [215, 184, 'pointerup', 'touch', 1280],
+  ]) {
+    const noop = face(width);
+    noop.swipe(x, y, end, type);
+    assert.equal(noop.calls.open + noop.calls.dismiss, 0);
+  }
+});

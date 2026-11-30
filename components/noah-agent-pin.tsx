@@ -1,5 +1,6 @@
 'use client';
-import { useContext, useLayoutEffect, useRef, type ReactNode } from 'react';
+import { useContext, useLayoutEffect, useRef, useState, type CSSProperties, type PointerEvent, type ReactNode } from 'react';
+import { ArrowRight, X } from 'lucide-react';
 import Link from 'next/link';
 import { noahPinShape, noahPinTopic, type NoahPinTopic } from '@/lib/noah-pins';
 import { NoahPinMotion, type NoahCoverView, type NoahPinDiagramView } from './noah-art-motion';
@@ -8,6 +9,7 @@ import pins from './noah-pins.module.css';
 import styles from './noah-agent-pin.module.css';
 import { NOAH_DETAIL_PREVIEW_KEY, noahDetailPreviewRecord, noahDetailTarget } from '@/lib/noah-detail-preview';
 import { NoahDetailNavigation } from './noah-detail-navigation';
+import { useNoahLocale } from './noah-locale';
 
 export function NoahAgentPinGrid({ children, compact = false }: { children: ReactNode; compact?: boolean }) {
   const list = useRef<HTMLUListElement>(null);
@@ -52,23 +54,82 @@ type PinFaceProps = {
   caption?: string;
   /** 題名だけのカード（本人の指示 2026-11-25「文章いらない、題名だけ」）。説明の字を出さない（summary は絵を選ぶためだけに使う）。 */
   plain?: boolean;
+  onSwipeDismiss?: () => void;
 };
+type PinGesture = { id: number; startX: number; startY: number; horizontal: boolean };
 
-export function NoahAgentPinFace({ id, name, href, prefetch, topic, shape, summary, caption, cover, diagram, video, onSelect, disabled, pressed, plain }: PinFaceProps) {
+export function NoahAgentPinFace({ id, name, href, prefetch, topic, shape, summary, caption, cover, diagram, video, onSelect, disabled, pressed, plain, onSwipeDismiss }: PinFaceProps) {
   const openDetail = useContext(NoahDetailNavigation);
+  const { t } = useNoahLocale();
+  const gesture = useRef<PinGesture | null>(null);
+  const suppressTap = useRef(false);
+  const [drag, setDrag] = useState(0);
+
+  function start(event: PointerEvent<HTMLAnchorElement>) {
+    if (!event.isPrimary) return;
+    suppressTap.current = false;
+    if (event.pointerType !== 'touch' || window.innerWidth > 600) return;
+    gesture.current = { id: event.pointerId, startX: event.clientX, startY: event.clientY, horizontal: false };
+  }
+
+  function move(event: PointerEvent<HTMLAnchorElement>) {
+    const active = gesture.current;
+    if (!active || active.id !== event.pointerId) return;
+    const dx = event.clientX - active.startX;
+    const dy = event.clientY - active.startY;
+    if (!active.horizontal) {
+      if (Math.abs(dy) > 12 && Math.abs(dy) >= Math.abs(dx)) {
+        gesture.current = null;
+        return;
+      }
+      if (Math.abs(dx) < 12 || Math.abs(dx) < Math.abs(dy) * 1.3) return;
+      active.horizontal = true;
+      suppressTap.current = true;
+      event.currentTarget.setPointerCapture(event.pointerId);
+    }
+    setDrag(dx);
+  }
+
+  function finish(event: PointerEvent<HTMLAnchorElement>) {
+    const active = gesture.current;
+    if (!active || active.id !== event.pointerId) return;
+    gesture.current = null;
+    setDrag(0);
+    if (event.type !== 'pointerup' || !active.horizontal) return;
+    const dx = event.clientX - active.startX;
+    const dy = event.clientY - active.startY;
+    if (Math.abs(dx) < 64 || Math.abs(dx) < Math.abs(dy) * 1.3) return;
+    if (dx < 0) onSwipeDismiss?.();
+    else event.currentTarget.click();
+  }
+
   const category = topic ?? noahPinTopic(name, summary ?? '');
   const attributes = { className: `${styles.face} ${pins.tone}`, 'data-shape': shape ?? noahPinShape(id), 'data-topic': category };
   const videoTitle = Boolean(video || cover?.type.startsWith('video/'));
   const shown = caption || summary;
   const contents = <>
-    <span className={`${pins.panel} ${videoTitle ? styles.videoPanel : ''}`}>
+    <span className={`${pins.panel} ${videoTitle ? styles.videoPanel : ''}`} style={onSwipeDismiss ? { '--swipe-offset': `${Math.max(-34, Math.min(drag / 2, 34))}px` } as CSSProperties : undefined}>
+      {drag !== 0 && <span aria-hidden="true" className={styles.swipeCue} data-swipe-direction={drag < 0 ? 'left' : 'right'}>
+        {drag < 0 ? <X size={16} /> : <ArrowRight size={16} />}
+        {t(drag < 0 ? '見送る' : '接続を確認')}
+      </span>}
       <NoahPinMotion id={id} name={name} summary={summary} caption={caption} cover={cover} diagram={diagram} video={video} />
       {videoTitle && <span className={styles.videoTitle}><strong>{name}</strong>{shown && <span>{shown}</span>}</span>}
     </span>
     {!videoTitle && <strong className={styles.name}>{name}</strong>}
     {shown && !plain && !videoTitle && <span className={styles.summary}>{shown}</span>}
   </>;
-  if (href) return <Link {...attributes} href={href} scroll={/^\/noah\?.*(?:package|model)=/.test(href) ? false : undefined} prefetch={noahDetailTarget(href) ? false : prefetch} onClick={event => {
+  if (href) return <Link {...attributes} href={href} data-noah-swipe={onSwipeDismiss ? '' : undefined}
+    onPointerDown={onSwipeDismiss ? start : undefined} onPointerMove={onSwipeDismiss ? move : undefined}
+    onPointerUp={onSwipeDismiss ? finish : undefined} onPointerCancel={onSwipeDismiss ? finish : undefined}
+    onLostPointerCapture={onSwipeDismiss ? finish : undefined}
+    onClickCapture={onSwipeDismiss ? event => {
+      if (suppressTap.current && event.detail !== 0) {
+        event.preventDefault();
+        event.stopPropagation();
+      }
+    } : undefined}
+    scroll={/^\/noah\?.*(?:package|model)=/.test(href) ? false : undefined} prefetch={noahDetailTarget(href) ? false : prefetch} onClick={event => {
     const preview = { id, name, summary: shown ?? '' };
     const record = noahDetailPreviewRecord(href, preview);
     if (record) try { window.sessionStorage.setItem(NOAH_DETAIL_PREVIEW_KEY, record); } catch { /* Browsing still works without storage. */ }
@@ -81,6 +142,7 @@ export function NoahAgentPinFace({ id, name, href, prefetch, topic, shape, summa
 export function NoahAgentPin({ meta, actions, menu = false, ...face }: PinFaceProps & { meta?: ReactNode; actions?: ReactNode;
   /** 保存と「その他」を、PC はマウスを乗せた時だけ絵の上に、スマホはカードの右下の「…」から出すカード（ホームの並び）。題名だけのカードも同じ。 */
   menu?: boolean }) {
+  const { t } = useNoahLocale();
   const topic = face.topic ?? noahPinTopic(face.name, face.summary ?? '');
   const shape = face.shape ?? noahPinShape(face.id);
   // 保存と「その他」を、PC はマウスを乗せた時だけ絵の上に、スマホは絵に重ねず右下の「…」から出す（本人の決定 2026-11-25「乗せた時だけ出す」）。
@@ -89,6 +151,8 @@ export function NoahAgentPin({ meta, actions, menu = false, ...face }: PinFacePr
       <NoahAgentPinFace {...face} topic={topic} shape={shape} />
       {meta && <div className={styles.meta}>{meta}</div>}
       {actions && <div className={styles.actions}>{actions}</div>}
+      {face.onSwipeDismiss && <button className={styles.swipeDismiss} type="button" onClick={face.onSwipeDismiss}
+        aria-label={t('{agent}を見送る', { agent: face.name })}><X size={16} aria-hidden="true" />{t('見送る')}</button>}
     </article>
   </li>;
 }

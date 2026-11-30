@@ -24,6 +24,12 @@ type Page={items:NoahPinView[];nextCursor:string|null;ownerScope:string|null;tot
 export default function NoahPinHome({fallback,searchQuery='',initialSource='',onClearQuery,showFirstJobs=false}:{fallback?:ReactNode;searchQuery?:string;initialSource?:string;onClearQuery?:()=>void;showFirstJobs?:boolean}) {
   const params=useSearchParams();
   const {t}=useNoahLocale();
+  const [dismissed, setDismissed] = useState<{ id: string; name: string }[]>([]);
+  const dismissedIds = new Set(dismissed.map(item => item.id));
+  const lastDismissed = dismissed.at(-1);
+  function dismissCard(id: string, name: string) {
+    setDismissed(previous => previous.some(item => item.id === id) ? previous : [...previous, { id, name }]);
+  }
   const [revenueAgents, setRevenueAgents] = useState<ServiceCombination[] | null>(null);
   const [source,setSource]=useState(params.get('collectionSource')??initialSource),[attempt,setAttempt]=useState(0);
   const [topic,setTopic]=useState(params.get('collectionTopic')??'');
@@ -128,20 +134,23 @@ export default function NoahPinHome({fallback,searchQuery='',initialSource='',on
   packParams.set('pack', 'revenue');
   const timelineEntries = showFirstJobs && !source && !topic
     ? [
-        ...timelineTools.map(tool => (
+        ...timelineTools.filter(tool => !dismissedIds.has(tool.id)).map(tool => (
           <NoahAgentPin key={tool.id} id={tool.id} name={tool.name} summary={tool.description}
-            href={`/noah/tools/${tool.id}`} />
+            href={`/noah/tools/${tool.id}`} onSwipeDismiss={() => dismissCard(tool.id, tool.name)} />
         )),
-        <NoahRevenuePackCard key="noah-revenue-pack" href={`/noah?${packParams}`} />,
-        ...(revenueAgents ?? []).map(item => {
+        ...(!dismissedIds.has('noah-revenue-pack') ? [<NoahRevenuePackCard key="noah-revenue-pack" href={`/noah?${packParams}`}
+          onSwipeDismiss={() => dismissCard('noah-revenue-pack', '収益業務パック')} />] : []),
+        ...(revenueAgents ?? []).filter(item => !dismissedIds.has(item.id)).map(item => {
           const next = new URLSearchParams(revenueParams);
           next.set('revenueAgent', item.id);
           return <NoahAgentPin key={item.id} id={item.id} name={item.title} summary={item.summary}
-            href={`/noah?${next}`}
+            href={`/noah?${next}`} onSwipeDismiss={() => dismissCard(item.id, item.title)}
             meta={item.state === 'ready' ? '準備票を作る · 広告を含む場合があります' : '利用条件を確認する'} />;
         }),
       ]
     : [];
+  const items = (current?.page?.items ?? []).filter(item =>
+    !dismissedIds.has(item.marketplace?.kind === 'tool' ? item.marketplace.key : item.id));
   const availableJobs=current?.page?.firstJobs?.filter((job):job is NoahFirstJob & {href:string}=>job.href!==null);
   return <><span id="timeline" /><span id="first-jobs" tabIndex={-1} />
   <section id="noah-collection" className={styles.home} aria-label="Agent一覧">
@@ -164,7 +173,10 @@ export default function NoahPinHome({fallback,searchQuery='',initialSource='',on
     {!current && <NoahLoading label="読み込んでいます…" variant="cards"/>}
     {current?.error && <div role="alert" className={styles.status}>{current.error}<button type="button" className={styles.recovery} onClick={()=>current.page&&!current.restart?void more():setAttempt(n=>n+1)}>{current.restart?'一覧を読み直す':'再試行'}</button></div>}
     {current?.page?.items.length===0 && <p className={styles.status}>この条件のAgentはまだありません。</p>}
-    {(current?.page || timelineEntries.length > 0) && <NoahPinGrid entries={timelineEntries} jobs={availableJobs} items={current?.page?.items ?? []} signedIn={Boolean(current?.page?.ownerScope)} ownerScope={current?.page?.ownerScope ?? null} onChange={(id,savedIn)=>setState(old=>old?.key===key && old.page?{...old,page:{...old.page,items:old.page.items.map(i=>i.id===id?{...i,savedIn}:i)}}:old)} onHide={id=>void hide(id)}/>}
+    {(items.length > 0 || timelineEntries.length > 0) && <p className={styles.swipeHint}>{t('横スワイプで選ぶ · ← 見送る / 接続を確認 →')}</p>}
+    {lastDismissed && <div className={styles.swipeUndo}><output>{t('{agent}を見送りました', { agent: lastDismissed.name })}</output>
+      <button type="button" onClick={() => setDismissed(previous => previous.slice(0, -1))}>{t('元に戻す')}</button></div>}
+    {(current?.page || timelineEntries.length > 0) && <NoahPinGrid entries={timelineEntries} jobs={availableJobs} items={items} onSwipeDismiss={dismissCard} signedIn={Boolean(current?.page?.ownerScope)} ownerScope={current?.page?.ownerScope ?? null} onChange={(id,savedIn)=>setState(old=>old?.key===key && old.page?{...old,page:{...old.page,items:old.page.items.map(i=>i.id===id?{...i,savedIn}:i)}}:old)} onHide={id=>void hide(id)}/>}
     {current?.page?.nextCursor && <output ref={end} className={styles.moreRow} data-noah-feed-end aria-live="polite">{current.more?'読み込み中…':''}</output>}
     {current?.error && !current.page && fallback}
   </section></>;
