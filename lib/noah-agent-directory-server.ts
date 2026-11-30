@@ -9,6 +9,7 @@ import { noahCloudSupported } from './noah-cloud-contract';
 import { withNoahCloudAvailability } from './noah-project-api';
 import { noahVerifiedDirectory, mergeNoahVerifiedDirectory } from './noah-verified-directory';
 import { noahGeneratedPinsPublic } from './noah-pin-review';
+import { withNoahAssignedPinVideo } from './noah-assigned-pin-videos';
 export async function noahAgentDirectory(target?: { id?: string; family?: string | null; reviewer?: boolean; showGeneratedPins?: boolean }) {
   const config = env as unknown as Record<string, string | undefined> & {
     BUCKET?: R2Bucket;
@@ -26,7 +27,11 @@ export async function noahAgentDirectory(target?: { id?: string; family?: string
   ]);
   const cloudEnabled = listed && Boolean(config.NOAH_CLOUD_URL && config.NOAH_CLOUD_KEY);
   const entries = [...withNoahCloudAvailability(mergeNoahVerifiedDirectory(collected, verified), cloudEnabled, noahCloudSupported(config.NOAH_CLOUD_MODE)), ...revenue];
-  return scoped ? entries : mergeNoahMarketplaceDirectory(entries, marketplace);
+  const result = scoped ? entries : await mergeNoahMarketplaceDirectory(entries, marketplace);
+  return result.map(entry => {
+    const card = withNoahAssignedPinVideo(entry.card);
+    return card === entry.card ? entry : { ...entry, card };
+  });
 }
 
 export async function findNoahAgentEntry(id: string, family: string | null = null) {
