@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readNoahDirectory, noahCardIdentity, noahFamilyUrl, noahProjectUrl, selectNoahDirectory } from '../lib/noah-agent-directory.ts';
+import { noahAssignedPinVideos } from '../lib/noah-assigned-pin-videos.ts';
 import { createNoahDirectoryApi } from '../lib/noah-agent-directory-api.ts';
 import { createNoahFeedbackApi } from '../lib/noah-feedback.ts';
 import { ownerScopeFor } from '../lib/owner-intent.ts';
@@ -79,6 +80,32 @@ void test('the same shared feedback ID has one owner vote, supports undo, and ne
   const row=await (await api(new Request(`https://noah.test/api/noah/feedback?ids=${id}`))).json();assert.equal(row.summaries[0].crowns,1);assert.equal(row.summaries[0].users,3);
   const stale=await post(true,0);assert.equal(stale.status,409);
   const undo=await post(false,1);assert.equal(undo.status,200);assert.equal((await undo.json()).summary.crowns,0);
+});
+
+void test('default home leads with the assigned video cards on a single paginated list', async t => {
+  const w = await world(t, []);
+  const entries = await readNoahDirectory({ db: db([]), bucket: bucket({
+    github: Array.from({ length: 25 }, (_, i) => collected('github', 'https://github.com/a/tool-' + i, { id: 'github-' + i })),
+  }), now: () => NOW, listed: true });
+  const [projectId, pinVideo] = noahAssignedPinVideos.entries().next().value;
+  entries.at(-1).card = { ...entries.at(-1).card, feedbackId: projectId, pinVideo };
+  entries[0].card.pinVideo = { ...pinVideo, url: '/different.mp4' };
+  const api = createNoahDirectoryApi({ db: w.f.db, authenticate: async () => { throw Error('UNAUTHORIZED'); }, directory: async () => entries });
+  const get = async query => {
+    const response = await api(new Request('https://noah.test/api/noah/discover?' + query));
+    assert.equal(response.status, 200);
+    return response.json();
+  };
+  const first = await get('homeVideos=1');
+  assert.equal(first.items[0].feedbackId, projectId);
+  assert.equal(first.items[0].homeVideo, true);
+  assert.equal(first.items.filter(card => card.homeVideo).length, 1);
+  const second = await get('homeVideos=1&cursor=' + first.nextCursor);
+  assert.equal(new Set([...first.items, ...second.items].map(card => card.feedbackId)).size, 25);
+  for (const query of ['', 'homeVideos=1&q=documents', 'homeVideos=1&order=new', 'homeVideos=1&source=github']) {
+    const page = await get(query);
+    assert.ok(page.items.every(card => card.homeVideo === undefined));
+  }
 });
 
 void test('unified discovery retains source ranking, run hints and malformed-source isolation', async () => {

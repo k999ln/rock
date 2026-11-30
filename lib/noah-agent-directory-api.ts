@@ -1,3 +1,4 @@
+import { noahAssignedPinVideos } from './noah-assigned-pin-videos.ts';
 import { rankNoahDirectory } from './noah-directory-ranking.ts';
 import { sha256Hex } from './noah-connect-requirements.ts';
 import { NOAH_COLLECTION_SOURCES } from './noah-collection.ts';
@@ -25,14 +26,23 @@ export function createNoahDirectoryApi(deps: PinsApiDependencies & { directory: 
       const matching=topic?visible.filter(entry=>entry.card.topic===topic):visible;
       const store=createNoahBoardsStore({...deps,decoratePins:undefined});
       const selected=selectNoahDirectory(matching,source,q,order);
-      const all=order==='hot' ? await rankNoahDirectory(selected,deps.db,owner ? await store.personal(owner) : []) : selected;
+      const ranked = order === 'hot' ? await rankNoahDirectory(selected, deps.db, owner ? await store.personal(owner) : []) : selected;
+      const showHomeVideos = params.get('homeVideos') === '1' && order === 'hot' && !source && !topic && !q;
+      const homeVideos = new Set<string>();
+      if (showHomeVideos) for (const { card } of ranked) {
+        const id = card.feedbackId ?? card.id;
+        if (card.pinVideo && !card.marketplace?.cover && noahAssignedPinVideos.get(id)?.url === card.pinVideo.url) homeVideos.add(id);
+      }
+      const isHomeVideo = ({ card }: DirectoryEntry) => homeVideos.has(card.feedbackId ?? card.id);
+      const all = homeVideos.size ? [...ranked.filter(isHomeVideo), ...ranked.filter(entry => !isHomeVideo(entry))] : ranked;
       // A changed ranking or account must never silently skip an unseen card.
-      const fingerprint=await sha256Hex(JSON.stringify([owner,source,q,topic,order,all.map(e=>e.card.feedbackId??e.card.id)]));
+      const fingerprint=await sha256Hex(JSON.stringify([owner,source,q,topic,order,showHomeVideos,all.map(e=>e.card.feedbackId??e.card.id)]));
       const [position,previous]=cursor.split('.');
       if(previous && previous!==fingerprint)return json({error:'一覧が更新されました。読み直してください。',restart:true,ownerScope:owner?await ownerScopeFor(owner):null},409);
       const offset=Number(position), page=all.slice(offset,offset+20);
       const pins=await store.pins(page.flatMap(e=>e.families.slice(0,1)),owner), byId=new Map(pins.map(p=>[p.id,p]));
-      const items = page.map(({ card }) => {
+      const items = page.map(entry => {
+        const card = isHomeVideo(entry) ? { ...entry.card, homeVideo: true as const } : entry.card;
         const pin = byId.get(card.id);
         if (!pin) return card;
         if (card.marketplace?.kind === 'package') return { ...card, savedIn: pin.savedIn };
