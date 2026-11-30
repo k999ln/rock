@@ -195,6 +195,7 @@ void test('snapshots: ranked inside each source, one card per project, X only wi
     { ...card({ id: 'gh-4', name: 'two', url: 'https://github.com/b/two-copy', createdAt: NOW - 2 * DAY }) },
     { ...card({ id: 'gh-5', name: 'Face Swap Studio', url: 'https://github.com/a/swap', createdAt: NOW }) },
     card({ id: 'gh-6', name: 'NSFW Story', summary: '18+ fiction', url: 'https://github.com/a/r18', createdAt: NOW - DAY }),
+    card({ id: 'gh-7', name: 'Undressing Studio', url: 'https://github.com/a/studio', createdAt: NOW }),
     { ...card({ id: 'hn-1', source: 'hackernews', sourceUrl: 'https://news.ycombinator.com/item?id=9', createdAt: NOW, metrics: { points: 10 } }) },
   ];
   const x = { status: 'needs_credentials', items: [] };

@@ -32,7 +32,7 @@ void test('colloquial adult, monetization and face-swap queries find relevant ca
   for (const description of ['Channel monetization', '動画の収益化', 'Monetisation for creators']) {
     assert.ok(match('稼げる系', description), description);
   }
-  for (const description of ['Video face swap', 'Face-swap editor', 'Local FaceSwap']) {
+  for (const description of ['Video face swap', 'Face-swap editor', 'Local FaceSwap', 'Deepfake video editor']) {
     assert.ok(match('顔の差し替え', description), description);
   }
   assert.equal(match('ピエロ', 'Adult fiction'), false);

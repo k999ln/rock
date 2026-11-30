@@ -15,7 +15,7 @@
 export const NOAH_SEARCH_SYNONYMS: Readonly<Record<string, readonly string[]>> = {
   画像: ['image', 'photo', 'picture'],
   写真: ['photo', 'image', 'picture'],
-  顔の差し替え: ['顔差し替え', '顔交換', 'face swap', 'face-swap', 'faceswap'],
+  顔の差し替え: ['顔差し替え', '顔交換', 'face swap', 'face-swap', 'faceswap', 'deepfake'],
   エロ系: ['成人向け', 'nsfw', 'adult', 'erotic', 'r18', '18+'],
   イラスト: ['illustrat', 'image', 'draw'],
   絵: ['draw', 'paint', 'image', 'art'],
