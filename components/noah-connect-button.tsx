@@ -6,9 +6,10 @@ import { useNoahLocale } from './noah-locale';
  * 戻った詳細の画面が、同じ操作 ID で続ける（押し直さない）。押せるかどうかを決めるのは、いつも API の側。
  * 仕様: docs/noah/spec-74-one-click-connect.md の 5.2・6.1・6.3・11.4・11.5。
  */
-import { useEffect, useId, useRef, useState } from 'react';
+import { useEffect, useId, useRef, useState, type RefObject } from 'react';
 import Link from 'next/link';
 import { OWNER_SCOPE_HEADER } from '@/lib/owner-intent';
+import type { NoahPlanView } from '@/lib/noah-connect-source';
 import {
   NOAH_READY_TEXT, noahConnectButtonView, noahConnectionPreparing, noahReadyAccountHref, noahReadyDetailHref,
   takeNoahConnectHandoff, writeNoahConnectHandoff, type NoahReadyConnection,
@@ -19,11 +20,11 @@ import { noahHaptic } from '@/lib/noah-haptics';
 import { prepareNoahConnectionSound, type NoahConnectionSound } from '@/lib/noah-connection-sound';
 import overview from './noah-detail-overview.module.css';
 
-type Reply = { id?: string; state?: string; revision?: number; error?: string; placeLabel?: string | null; planSha256?: string; connection?: NoahReadyConnection };
+type Reply = Partial<NoahPlanView> & { ownerScope?: string | null; id?: string; state?: string; revision?: number; error?: string; connection?: NoahReadyConnection };
 const asConnection = (body: Reply): NoahReadyConnection | null =>
   typeof body.id === 'string' && typeof body.state === 'string' && typeof body.revision === 'number' ? { id: body.id, state: body.state, revision: body.revision, error: body.error ?? null } : null;
 
-export default function NoahConnectButton({ agentId, listed, signedIn, ownerScope, connection, onChange, resume = false, askAs = 'link', packageId = null, initialTool = null, onboarding }: {
+export default function NoahConnectButton({ agentId, listed, signedIn, ownerScope, connection, onChange, resume = false, askAs = 'link', packageId = null, initialTool = null, onboarding, inline }: {
   /** 系列の ID。 */
   agentId: string;
   /** 棚のカードから来た時、そのカードの ID（つなげる数を、カードで数えるため）。 */
@@ -42,6 +43,10 @@ export default function NoahConnectButton({ agentId, listed, signedIn, ownerScop
   /** つながった後の主ボタン。一覧では「頼む」（詳細へ移る）。詳細では出さない（すぐ下に、道具の一覧が出る）。 */
   askAs?: 'link' | 'none';
   onboarding?: { formId?: string; host: string | null; beforeConnect: (example: boolean) => void };
+  inline?: {
+    button: RefObject<HTMLButtonElement | null>; host: string;
+    onBusy: (busy: boolean) => void; onReview: () => void;
+  };
 }) {
   const {t}=useNoahLocale();
 
@@ -90,13 +95,28 @@ export default function NoahConnectButton({ agentId, listed, signedIn, ownerScop
   async function run(action: () => Promise<void>) {
     if (inFlight.current) return;
     inFlight.current = true; feedbackPending.current = true;
+    inline?.onBusy(true);
     setBusy(true); setError(''); setNotice('');
-    try { await action(); } catch { clearFeedback(); setError(NOAH_READY_TEXT.offline); } finally { inFlight.current = false; setBusy(false); }
+    try { await action(); } catch { clearFeedback(); setError(NOAH_READY_TEXT.offline); } finally {
+      inFlight.current = false;
+      setBusy(false);
+      inline?.onBusy(false);
+    }
   }
   const connect = (id: string) => run(async () => {
     operation.current = id;
     const plan = await call(`/api/noah/connect-plan?${new URLSearchParams({ agent: agentId }).toString()}`);
     if (plan.status !== 200 || typeof plan.body.planSha256 !== 'string') { clearFeedback(); setError(plan.body.error ?? NOAH_READY_TEXT.offline); return; }
+    if (inline) {
+      const { agentId: plannedAgent, ownerScope: plannedOwner, badge, cost, place, price, sendsTo } = plan.body;
+      if (plannedAgent !== agentId || plannedOwner !== ownerScope || badge !== 'one_click' ||
+        cost?.taps !== 0 || cost?.typed !== 0 || place !== 'provider' ||
+        price?.model !== 'free' || sendsTo?.host !== inline.host) {
+        clearFeedback();
+        inline.onReview();
+        return;
+      }
+    }
     settle(await call('/api/noah/connect', { id, agentId, planSha256: plan.body.planSha256, ...(packageId ? { packageId } : {}) }), id);
   });
   const retry = (current: NoahReadyConnection) => run(async () => {
@@ -161,7 +181,7 @@ export default function NoahConnectButton({ agentId, listed, signedIn, ownerScop
     setConfirmation(null);
     trigger.current?.focus();
   }
-  const main = view.label === null ? null : view.action === 'ask'
+  const main = view.label === null || (inline && view.action === 'retry') ? null : view.action === 'ask'
     ? (askAs === 'link' ? <Link className={styles.primary} href={detail}>{t(view.label)}</Link> : null)
     : onboarding?.formId && view.action === 'connect' ? <form id={onboarding.formId} onSubmit={(event) => {
       event.preventDefault();
@@ -169,11 +189,12 @@ export default function NoahConnectButton({ agentId, listed, signedIn, ownerScop
       press(trigger.current?.getAttribute('value') === 'example');
     }}>
       <button type="submit" className={styles.primary} disabled={view.disabled} aria-expanded={confirmation !== null} aria-controls={confirmation !== null ? confirmationId : undefined}>{t(view.label)}</button>
-    </form> : <button type="button" className={styles.primary} disabled={view.disabled} aria-busy={busy || undefined} onClick={() => press()}>{busy ? <NoahLoading compact label={t(view.label)} /> : t(view.label)}</button>;
+    </form> : <button ref={inline?.button} type="button" className={styles.primary} disabled={view.disabled} aria-busy={busy || undefined} onClick={() => press()}>{busy ? <NoahLoading compact label={t(view.label)} /> : t(view.label)}</button>;
   // 出す物が無い時（詳細の画面で、つながった後）は、区切りの線も出さない。
   if (!main && !notice && !note) return null;
-  return <div className={styles.connect}>
-    {waiting && <div className={styles.connectionOverlay} data-noah-connection-loading="true"><NoahLoading variant="connection" label={t('接続しています…')} /></div>}
+  return <div className={styles.connect} data-noah-inline-connect={inline ? '' : undefined}>
+    {waiting && (inline ? <output>{t('接続しています…')}</output> :
+      <div className={styles.connectionOverlay} data-noah-connection-loading="true"><NoahLoading variant="connection" label={t('接続しています…')} /></div>)}
     {main}
     {onboarding && confirmation !== null && <fieldset id={confirmationId} className={overview.confirmation} data-noah-connect-confirmation>
       <legend>{t('接続を確認')}</legend>

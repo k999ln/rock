@@ -55,10 +55,11 @@ type PinFaceProps = {
   /** 題名だけのカード（本人の指示 2026-11-25「文章いらない、題名だけ」）。説明の字を出さない（summary は絵を選ぶためだけに使う）。 */
   plain?: boolean;
   onSwipeDismiss?: () => void;
+  onSwipeConnect?: () => void;
 };
 type PinGesture = { id: number; startX: number; startY: number; horizontal: boolean };
 
-export function NoahAgentPinFace({ id, name, href, prefetch, topic, shape, summary, caption, cover, diagram, video, onSelect, disabled, pressed, plain, onSwipeDismiss }: PinFaceProps) {
+export function NoahAgentPinFace({ id, name, href, prefetch, topic, shape, summary, caption, cover, diagram, video, onSelect, disabled, pressed, plain, onSwipeDismiss, onSwipeConnect }: PinFaceProps) {
   const openDetail = useContext(NoahDetailNavigation);
   const { t } = useNoahLocale();
   const gesture = useRef<PinGesture | null>(null);
@@ -100,6 +101,7 @@ export function NoahAgentPinFace({ id, name, href, prefetch, topic, shape, summa
     const dy = event.clientY - active.startY;
     if (Math.abs(dx) < 64 || Math.abs(dx) < Math.abs(dy) * 1.3) return;
     if (dx < 0) onSwipeDismiss?.();
+    else if (onSwipeConnect) onSwipeConnect();
     else event.currentTarget.click();
   }
 
@@ -145,7 +147,6 @@ export function NoahAgentPinFace({ id, name, href, prefetch, topic, shape, summa
 export function NoahAgentPin({ meta, actions, menu = false, ...face }: PinFaceProps & { meta?: ReactNode; actions?: ReactNode;
   /** 保存と「その他」を、PC はマウスを乗せた時だけ絵の上に、スマホはカードの右下の「…」から出すカード（ホームの並び）。題名だけのカードも同じ。 */
   menu?: boolean }) {
-  const { t } = useNoahLocale();
   const topic = face.topic ?? noahPinTopic(face.name, face.summary ?? '');
   const shape = face.shape ?? noahPinShape(face.id);
   // 保存と「その他」を、PC はマウスを乗せた時だけ絵の上に、スマホは絵に重ねず右下の「…」から出す（本人の決定 2026-11-25「乗せた時だけ出す」）。
@@ -154,8 +155,6 @@ export function NoahAgentPin({ meta, actions, menu = false, ...face }: PinFacePr
       <NoahAgentPinFace {...face} topic={topic} shape={shape} />
       {meta && <div className={styles.meta}>{meta}</div>}
       {actions && <div className={styles.actions}>{actions}</div>}
-      {face.onSwipeDismiss && <button className={styles.swipeDismiss} type="button" onClick={face.onSwipeDismiss}
-        aria-label={t('{agent}を見送る', { agent: face.name })}><X size={16} aria-hidden="true" />{t('見送る')}</button>}
     </article>
   </li>;
 }

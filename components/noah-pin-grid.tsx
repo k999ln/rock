@@ -19,12 +19,11 @@ import { NOAH_COLLECTION_RUN_LABELS } from '@/lib/noah-collection';
 export type NoahPinView = NoahAgentCard;
 type BoardView = { id: string; name: string; visibility: 'private' | 'public'; pins: number; revision: number };
 
-export default function NoahPinGrid({ items, signedIn, ownerScope, onChange, onHide, onSwipeDismiss, jobs, entries }: {
+export default function NoahPinGrid({ items, signedIn, ownerScope, onChange, onHide, jobs, entries }: {
   entries?: ReactNode;
   jobs?: (NoahFirstJob & { href: string })[];
   items: NoahPinView[]; signedIn: boolean; ownerScope: string | null;
   onChange?: (id: string, savedIn: string[]) => void; onHide?: (id: string) => void;
-  onSwipeDismiss?: (id: string, label: string) => void;
 }) {
   const { t, locale } = useNoahLocale();
   const params = useSearchParams();
@@ -41,7 +40,6 @@ export default function NoahPinGrid({ items, signedIn, ownerScope, onChange, onH
       const pin = item.pin, plain = Boolean(pin || item.pinVideo), saved = item.savedIn.length > 0;
       return <NoahAgentPin key={item.id} id={item.id} name={pin?.title ?? item.name} topic={item.topic} shape={item.shape}
         summary={item.summary} caption={locale === 'ja' ? item.summaryJa ?? undefined : undefined} href={noahCardHref(item, Object.fromEntries(params)) ?? noahReadyDetailHref(item.id)} plain={plain}
-        onSwipeDismiss={onSwipeDismiss ? () => onSwipeDismiss(item.marketplace?.kind === 'tool' ? item.marketplace.key : item.id, pin?.title ?? item.name) : undefined}
         cover={item.marketplace?.cover}
         diagram={pin ? { scene: pin.scene, tone: index } : undefined} video={item.pinVideo}
         meta={item.marketplace ? <>{noahCardOrigin(item)} · {item.marketplace.label}</> : plain ? (item.notice ? <>{noahCardOrigin(item)}</> : undefined) : <>{noahCardOrigin(item)} · {runStatus}</>}

@@ -17,8 +17,8 @@ export function NoahRevenuePackMenuItem({onClick}:{onClick?:()=>void}){const [co
 const packTitle = '収益業務パック';
 const packSummary = '商品設計、納品サンプル、提案書を3つの担当で作る';
 
-export function NoahRevenuePackCard({ href = '/noah?pack=revenue', onSwipeDismiss }: { href?: string; onSwipeDismiss?: () => void }) {
-  return <NoahAgentPin id="noah-revenue-pack" name={packTitle} summary={packSummary} href={href} onSwipeDismiss={onSwipeDismiss} />;
+export function NoahRevenuePackCard({ href = '/noah?pack=revenue' }: { href?: string }) {
+  return <NoahAgentPin id="noah-revenue-pack" name={packTitle} summary={packSummary} href={href} />;
 }
 
 export function NoahRevenuePackDetail({ returnHref }: { returnHref: string }) {

@@ -109,14 +109,7 @@ void test('every page of catalog results uses pins and keeps the catalog actions
   assert.equal(nodes.some(node => node.props?.['aria-label'] === 'その他の操作'), true);
   const last = home.nodes(pins().at(-1));
   assert.equal(last.find(node => node.type === 'a').props.href, '/noah/discover/agent?id=catalog-6');
-  assert.deepEqual(last.filter(node => node.type === 'button').map(node => node.props['aria-label']), ['Agent 6を見送る']);
-
-  last.find(node => node.props['aria-label'] === 'Agent 6を見送る').props.onClick();
-  await home.flush();
-  assert.equal(pins().some(row => row.props['data-agent-pin-id'] === 'catalog-6'), false);
-  await home.click('元に戻す');
-  assert.equal(pins().at(-1).props['data-agent-pin-id'], 'catalog-6');
-  assert.ok(ui.calls.every(call => call.method === 'GET'));
+  assert.equal(last.some(node => node.type === 'button'), false);
 });
 
 void test('only available matching tasks are passed to the shared grid without a separate purpose section', async () => {
@@ -496,4 +489,31 @@ void test('a reviewed pin leads the detail with Noah attribution and a grounded 
   assert.match(page.text(),/Search a car marketplace\./);
   assert.equal(page.find('span').filter(node=>node.props['data-noah-pin-diagram']!==undefined).length,1);
   assert.equal(ui.calls.length,0);
+});
+
+void test('mobile shows one Agent, advances across pages when skipped, and restores the last card', async () => {
+  const card = id => ({ id, name: id, topic: 'work', shape: 0, summary: 'Agent purpose', host: null,
+    external: true, provider: 'Example', savedIn: [] });
+  const ui = feedScreen({ matchMedia: () => ({ matches: true }), fetch: async ({ url }) => {
+    const cursor = new URL(url, 'https://avoado.si').searchParams.get('cursor');
+    return { body: { items: cursor === '0' ? [card('first'), card('second')] : [card('third')],
+      nextCursor: cursor === '0' ? '2' : null, total: 3, ownerScope: null } };
+  } });
+  const home = ui.mount('components/noah-pin-home.tsx', {});
+  await home.flush();
+  const visible = () => home.find('article').map(article => article.props['data-noah-swipe-card']);
+  assert.deepEqual(visible(), ['first']);
+  assert.equal(home.find('ul').length, 0);
+  await home.click('接続を確認');
+  assert.equal(home.find('a', '詳細を開く')[0].props.href, '/noah/discover/agent?id=first');
+  assert.equal(ui.visits.length, 0);
+  await home.click('見送る');
+  assert.deepEqual(visible(), ['second']);
+  await home.click('見送る');
+  assert.deepEqual(visible(), []);
+  await ui.advance(home);
+  assert.deepEqual(visible(), ['third']);
+  await home.click('元に戻す');
+  assert.deepEqual(visible(), ['second']);
+  assert.ok(ui.calls.every(call => call.method === 'GET'));
 });

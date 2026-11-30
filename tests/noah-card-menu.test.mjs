@@ -132,3 +132,34 @@ void test('phone swipes reuse the card link or dismiss it and a scroll never sel
     assert.equal(noop.calls.open + noop.calls.dismiss, 0);
   }
 });
+
+void test('the inline connect button starts the existing handshake only for the same owner and free reviewed destination', async () => {
+  const host = 'provider.example.org';
+  const scope = 'owner-scope';
+  const valid = { agentId: 'family-app', ownerScope: scope, planSha256: '1'.repeat(64),
+    badge: 'one_click', cost: { taps: 0, typed: 0 }, price: { model: 'free' }, place: 'provider', sendsTo: { host } };
+  for (const override of [
+    {}, { ownerScope: 'different-scope' }, { agentId: 'different-agent' }, { sendsTo: { host: 'changed.example.org' } },
+    { price: { model: 'one_time' } }, { badge: 'taps', cost: { taps: 1, typed: 0 } }, { badge: 'unverified' },
+  ]) {
+    const states = [];
+    let review = false;
+    const ui = screen({ fetch: async request => request.method === 'GET' ? { body: { ...valid, ...override } }
+      : { body: { id: 'connection-id', state: 'connected', revision: 3 } } });
+    const page = ui.mount('components/noah-connect-button.tsx', {
+      agentId: valid.agentId, listed: true, signedIn: true, ownerScope: scope, connection: null,
+      inline: { button: { current: null }, host, onBusy: () => {}, onReview: () => { review = true; } },
+      onChange: value => states.push(value.state),
+    });
+    await page.click('接続');
+    const eligible = Object.keys(override).length === 0;
+    assert.equal(review, !eligible);
+    assert.deepEqual(states, eligible ? ['connected'] : []);
+    assert.equal(ui.calls.filter(call => call.method === 'POST').length, eligible ? 1 : 0);
+    if (eligible) {
+      assert.equal(ui.calls[1].url, '/api/noah/connect');
+      assert.equal(ui.calls[1].body.planSha256, valid.planSha256);
+      assert.equal(ui.calls[1].headers['X-Rock-Owner-Scope'], scope);
+    }
+  }
+});
