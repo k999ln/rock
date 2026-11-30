@@ -15,6 +15,8 @@
 export const NOAH_SEARCH_SYNONYMS: Readonly<Record<string, readonly string[]>> = {
   画像: ['image', 'photo', 'picture'],
   写真: ['photo', 'image', 'picture'],
+  顔の差し替え: ['顔差し替え', '顔交換', 'face swap', 'face-swap', 'faceswap'],
+  エロ系: ['成人向け', 'nsfw', 'adult', 'erotic', 'r18', '18+'],
   イラスト: ['illustrat', 'image', 'draw'],
   絵: ['draw', 'paint', 'image', 'art'],
   ロゴ: ['logo'],
@@ -71,6 +73,7 @@ export const NOAH_SEARCH_SYNONYMS: Readonly<Record<string, readonly string[]>> =
   健康: ['health', 'fitness', 'medical'],
   医療: ['medical', 'health', 'clinic'],
   お金: ['money', 'financ', 'payment'],
+  稼げる: ['収益化', 'monetiz', 'monetis', 'revenue', '営業支援', '販売支援'],
   家計: ['budget', 'expense', 'financ'],
   税: ['tax'],
   税金: ['tax'],

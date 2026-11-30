@@ -201,8 +201,8 @@ void test('snapshots: ranked inside each source, one card per project, X only wi
   const snapshots = collectionSnapshots({ exported, discoveries: [], x, now: NOW, leads });
   assert.equal(snapshots.some((s) => s.source === 'x'), false, 'no key: the X snapshot is left as the Codex lane published it');
   const github = snapshots.find((s) => s.source === 'github');
-  // 配布元・名前の写し（gh-3、gh-4）はまとめ、顔の差し替え（gh-5）は除く。
-  assert.deepEqual(github.items.map((i) => i.id), ['gh-2', 'gh-6', 'gh-1']);
+  // 配布元・名前の写し（gh-3、gh-4）はまとめ、顔の差し替え（gh-5）は掲載する。
+  assert.deepEqual(github.items.map((i) => i.id), ['gh-2', 'gh-5', 'gh-6', 'gh-1']);
   assert.equal(snapshots.find((s) => s.source === 'hackernews').items.length, 1);
   assert.ok(collectionSnapshots({ exported, discoveries: [], x: { status: 'updated', items: [] }, now: NOW, leads }).some((s) => s.source === 'x'));
 });

@@ -14,8 +14,6 @@ export const NOAH_COLLECTION_LABELS: Record<NoahCollectionSource, string> = {
   'mcp-registry': 'MCP Registry', github: 'GitHub', huggingface: 'Hugging Face', hackernews: 'Hacker News', npm: 'npm', docker: 'Docker',
   smithery: 'Smithery', awesome: 'awesome一覧', producthunt: 'Product Hunt', 'noah-read': 'Noahが読んだ', x: 'X', reddit: 'Reddit', bluesky: 'Bluesky',
 };
-/** 名前・説明・配布元の URL から、脱衣・ディープフェイク・顔の差し替えを示す語を判定する。 */
-export const NOAH_COLLECTION_BLOCKED = /\b(?:undress\w*|deepfakes?|face[ -]?swap\w*)(?![\w])/iu;
 /**
  * 利用規約やライセンスをすり抜ける道具（試用のリセット・機械 ID の書き換え・クラック・キー生成・ゲームの不正の実行器・個人向けの定額の契約を API に変える中継）も紹介しない。
  * 2026-11-28 に本番のホームの 59 枚目に「Claude Code Pro Trial Reset & Machine ID」、74 枚目に「Codex Roblox Script Executor」が出ていた。
@@ -32,7 +30,7 @@ export const NOAH_COLLECTION_CIRCUMVENTION = /\b(?:trial[ -]?resets?|keygens?|cr
 export const NOAH_COLLECTION_IMPERSONATION = /\b(?:claude(?:[ -]?code)?|anthropic|chatgpt|openai|codex|cursor|copilot|gemini)(?:[ -](?:cli|app|desktop|ai|ide))*[ -](?:(?:windows|win|mac(?:os)?|linux)[ -])?(?:native[ -])?installers?\b/iu;
 export const noahCollectionBlocked = (item: { name: string; summary: string; url: string }) => {
   const text = `${item.name} ${item.summary} ${item.url}`;
-  return NOAH_COLLECTION_BLOCKED.test(text) || NOAH_COLLECTION_CIRCUMVENTION.test(text) || NOAH_COLLECTION_IMPERSONATION.test(text);
+  return NOAH_COLLECTION_CIRCUMVENTION.test(text) || NOAH_COLLECTION_IMPERSONATION.test(text);
 };
 /** 投稿（SNS）の出所。投稿の本文は転載せず、決まった説明文とリンク・数だけを載せる。 */
 export const NOAH_COLLECTION_SOCIAL = ['x', 'reddit', 'bluesky'] as const;
