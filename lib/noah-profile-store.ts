@@ -1,3 +1,4 @@
+import { drawNoahCompanion } from './noah-companion.ts';
 import { emptyNoahProfile, PROFILE_CONSENT_VERSION, NOAH_PROFILE_FIELDS, profileField, PROFILE_MAX_DOCUMENT, type NoahProfile, type NoahDelegation, type NoahIdentityDocument } from './noah-profile-contract.ts';
 import { NoahAgentError } from './noah-agent-upload.ts';
 import { sha256Hex } from './noah-connect-requirements.ts';
@@ -80,6 +81,21 @@ export function createNoahProfileStore(bucket: ProfileBucket | undefined, keys: 
     if (!Number.isSafeInteger(revision) || loaded.profile.revision !== revision) bad('保存情報が更新されました。読み直してください。',409);
     return save(owner,loaded,mutate(loaded.profile));
   }
+  async function companion(owner: string, draw: boolean) {
+    const loaded = await load(owner);
+    if (!draw || loaded.profile.companion) return loaded.profile.companion ?? null;
+    const next = { ...loaded.profile, companion: drawNoahCompanion() };
+    try {
+      return (await save(owner, loaded, next)).companion!;
+    } catch (error) {
+      // Two tabs can draw at once. Return only the winner of the encrypted object's CAS.
+      if (error instanceof NoahAgentError && error.status === 409) {
+        const winner = (await load(owner)).profile.companion;
+        if (winner) return winner;
+      }
+      throw error;
+    }
+  }
   async function document(owner: string, id: string) {
     const {profile} = await load(owner); const meta = profile.documents.find(d=>d.id===id);
     if (!meta) bad('書類が見つかりません。',404);
@@ -123,6 +139,6 @@ export function createNoahProfileStore(bucket: ProfileBucket | undefined, keys: 
   async function authorize(owner:string,target:string,action:string,digest:string,confirmed:boolean) {
     await authorizeRevision(owner,target,action,digest,confirmed);
   }
-  return {available,load,change,document,addDocument,removeDocument,authorize,authorizeRevision,consent};
+  return {available,load,change,companion,document,addDocument,removeDocument,authorize,authorizeRevision,consent};
 }
 export type NoahProfileStore = ReturnType<typeof createNoahProfileStore>;

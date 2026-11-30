@@ -6,6 +6,8 @@ import { useNoahAppearance } from './noah-appearance';
 import { useNoahLocale } from './noah-locale';
 import { noahTrainingFilm } from '@/lib/noah-theater-films';
 import type { NoahPin } from '@/lib/noah-pin-scene';
+import { agentCharacterId } from '@/lib/noah-companion';
+import NoahCharacterLine from './noah-character-line';
 import styles from './noah-project-detail.module.css';
 
 function DetailFeedback({ id }: { id: string }) {
@@ -34,7 +36,7 @@ function DetailFeedback({ id }: { id: string }) {
  * （本人 2026-11-28「最初からトグル開いてるようにして」）。閉じるのは本人の自由。
  */
 export default function NoahDetailTemplate({ id, name, provider, summary, artSummary, original, action, children, meta, feedbackId,
-  icon, overviewTitle, intro, requestForm, detailsLabel, actionNote, facts, explain,
+  icon, overviewTitle, intro, requestForm, detailsLabel, previewOnly = false, actionNote, facts, explain,
   cover, pin, mediaId = id, category, privateAgent = false,
 }: { id: string; name: string; provider?: string; summary?: string;
   /** 頭の絵を選ぶ元の説明（一覧のカードと同じ英語の説明）。無ければ summary。絵の中の字は、いつも summary（見せる説明）。 */
@@ -43,7 +45,7 @@ export default function NoahDetailTemplate({ id, name, provider, summary, artSum
   original?: string; action?: ReactNode; children?: ReactNode;
   meta?: ReactNode; feedbackId?: string; cover?: NoahCoverView; pin?: NoahPin; mediaId?: string;
   category?: string; privateAgent?: boolean;
-  icon?: ReactNode; overviewTitle?: string; intro?: ReactNode; requestForm?: ReactNode; detailsLabel?: string;
+  previewOnly?: boolean; icon?: ReactNode; overviewTitle?: string; intro?: ReactNode; requestForm?: ReactNode; detailsLabel?: string;
   /** 「接続」などの主な操作を押すと何が起きるかの 1 行。名前の行のすぐ下に出す（2026-11-28）。 */
   actionNote?: ReactNode;
   /** 料金・道具の数・利用の数などの札。操作のすぐ下に出す（大手のストアの並び。2026-11-28）。 */
@@ -74,6 +76,7 @@ export default function NoahDetailTemplate({ id, name, provider, summary, artSum
         {category && <p className={styles.category}>{category}</p>}
         {pin && <p className={styles.pinExchange}><span>{pin.give}</span><span aria-hidden="true">→</span><span>{pin.get}</span></p>}
         {summary && <p className={`${styles.summary} ${styles.templateSummary}`} title={summary}>{summary}</p>}
+        {!previewOnly && <NoahCharacterLine characterId={agentCharacterId(id)} />}
         {summary && original && original !== summary && <details className={styles.summarySource}>
           <summary>{t('自動翻訳')} · {t('原文')}</summary><p>{original}</p>
         </details>}

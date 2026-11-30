@@ -4,7 +4,7 @@ import {noahOperationLabel} from '@/lib/noah-operation-labels';
 import { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
-import { ArrowUpRight, BarChart3, Bookmark, Briefcase, Cable, Check, Receipt, Fingerprint, Pause, Play, Plus, Trash2, UserRound, ChevronDown, Pencil } from 'lucide-react';
+import { ArrowLeft, ArrowUpRight, BarChart3, Bookmark, Briefcase, Cable, Check, Receipt, Fingerprint, Pause, Play, Plus, Trash2, UserRound, ChevronDown, Pencil } from 'lucide-react';
 import { NOAH_PROFILE_FIELDS, NOAH_PROFILE_SIGNED_IN_GROUPS, NOAH_PROFILE_SIGNED_IN_ONLY, PROFILE_CONSENT_VERSION, PROFILE_CONSENT_TEXT, PROFILE_CONSENT_DETAILS, type NoahProfileView, type ProfileField, type DelegationMode } from '@/lib/noah-profile-contract';
 import { useNoahProfile } from './use-noah-profile';
 import styles from './noah-profile.module.css';
@@ -15,6 +15,7 @@ import { noahRemainingPercent } from './use-noah-usage-meter';
 import { useNoahLocale } from './noah-locale';
 import NoahLoading from './noah-loading';
 import NoahContractLinks from './noah-contract-links';
+import NoahCompanionProfile from './noah-companion-profile';
 import NoahProfileAppearance from './noah-profile-appearance';
 export const delegationLabels:Record<DelegationMode,string>={allow:'任せる',confirm:'確認して実行',deny:'任せない'};
 const profileDestinations = [
@@ -50,7 +51,7 @@ const profileDestinations = [
   ]],
 ] as const;
 
-export default function NoahProfile(){
+export default function NoahProfile({ fromCompanion = false }: { fromCompanion?: boolean } = {}){
   const {t, locale}=useNoahLocale();
   const surface = useNoahSurface();
   const usageMeter = surface?.usageMeter;
@@ -63,6 +64,15 @@ export default function NoahProfile(){
   const displayName = state.profile?.fields.displayName?.trim();
   const registration = useRef<HTMLDetailsElement>(null);
   const [editingAppearance, setEditingAppearance] = useState(false);
+  if (fromCompanion) {
+    if (state.profile?.companion) return <NoahCompanionProfile key={state.profile.ownerScope} profile={state.profile} companion={state.profile.companion} busy={state.busy} save={state.save} error={state.error}/>;
+    return <main className={styles.page}>
+      {!state.error && !state.guest && !state.profile && <NoahLoading label={t('保存情報を読み込んでいます…')}/>}
+      {state.error && <div className={styles.error} role="alert">{state.error} <button type="button" onClick={()=>void state.reload()}>{t('読み直す')}</button></div>}
+      {(state.guest || state.profile) && <p>{t('ホームのガチャで相棒に出会えます。')}</p>}
+      <Link className={styles.back} href="/noah"><ArrowLeft size={17}/>{t('ホームへ戻る')}</Link>
+    </main>;
+  }
   return <main className={styles.page} data-noah-profile>
     <Link className={styles.homeLink} href={surface?.base ?? '/noah'} aria-label={t('ホーム')}>
       <Image src="/brand/noah-icon-v2.png" width={36} height={36} alt="" unoptimized />

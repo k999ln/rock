@@ -1,0 +1,18 @@
+export const NOAH_COMPANION_MESSAGES: Record<string, readonly [string, string, string, string, string]> = {
+  'トラ': ['Tora', '托拉', '토라', 'Tora', 'تورا'],
+  'ムギ': ['Mugi', '穆吉', '무기', 'Mugi', 'موغي'],
+  'ソラ': ['Sora', '索拉', '소라', 'Sora', 'سورا'],
+  'トラだよ！ 次の登録は、一緒にさっと済ませよう。': ["I'm Tora! Let's get your next registration done together.", '我是托拉！下次注册我们一起轻松搞定。', '나는 토라야! 다음 등록은 함께 빠르게 마쳐 보자.', '¡Soy Tora! Hagamos juntos tu próximo registro.', 'أنا تورا! لننجز تسجيلك المقبل معًا.'],
+  'ムギです。登録で何度も聞かれること、ひとつずつ覚えるね。': ["I'm Mugi. I'll remember the details you keep being asked for, one at a time.", '我是穆吉。我会逐项记住注册时反复问到的信息。', '나는 무기야. 등록할 때 자주 묻는 정보를 하나씩 기억할게.', 'Soy Mugi. Iré recordando los datos que te suelen pedir al registrarte.', 'أنا موغي. سأتذكر التفاصيل التي تُطلب منك مرارًا عند التسجيل، واحدة تلو الأخرى.'],
+  'ソラだよ。登録先で何が必要か、一緒に確かめよう。': ["I'm Sora. Let's check what each service needs to register you.", '我是索拉。我们一起看看各个服务注册时需要哪些信息吧。', '나는 소라야. 각 서비스 등록에 필요한 정보를 함께 살펴보자.', 'Soy Sora. Veamos qué pide cada servicio para registrarte.', 'أنا سورا. لنتحقق معًا مما تطلبه كل خدمة للتسجيل.'],
+  '相棒を読み込めませんでした。': ["Couldn't load your companion.", '无法载入你的伙伴。', '파트너를 불러오지 못했어요.', 'No se pudo cargar tu acompañante.', 'تعذّر تحميل رفيقك.'],
+  '相棒の{name}と登録情報を見る': ['Review saved details with {name}', '和{name}一起查看注册信息', '{name}와 등록 정보 보기', 'Ver los datos guardados con {name}', 'راجع بياناتك المحفوظة مع {name}'],
+  'あなたの相棒、{name}': ['Meet {name}, your companion', '认识你的伙伴{name}', '나의 파트너, {name}', 'Te presentamos a {name}, tu acompañante', 'تعرّف على رفيقك {name}'],
+  '名前などを一度預けておくと、次の登録で必要な欄だけ入力できるよ。': ["Save a few details, like your name, and I can fill just the fields you need next time.", '保存一次姓名等信息，下次注册我就能帮你填写所需的字段。', '이름 같은 정보를 한 번 저장하면 다음 등록에 필요한 칸만 채워 줄게.', 'Si guardas datos como tu nombre, podré rellenar solo los campos necesarios la próxima vez.', 'احفظ بعض البيانات مثل اسمك، وسأتمكن من ملء الحقول المطلوبة فقط في المرة المقبلة.'],
+  '相棒に覚えてもらう': ['Save details with my companion', '让伙伴记住我的信息', '파트너에게 정보 맡기기', 'Guardar datos con mi acompañante', 'حفظ بياناتي مع رفيقي'],
+  'あとで': ['Later', '稍后', '나중에', 'Más tarde', 'لاحقًا'],
+  'ガチャで、あなたの相棒に出会おう。': ['Open a capsule to meet your companion', '打开扭蛋，遇见你的伙伴', '캡슐을 열고 내 파트너를 만나 보세요', 'Abre una cápsula y conoce a tu acompañante', 'افتح كبسولة لتلتقي برفيقك'],
+  '最初に引いたキャラクターが、あなたの登録を手伝うAgentになります。': ['The character you draw will be your personal registration Agent.', '你抽到的角色会成为专属 Agent，帮助你注册。', '처음 뽑은 캐릭터가 등록을 돕는 나만의 Agent가 됩니다.', 'El personaje que te toque será tu Agente personal para registros.', 'ستصبح الشخصية التي تسحبها وكيلك الخاص لمساعدتك في التسجيل.'],
+  'カプセルを開けています…': ['Opening capsule…', '正在打开扭蛋…', '캡슐 여는 중…', 'Abriendo la cápsula…', 'جارٍ فتح الكبسولة…'],
+  'ガチャを引く': ['Open capsule', '抽扭蛋', '캡슐 뽑기', 'Abrir cápsula', 'اسحب كبسولة'],
+};

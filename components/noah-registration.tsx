@@ -3,6 +3,7 @@ import { noahSignInHref } from '@/lib/noah-navigation';
 import { useEffect, useRef, useState } from 'react';
 import { useNoahLocale } from './noah-locale';
 import NoahLoading from './noah-loading';
+import NoahCharacterLine from './noah-character-line';
 import { noahHaptic } from '@/lib/noah-haptics';
 import Link from 'next/link';
 import { ArrowRight, LockKeyhole } from 'lucide-react';
@@ -157,7 +158,13 @@ export default function NoahRegistration({ agentId,onReturn }: { agentId: string
     <header>
       <p className={styles.eyebrow}>{provider?.name ?? 'Noah'}</p>
       <h1>{t(pending || provider?.accountState ? '利用の準備' : reusable.length && !newFields.some(f=>f.required) ? '入力は、もうできています。' : 'このAgentに、必要な分だけ。')}</h1>
-      {!pending && !provider?.accountState && <p>{t('保存した情報を使って、次のAgentもスムーズに。送る内容を確認したら、そのまま続けられます。')}</p>}
+      {!pending && !provider?.accountState && (provider && vault.profile?.companion
+        ? <NoahCharacterLine characterId={vault.profile.companion.characterId}>
+            {reusable.length
+              ? t('{provider}で使える登録情報を用意したよ。送る項目を一緒に確認しよう。', {provider: provider.name})
+              : t('{provider}に必要な項目を一緒に準備しよう。', {provider: provider.name})}
+          </NoahCharacterLine>
+        : <p>{t('保存した情報を使って、次のAgentもスムーズに。送る内容を確認したら、そのまま続けられます。')}</p>)}
     </header>
     {error && <p role="alert" className={styles.error}>{t(error)}</p>}
     {providers === null && !error && <NoahLoading label={t("登録先を確認しています…")} />}

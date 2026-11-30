@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { noahDetailPreviewRecord, readNoahDetailPreview, NOAH_DETAIL_PREVIEW_KEY } from '../lib/noah-detail-preview.ts';
+import { agentCharacterId, noahCharacter } from '../lib/noah-companion.ts';
 import { noahRegistrationReport } from '../lib/noah-registration-report.ts';
 import { screen } from './fixtures/noah/screen.mjs';
 const id = 'project-' + 'a'.repeat(64), href = `/noah/discover/agent?id=${id}`;
@@ -21,14 +22,21 @@ void test('detail renders selected card while the authoritative request is unres
   const page = ui.mount('components/noah-project-detail.tsx', { id });
   assert.match(page.text(), /Immediate Agent/);
   assert.match(page.text(), /Already read from the catalog/);
+  assert.doesNotMatch(page.text(), /担当キャラクター/);
+  const resolved = ui.mount('components/noah-detail-template.tsx', { id, name: card.name });
+  const characterId = agentCharacterId(id);
+  assert.ok(resolved.text().includes(noahCharacter(characterId).name));
+  assert.ok(resolved.find('img').some(node => node.props.src === `/brand/companions/${characterId}.png`));
   assert.doesNotMatch(page.text(), /Agentを確認しています|スケボー|読み込み中/);
   assert.equal(page.find('button').find(x => x.props.children === '接続')?.props.disabled, true);
 });
 void test('home defaults to all sources, while explicit connectable selection remains', async () => {
   for (const [search, expected] of [['', ''], ['?collectionSource=noah', 'noah']]) {
-    const ui = screen({ search, modules: { './noah-pin-grid': { default: () => null } }, fetch: async () => ({ body: { items: [], total: 0, nextCursor: null, ownerScope: null } }) });
+    const ui = screen({ search, modules: { './noah-pin-grid': { default: () => null } }, fetch: async ({ url }) => ({ body: url === '/api/noah/combinations' ? [] : url === '/api/noah/profile/companion' ? { available: false, companion: null, ownerScope: 'test-owner' } : { items: [], total: 0, nextCursor: null, ownerScope: null } }) });
     const page = ui.mount('components/noah-home.tsx', { mode: 'public' }); await page.flush();
-    assert.equal(new URL(ui.calls[0].url, 'https://avoado.si').searchParams.get('source'), expected);
+    const catalog = ui.calls.find(call => call.url.startsWith('/api/noah/discover?'));
+    assert.ok(catalog);
+    assert.equal(new URL(catalog.url, 'https://avoado.si').searchParams.get('source'), expected);
   }
 });
 void test('registration report distinguishes absent definitions, authentication, malformed definitions and network failure', async () => {
