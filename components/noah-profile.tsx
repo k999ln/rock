@@ -3,6 +3,7 @@ import { noahSignInHref } from '@/lib/noah-navigation';
 import {noahOperationLabel} from '@/lib/noah-operation-labels';
 import { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
+import Image from 'next/image';
 import { ArrowUpRight, BarChart3, Bookmark, Briefcase, Cable, Check, Receipt, Fingerprint, Pause, Play, Plus, Trash2, UserRound, ChevronDown, Pencil } from 'lucide-react';
 import { NOAH_PROFILE_FIELDS, NOAH_PROFILE_SIGNED_IN_GROUPS, NOAH_PROFILE_SIGNED_IN_ONLY, PROFILE_CONSENT_VERSION, PROFILE_CONSENT_TEXT, PROFILE_CONSENT_DETAILS, type NoahProfileView, type ProfileField, type DelegationMode } from '@/lib/noah-profile-contract';
 import { useNoahProfile } from './use-noah-profile';
@@ -51,7 +52,8 @@ const profileDestinations = [
 
 export default function NoahProfile(){
   const {t, locale}=useNoahLocale();
-  const usageMeter = useNoahSurface()?.usageMeter;
+  const surface = useNoahSurface();
+  const usageMeter = surface?.usageMeter;
   const resetTime = usageMeter ? new Intl.DateTimeFormat(locale, {
     month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit',
     timeZone: 'Asia/Tokyo', timeZoneName: 'short',
@@ -61,7 +63,10 @@ export default function NoahProfile(){
   const displayName = state.profile?.fields.displayName?.trim();
   const registration = useRef<HTMLDetailsElement>(null);
   const [editingAppearance, setEditingAppearance] = useState(false);
-  return <main className={styles.page}>
+  return <main className={styles.page} data-noah-profile>
+    <Link className={styles.homeLink} href={surface?.base ?? '/noah'} aria-label={t('ホーム')}>
+      <Image src="/brand/noah-icon-v2.png" width={36} height={36} alt="" unoptimized />
+    </Link>
     <header className={styles.profileHeader}>
       <div className={styles.avatar} aria-hidden="true">
         {state.profile?.avatar ? (
