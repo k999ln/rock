@@ -137,9 +137,9 @@ void test('expired entries disappear and later empty snapshots remove previously
   const store = bucket(); let clock = NOW;
   const api = createCollectionApi({ bucket: store, key: KEY, now: () => clock });
   await post(api, snapshot()); clock += 86_400_001;
-  assert.equal((await (await api(new Request(`https://avoado.si${NOAH_COLLECTION_PATH}?source=github`))).json()).total, 0);
+  assert.equal((await (await api(new Request(`https://avoado.si${NOAH_COLLECTION_PATH}`))).json()).total, 0);
   assert.equal((await post(api, snapshot('github', [], clock), { time: clock })).status, 200);
-  assert.equal((await (await api(new Request(`https://avoado.si${NOAH_COLLECTION_PATH}?source=github`))).json()).total, 0);
+  assert.equal((await (await api(new Request(`https://avoado.si${NOAH_COLLECTION_PATH}`))).json()).total, 0);
 });
 
 void test('X uses the official search, resumes pagination, and stores links without tweet bodies or tokens', async t => {

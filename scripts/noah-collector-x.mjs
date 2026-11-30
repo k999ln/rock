@@ -1,9 +1,16 @@
 import { NOAH_COLLECTION_LIMITS, collectionUrl } from '../lib/noah-collection.ts';
-import { xAgentProject } from '../lib/noah-collection-project.mjs';
-export { xAgentProject };
 
 export const X_AGENT_QUERY = '("AI agent" OR "AI agents" OR MCP OR エージェント) has:links -is:retweet';
 const EMPTY = { sinceId: null, newestId: null, cursor: null, nextAt: 0, lastSuccessAt: null, error: null, items: [] };
+export function xAgentProject(value) {
+  try {
+    const url = new URL(value), parts = url.pathname.split('/').filter(Boolean);
+    if (url.protocol !== 'https:' || url.username || url.password || url.port) return null;
+    if (url.hostname === 'github.com' && parts.length >= 2 && parts.slice(0, 2).every(p => /^[A-Za-z0-9_.-]+$/.test(p)) && !['search', 'topics', 'orgs', 'users', 'settings'].includes(parts[0])) return `https://github.com/${parts[0].toLowerCase()}/${parts[1].replace(/\.git$/, '').toLowerCase()}`;
+    if (url.hostname === 'huggingface.co' && parts[0] === 'spaces' && parts.length >= 3 && parts.slice(1, 3).every(p => /^[A-Za-z0-9_.-]+$/.test(p))) return `https://huggingface.co/spaces/${parts[1]}/${parts[2]}`;
+  } catch { /* not a supported project URL */ }
+  return null;
+}
 async function readPage(response) {
   if (!response.body || Number(response.headers.get('content-length')) > NOAH_COLLECTION_LIMITS.bytes) { await response.body?.cancel(); throw Error('invalid_response'); }
   const reader = response.body.getReader(), chunks = []; let bytes = 0;

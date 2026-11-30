@@ -45,7 +45,8 @@ GitHub ActionsのLinux runnerで5分ごとに期限を確認し、同じ収集�
 - 診断/停止: GitHub Actionsの「Noah cloud Agent collection」で結果を読む。公開するログは件数・出所の状態・実行IDのみ。workflowをDisableすると定期収集が止まり、R2の台帳と掲載は残る。復旧はEnable後にRun workflow。
 - 実行全体の結論と、出所ごとの実掲載は分けて読む。`outcomes.execution` は取り込み・他出所の異常も含むが、`outcomes.publication` と `published[]` は実際に公開受け口が受けた数。掲載後は公開 Hacker News API の最新 `observedAt` を再読し、`freshness` に記録する。2時間以上なら鮮度の異常として扱う。手動の計測は `node --experimental-strip-types scripts/noah-collection-freshness.mjs --origin https://avoado.si --source hackernews`。
 - GitHubの[定期実行](https://docs.github.com/en/actions/reference/workflows-and-actions/events-that-trigger-workflows)は混雑時に遅延する。公開repoで60日活動がないと自動無効化されるため、[状態確認と再有効化](https://docs.github.com/en/actions/how-tos/manage-workflow-runs/disable-and-enable-workflows)を運用に含める。Macを起動して再開する設計には戻さない。
-- 正本切り替えまで、本番へ掲載するのは `k999ln/rock` の `main`。Codexの毎時の予備実行も同じ `main` を起動し、実行中の収集があれば完了を待つ。`iceiceice999/rock` には既存の掲載キーを安全な場所から設定し、移行先の `main` に `data/noah-scout/leads.json` と、それを sparse-checkout して掲載する収集機が入っていることを確認する。旧workflowを無効にして実行が残っていないことを確認した後で、repository variable `NOAH_COLLECTION_ACTIVE=true` を設定する。新しい正本の `main` から手動実行し、公開APIが更新されたら予備実行の参照先も切り替える。復旧時は新側の変数を無効にし、詳細を確認してから旧側を有効に戻す。
+- 2026-12-01 本番の掲載元を `iceiceice999/rock` の `main` に切り替えた。旧 `k999ln/rock` のworkflowを停止し、進行中の実行が0件になってから正本の `NOAH_COLLECTION_ACTIVE=true` を設定。正本が旧runのcheckpointを復元し、10出所のスナップショットを更新した。初回は一括取り込みの検証エラーが残った。[初回実行](https://github.com/iceiceice999/rock/actions/runs/46469016201)・[修正と掲載確認](https://github.com/iceiceice999/rock/pull/156)
+- 切り戻す場合は正本側の変数を無効にし、進行中の収集が終了してから旧workflowを有効にする。チェックポイントは共通のR2で引き継ぐ。
 
 公開トップ `/noah` に出所を偏らせない収集カードを直接表示する。詳細な検索と一覧は `/noah/agents`。画面が表示中は60秒ごととフォーカス復帰時に再取得し、外部評価も更新する。
 
@@ -85,8 +86,6 @@ GitHub ActionsのLinux runnerで5分ごとに期限を確認し、同じ収集�
 | GitHub の公式版（`github-releases`） | 運営が登録した公開リポジトリの公式リリースを確認。最初は [Switch Console](https://github.com/sandbox-quantum/switch/releases/latest) と [Switch Buddyの公式発表](https://www.switchagents.ai/blog-posts/whats-new-in-switch-rooms-november-2026)。公開後7日間、同じリポジトリの紹介を公式版の出典と一枚にまとめる | 2 時間 |
 | Product Hunt（`producthunt`） | 公開の Atom フィード。Agent・AI の道具の語がある物だけ。作った人の名前は載せない | 6 時間 |
 | Noahが読んだ（`noah-read`） | Codex の Luna Max が、Noah 用の X アカウントのリスト「Noah scouts」（`data/noah-scout-curators.json`）を 1 日 1 回読み、投稿・引用元・配布元まで読んで日本語で書いた理解。`data/noah-scout/leads.json` に書き、クラウドの収集機が毎回まとめて載せる（2026-11-23 から。運営の Mac に鍵を置かない）。1 枚のカードの説明の先頭に出る | 1 日 |
-
-2026-12-01 から、公開一覧と検索は正本の `data/noah-scout/leads.json` にある「Noahが読んだ」の紹介も読む。配布元を確認した日時から7日間表示し、収集機の更新があればその観測期限を使う。同じ紹介は1枚にまとめる。
 
 本番の受け口が新しい出所をまだ知らない間（Sites の配備の前）は、収集機はその出所を `not_ready` として飛ばし、失敗にしない。
 

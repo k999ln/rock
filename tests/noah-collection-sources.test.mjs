@@ -245,6 +245,48 @@ void test('import: the collector signs, sends only changed families under a dail
   assert.ok(registry.length >= 2 && registry.every((item) => item.run === 'phone' && item.familyId));
 });
 
+void test('regrouped withdrawals keep their receipt, while valid withdrawals and additions use the available quota', async t => {
+  const servers = Object.fromEntries([1, 2, 3, 4].map(i => [hostOf(i), mcpServer({ tools: [tool('lookup')] })]));
+  const w = await world(t, servers), prod = fixture(t, w.net.fetch);
+  let clock = w.f.time();
+  const local = { sql: w.f.sql, db: w.f.db, assertLease() {} };
+  const api = createIntakeImportApi({ db: prod.db, now: () => clock, reviewers: [], collectorKey: KEY });
+  const requests = [];
+  const run = (familiesPerRun, familiesPerDay = 10) => importFamilies({ local, origin: ORIGIN, key: KEY, now: () => clock,
+    limits: { familiesPerRun, familiesPerDay }, fetcher: (url, init) => {
+      requests.push(JSON.parse(init.body).families.map(row => row.id));
+      return api(new Request(url, init));
+    } });
+  const setListed = w.f.sql.prepare('UPDATE noah_intake_families SET listed=? WHERE id=?');
+  const moveCandidate = w.f.sql.prepare('UPDATE noah_intake_candidates SET family_id=? WHERE id=?');
+  setListed.run(0, familyId(4));
+  assert.equal((await run(3)).sent, 3);
+  for (const i of [1, 2, 3]) {
+    setListed.run(0, familyId(i));
+    w.f.sql.prepare("UPDATE noah_intake_checks SET level=0,result='unreachable' WHERE candidate_id=?").run(familyId(i));
+  }
+  // The old family row still refers to its representative, but regrouping moved its last candidate.
+  moveCandidate.run('regrouped', familyId(1));
+  setListed.run(1, familyId(4));
+  clock += DAY;
+  requests.length = 0;
+  assert.equal((await run(1)).sent, 1);
+  assert.equal((await run(2, 3)).sent, 2);
+  assert.deepEqual(requests, [[familyId(2)], [familyId(3)], [familyId(4)]]);
+  assert.deepEqual(importedFamilies(w.f.sql), new Set([familyId(1), familyId(4)]));
+  assert.equal((await run(1, 3)).status, 'daily_limit');
+  clock += DAY;
+  const deferred = await run(2);
+  assert.deepEqual(deferred, { status: 'deferred', sent: 0, rowsWritten: 0, waiting: 1, deferred: { missing_representative: 1 } });
+  assert.equal(importedFamilies(w.f.sql).has(familyId(1)), true);
+  moveCandidate.run(familyId(1), familyId(1));
+  const repaired = await run(2);
+  assert.equal(repaired.status, 'updated');
+  assert.equal(repaired.sent, 1);
+  assert.deepEqual(requests.at(-1), [familyId(1)]);
+  assert.deepEqual([...importedFamilies(w.f.sql)], [familyId(4)]);
+});
+
 void test('import endpoint: a forged or replayed collection signature is refused; a browser post with a signature stays on the reviewer path', async (t) => {
   const prod = fixture(t, async () => new Response(null, { status: 404 }));
   const api = createIntakeImportApi({ db: prod.db, now: () => NOW, reviewers: ['reviewer'], authenticate: async () => { throw Error('UNAUTHORIZED'); }, collectorKey: KEY });
