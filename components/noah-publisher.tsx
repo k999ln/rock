@@ -4,6 +4,7 @@ import Link from 'next/link';
 import { parseSkyToolPackage } from '@/lib/sky-tool-package';
 import { noahPublicationAgentId } from '@/lib/noah-publication-form';
 import { groupNoahAgentPackages } from '@/lib/noah-agent-package-view';
+import { noahMarketplaceHref } from '@/lib/noah-marketplace-view';
 import { NoahAgentPin, NoahAgentPinGrid } from './noah-agent-pin';
 import { noahPrivateCoverUrl, noahReleaseCoverUrl } from '@/lib/noah-cover';
 import NoahCoverPicker, { coverReady, type CoverChoice } from './noah-cover-picker';
@@ -97,6 +98,7 @@ export default function NoahPublisher({ engineeringAgentId, embedded = false }: 
     {error&&<p role="alert" className={styles.error}>{error} {!blocked&&<button onClick={()=>void load()}>読み直す</button>}</p>}
     {notice&&<output className={styles.notice}>{notice}</output>}
     {(!engineeringAgentId || selectedUpload) && <section aria-label="公開仕様の登録"><h2>1. 公開仕様を用意する</h2>
+      <p>審査を通過すると、Noahのタイムラインに掲載されます。</p>
       <fieldset className={styles.fields} disabled={busy||blocked||!scope}>
         {!engineeringAgentId && <label>登録済みのAgentから用意する（任意）<select value={uploadId} onChange={e=>{setUploadId(e.target.value);setDistributeSource(false);setCover({kind:'later'});edit('');}}><option value="">新しく用意する</option>{uploads.map(a=><option key={a.id} value={a.id}>{a.manifest.name} · {a.manifest.version}{a.source && " · " + a.source.sha256.slice(0,12)}</option>)}</select></label>}
         <NoahPublicationForm key={uploadId+scope} fixedUpload={Boolean(engineeringAgentId)} upload={uploads.find(a=>a.id===uploadId)} ownerScope={scope} disabled={busy||blocked||!scope} onDirty={()=>edit('')} onBuild={value=>{edit(value);setNotice('公開仕様を用意しました。権利・料金・権限・試験結果を確認して保存してください。');}}/>
@@ -123,6 +125,7 @@ export default function NoahPublisher({ engineeringAgentId, embedded = false }: 
             {artifact && <p><a href={`/api/noah/releases/${encodeURIComponent(p.packageKey)}/source?manifest=${p.manifestSha256}`}>この版の配布コードを確認</a> · {artifact.name} · {artifact.sha256.slice(0,12)}</p>}
             <details className={styles.publishedSpec}><summary>この版の仕様を見る</summary><pre>{JSON.stringify(p.manifest, null, 2)}</pre></details>
             <div className={styles.actions}>
+              {p.status === 'verified' && p.installable && <Link className={styles.primary} href={noahMarketplaceHref({ package: p.packageKey })}>Noahの掲載ページを開く</Link>}
               {p.status === 'submitted' && <button disabled={mutationDisabled} onClick={() => void mutate('PATCH', { action: 'submit', packageKey: p.packageKey, manifestSha256: p.manifestSha256, status: p.status })}>審査へ提出する</button>}
               {p.status !== 'revoked' && (confirmWithdraw === p.packageKey ? <>
                 <span>この版の公開・審査を撤回します。</span>

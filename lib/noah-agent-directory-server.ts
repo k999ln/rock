@@ -22,7 +22,7 @@ export async function noahAgentDirectory(target?: { id?: string; family?: string
     readNoahDirectory({ db: database(), bucket: config.BUCKET, listed, showGeneratedPins }, lookup),
     listed && (!scoped || (!target?.family && !!target?.id && await isNoahRevenueProject(target.id))) ? noahRevenueDirectory() : Promise.resolve([]),
     listed ? noahVerifiedDirectory() : Promise.resolve([]),
-    !scoped ? skyToolPackageStore(database()).listRegistry() : Promise.resolve([]),
+    !scoped ? skyToolPackageStore(database()).listRegistry({ forTimeline: true }) : Promise.resolve([]),
   ]);
   const cloudEnabled = listed && Boolean(config.NOAH_CLOUD_URL && config.NOAH_CLOUD_KEY);
   const entries = [...withNoahCloudAvailability(mergeNoahVerifiedDirectory(collected, verified), cloudEnabled, noahCloudSupported(config.NOAH_CLOUD_MODE)), ...revenue];

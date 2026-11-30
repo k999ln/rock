@@ -13,6 +13,9 @@ import { createNoahFeedApi } from '../lib/noah-feed.ts';
 import { createSkyToolPackageDraft } from '../lib/sky-tool-package.ts';
 import { skyToolPackageStore } from '../lib/sky-tool-package-store.ts';
 import { ownerScopeFor } from '../lib/owner-intent.ts';
+import { mergeNoahMarketplaceDirectory } from '../lib/noah-marketplace-directory.ts';
+import { noahCardHref } from '../lib/noah-project-view.ts';
+import { noahMarketplaceHref } from '../lib/noah-marketplace-view.ts';
 
 const confirmations={rights:true,pricing:true,sideEffects:true,tests:true};
 function fixture(t){
@@ -55,10 +58,14 @@ void test('submission retries stay review-pending; withdrawal is irreversible an
   sqlite.prepare("UPDATE sky_tool_packages SET status='verified' WHERE package_key=?").run(saved.packageKey);
   sqlite.prepare("INSERT INTO sky_tool_package_reviews(id,package_key,manifest_sha256,reviewer_id,decision,checks_json,evidence_json,notes,reviewed_at,expires_at) VALUES('review',?,?,'independent-reviewer','verified','{}','{}','',?,?)").run(saved.packageKey,saved.manifestSha256,Date.now(),Date.now()+60000);
   assert.ok(await store.verifiedRegistryPackage(saved.packageKey,saved.manifestSha256));
+  assert.deepEqual((await store.listRegistry({ packageKey: saved.packageKey })).map(p => p.packageKey), [saved.packageKey]);
+  assert.deepEqual(await store.listRegistry({ packageKey: 'dev.fixture.other@1.0.0' }), []);
   assert.equal((await api.transition(await request(transition(pending,'withdraw'),'alice',{},'PATCH'))).status,409,'must refresh after review');
   const verified=await store.getOwner('alice',saved.packageKey);
   for(let i=0;i<2;i++)assert.equal((await api.transition(await request(transition(verified,'withdraw'),'alice',{},'PATCH'))).status,200);
   assert.equal(await store.verifiedRegistryPackage(saved.packageKey,saved.manifestSha256),null);
+  assert.deepEqual(await store.listRegistry({ packageKey: saved.packageKey }), []);
+  assert.deepEqual(await store.listRegistry({ forTimeline: true }), []);
   assert.equal((await (await feed.get(new Request('https://noah.example/api/noah/feed'))).json()).entries.length,0);
   assert.equal((await api.transition(await request(transition(saved,'submit'),'alice',{},'PATCH'))).status,409);
   assert.equal((await(await api.create(await request({manifest,confirmations}))).json()).package.status,'revoked');
@@ -77,7 +84,7 @@ void test('publisher mutations fail closed on authentication, origin, stale owne
 
 
 void test('engineering carries an older private MCP upload into a new specification, then submits that version for review', async t => {
-  const {api, feed, manifest} = fixture(t), scope = await ownerScopeFor('alice');
+  const {api, feed, manifest, sqlite, store} = fixture(t), scope = await ownerScopeFor('alice');
   const agent = {id:'00000000-0000-4000-8000-000000000031', uploadState:'ready', source:null, manifest:{
     name:'会議の準備票', summary:'入力したメモを整理し、研修で聞くことを準備票にまとめて返します。', author:'Alice', adapter:'mcp_http',
     endpointUrl:'https://tools.example.com/mcp', license:'MIT', priceNote:'無料', version:'1.0.0'}};
@@ -85,6 +92,7 @@ void test('engineering carries an older private MCP upload into a new specificat
   const ui = screen({document:{hidden:false}, modules:{
     '@/lib/sky-tool-package':packageApi, '@/lib/noah-publication-form':publication, '@/lib/noah-agent-package-view':packages,
     '@/lib/owner-intent':intent, '@/lib/sky-submission':submission,
+    '@/lib/noah-marketplace-view':{noahMarketplaceHref},
     './noah-guide-editor':{default:() => null}, './noah-cover-picker':{default:() => null,coverReady:() => true},
     './noah-agent-pin':{NoahAgentPin:({actions}) => actions,NoahAgentPinGrid:({children}) => children},
   },fetch: async r => {
@@ -117,5 +125,22 @@ void test('engineering carries an older private MCP upload into a new specificat
   assert.equal(page.find('button','審査へ提出する').length,1,page.text());
   await page.click('審査へ提出する');
   assert.match(page.text(),/審査へ提出しました/);
+  assert.equal(page.find('a', 'Noahの掲載ページを開く').length, 0);
+  assert.deepEqual(await store.listRegistry({ forTimeline: true }), []);
   assert.equal((await (await feed.get(new Request('https://noah.example/api/noah/feed'))).json()).entries.length,0);
+
+  const row = (await store.listOwner('alice')).find(p => p.manifest.id === saved.body.manifest.id);
+  sqlite.prepare("UPDATE sky_tool_packages SET status='verified' WHERE package_key=?").run(row.packageKey);
+  sqlite.prepare(`INSERT INTO sky_tool_package_reviews
+    (id,package_key,manifest_sha256,reviewer_id,decision,checks_json,evidence_json,notes,reviewed_at)
+    VALUES('review',?,?,'independent-reviewer','verified','{}','{}','',?)`)
+    .run(row.packageKey, row.manifestSha256, Date.now());
+  await page.tick(30000);
+  const directory = await mergeNoahMarketplaceDirectory([], await store.listRegistry({ forTimeline: true }));
+  const card = directory.find(entry => entry.card.marketplace?.key === row.packageKey)?.card;
+  assert.equal(card?.name, agent.manifest.name);
+  assert.equal(card.summary, agent.manifest.summary);
+  const link = page.find('a', 'Noahの掲載ページを開く')[0];
+  assert.ok(link, page.text());
+  assert.equal(link.props.href, noahCardHref(card));
 });
