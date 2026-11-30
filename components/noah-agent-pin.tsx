@@ -116,7 +116,7 @@ export function NoahAgentPinFace({ id, name, href, prefetch, topic, shape, summa
         {t(drag < 0 ? '見送る' : '接続を確認')}
       </span>}
       <NoahPinMotion id={id} name={name} summary={summary} caption={caption} cover={cover} diagram={diagram} video={video} />
-      {videoTitle && <span className={styles.videoTitle}><strong>{name}</strong>{shown && <span>{shown}</span>}</span>}
+      {videoTitle && <span className={styles.videoTitle}><strong>{name}</strong>{!video && shown && <span>{shown}</span>}</span>}
     </span>
     {!videoTitle && <strong className={styles.name}>{name}</strong>}
     {shown && !plain && !videoTitle && <span className={styles.summary}>{shown}</span>}
