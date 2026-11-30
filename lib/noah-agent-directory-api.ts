@@ -32,7 +32,12 @@ export function createNoahDirectoryApi(deps: PinsApiDependencies & { directory: 
       if(previous && previous!==fingerprint)return json({error:'一覧が更新されました。読み直してください。',restart:true,ownerScope:owner?await ownerScopeFor(owner):null},409);
       const offset=Number(position), page=all.slice(offset,offset+20);
       const pins=await store.pins(page.flatMap(e=>e.families.slice(0,1)),owner), byId=new Map(pins.map(p=>[p.id,p]));
-      const items=page.map(e=>{const pin=byId.get(e.card.id);return pin?{...e.card,...pin,topic:e.card.topic,feedbackId:e.card.feedbackId,sources:e.card.sources}:e.card;});
+      const items = page.map(({ card }) => {
+        const pin = byId.get(card.id);
+        if (!pin) return card;
+        if (card.marketplace?.kind === 'package') return { ...card, savedIn: pin.savedIn };
+        return { ...card, ...pin, topic: card.topic, feedbackId: card.feedbackId, sources: card.sources };
+      });
       const firstJobs = offset === 0 && params.get('firstJobs') === '1'
         ? await noahFirstJobs(visible, noahAllowed(deps.flags, 'ask', false), deps.now?.())
         : undefined;

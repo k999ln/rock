@@ -99,7 +99,10 @@ export default function SkyMarketplace({ initialPackageKey = null, initialModel 
 
   useEffect(() => {
     const controller = new AbortController();
-    fetch('/api/sky/tool-registry', { signal: controller.signal })
+    const registryUrl = detailsOnly && initialPackageKey
+      ? `/api/sky/tool-registry?package=${encodeURIComponent(initialPackageKey)}`
+      : '/api/sky/tool-registry';
+    fetch(registryUrl, { signal: controller.signal })
       .then(async (response) => {
         if (!response.ok) throw new Error('Registry unavailable');
         const data = (await response.json()) as { packages?: RegistryItem[] };
@@ -113,7 +116,7 @@ export default function SkyMarketplace({ initialPackageKey = null, initialModel 
         setRegistryState('unavailable');
       });
     return () => controller.abort();
-  }, []);
+  }, [detailsOnly, initialPackageKey]);
 
   useEffect(() => {
     const controller = new AbortController();
@@ -249,6 +252,7 @@ export default function SkyMarketplace({ initialPackageKey = null, initialModel 
         cover={manifest.cover ? { type: manifest.cover.type, url: noahReleaseCoverUrl(packageKey, manifestSha256) } : undefined}
         facts={['審査済み', activePackagePrice]}
         intro={back}
+        uses={[{ name: '成果の合格条件', description: manifest.verification.successCondition }]}
         steps={['料金と実行環境を確認する', '利用権や購入条件を確認する', '対応する接続先で使う']}
         safety={['実行前に、このPackageが使用する権限と実行先を確認してください。']}
         workspace={{ id: 'noah-market-package-use', label: '利用条件を見る', content: packageUse }}
