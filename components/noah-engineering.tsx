@@ -11,6 +11,7 @@ import NoahAgentUploadForm from './noah-agent-upload-form';
 import NoahAgentDetail from './noah-agent-detail';
 import NoahPublisher from './noah-publisher';
 import NoahEngineeringEve from './noah-engineering-eve';
+import type { EngineeringStarter } from '@/lib/noah-engineering-eve';
 import type { NoahLocale } from '@/lib/noah-i18n';
 import { useNoahLocale } from './noah-locale';
 import columns from './noah-engineering-columns.module.css';
@@ -89,7 +90,7 @@ function RegisteredAgent({ step, agent }: { step: 'test' | 'publish'; agent: str
   </>;
 }
 
-export default function NoahEngineering({ step, agent, draftLocale, manageListings = false, manageSales = false }: { step: NoahEngineeringStep | null; agent: string | null; draftLocale?: NoahLocale; manageListings?: boolean; manageSales?: boolean }) {
+export default function NoahEngineering({ step, agent, draftLocale, starter, manageListings = false, manageSales = false }: { step: NoahEngineeringStep | null; agent: string | null; draftLocale?: NoahLocale; starter?: EngineeringStarter; manageListings?: boolean; manageSales?: boolean }) {
   const { t, locale } = useNoahLocale();
   const links = eveEngineeringNavigation(step, draftLocale ?? locale);
   const [actionsOpen, setActionsOpen] = useState(false);
@@ -99,7 +100,7 @@ export default function NoahEngineering({ step, agent, draftLocale, manageListin
     </header>
     <div className={columns.columns} data-engineering-columns>
       <div className={columns.primary} data-engineering-primary>
-        <NoahEngineeringEve stage={step ?? 'create'} emptyDraft={!step} draftLocale={draftLocale} />
+        <NoahEngineeringEve key={starter ?? 'default'} stage={step ?? 'create'} emptyDraft={!step} draftLocale={draftLocale} starter={starter} />
         {step && <section id="engineering-work" aria-labelledby="engineering-work-title" className={styles.work}>
           <h2 id="engineering-work-title">{t(actions[step].label)}</h2>
           {step === 'create' || step === 'connect'
