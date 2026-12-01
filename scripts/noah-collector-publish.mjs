@@ -1,6 +1,7 @@
 import { NOAH_COLLECTION_LIMITS, NOAH_COLLECTION_PATH, collectionSignature, collectionUrl, noahCollectionBlocked, noahCollectionHot, parseCollectionSnapshot } from '../lib/noah-collection.ts';
 import { looksLikeNoahSecret } from '../lib/noah-connect-requirements.ts';
 import { xAgentProject } from './noah-collector-x.mjs';
+import { NOAH_USE_CASES, listingUseCase } from './noah-collector-use-cases.mjs';
 
 const text = (value, max) => Array.from(String(value ?? '')).map(char => char.charCodeAt(0) < 32 || char.charCodeAt(0) === 127 ? ' ' : char).join('').slice(0, max);
 /**
@@ -8,7 +9,7 @@ const text = (value, max) => Array.from(String(value ?? '')).map(char => char.ch
  * leads: 足した出所（scripts/noah-collector-feeds.mjs）。sent: 本番の一覧へ入れ終えた系列（スマホで今すぐ・詳細へのリンクは、入れ終えた物だけ）。
  * X は、公式 API の鍵が有る時だけ出す（鍵の無い収集機が、運営の Codex が送った X の紹介を、空で上書きしないため）。Reddit・Bluesky は、ここでは出さない。
  */
-export function collectionSnapshots({ exported, discoveries, x, now, leads = [], sent = new Set(), xConfigured = x?.status !== 'needs_credentials', scout = [] }) {
+export function collectionSnapshots({ exported, discoveries, x, now, leads = [], sent = new Set(), xConfigured = x?.status !== 'needs_credentials', scout = [], onUseCaseSelected }) {
   // scout: 読んだ紹介のファイル（data/noah-scout/leads.json）の紹介。ファイルに有る出所だけを送る（無い出所は、前の掲載を空で上書きしない）。
   const scoutSources = [...new Set(scout.map(item => item.source))].filter(source => !(source === 'x' && xConfigured));
   const sources = ['github', 'huggingface', 'mcp-registry', 'hackernews', 'npm', 'docker', 'smithery', 'awesome', 'producthunt', ...(xConfigured ? ['x'] : []), ...scoutSources];
@@ -59,23 +60,50 @@ export function collectionSnapshots({ exported, discoveries, x, now, leads = [],
       const prior = releases.get(item.url);
       if (!prior || item.createdAt > prior.createdAt) releases.set(item.url, item);
     }
-    const freshestRatings = new Map();
+    const freshestRatings = new Map(), categoriesByUrl = new Map();
     for (const item of candidates) {
-      if (item.expiresAt <= now || !item.metrics || !releases.has(item.url)) continue;
+      if (item.expiresAt <= now) continue;
+      const category = listingUseCase(item.id);
+      if (category) {
+        const categories = categoriesByUrl.get(item.url) ?? new Set();
+        categories.add(category);
+        categoriesByUrl.set(item.url, categories);
+      }
+      if (!item.metrics || !releases.has(item.url)) continue;
       const prior = freshestRatings.get(item.url);
       if (!prior || item.observedAt > prior.observedAt) freshestRatings.set(item.url, item);
     }
-    const ranked = candidates.filter(item => !releases.has(item.url) || releases.get(item.url) === item)
+    const ranked = candidates.filter(item => item.expiresAt > now && (!releases.has(item.url) || releases.get(item.url) === item))
       .map(item => freshestRatings.has(item.url) ? { ...item, metrics: freshestRatings.get(item.url).metrics } : item)
       .map(item => ({ item, hot: noahCollectionHot({ sources: [item], run: item.run, name: item.name, summary: item.summary }) }))
       .sort((a, b) => b.hot - a.hot || a.item.id.localeCompare(b.item.id));
-    // 同じ名前の写し（Hugging Face の複製の Space など）も、上の 1 件だけ。
-    const urls = new Set(), ids = new Set(), names = new Set(), items = [];
+    // 同名の写しは上位だけ残す。用途を確認した GitHub repo は作者が違えば同じ名前を使える。
+    const urls = new Set(), ids = new Set(), names = new Set(), eligible = [];
     for (const { item } of ranked) {
       const name = item.name.normalize('NFKC').toLowerCase().replace(/\s+/gu, ' ').trim();
-      if (items.length >= NOAH_COLLECTION_LIMITS.items || urls.has(item.url) || ids.has(item.id) || (source !== 'x' && names.has(name))) continue;
-      urls.add(item.url); ids.add(item.id); names.add(name); items.push(item);
+      const distinctGitHubProject = source === 'github' && categoriesByUrl.has(item.url);
+      if (urls.has(item.url) || ids.has(item.id) || (source !== 'x' && names.has(name) && !distinctGitHubProject)) continue;
+      urls.add(item.url); ids.add(item.id); names.add(name); eligible.push(item);
     }
+    // Keep four ranked distribution URLs per use case even when the ordinary source feed fills up.
+    // Membership follows the URL so an official release can still represent the same project.
+    const selected = new Set();
+    if (categoriesByUrl.size && eligible.length > NOAH_COLLECTION_LIMITS.items) {
+      for (const category of Object.keys(NOAH_USE_CASES)) {
+        const keep = eligible.filter(row => categoriesByUrl.get(row.url)?.has(category)).slice(0, 4);
+        for (const item of keep) selected.add(item);
+      }
+    }
+    for (const item of eligible) {
+      if (selected.size >= NOAH_COLLECTION_LIMITS.items) break;
+      selected.add(item);
+    }
+    const items = eligible.filter(item => selected.has(item)).map(item => {
+      const categories = [...(categoriesByUrl.get(item.url) ?? [])];
+      for (const category of categories) onUseCaseSelected?.(source, category, item.sourceUrl);
+      const labels = categories.map(category => NOAH_USE_CASES[category].label);
+      return labels.length ? { ...item, useCases: categories, summary: text('【' + labels.join('・') + '】' + item.summary, 500) } : item;
+    });
     return { schema: 'noah-collection/1', source, collectedAt: now, items };
   });
 }

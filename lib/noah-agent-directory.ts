@@ -1,4 +1,4 @@
-import { collectionUrl, NOAH_COLLECTION_SOURCES, noahCollectionBlocked, noahCollectionCards, parseCollectionSnapshot } from './noah-collection.ts';
+import { collectionUrl, NOAH_COLLECTION_SOURCES, NOAH_USE_CASE_LABELS, noahCollectionBlocked, noahCollectionCards, parseCollectionSnapshot, type NoahCollectionSource, type NoahCollectionUseCase } from './noah-collection.ts';
 import { sha256Hex } from './noah-connect-requirements.ts';
 import { noahPinShape, noahPinTopic } from './noah-pins.ts';
 import type { NoahAgentCard, NoahAgentSource } from './noah-agent-cards.ts';
@@ -10,7 +10,8 @@ import type { NoahPin } from './noah-pin-scene.ts';
 import { noahBundledSummaryJa } from './noah-summary-ja.ts';
 
 type Family = { id: string; name: string; summary: string; external_key: string; repository: string | null; record_json: string; connect_json: string | null };
-export type DirectoryEntry = { firstParty?: 'business-training' | 'wordpress-maintenance' | 'ec-production'; cloudProfile?: NoahCloudProfile; card: NoahAgentCard; families: string[]; observedAt: number; createdAt?: number; hot?: number };
+export type DirectoryEntry = { firstParty?: 'business-training' | 'wordpress-maintenance' | 'ec-production'; cloudProfile?: NoahCloudProfile; card: NoahAgentCard; families: string[]; observedAt: number; createdAt?: number; hot?: number;
+  useCases?: NoahCollectionUseCase[]; collectionSources?: NoahCollectionSource[] };
 export type DirectoryDependencies = { db: IntakeDb; bucket?: Pick<R2Bucket, 'get'>; listed: boolean; showGeneratedPins?: boolean; now?: () => number };
 // Exact project URLs only: a shared host or a similar name never establishes identity.
 export function noahProjectUrl(value: unknown): string | null {
@@ -103,6 +104,9 @@ export async function readNoahDirectory(deps: DirectoryDependencies, target?: { 
       seen.add(source.sourceUrl);
       return true;
     });
+    if (item.useCases) entry.useCases = item.useCases;
+    // Two sources can cite the same URL. Keep both searchable while displaying the link once.
+    if (entry.card.sources.length < item.sources.length) entry.collectionSources = [...new Set(item.sources.map(s => s.source))];
     entry.card.run = item.run;
     if (deps.showGeneratedPins && item.pin) entry.card.pin = item.pin;
     if (item.run === 'phone' && item.familyId && !entry.families.length) {
@@ -122,8 +126,19 @@ export function selectNoahDirectory(entries: DirectoryEntry[], source: string, q
   // 語ごとに当てる。日本語の語は英語の語幹にも広げる（一覧の説明は、ほとんど英語）。lib/noah-search-terms.ts
   // 説明の日本語の 1 行（summaryJa）がある Agent は、日本語の語でもそのまま当たる。
   const groups = noahSearchTerms(query), matches = noahSearchMatcher(groups), searching = groups.some(group => group.length);
-  return entries.filter(entry => (!source || source === 'noah' ? !source || entry.families.length > 0 || !!entry.firstParty || !!entry.cloudProfile : source === 'discovered' ? !!entry.card.sources?.length : entry.card.sources?.some(s => s.source === source))
-    && (!searching || matches(`${entry.card.name} ${entry.card.summary} ${entry.card.summaryJa ?? ''} ${entry.card.provider}`.toLowerCase())))
+  return entries.filter(entry => {
+    const { card } = entry;
+    if (source === 'noah') {
+      if (!entry.families.length && !entry.firstParty && !entry.cloudProfile) return false;
+    } else if (source === 'discovered') {
+      if (!card.sources?.length) return false;
+    } else if (source && !card.sources?.some(s => s.source === source) && !entry.collectionSources?.some(s => s === source)) {
+      return false;
+    }
+    if (!searching) return true;
+    const labels = entry.useCases?.map(category => NOAH_USE_CASE_LABELS[category]).join(' ') ?? '';
+    return matches(`${card.name} ${card.summary} ${card.summaryJa ?? ''} ${card.provider} ${labels}`.toLowerCase());
+  })
     .sort((a,b) => {
       const rank = source === 'noah' ? b.observedAt-a.observedAt : order === 'new'
         ? (b.createdAt ?? 0)-(a.createdAt ?? 0)

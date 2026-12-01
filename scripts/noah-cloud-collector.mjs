@@ -11,6 +11,7 @@ import { createCollectorNetwork } from './noah-collector-network.mjs';
 import { runCollector } from './noah-agent-collector.mjs';
 import { createNoahPinWriter } from './noah-collector-pins.mjs';
 import { publishCollection } from './noah-collector-publish.mjs';
+import { NOAH_USE_CASES } from './noah-collector-use-cases.mjs';
 import { readCollectionFreshness } from './noah-collection-freshness.mjs';
 
 const SQLITE_LIMIT = 256 * 1024 * 1024;
@@ -125,6 +126,21 @@ export function collectorOutcomes(result) {
   };
 }
 const cell = (value) => String(value ?? '—').replace(/[|\r\n]/g, ' ');
+export function summarizeUseCases(feeds, selected, receipts) {
+  const report = [];
+  for (const source of ['github', 'npm']) {
+    const receipt = receipts.find(row => row.source === source && Number.isSafeInteger(row.items));
+    const feed = feeds?.[source + '-use-cases'];
+    for (const [category, { label }] of Object.entries(NOAH_USE_CASES)) {
+      const lookup = feed?.coverage?.find(row => row.category === category);
+      const listing = selected?.[source]?.[category];
+      const status = !lookup && feed?.status === 'updated' ? 'not_scheduled' : feed?.status ?? 'not_run';
+      report.push({ source, category, label, status, query: lookup?.query ?? null, returned: lookup?.returned ?? null,
+        matched: lookup?.matched ?? null, published: receipt ? listing?.count ?? 0 : null, examples: receipt ? listing?.examples ?? [] : [] });
+    }
+  }
+  return report;
+}
 /** GitHub の実行の要約（GITHUB_STEP_SUMMARY）に書く、1 回分の数。鍵や中身は書かない。 */
 export function collectorSummary(result) {
   const counts = result.counts ?? {}, outcomes = result.outcomes ?? collectorOutcomes(result), lines = ['## Noah の Agent 収集', ''];
@@ -136,6 +152,12 @@ export function collectorSummary(result) {
   if (result.published?.length) {
     lines.push('| 出所 | 載せた数 | 集める先の状態 |', '| --- | ---: | --- |');
     for (const item of result.published) lines.push(`| ${cell(item.source)} | ${cell(item.items)} | ${cell(result.feeds?.[item.source] ?? '')} |`);
+    lines.push('');
+  }
+  if (result.useCases?.length) {
+    lines.push('| 用途別の巡回 | 出所 | 状態 | 今回の検索語 | 今回取得 | 今回一致 | 出所別公開スナップショット | 配布元の例 |',
+      '| --- | --- | --- | --- | ---: | ---: | ---: | --- |');
+    for (const row of result.useCases) lines.push('| ' + [row.label, row.source, row.status, row.query, row.returned, row.matched, row.published, row.examples.join(' ')].map(cell).join(' | ') + ' |');
     lines.push('');
   }
   if (result.freshness) lines.push(`本番 ${cell(result.freshness.source)} の鮮度: ${cell(result.freshness.status)}（確認 ${cell(result.freshness.checkedAt)}・最新 ${cell(result.freshness.observedAt)}・経過 ${cell(result.freshness.ageMs)} ms）`, '');
@@ -177,7 +199,8 @@ export async function runCloudCollector({ directory, origin, key, xToken, runId,
     const notices = collectorAlerts(status);
     if (freshness.status !== 'fresh') notices.alerts.push({ source: 'freshness', code: freshness.status });
     const result = { runId, updatedAt: checkpoint.updatedAt, previousRunId: saved.checkpoint.runId, counts: status.counts, errors: status.errors, ...notices, x: status.steps.x.status,
-      feeds: Object.fromEntries(Object.entries(status.steps.feeds ?? {}).map(([id, feed]) => [id, feed.status])), import: status.steps.import ?? null, pins: status.steps.pins ?? null, published, freshness };
+      feeds: Object.fromEntries(Object.entries(status.steps.feeds ?? {}).map(([id, feed]) => [id, feed.status])), useCases: summarizeUseCases(status.steps.feeds, status.steps.selectedUseCases, published),
+      import: status.steps.import ?? null, pins: status.steps.pins ?? null, published, freshness };
     return { ...result, outcomes: collectorOutcomes(result) };
   } finally { await network?.close(); }
 }

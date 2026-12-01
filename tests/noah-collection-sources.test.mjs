@@ -73,6 +73,7 @@ function sources({ readme = '- [acme/old-tool](https://github.com/acme/old-tool)
       { objectID: '103', title: 'Acme agent', url: 'https://github.com/Acme/Agent', points: 5, num_comments: 0, created_at_i: Math.floor(NOW / 1000) },
     ] : [] });
     if (url.hostname === 'api.github.com') {
+      if (url.searchParams.get('sort') === 'updated') return Response.json({ items: [] });
       // task 125 の「急に伸びた物」の検索（pushed:>=）は、tests/noah-scout.test.mjs で確かめる。ここでは空で返す。
       if (/pushed:>=/.test(url.searchParams.get('q'))) return Response.json({ items: [] });
       if (url.pathname === '/repos/sandbox-quantum/switch/releases/latest') {
