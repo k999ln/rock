@@ -1,5 +1,6 @@
 ## 2026-12-01
 
+- Noahホームの17件を上下余白なしの16:9動画にし、映像の下にAgent名を表示。
 - 本人提供の動画を割り当てた17件を、Noahホームの初期表示の先頭に移動（[PR #160](https://github.com/iceiceice999/rock/pull/160)）。
 - Noahの公開Agent 17件に、本人提供の6秒の無音動画を1本ずつカードの表紙に割り当てた（[PR #159](https://github.com/iceiceice999/rock/pull/159)）。
 - Noah に成人向け創作3件、顔の差し替え2件、収益化支援4件を追加。顔の差し替えを掲載対象に含め、「エロ系」「顔の差し替え」「稼げる系」で探せるようにした（[PR #157](https://github.com/iceiceice999/rock/pull/157)）。

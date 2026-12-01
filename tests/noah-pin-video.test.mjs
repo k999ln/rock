@@ -24,6 +24,7 @@ void test('each supplied cover is assigned to exactly one public Noah Agent iden
   for (const [id, clip] of rows) {
     assert.match(id, /^project-[a-f0-9]{64}$/u);
     assert.equal(parseNoahPinVideo(clip).error, null);
+    assert.equal(clip.width * 9, clip.height * 16);
     assert.ok(existsSync(new URL(`../public${clip.url}`, import.meta.url)));
     assert.ok(existsSync(new URL(`../public${clip.poster}`, import.meta.url)));
     const card = { id: 'family-representative', feedbackId: id };
@@ -35,7 +36,7 @@ void test('each supplied cover is assigned to exactly one public Noah Agent iden
   }
 });
 
-void test('ピンの動画の記録は、mp4 と最初の絵・縦 3:4・5〜8 秒・出どころの記録だけを通す', () => {
+void test('ピンの動画の記録は、mp4 と最初の絵・3:4 または 16:9・5〜8 秒・出どころの記録だけを通す', () => {
   assert.deepEqual(parseNoahPinVideo(video), { video, error: null });
   assert.equal(parseNoahPinVideo({ ...video, url: 'https://cdn.example.com/pins/9f2c.webm' }).error, null);
   assert.equal(parseNoahPinVideo(null).error, 'not_object');
@@ -46,6 +47,7 @@ void test('ピンの動画の記録は、mp4 と最初の絵・縦 3:4・5〜8 �
     assert.equal(parseNoahPinVideo({ ...video, url }).error, 'url', url);
   }
   assert.equal(parseNoahPinVideo({ ...video, poster: '/x.mp4' }).error, 'poster');
+  assert.equal(parseNoahPinVideo({ ...video, width: 576, height: 324 }).error, null);
   assert.equal(parseNoahPinVideo({ ...video, width: 640, height: 480 }).error, 'ratio');
   assert.equal(parseNoahPinVideo({ ...video, width: 481, height: 641 }).error, 'ratio');
   assert.equal(parseNoahPinVideo({ ...video, width: 90, height: 120 }).error, 'size');

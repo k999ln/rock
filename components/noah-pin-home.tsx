@@ -204,7 +204,7 @@ export default function NoahPinHome({fallback,searchQuery='',initialSource='',on
       <p className={styles.swipeHint}>{t('← 見送る / 接続 →')}</p>
       <NoahSwipeCard key={`${current?.page?.ownerScope ?? ''}:${active.id}`} card={active} href={activeHref} ownerScope={current?.page?.ownerScope ?? null}
         onNext={skipped => setPassed(previous => previous.some(item => item.id === active.id)
-          ? previous : [...previous, { id: active.id, name: active.pin?.title ?? active.name, skipped }])} />
+          ? previous : [...previous, { id: active.id, name: active.pinVideo ? active.name : active.pin?.title ?? active.name, skipped }])} />
     </>}
     {mobile && current?.page && !active && !current.page.nextCursor && <p className={styles.status}>{t('表示できるAgentはここまでです。')}</p>}
     {mobile && lastPassed && <div className={styles.swipeUndo}><output>{lastPassed.skipped ? t('{agent}を見送りました', { agent: lastPassed.name }) : lastPassed.name}</output>
