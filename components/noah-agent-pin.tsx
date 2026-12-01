@@ -1,5 +1,5 @@
 'use client';
-import { useContext, useLayoutEffect, useRef, useState, type CSSProperties, type PointerEvent, type ReactNode } from 'react';
+import { useContext, useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode, type TouchEvent as ReactTouchEvent } from 'react';
 import { ArrowRight, X } from 'lucide-react';
 import Link from 'next/link';
 import { noahPinShape, noahPinTopic, type NoahPinTopic } from '@/lib/noah-pins';
@@ -58,48 +58,78 @@ type PinFaceProps = {
   onSwipeConnect?: () => void;
 };
 type PinGesture = { id: number; startX: number; startY: number; horizontal: boolean };
+const swipeStartDistance = 12;
+const swipeCommitDistance = 48;
+const swipeDirectionRatio = 1.3;
 
 export function NoahAgentPinFace({ id, name, href, prefetch, topic, shape, summary, caption, cover, diagram, video, onSelect, disabled, pressed, plain, onSwipeDismiss, onSwipeConnect }: PinFaceProps) {
   const openDetail = useContext(NoahDetailNavigation);
   const { t } = useNoahLocale();
+  const swipeTarget = useRef<HTMLAnchorElement>(null);
+  const swipeEnabled = Boolean(href && onSwipeDismiss);
   const gesture = useRef<PinGesture | null>(null);
   const suppressTap = useRef(false);
   const [drag, setDrag] = useState(0);
 
-  function start(event: PointerEvent<HTMLAnchorElement>) {
-    if (!event.isPrimary) return;
-    suppressTap.current = false;
-    if (event.pointerType !== 'touch' || window.innerWidth > 600) return;
-    gesture.current = { id: event.pointerId, startX: event.clientX, startY: event.clientY, horizontal: false };
-  }
-
-  function move(event: PointerEvent<HTMLAnchorElement>) {
-    const active = gesture.current;
-    if (!active || active.id !== event.pointerId) return;
-    const dx = event.clientX - active.startX;
-    const dy = event.clientY - active.startY;
-    if (!active.horizontal) {
-      if (Math.abs(dy) > 12 && Math.abs(dy) >= Math.abs(dx)) {
-        gesture.current = null;
-        return;
-      }
-      if (Math.abs(dx) < 12 || Math.abs(dx) < Math.abs(dy) * 1.3) return;
-      active.horizontal = true;
-      suppressTap.current = true;
-      event.currentTarget.setPointerCapture(event.pointerId);
-    }
-    setDrag(dx);
-  }
-
-  function finish(event: PointerEvent<HTMLAnchorElement>) {
-    const active = gesture.current;
-    if (!active || active.id !== event.pointerId) return;
+  function cancel() {
     gesture.current = null;
     setDrag(0);
-    if (event.type !== 'pointerup' || !active.horizontal) return;
-    const dx = event.clientX - active.startX;
-    const dy = event.clientY - active.startY;
-    if (Math.abs(dx) < 64 || Math.abs(dx) < Math.abs(dy) * 1.3) return;
+  }
+
+  function start(event: ReactTouchEvent<HTMLAnchorElement>) {
+    if (event.touches.length !== 1 || window.innerWidth > 600) {
+      cancel();
+      return;
+    }
+    suppressTap.current = false;
+    const touch = event.touches[0];
+    gesture.current = { id: touch.identifier, startX: touch.clientX, startY: touch.clientY, horizontal: false };
+  }
+
+  useLayoutEffect(() => {
+    const target = swipeTarget.current;
+    if (!target || !swipeEnabled) return;
+    function move(event: TouchEvent) {
+      const active = gesture.current;
+      if (!active) return;
+      if (event.touches.length !== 1) {
+        gesture.current = null;
+        setDrag(0);
+        return;
+      }
+      const touch = event.touches[0];
+      if (touch.identifier !== active.id) return;
+      const dx = touch.clientX - active.startX;
+      const dy = touch.clientY - active.startY;
+      if (!active.horizontal) {
+        if (Math.abs(dy) >= swipeStartDistance && Math.abs(dy) >= Math.abs(dx)) {
+          gesture.current = null;
+          return;
+        }
+        if (Math.abs(dx) < swipeStartDistance || Math.abs(dx) < Math.abs(dy) * swipeDirectionRatio) return;
+        active.horizontal = true;
+        suppressTap.current = true;
+      }
+      if (event.cancelable) event.preventDefault();
+      setDrag(dx);
+    }
+
+    // React delegates touchmove passively. The card needs to cancel only horizontal drags.
+    target.addEventListener('touchmove', move, { passive: false });
+    return () => target.removeEventListener('touchmove', move);
+  }, [swipeEnabled]);
+
+  function finish(event: ReactTouchEvent<HTMLAnchorElement>) {
+    const active = gesture.current;
+    if (!active) return;
+    const touch = Array.from(event.changedTouches).find(point => point.identifier === active.id);
+    if (!touch) return;
+    cancel();
+    const dx = touch.clientX - active.startX;
+    const dy = touch.clientY - active.startY;
+    if (Math.abs(dx) < swipeCommitDistance || Math.abs(dx) < Math.abs(dy) * swipeDirectionRatio) return;
+    suppressTap.current = true;
+    if (event.cancelable) event.preventDefault();
     if (dx < 0) onSwipeDismiss?.();
     else if (onSwipeConnect) onSwipeConnect();
     else event.currentTarget.click();
@@ -127,14 +157,14 @@ export function NoahAgentPinFace({ id, name, href, prefetch, topic, shape, summa
     {shown && wideVideo && <span className={pins.srOnly}>{shown}</span>}
     {shown && !plain && !videoTitle && !wideVideo && <span className={styles.summary}>{shown}</span>}
   </>;
-  if (href) return <Link {...attributes} href={href} data-noah-swipe={onSwipeDismiss ? '' : undefined}
-    onPointerDown={onSwipeDismiss ? start : undefined} onPointerMove={onSwipeDismiss ? move : undefined}
-    onPointerUp={onSwipeDismiss ? finish : undefined} onPointerCancel={onSwipeDismiss ? finish : undefined}
-    onLostPointerCapture={onSwipeDismiss ? event => {
-      // Touch first belongs to the cover. Taking capture on the link releases that child.
-      if (event.target === event.currentTarget) finish(event);
+  if (href) return <Link {...attributes} href={href} data-noah-swipe={swipeEnabled ? '' : undefined}
+    ref={swipeEnabled ? swipeTarget : undefined}
+    onPointerDown={swipeEnabled ? event => {
+      if (event.pointerType !== 'touch') suppressTap.current = false;
     } : undefined}
-    onClickCapture={onSwipeDismiss ? event => {
+    onTouchStart={swipeEnabled ? start : undefined} onTouchEnd={swipeEnabled ? finish : undefined}
+    onTouchCancel={swipeEnabled ? cancel : undefined}
+    onClickCapture={swipeEnabled ? event => {
       if (suppressTap.current && event.detail !== 0) {
         event.preventDefault();
         event.stopPropagation();
