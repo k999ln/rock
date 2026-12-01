@@ -131,6 +131,136 @@
         "run": "key",
         "summary": "自社サイトの収益化を分析する公式MCP。GA4に記録した購入や広告経由の成果を流入元ごとに比較できる。対象プロパティの閲覧権限、Google Cloudの認証、Analytics Admin APIとData APIの有効化が必要。"
       }
+    },
+    {
+      "project": "https://github.com/ruijayfeng/velvet-ascent-skill",
+      "foundAt": "2026-12-01T02:27:06Z",
+      "readBy": "Codex（2026-12-01 JST。配布元のREADMEで機能と利用条件を確認）",
+      "understanding": {
+        "name": "Velvet Ascent Skill",
+        "maker": "ruijayfeng",
+        "page": "https://github.com/ruijayfeng/velvet-ascent-skill",
+        "summary": "架空の成人同士の恋愛を題材に、中国語の対話小説を進める成人向けゲームマスター。物語の舞台、人物関係、伏線、時間軸を記録し、遊んだ内容を小説の草稿に書き出せる。スキル対応のAgentに追加して使い、モデルの利用条件は接続先による。スキル本体はMITライセンス。"
+      }
+    },
+    {
+      "project": "https://github.com/shinkiyuusei/ai-tools-platform",
+      "foundAt": "2026-12-01T02:27:06Z",
+      "readBy": "Codex（2026-12-01 JST。配布元のREADMEで機能と利用条件を確認）",
+      "understanding": {
+        "name": "AI 互动叙事聊天平台",
+        "maker": "shinkiyuusei",
+        "page": "https://github.com/shinkiyuusei/ai-tools-platform",
+        "run": "key",
+        "summary": "成人向けの対話小説を作るツール。架空の世界と登場人物を設定すると、選択に合わせて物語が分岐し、人物の視点を切り替えて読み進められる。日本語・簡体字中国語・英語・韓国語に対応。自分のサーバーで動かし、DeepSeekまたはGeminiのAPIキーと利用枠を使う。"
+      }
+    },
+    {
+      "project": "https://github.com/JakeJamesDev/formamorph",
+      "foundAt": "2026-12-01T02:27:06Z",
+      "readBy": "Codex（2026-12-01 JST。配布元のREADMEで機能と利用条件を確認）",
+      "understanding": {
+        "name": "Formamorph",
+        "maker": "JakeJamesDev",
+        "page": "https://github.com/JakeJamesDev/formamorph",
+        "run": "mac",
+        "summary": "18歳以上の成人向けテキストRPG制作ツール。架空の人物・場所・世界のルールを編集して物語を進め、複数の場面を保存できる。ブラウザ版は自分のモデルに接続し、Mac・Windows・Linuxのデスクトップ版はローカルモデルで動く。この派生版のコードを商用利用するには別ライセンスが必要。"
+      }
+    },
+    {
+      "project": "https://github.com/MiyazakiSora1234/MangaCraft",
+      "foundAt": "2026-12-01T02:27:06Z",
+      "readBy": "Codex（2026-12-01 JST。配布元のREADMEで機能と利用条件を確認）",
+      "understanding": {
+        "name": "MangaCraft",
+        "maker": "MiyazakiSora1234",
+        "page": "https://github.com/MiyazakiSora1234/MangaCraft",
+        "summary": "概要から登場人物、コマ割り、セリフ、作画を生成する日本語の漫画制作ツール。成人向け（R18）モードの登場人物は全員20歳以上。1コマずつ修正でき、B5のPDFに保存できる。Ollamaと画像生成モデルを手元のPCで動かす。配布元はNVIDIA製GPUを推奨し、VRAMの目安を16GBとしている。"
+      }
+    },
+    {
+      "project": "https://github.com/upwork/upwork-agent-plugin",
+      "foundAt": "2026-12-01T02:27:06Z",
+      "readBy": "Codex（2026-12-01 JST。配布元のREADMEで機能と利用条件を確認）",
+      "understanding": {
+        "name": "Upwork Agent Plugin",
+        "maker": "Upwork",
+        "page": "https://github.com/upwork/upwork-agent-plugin",
+        "run": "key",
+        "summary": "Upwork公式の案件応募用プラグイン。受注側のアカウントで認証し、案件を検索して自分の実績に基づく提案書を作成する。応募に使うConnectsと添付を確かめ、本人が最終確認すると送信する。採用は発注者が決める。"
+      }
+    },
+    {
+      "project": "https://github.com/godesigntech/freelancer-mcp-server",
+      "foundAt": "2026-12-01T02:27:06Z",
+      "readBy": "Codex（2026-12-01 JST。配布元のREADMEで機能と利用条件を確認）",
+      "understanding": {
+        "name": "Freelancer MCP Server",
+        "maker": "godesigntech",
+        "page": "https://github.com/godesigntech/freelancer-mcp-server",
+        "run": "key",
+        "summary": "Freelancer.comの案件応募に使う第三者製MCP。スキルに合う案件を探し、金額・納期・提案文を指定して入札を送れる。受注履歴の比較や発注者とのメッセージにも対応。本人のFreelancerアクセストークンが必要で、採択後は契約の種類に応じた手数料がかかる。"
+      }
+    },
+    {
+      "project": "https://github.com/pepabo/colormeshop-mcp",
+      "foundAt": "2026-12-01T02:27:06Z",
+      "readBy": "Codex（2026-12-01 JST。配布元のREADMEで機能と利用条件を確認）",
+      "understanding": {
+        "name": "カラーミーショップ MCP",
+        "maker": "GMOペパボ",
+        "page": "https://github.com/pepabo/colormeshop-mcp",
+        "run": "key",
+        "summary": "日本のカラーミーショップ公式MCP。自分の店への商品出品、価格・在庫・カテゴリの更新、注文の確認に使える。店舗アカウントでログインし、操作に必要な権限を許可する。MCPは全プランで追加料金なし。ショップ自体の利用料金は契約プランに従う。"
+      }
+    },
+    {
+      "project": "https://github.com/gustavossouza/mcp_mercadolivre",
+      "foundAt": "2026-12-01T02:27:06Z",
+      "readBy": "Codex（2026-12-01 JST。配布元のREADMEで機能と利用条件を確認）",
+      "understanding": {
+        "name": "Mercado Livre MCP",
+        "maker": "gustavossouza",
+        "page": "https://github.com/gustavossouza/mcp_mercadolivre",
+        "run": "key",
+        "summary": "ブラジルのMercado Livreで商品出品と注文管理を行う第三者製MCP。販売手数料を試算し、価格・在庫・写真など必要な情報をそろえて商品を公開できる。自分の販売者アカウントでアプリを認証する。手数料は商品や出品形式など販売条件による。"
+      }
+    },
+    {
+      "project": "https://github.com/Zziembie/allegro-mcp-server",
+      "foundAt": "2026-12-01T02:27:06Z",
+      "readBy": "Codex（2026-12-01 JST。配布元のREADMEで機能と利用条件を確認）",
+      "understanding": {
+        "name": "Allegro MCP Server",
+        "maker": "Zziembie",
+        "page": "https://github.com/Zziembie/allegro-mcp-server",
+        "run": "key",
+        "summary": "ポーランドのAllegroで商品出品を手伝う第三者製MCP。自店の既存出品をひな型に、新しい商品の価格・画像・在庫を入れて下書きを作る。販売者アカウントで認証し、書き込みを有効にすると公開できる。販売手数料はカテゴリによって変わる。"
+      }
+    },
+    {
+      "project": "https://github.com/Minagera/Etsy-Store-MCP",
+      "foundAt": "2026-12-01T02:27:06Z",
+      "readBy": "Codex（2026-12-01 JST。配布元のREADMEで機能と利用条件を確認）",
+      "understanding": {
+        "name": "Etsy Store MCP",
+        "maker": "Minagera",
+        "page": "https://github.com/Minagera/Etsy-Store-MCP",
+        "run": "key",
+        "summary": "自分のEtsyショップで物品やダウンロード商品を出品する第三者製MCP。商品出品の下書きを作り、画像や納品ファイルを添付して公開できる。Etsyのアプリ用APIキーとショップの書き込み権限が必要。Etsyの掲載料や成約時の手数料が適用される。"
+      }
+    },
+    {
+      "project": "https://github.com/YosefHayim/ebay-mcp",
+      "foundAt": "2026-12-01T02:27:06Z",
+      "readBy": "Codex（2026-12-01 JST。配布元のREADMEで機能と利用条件を確認）",
+      "understanding": {
+        "name": "eBay MCP",
+        "maker": "YosefHayim",
+        "page": "https://github.com/YosefHayim/ebay-mcp",
+        "run": "key",
+        "summary": "eBayの商品出品、受注の照会、発送処理に使う第三者製MCP。出品条件を設定して公開でき、テスト環境で試してから本番に切り替えられる。eBayの開発者用キー、販売者アカウントの認証と販売ポリシーが必要。出品・成約手数料は市場・商品カテゴリ・契約条件による。"
+      }
     }
   ]
 }
