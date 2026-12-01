@@ -59,7 +59,7 @@ export default function NoahDetailTemplate({ id, name, provider, summary, artSum
     <section className={styles.screen} aria-label={film ? t('予告編') : name} data-noah-assigned-detail={assignedVideo && !film ? '' : undefined}>
       {film ? <video className={styles.screenVideo} autoPlay loop playsInline muted preload="auto" disablePictureInPicture
         aria-label={t(film.title)} poster={film.poster} src={film.video} />
-        : assignedVideo ? <video className={styles.assignedVideo} controls playsInline preload="none" poster={assignedVideo.poster} src={assignedVideo.url} aria-label={name} />
+        : assignedVideo ? <video className={styles.assignedVideo} controls muted playsInline preload="none" poster={assignedVideo.poster} src={assignedVideo.url} aria-label={name} />
         : cover?.type.startsWith('video/') ? <video className={styles.screenVideo} autoPlay loop playsInline muted preload="metadata" disablePictureInPicture src={cover.url} aria-label={name} />
         : <div className={styles.screenArt}><NoahPinMotion id={id} name={name} summary={artSummary ?? summary} caption={summary} cover={cover}
           diagram={pin ? { scene: pin.scene, tone: 0 } : undefined} /></div>}

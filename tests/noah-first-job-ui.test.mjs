@@ -561,6 +561,7 @@ void test('assigned Agent details show the full video with controls for both set
     assert.equal(video.props.src, assigned.url);
     assert.equal(video.props.poster, assigned.poster);
     assert.equal(video.props.controls, true);
+    assert.equal(video.props.muted, true);
     assert.equal(video.props.playsInline, true);
     assert.equal(video.props.autoPlay, undefined);
   }
