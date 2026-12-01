@@ -14,7 +14,7 @@
 const FREELANCE_APPLICATION_TERMS = ['案件応募', '案件に応募', 'submit a proposal', 'submit proposals', 'place a bid', 'place_bid'];
 const PRODUCT_LISTING_TERMS = ['商品出品', '商品を出品', 'publish listings', 'publish_offer', 'create listings', 'list products'];
 
-/** 日本語の語 → 当てる英語の語幹（小文字）。1 語に最大 8 個まで。 */
+/** 日本語の語 → 当てる英語の語幹（小文字）。1 語に最大 6 個。「稼げる」は案件応募と商品出品を含めて 8 個。 */
 export const NOAH_SEARCH_SYNONYMS: Readonly<Record<string, readonly string[]>> = {
   画像: ['image', 'photo', 'picture'],
   写真: ['photo', 'image', 'picture'],

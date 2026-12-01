@@ -33,6 +33,28 @@ void test('identity never combines similar names or shared hosts; GitHub casing 
   assert.equal(noahProjectUrl('https://example.com/?token=secret'),null);
   assert.equal(noahFamilyUrl({record_json:'broken',repository:PROJECT_URL,connect_json:null}),null);
 });
+void test('collector use cases remain searchable across sources and intake without changing the displayed description', async () => {
+  const records = {
+    github: [collected('github', PROJECT_URL, { useCases: ['listings', 'bids'] })],
+    npm: [collected('npm', PROJECT_URL, { sourceUrl: 'https://www.npmjs.com/package/agent', useCases: ['creative', 'listings'] })],
+    'noah-read': [collected('noah-read', PROJECT_URL, { summary: '運営が確認した説明' })],
+  };
+  for (const rows of [[], [family('mcp-registry:maker/a')]]) {
+    const entries = await readNoahDirectory({ db: db(rows), bucket: bucket(records), now: () => NOW, listed: true });
+    assert.equal(entries.length, 1);
+    const { card } = entries[0];
+    assert.equal(card.summary, rows.length ? 'Works with documents' : '運営が確認した説明');
+    assert.equal(card.run, undefined);
+    assert.equal(card.oneTap, false);
+    assert.equal(card.sources.filter(s => s.sourceUrl === PROJECT_URL).length, 1);
+    for (const query of ['エロ系', '案件応募', '商品出品']) {
+      for (const source of ['', 'discovered', 'github', 'npm']) {
+        assert.deepEqual(selectNoahDirectory(entries, source, query), entries, source + ' ' + query);
+      }
+      assert.deepEqual(selectNoahDirectory(entries, 'x', query), []);
+    }
+  }
+});
 void test('closed intake stays out, expired discoveries disappear, source and query filters combine',async()=>{
   const entries=await readNoahDirectory({db:db([family('private')]),bucket:bucket({github:[collected(),collected('github','https://github.com/b/old',{id:'old',observedAt:NOW-10000,expiresAt:NOW-1})]}),now:()=>NOW,listed:false});
   assert.equal(entries.length,1);assert.deepEqual(entries[0].families,[]);

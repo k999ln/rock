@@ -135,6 +135,17 @@ void test('publication rejects forged bodies, old signatures, browser posts, sta
   assert.deepEqual(await (await post(api, snapshot())).json(), { unchanged: true });
   assert.throws(() => parseCollectionSnapshot(snapshot('github', [item('github', { url: 'https://127.0.0.1/private' })]), NOW));
 });
+void test('only GitHub and npm records accept the collector-defined search categories', () => {
+  const parsed = (source, extra) => parseCollectionSnapshot(snapshot(source, [item(source, extra)]), NOW).items[0];
+  assert.deepEqual(parsed('github', { useCases: ['bids', 'bids', 'listings'] }).useCases, ['bids', 'listings']);
+  assert.deepEqual(parsed('npm', { sourceUrl: 'https://www.npmjs.com/package/a', useCases: ['creative'] }).useCases, ['creative']);
+  assert.equal(parsed('github', { summary: '【商品出品・販売】', tags: ['listings'] }).useCases, undefined);
+  assert.equal(parsed('github', {}).useCases, undefined);
+  assert.throws(() => parsed('noah-read', { useCases: ['bids'] }));
+  for (const useCases of ['creative', ['phone'], ['__proto__'], [42], ['bids', 'bids', 'bids', 'bids']]) {
+    assert.throws(() => parsed('github', { useCases }));
+  }
+});
 
 void test('expired entries disappear and later empty snapshots remove previously published items', async () => {
   const store = bucket(); let clock = NOW;

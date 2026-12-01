@@ -76,7 +76,7 @@ void test('short English words match whole words only, so tax does not hit synta
 
 void test('the dictionary stays small and lower-case, and long pasted text is bounded', () => {
   for (const [key, words] of Object.entries(NOAH_SEARCH_SYNONYMS)) {
-    assert.ok(words.length >= 1 && words.length <= 8, key);
+    assert.ok(words.length >= 1 && words.length <= (key === '稼げる' ? 8 : 6), key);
     for (const word of words) assert.equal(word, word.toLowerCase(), key);
   }
   assert.ok(noahSearchTerms('a b c d e f g h i j k l').length <= 8);
