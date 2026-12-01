@@ -18,6 +18,7 @@ import pageStyles from './noah-detail-overview.module.css';
 import NoahAgentShare from './noah-agent-share';
 import NoahDetailPending from './noah-detail-pending';
 import { useNoahBrowserReady } from './noah-browser-ready';
+import type { NoahPinVideo } from '@/lib/noah-pin-video';
 import type { NoahDetailPreview } from '@/lib/noah-detail-preview';
 import Link from 'next/link';
 import { NOAH_REPORT_CONTACT } from '@/lib/noah-bot-notice';
@@ -44,7 +45,7 @@ const requestTarget = 'noah-agent-request';
 const askIntentKey = (id: string) => `noah-agent-first-request:${id}`;
 
 /** tool: 最初に選んでおく道具（棚のカードから来た時。/noah/ready/agent?tool=…）。from: そのカードの ID（試行の本人の報告を、下に出す）。 */
-export default function NoahReadyDetail({ id, tool = null, from = null, internalOnly = false, sourceNotes, trailer, mediaId, feedbackId, preview: cardPreview }: { id: string; tool?: string | null; from?: string | null; internalOnly?: boolean; sourceNotes?: ReactNode; trailer?: ReactNode; mediaId?: string; feedbackId?: string; preview?: NoahDetailPreview }) {
+export default function NoahReadyDetail({ id, tool = null, from = null, internalOnly = false, sourceNotes, trailer, mediaId, feedbackId, assignedVideo, preview: cardPreview }: { id: string; tool?: string | null; from?: string | null; internalOnly?: boolean; sourceNotes?: ReactNode; trailer?: ReactNode; mediaId?: string; feedbackId?: string; assignedVideo?: NoahPinVideo; preview?: NoahDetailPreview }) {
   const {t, locale}=useNoahLocale();
   const browserReady = useNoahBrowserReady();
   // 読んだ詳細は、何回目の読み取りの物かと一緒に持つ（「読み直す」を押したら、届くまでは「読み込み中」）。
@@ -161,7 +162,8 @@ export default function NoahReadyDetail({ id, tool = null, from = null, internal
       : detail.listed && !live && <button type="submit" form={connectForm} value="example" className={pageStyles.starterAction}>{t('この例を使う')}</button>}
   </section>;
 
-  return <NoahDetailTemplate id={detail.id} mediaId={mediaId} name={detail.pin?.title ?? guide?.name ?? detail.name} provider={detail.provider || undefined}
+  return <NoahDetailTemplate id={detail.id} mediaId={mediaId} name={assignedVideo ? cardPreview?.name ?? detail.name : detail.pin?.title ?? guide?.name ?? detail.name} provider={detail.provider || undefined}
+    assignedVideo={assignedVideo}
     pin={detail.pin}
     summary={lead || t('（説明はありません）')} artSummary={detail.summary || undefined} overviewTitle={pitch}
     original={translated && lead === translated ? detail.summary : undefined}
