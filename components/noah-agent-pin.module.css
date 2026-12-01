@@ -22,6 +22,8 @@ button.face[aria-pressed='true'] > span:first-child { box-shadow: inset 0 0 0 3p
 .face > span:first-child:has(> [data-noah-pin-diagram]) { aspect-ratio: 539 / 208; padding: 0; }
 /* ピンの動画（spec-115 の 10 章）は縦 3:4。 */
 .face > span:first-child:has(> [data-noah-pin-video]) { aspect-ratio: 3 / 4; padding: 0; }
+.face[data-noah-wide-cover] > span:first-child { aspect-ratio: 16 / 9; max-height: none; padding: 0; }
+.wideCoverName { display: block; margin: 8px 3px 0; font-size: 16px; line-height: 1.3; font-weight: 750; overflow-wrap: anywhere; }
 :is(a,button).face:hover > span:first-child { filter: brightness(.96); }
 .face:focus-visible { outline: 2px solid var(--noah-action, #a14206); outline-offset: 3px; }
 .name,.summary { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; overflow-wrap: anywhere; margin-inline: 3px; }

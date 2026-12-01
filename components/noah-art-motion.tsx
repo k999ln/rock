@@ -108,6 +108,30 @@ function PinLoopVideo({ video, onError }: { video: NoahPinVideo; onError: () => 
   return <video ref={ref} className={styles.coverMedia} muted loop playsInline preload="none" poster={video.poster} onError={onError} aria-hidden="true" />;
 }
 
+function PinLoopGif({ gif, poster, onError }: { gif: string; poster: string; onError: () => void }) {
+  const ref = useRef<HTMLPictureElement>(null);
+  const [visible, setVisible] = useState(false);
+  const [animationFailed, setAnimationFailed] = useState(false);
+  useEffect(() => {
+    if (!ref.current || typeof IntersectionObserver === 'undefined') {
+      setVisible(true);
+      return;
+    }
+    const observer = new IntersectionObserver(([entry]) => setVisible(entry.isIntersecting));
+    observer.observe(ref.current);
+    return () => observer.disconnect();
+  }, []);
+  const animation = visible && !animationFailed;
+  return <picture ref={ref} className={styles.coverMedia}>
+    {animation && <source media="(prefers-reduced-motion: no-preference)" srcSet={gif} />}
+    {/* oxlint-disable-next-line next/no-img-element -- The same-origin GIF loads only on screen, with a still-image fallback. */}
+    <img className={styles.coverMedia} src={poster} alt="" loading="lazy" onError={event => {
+      if (animation && event.currentTarget.currentSrc.endsWith(gif)) setAnimationFailed(true);
+      else onError();
+    }} />
+  </picture>;
+}
+
 /** 資料の図解（spec-115 の 9 章）。scene は Luna Max が書いて確かめた 1 枚、tone は並びの何枚目か（色を回す）。 */
 export type NoahPinDiagramView = { scene: NoahPinScene; tone: number };
 
@@ -127,6 +151,7 @@ export function NoahPinMotion({ id, name, summary, caption, cover, diagram, vide
       <AuthorVideo key={source.url} cover={source} onError={() => fail(source.url)} /> :
       /* oxlint-disable-next-line next/no-img-element -- Private author covers use their authenticated, same-origin URL. */
       <img className={styles.coverMedia} src={source.url} alt="" loading="lazy" onError={() => fail(source.url)} /> :
+      loop?.gif ? <PinLoopGif key={loop.gif} gif={loop.gif} poster={loop.poster} onError={() => fail(loop.url)} /> :
       loop ? <PinLoopVideo key={loop.url} video={loop} onError={() => fail(loop.url)} /> :
       drawn ? <NoahPinSceneArt scene={drawn.scene} tone={drawn.tone} /> :
       <NoahAgentScene art={resolveNoahAgentArt(id,name,summary)} name={name} summary={caption || summary} />}

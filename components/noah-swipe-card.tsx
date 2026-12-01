@@ -30,7 +30,7 @@ export default function NoahSwipeCard({ card, href, ownerScope, onNext }: {
   const connected = connection?.state === 'connected';
   const failed = connection?.state === 'failed';
   const needsDetails = !direct || review || failed;
-  const name = card.pin?.title ?? card.name;
+  const name = card.pinVideo ? card.name : card.pin?.title ?? card.name;
   function advance() {
     if (!connecting.current) onNext(!connected);
   }
