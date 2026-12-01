@@ -541,3 +541,28 @@ void test('homepage puts an assigned video above editorial pins and inline agent
     }
   }
 });
+
+void test('assigned Agent details show the full video with controls for both setup and ready Agents', async () => {
+  const familyId = 'mcp-registry:test.provider/character';
+  const assigned = { url: '/character.mp4', gif: '/character.gif', poster: '/character.jpg', width: 576, height: 324 };
+  const card = { id: project, feedbackId: project, name: 'Character Agent', topic: 'media', summary: 'Video Agent', pinVideo: assigned };
+  for (const connection of [{ kind: 'setup' }, { kind: 'ready', familyId }]) {
+    const ui = feedScreen({ modules: { ...sharedModules, '@/lib/noah-bot-notice': botNotice, './noah-ask': quiet }, fetch: async ({ url }) => {
+      if (url.startsWith('/api/noah/intake?')) return { body: {
+        ...card, id: familyId, listed: true, ownerScope: null, connection: null, tools: 1, users: 0,
+        connect: { badge: 'unverified', level: 1, placeLabel: 'Noah', price: { model: 'free' } },
+      } };
+      return { body: { items: [], providers: [] } };
+    } });
+    const page = ui.mount(projectDetail, { id: project, initialDetail: { card, connection } });
+    await page.flush();
+    assert.equal(page.find('h1', card.name).length, 1);
+    const [video] = page.find('video');
+    assert.equal(video.props.src, assigned.url);
+    assert.equal(video.props.poster, assigned.poster);
+    assert.equal(video.props.controls, true);
+    assert.equal(video.props.muted, true);
+    assert.equal(video.props.playsInline, true);
+    assert.equal(video.props.autoPlay, undefined);
+  }
+});

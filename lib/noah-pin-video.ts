@@ -12,9 +12,9 @@
 export const NOAH_PIN_VIDEO_SOURCES = ['higgsfield', 'coverr', 'pexels', 'other'] as const;
 export type NoahPinVideoSource = typeof NOAH_PIN_VIDEO_SOURCES[number];
 
-/** 1 本のピンの動画。url は mp4（音なし）、poster は最初の絵。width:height は 3:4。seconds は 5〜8。sourceId と sourceUrl は、元をたどるための記録（画面には出さない）。 */
+/** 1 本のピンの動画。url は mp4（音なし）、poster は最初の絵、gif は一覧用の任意のループ。width:height は 3:4 または 16:9。seconds は 5〜8。sourceId と sourceUrl は、元をたどるための記録（画面には出さない）。 */
 export type NoahPinVideo = {
-  url: string; poster: string; width: number; height: number; seconds: number;
+  url: string; poster: string; gif?: string; width: number; height: number; seconds: number;
   source: NoahPinVideoSource; sourceId: string; sourceUrl: string; ai: boolean;
 };
 
@@ -23,7 +23,11 @@ export const NOAH_PIN_VIDEO_SECONDS = { min: 5, max: 8 } as const;
 /** 縦と横の比（横 3・縦 4）。 */
 export const NOAH_PIN_VIDEO_RATIO = { width: 3, height: 4 } as const;
 
-const KEYS = ['url', 'poster', 'width', 'height', 'seconds', 'source', 'sourceId', 'sourceUrl', 'ai'];
+export function isNoahWidePinVideo(size: Pick<NoahPinVideo, 'width' | 'height'>): boolean {
+  return size.width * 9 === size.height * 16;
+}
+
+const KEYS = ['url', 'poster', 'gif', 'width', 'height', 'seconds', 'source', 'sourceId', 'sourceUrl', 'ai'];
 const CONTROL = (text: string) => Array.from(text).some((char) => { const code = char.codePointAt(0) ?? 0; return code < 32 || code === 127; });
 
 /** 同じサイトの「/」で始まる道か、https の URL。ファイルの種類は、道の最後の拡張子で見る（? や # は付けない）。 */
@@ -52,9 +56,10 @@ export function parseNoahPinVideo(value: unknown): { video: NoahPinVideo; error:
   for (const key of Object.keys(input)) if (!KEYS.includes(key)) return fail(`unknown_key:${key}`);
   if (!mediaUrl(input.url, ['mp4', 'webm'])) return fail('url');
   if (!mediaUrl(input.poster, ['jpg', 'jpeg', 'webp', 'png'])) return fail('poster');
+  if (input.gif !== undefined && !mediaUrl(input.gif, ['gif'])) return fail('gif');
   const { width, height, seconds } = input;
   if (!Number.isInteger(width) || !Number.isInteger(height) || (width as number) < 120 || (height as number) > 2160) return fail('size');
-  if ((width as number) * NOAH_PIN_VIDEO_RATIO.height !== (height as number) * NOAH_PIN_VIDEO_RATIO.width) return fail('ratio');
+  if ((width as number) * NOAH_PIN_VIDEO_RATIO.height !== (height as number) * NOAH_PIN_VIDEO_RATIO.width && !isNoahWidePinVideo({ width: width as number, height: height as number })) return fail('ratio');
   if (typeof seconds !== 'number' || !Number.isFinite(seconds) || seconds < NOAH_PIN_VIDEO_SECONDS.min || seconds > NOAH_PIN_VIDEO_SECONDS.max) return fail('seconds');
   if (typeof input.source !== 'string' || !(NOAH_PIN_VIDEO_SOURCES as readonly string[]).includes(input.source)) return fail('source');
   const sourceId = input.sourceId;
@@ -62,7 +67,8 @@ export function parseNoahPinVideo(value: unknown): { video: NoahPinVideo; error:
   if (!mediaUrlOrPage(input.sourceUrl)) return fail('sourceUrl');
   if (typeof input.ai !== 'boolean') return fail('ai');
   return { video: {
-    url: input.url as string, poster: input.poster as string, width: width as number, height: height as number, seconds,
+    url: input.url as string, poster: input.poster as string, ...(typeof input.gif === 'string' ? { gif: input.gif } : {}),
+    width: width as number, height: height as number, seconds,
     source: input.source as NoahPinVideoSource, sourceId, sourceUrl: input.sourceUrl as string, ai: input.ai,
   }, error: null };
 }
