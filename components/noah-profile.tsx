@@ -9,8 +9,6 @@ import { NOAH_PROFILE_FIELDS, NOAH_PROFILE_SIGNED_IN_GROUPS, NOAH_PROFILE_SIGNED
 import { useNoahProfile } from './use-noah-profile';
 import styles from './noah-profile.module.css';
 import NoahProfileReadiness from './noah-profile-readiness';
-import NoahProfileUsage from './noah-profile-usage';
-import { noahManagementGroups } from './noah-management-groups';
 import { useNoahSurface } from './noah-surface-context';
 import { noahRemainingPercent } from './use-noah-usage-meter';
 import { useNoahLocale } from './noah-locale';
@@ -74,19 +72,6 @@ export default function NoahProfile(){
     {editingAppearance && !state.profile && state.error && <div role="alert" className={styles.error}>
       {state.error}<button type="button" onClick={() => void state.reload()}>{t('読み直す')}</button>
     </div>}
-    <h2 className={styles.managementTitle} id="profile-management">{t('プロフィールの管理メニュー')}</h2>
-    <nav className={styles.destinations} aria-labelledby="profile-management">
-      {noahManagementGroups.map(({ id, label, Icon, links }) => <section key={id}>
-        <h3><Icon size={18} aria-hidden="true"/>{t(label)}</h3>
-        {id === 'cloud' && <NoahProfileUsage/>}
-        <ul>{links.map(([href, title]) => {
-          const label = <>{t(title)}<ArrowUpRight size={16} aria-hidden="true" /></>;
-          return <li key={href}>{href === '/api/noah/cloud-work'
-            ? <a href={href}>{label}</a>
-            : <Link href={href}>{label}</Link>}</li>;
-        })}</ul>
-      </section>)}
-    </nav>
     <details ref={registration} className={styles.registration} id="profile-registration">
       <summary><span>{t('登録情報と任せる範囲')}</span><ChevronDown size={20} aria-hidden="true" /></summary>
       <div className={styles.registrationContent}>

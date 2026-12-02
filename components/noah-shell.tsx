@@ -3,7 +3,7 @@
 import { useEffect, useId, useRef, useState, type ReactNode } from 'react';
 import Image from 'next/image';
 import { usePathname, useSearchParams } from 'next/navigation';
-import { Bot, Home, RefreshCw, Globe, Bookmark, ChevronDown, MoreHorizontal, Search, SquareTerminal } from 'lucide-react';
+import { Bot, Home, RefreshCw, Globe, Bookmark, MoreHorizontal, Search, SquareTerminal } from 'lucide-react';
 import { noahLegacyHref, type NoahSurfaceMode } from '@/lib/noah-surface';
 import { NOAH_PROFILE_PATH, noahShortPageDestination } from '../services/sky-web/noah-page-routes.mjs';
 import { useNoahLocale } from './noah-locale';
@@ -16,6 +16,7 @@ import { useNoahAppearance } from './noah-appearance';
 import { NoahDetailNavigation } from './noah-detail-navigation';
 import NoahDetailPending from './noah-detail-pending';
 import { noahManagementGroups } from './noah-management-groups';
+import { noahManagementHref } from '@/lib/noah-management-routes';
 import type { NoahDetailPreview } from '@/lib/noah-detail-preview';
 
 export default function NoahShell({ children, mode = 'local' }: { children: ReactNode; mode?: NoahSurfaceMode }) {
@@ -76,15 +77,12 @@ export default function NoahShell({ children, mode = 'local' }: { children: Reac
     <div ref={gridMenu} id={gridMenuId} popover="auto" className={styles.gridMenuPanel}>
       <nav aria-label={t('メインメニュー')}>
         <a href={base} onClick={closeMenu}><Home size={19} aria-hidden="true" />{t('ホーム')}</a>
-        {groupedMenu ? noahManagementGroups.map(({ id, label, Icon, links }) => (
-          <details key={id} name={gridMenuId} className={styles.gridMenuGroup}>
-            <summary><Icon size={19} aria-hidden="true" /><span>{t(label)}</span><ChevronDown size={16} aria-hidden="true" /></summary>
-            <div className={styles.gridMenuLinks}>
-              {id === 'work' && <NoahRevenuePackMenuItem onClick={closeMenu} />}
-              {links.map(([href, label]) => <a key={href} href={href} onClick={closeMenu}>{t(label)}</a>)}
-            </div>
-          </details>
-        )) : <>
+        {groupedMenu ? noahManagementGroups.map(({ id, label, Icon }) => {
+          const href = noahManagementHref(id);
+          return <a key={id} href={href} onClick={closeMenu} aria-current={pathname === href ? 'page' : undefined}>
+            <Icon size={19} aria-hidden="true" />{t(label)}
+          </a>;
+        }) : <>
           <NoahRevenuePackMenuItem onClick={closeMenu} />
           {legacyMenuItems.map(({ href, label, Icon }) => (
             <a key={href} href={href} onClick={closeMenu}><Icon size={19} aria-hidden="true" />{t(label)}</a>
