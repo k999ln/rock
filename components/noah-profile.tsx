@@ -4,12 +4,13 @@ import {noahOperationLabel} from '@/lib/noah-operation-labels';
 import { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
-import { ArrowUpRight, BarChart3, Bookmark, Briefcase, Cable, Check, Receipt, Fingerprint, Pause, Play, Plus, Trash2, UserRound, ChevronDown, Pencil } from 'lucide-react';
+import { ArrowUpRight, Check, Fingerprint, Pause, Play, Plus, Trash2, UserRound, ChevronDown, Pencil } from 'lucide-react';
 import { NOAH_PROFILE_FIELDS, NOAH_PROFILE_SIGNED_IN_GROUPS, NOAH_PROFILE_SIGNED_IN_ONLY, PROFILE_CONSENT_VERSION, PROFILE_CONSENT_TEXT, PROFILE_CONSENT_DETAILS, type NoahProfileView, type ProfileField, type DelegationMode } from '@/lib/noah-profile-contract';
 import { useNoahProfile } from './use-noah-profile';
 import styles from './noah-profile.module.css';
 import NoahProfileReadiness from './noah-profile-readiness';
 import NoahProfileUsage from './noah-profile-usage';
+import { noahManagementGroups } from './noah-management-groups';
 import { useNoahSurface } from './noah-surface-context';
 import { noahRemainingPercent } from './use-noah-usage-meter';
 import { useNoahLocale } from './noah-locale';
@@ -17,38 +18,6 @@ import NoahLoading from './noah-loading';
 import NoahContractLinks from './noah-contract-links';
 import NoahProfileAppearance from './noah-profile-appearance';
 export const delegationLabels:Record<DelegationMode,string>={allow:'任せる',confirm:'確認して実行',deny:'任せない'};
-const profileDestinations = [
-  ['仕事', Briefcase, [
-    ['/scorpio', '実行中のAgent'],
-    ['/noah/outbox', '送信履歴'],
-    ['/leo', '自分のAgent'],
-  ]],
-  ['保存したもの', Bookmark, [
-    ['/taurus', '保存一覧'],
-    ['/noah/saved?tab=results', '成果'],
-    ['/noah/saved?tab=boards', 'ボード'],
-    ['/noah/saved?tab=roles', '担当'],
-    ['/noah/saved?tab=files', 'ファイル'],
-  ]],
-  ['利用状況とクラウド', BarChart3, [
-    ['/noah/usage', '利用状況とクラウド明細'],
-    ['/noah/free-cloud', 'クラウドの設定'],
-    ['/noah/esim', 'eSIM専用クラウド（準備中）'],
-    ['/api/noah/cloud-work', '接続状況を確認'],
-  ]],
-  ['端末と接続', Cable, [
-    ['/sagittarius', '端末・実行先'],
-    ['/aquarius', '接続の管理'],
-    ['/connect/device', '端末の追加・解除'],
-    ['/noah/mac/connect', 'Mac Runnerの接続承認'],
-  ]],
-  ['登録と取引', Receipt, [
-    ['/noah/registration/browser', '外部サービスの登録確認'],
-    ['/noah/purchases', '購入履歴'],
-    ['/noah/engineering?step=publish#engineering-work', 'ストアに載せる'],
-    ['/noah/first-earning', '初回の売上'],
-  ]],
-] as const;
 
 export default function NoahProfile(){
   const {t, locale}=useNoahLocale();
@@ -107,13 +76,13 @@ export default function NoahProfile(){
     </div>}
     <h2 className={styles.managementTitle} id="profile-management">{t('プロフィールの管理メニュー')}</h2>
     <nav className={styles.destinations} aria-labelledby="profile-management">
-      {profileDestinations.map(([label, Icon, links]) => <section key={label}>
+      {noahManagementGroups.map(({ id, label, Icon, links }) => <section key={id}>
         <h3><Icon size={18} aria-hidden="true"/>{t(label)}</h3>
-        {label === '利用状況とクラウド' && <NoahProfileUsage/>}
+        {id === 'cloud' && <NoahProfileUsage/>}
         <ul>{links.map(([href, title]) => {
           const label = <>{t(title)}<ArrowUpRight size={16} aria-hidden="true" /></>;
           return <li key={href}>{href === '/api/noah/cloud-work'
-            ? <a href={href} aria-label={t('専用クラウドの接続状況を確認')}>{label}</a>
+            ? <a href={href}>{label}</a>
             : <Link href={href}>{label}</Link>}</li>;
         })}</ul>
       </section>)}

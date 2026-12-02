@@ -4,6 +4,10 @@ export const NOAH_ACCESS_MESSAGES: Record<string, readonly [string, string, stri
   '画像を削除': ['Remove image', '移除图片', '이미지 삭제', 'Quitar imagen', 'إزالة الصورة'],
   '10 MB以下のJPEG・PNG・WebPを選んでください。': ['Choose a JPEG, PNG, or WebP image up to 10 MB.', '请选择不超过 10 MB 的 JPEG、PNG 或 WebP 图片。', '10 MB 이하의 JPEG, PNG 또는 WebP 이미지를 선택하세요.', 'Elige una imagen JPEG, PNG o WebP de hasta 10 MB.', 'اختر صورة JPEG أو PNG أو WebP بحجم لا يتجاوز 10 ميغابايت.'],
 
+  '仕事・成果': ['Work and results', '工作与成果', '작업 및 결과', 'Trabajo y resultados', 'العمل والنتائج'],
+  'Agent・ストア': ['Agents and store', 'Agent 与商店', 'Agent 및 스토어', 'Agentes y tienda', 'الوكلاء والمتجر'],
+  '利用状況・クラウド': ['Usage and cloud', '用量与云服务', '사용량 및 클라우드', 'Uso y nube', 'الاستخدام والسحابة'],
+  '端末・接続': ['Devices and connections', '设备与连接', '기기 및 연결', 'Dispositivos y conexiones', 'الأجهزة والاتصالات'],
   'プロフィール': ['Profile', '个人资料', '프로필', 'Perfil', 'الملف الشخصي'],
   '登録情報と任せる範囲': ['Registration details and permissions', '注册资料与授权范围', '등록 정보와 권한 범위', 'Datos de registro y permisos', 'بيانات التسجيل ونطاق التفويض'],
 
