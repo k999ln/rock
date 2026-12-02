@@ -3,6 +3,7 @@
 export const MAIN_PAGE_PATHS = [
   '/', '/princeton', '/noah', '/noah/activity', '/noah/saved',
   '/noah/profile', '/noah/preferences', '/noah/help', '/noah/usage',
+  '/noah/manage/work', '/noah/manage/store', '/noah/manage/cloud', '/noah/manage/connections',
   '/noah/engineering', '/noah/engineering/combinations', '/noah/combinations',
   '/noah/agents/new', '/noah/agents/verified', '/noah/discover/agent', '/noah/ready/agent',
   '/noah/registration', '/noah/registration/browser', '/noah/publisher',
