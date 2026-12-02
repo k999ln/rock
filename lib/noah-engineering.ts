@@ -1,3 +1,4 @@
+import { noahManagementHref } from './noah-management-routes.ts';
 import { noahUploadId } from './noah-agent-upload.ts';
 import type { NoahPageParams } from './noah-page-routes.ts';
 
@@ -11,8 +12,14 @@ export function noahEngineeringSelection(params: NoahPageParams) {
   catch { return { step, agent: null }; }
 }
 
-export function noahEngineeringHref(step: NoahEngineeringStep, agent?: string | null) {
+export function noahEngineeringHref(step: NoahEngineeringStep, agent?: string | null, {
+  management = false,
+  manage,
+}: { management?: boolean; manage?: 'sales' | 'listings' } = {}) {
+  const agentId = step === 'test' || step === 'publish' ? agent : null;
+  if (management) return noahManagementHref('store', step === 'publish' ? 'publish' : 'engineering', { step, agent: agentId, manage });
   const query = new URLSearchParams({ step });
-  if (agent && (step === 'test' || step === 'publish')) query.set('agent', agent);
+  if (agentId) query.set('agent', agentId);
+  if (manage) query.set('manage', manage);
   return '/noah/engineering?' + query;
 }

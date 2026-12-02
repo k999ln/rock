@@ -2,6 +2,7 @@
 import { useEffect, useState, type ReactNode } from 'react';
 import Link from 'next/link';
 import WorkspaceShell from './workspace-shell';
+import { noahManagementHref } from '@/lib/noah-management-routes';
 import type { NoahCloudUsageReport, NoahUsageReport, NoahUsageScope, NoahUsageSource } from '@/lib/noah-usage';
 import styles from './noah-agent-catalog.module.css';
 const scopes: [NoahUsageScope,string][] = [['personal','自分の利用'],['publisher','提供したAgent'],['operator','Noah全体']];
@@ -34,7 +35,7 @@ function CloudUsage({ cloud }: { cloud: NoahCloudUsageReport }) {
     </table></div>}
   </section>;
 }
-export default function NoahUsageDashboard({ initialScope, agent, children }: { initialScope: 'personal' | 'publisher'; agent: string; children?: ReactNode }) {
+export default function NoahUsageDashboard({ initialScope, agent, children, management = false }: { management?: boolean; initialScope: 'personal' | 'publisher'; agent: string; children?: ReactNode }) {
   const [scope, setScope] = useState<NoahUsageScope>(initialScope);
   const [days, setDays] = useState(30), [source, setSource] = useState<NoahUsageSource>('platform_agent');
   const [report, setReport] = useState<NoahUsageReport | null>(null), [error, setError] = useState(''), [attempt, setAttempt] = useState(0);
@@ -52,14 +53,14 @@ export default function NoahUsageDashboard({ initialScope, agent, children }: { 
   function reset() { setReport(null); setError(''); }
   const selected = report?.sources.find(s => s.source === source);
   return <WorkspaceShell title="Noah" tone="sky"><div className={styles.page}>
-    <nav className={styles.nav}><Link href="/noah/explore">Agent一覧</Link><Link href="/noah/saved?tab=agents">自分のAgent</Link><Link href="/noah/agents/new">Agentを追加</Link></nav>
+    {!management && <nav className={styles.nav}><Link href="/noah/explore">Agent一覧</Link><Link href="/noah/saved?tab=agents">自分のAgent</Link><Link href="/noah/agents/new">Agentを追加</Link></nav>}
     <header className={styles.hero}><div><span className={styles.eyebrow}>USAGE</span><h1>誰が、何を、<br />どのくらい使ったか。</h1><p>利用回数、結果、計測時間、確認できた費用を見渡す。</p></div>
       <label>期間 <select value={days} onChange={e => { reset(); setDays(Number(e.target.value)); }}><option value={7}>過去7日</option><option value={30}>過去30日</option><option value={90}>過去90日</option></select></label></header>
     <div className={styles.actions} aria-label="閲覧範囲">{scopes.filter(([value]) => value !== 'operator' || operatorAllowed || scope === 'operator').map(([value,label]) => <button key={value} aria-pressed={scope === value} className={scope === value ? styles.primary : undefined} onClick={() => { if (value !== scope) { reset(); setScope(value); } }}>{label}</button>)}</div>
-    {agent && <p className={styles.notice}>特定のAgentを表示中。<Link href="/noah/usage">すべて表示する</Link></p>}
+    {agent && <p className={styles.notice}>特定のAgentを表示中。<Link href={management ? noahManagementHref('cloud', 'usage') : '/noah/usage'}>すべて表示する</Link></p>}
     {scope === 'publisher' && <p className={styles.muted}>提供したAgentだけを表示します。Noahの利用者は匿名化ID、外部Agentの利用元は提供者からの申告として表示します。</p>}
     {scope === 'operator' && <p className={styles.muted}>全体表示はサーバーで許可された運営アカウント限定です。</p>}
-    {scope === 'personal' && <p className={styles.notice}>ここには選んだ期間の実行記録と、確認できた費用を表示します。クラウドの成果と明細は<Link href="#cloud-results">このページのクラウド明細</Link>、回線の購入代金は<Link href="/noah/purchases">購入履歴</Link>、照合済みの仕事の収入は<Link href="/noah/esim#reward-observations">自分のAgentの月間実績</Link>で確認できます。</p>}
+    {scope === 'personal' && <p className={styles.notice}>ここには選んだ期間の実行記録と、確認できた費用を表示します。クラウドの成果と明細は<Link href="#cloud-results">このページのクラウド明細</Link>、回線の購入代金は<Link href={management ? noahManagementHref('store', 'purchases') : '/noah/purchases'}>購入履歴</Link>、照合済みの仕事の収入は<Link href={(management ? noahManagementHref('cloud', 'esim') : '/noah/esim') + '#reward-observations'}>自分のAgentの月間実績</Link>で確認できます。</p>}
     {error && <div role="alert" className={styles.error}>{error}<button onClick={() => { reset(); setAttempt(n => n + 1); }}>再確認</button></div>}
     {!report && !error && <output>記録を読み込んでいます…</output>}
     {report && <>
