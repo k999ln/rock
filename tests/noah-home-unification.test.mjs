@@ -81,6 +81,18 @@ void test('public menu has one home entry and no separate discovery or timeline 
   assert.equal(links.filter(node=>shell.text(node)==='ホーム').length,1);
   assert.ok(links.every(node=>!['Agentを探す','タイムライン','登録情報','任せる範囲','ココナラの仕事'].includes(shell.text(node))));
   assert.ok(links.every(node=>!node.props.href.includes('/explore') && !node.props.href.includes('#timeline')));
+  const groups = shell.nodes(menu).filter(node=>node.type==='details');
+  assert.deepEqual(groups.map(group=>shell.text(shell.nodes(group).find(node=>node.type==='summary'))),
+    ['仕事・成果', 'Agent・ストア', '利用状況・クラウド', '端末・接続']);
+  assert.equal(new Set(groups.map(group=>group.props.name)).size, 1);
+  const targets = groups.map(group=>shell.nodes(group).filter(node=>node.type==='a').map(node=>node.props.href));
+  assert.deepEqual(targets, [
+    ['/noah/activity', '/taurus', '/noah/saved?tab=results', '/noah/saved?tab=boards', '/noah/saved?tab=roles', '/noah/saved?tab=files'],
+    ['/leo', '/noah/engineering', '/noah/engineering?step=publish#engineering-work', '/noah/outbox', '/noah/first-earning', '/noah/purchases'],
+    ['/noah/usage', '/noah/free-cloud', '/noah/esim', '/api/noah/cloud-work'],
+    ['/sagittarius', '/aquarius', '/connect/device', '/noah/mac/connect', '/noah/registration/browser'],
+  ]);
+  assert.equal(new Set(links.map(link=>link.props.href)).size, links.length);
   assert.equal(shell.find('a').filter(node=>node.props.href === '/aries').length, 1);
   assert.ok(shell.find('form').every(node=>node.props.action==='/noah'));
   assert.ok(shell.find('input').every(node=>node.props.defaultValue==='資料'));
