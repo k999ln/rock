@@ -39,7 +39,8 @@ type Page={items:NoahPinView[];nextCursor:string|null;ownerScope:string|null;tot
 export default function NoahPinHome({fallback,searchQuery='',initialSource='',onClearQuery,showFirstJobs=false}:{fallback?:ReactNode;searchQuery?:string;initialSource?:string;onClearQuery?:()=>void;showFirstJobs?:boolean}) {
   const params=useSearchParams();
   const {t}=useNoahLocale();
-  const mobile = useSyncExternalStore(watchMobile, isMobile, () => false);
+  // スマホでも、探した結果は一覧で見せる（1 枚ずつだと、結果を見比べられない）。1 枚ずつ見せるのは、ホームの並びだけ。
+  const phone = useSyncExternalStore(watchMobile, isMobile, () => false), mobile = phone && !searchQuery;
   const [passed, setPassed] = useState<{ id: string; name: string; skipped: boolean }[]>([]);
   const passedIds = new Set(passed.map(item => item.id));
   const lastPassed = passed.at(-1);
@@ -209,7 +210,7 @@ export default function NoahPinHome({fallback,searchQuery='',initialSource='',on
     {mobile && current?.page && !active && !current.page.nextCursor && <p className={styles.status}>{t('表示できるAgentはここまでです。')}</p>}
     {mobile && lastPassed && <div className={styles.swipeUndo}><output>{lastPassed.skipped ? t('{agent}を見送りました', { agent: lastPassed.name }) : lastPassed.name}</output>
       <button type="button" onClick={() => setPassed(previous => previous.slice(0, -1))}>{t('元に戻す')}</button></div>}
-    {!mobile && (current?.page || timelineEntries.length > 0) && <div className={styles.desktopGrid}><NoahPinGrid entries={timelineEntries} entriesAfter={prioritizeVideos ? items.filter(item => item.homeVideo).length : 0} jobs={availableJobs} items={items} signedIn={Boolean(current?.page?.ownerScope)} ownerScope={current?.page?.ownerScope ?? null} onChange={(id,savedIn)=>setState(old=>old?.key===key && old.page?{...old,page:{...old.page,items:old.page.items.map(i=>i.id===id?{...i,savedIn}:i)}}:old)} onHide={id=>void hide(id)}/></div>}
+    {!mobile && (current?.page || timelineEntries.length > 0) && <div className={styles.desktopGrid} data-search-results={phone && searchQuery ? '' : undefined}><NoahPinGrid entries={timelineEntries} entriesAfter={prioritizeVideos ? items.filter(item => item.homeVideo).length : 0} jobs={availableJobs} items={items} signedIn={Boolean(current?.page?.ownerScope)} ownerScope={current?.page?.ownerScope ?? null} onChange={(id,savedIn)=>setState(old=>old?.key===key && old.page?{...old,page:{...old.page,items:old.page.items.map(i=>i.id===id?{...i,savedIn}:i)}}:old)} onHide={id=>void hide(id)}/></div>}
     {current?.page?.nextCursor && <output ref={end} className={styles.moreRow} data-noah-feed-end aria-live="polite">{current.more || (mobile && !active && !current.error) ? '読み込み中…' : ''}</output>}
     {current?.error && !current.page && fallback}
   </section></>;

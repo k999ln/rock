@@ -17,6 +17,11 @@
   background: var(--sky-bg);
   color-scheme: dark;
 }
+/* Noah の暗い表示の中では、Noah と同じ色の組にする（購入履歴・利用状況・使い方・回線など）。
+   前は、この画面だけ紺色の面と水色の差し色で、別のサービスに見えていた。明るい表示の時は、上の組のまま。 */
+:global([data-theme="dark"]) .sky:global([data-noah-embedded].rock-workspace) {
+  --sky-bg: #080808; --sky-panel: #171719; --sky-line: #3b3b41; --sky-text: #f4f4f5; --sky-muted: #b6b6c0; --sky-accent: #ffb779;
+}
 .sky :global(.rock-topbar) { padding-inline: max(24px, calc((100% - 1160px) / 2)); border-color: var(--sky-line); background: var(--sky-bg); }
 .sky :global(.rock-bottom-note) { border-color: var(--sky-line); background: var(--sky-bg); }
 .sky :is(button, a, input, textarea, select, summary):focus-visible { outline: 2px solid var(--sky-accent); outline-offset: 3px; }
