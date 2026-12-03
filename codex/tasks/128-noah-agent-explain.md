@@ -253,6 +253,7 @@ Enzo’sの例は、提供元が公開する `search_homes` の必須文字欄 `
 - 道具の写し: 道具の一覧が出ていない 350 系列を `scripts/noah-tool-catalog-refresh.mjs` で取り直すと、足せる物 332 系列。そのうち道具の数が 10 個までの 235 系列だけを足した。全部足すと写しのファイルが 1.88MB から 4.30MB（gzip で約 0.67MB）になり、Web の Worker の大きさ（`wrangler deploy --dry-run` の gzip）が 355 KiB 増える（12-03 の main 69ec9871 で 9,625 KiB → 9,980 KiB）。Workers の上限 10 MiB（10,240 KiB）に近すぎるため。10 個までの 235 系列は約 76 KiB（gzip）。この PR 全体では、12-04 の main ecc3003b1 の 9,678 KiB が 9,854 KiB（上限の 96.2%）になる。
 - Worker の大きさ: 12-03 から 12-04 の main だけで 53 KiB 増えた（9,625 → 9,678 KiB）。この PR の後の残りは 386 KiB。大きい物（ファイルごとの gzip の目安）は、調べ物の索引 `data/noah-research-index.json`（約 2.5MB）、HTML と SVG を Worker に入れる `asset-map.mjs`（約 1.5MB。`scripts/stage-secure-assets.mjs`）、TypeScript のコンパイラ（約 0.95MB）、取り込みの API（約 0.53MB。道具の写しと訳を含む）、resvg の wasm（約 0.52MB）。このまま増えると、配備が上限で止まる。
 - 道具の説明: 足した写しの、写しごとの最初の 4 つ（720 件）の日本語の 1 行。提供者の説明がもともと日本語の道具（障害福祉AI辞典の 4 つ）は、写しに同じ文を持ち、画面では訳として出さない（`noahWithToolNotesJa`）。
+- ホームの動画の枠（[PR #FINALVIDEO](https://github.com/iceiceice999/rock/pull/FINALVIDEO)）: 本物のホームは、動画のある見つかった物 15 枚を先に出す（`homeVideos=1`。`lib/noah-agent-directory-api.ts`）。この 15 枚は、上の「最初の 400 枚」（動画を先に出さない並び）に入っておらず、日本語が無かった。15 枚とも日本語の 1 行を足した。ホームの日本語の数は、この並びで数える。
 - 残り: 道具が 11 個以上の 97 系列の写しと、これから毎日増える系列。写しを Worker の外（本番の巡回が握手の時に道具の定義を D1 に残す、など）へ出すかは本人の判断（本番 D1 の migration が要る）。
 
 体調ノートの頁（`/noah/goals/health`）の共有のカードに、題「体調ノート — Noah」と説明を出した（今まではストア全体の題と説明だった）。

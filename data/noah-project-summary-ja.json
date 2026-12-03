@@ -1,6 +1,6 @@
 {
  "schema": "noah-project-summary-ja/1",
- "source": "Claude が 2026-11-28 に、本番のホーム（hot）の最初の 400 枚にある、見つかった物（GitHub・Hugging Face・npm など）の説明から書いた日本語の 1 行。2026-12-04 に、その日の最初の 400 枚の分を足した",
+ "source": "Claude が 2026-11-28 に、本番のホーム（hot）の最初の 400 枚にある、見つかった物（GitHub・Hugging Face・npm など）の説明から書いた日本語の 1 行。2026-12-04 に、その日の最初の 400 枚の分を足した。同じ日に、動画を先に出すホームの並び（homeVideos）の最初の 15 枚の分も足した",
  "projects": {
   "project-00c5218c203e970ea9957bfdf286a8560b03964c62c233feb0adc07598f93c19": {
    "summary": "Edit Videos with Wan 2.2",
@@ -25,6 +25,10 @@
   "project-03314523c606c3261f93a9639a903585b26135e202cd71fa0a17fa81b39e40f3": {
    "summary": "Self-hosted AI agent that keeps working after the chat ends: it remembers, runs scheduled checks and tasks, edits files and runs commands. Reach it from Slack, Teams, the web or the terminal. Works with your LLM provider and MCP tools.",
    "ja": "チャットが終わっても働き続ける、自分で置く AI の Agent。覚え、決まった確かめと仕事を走らせ、ファイルを直し、コマンドを走らせます。Slack・Teams・Web・端末から使え、自分の LLM の提供元と MCP の道具で動きます。"
+  },
+  "project-03ddf9fa70dd10b95e076538f4abc078e03a18886d12a07cd8d2b047a5d25626": {
+   "summary": "Local music video toolkit using ffmpeg: BPM, key and Camelot detection, best 15/30 s clip, beat-synced shot lists, Spotify Canvas maker and platform specs.",
+   "ja": "ffmpeg を使う、手元のミュージックビデオの道具箱: BPM・キー・Camelot の判定、一番いい 15 秒・30 秒の切り抜き、拍に合わせたカットの一覧、Spotify Canvas 作り、各サービスの仕様。"
   },
   "project-049061fd6a46712599963e4f6605444975b3567c3ab362897f69d28b67ada25e": {
    "summary": "Motion graphics videos made by agents: find footage, write compositions, lint them against taste rules learned from your feedback, and render MP4s; rendered frames come back as images.",
@@ -89,6 +93,10 @@
   "project-0ee112f1d8946f87e88866b705ae83bb3512d2b588faaf4e61d66626d28faf41": {
    "summary": "Free open-source AI music editor (DAW) + MCP server. Tell Claude Code, Cursor or any AI agent to write your song - chords, beats, bass, melodies, vocals - then mix & master to -14 LUFS. Built-in synths, 31 effects, Auto-Tune, stem separation. Fix anything by hand.",
    "ja": "無料でオープンソースの AI の音楽編集ソフト（DAW）と MCP サーバー。Claude Code・Cursor などの AI の Agent に曲を書かせ（コード・ビート・ベース・メロディ・歌）、-14 LUFS に整えます。シンセ内蔵、エフェクト 31 種、オートチューン、音の分離。手でも直せます。"
+  },
+  "project-0f3ebe350cde5d7d4baa5b21ec8ea7e328a7536cab039146bdc11df6883bc1ac": {
+   "summary": "Spatial questions about a video, answered with 3D cues",
+   "ja": "動画についての空間の質問に、3D の手がかりで答えます。"
   },
   "project-10cb161071533f88e4d6bc59a5ca9b17bf1b2baedffb6d83ae9ab3d8a88bf2dd": {
    "summary": "Zero-dependency MCP gateway on Cloudflare Workers that turns any REST API into MCP tools via config; built-in Wikipedia, Hacker News, weather, currency, GitHub and web reader connectors, plus an OpenAPI 3 converter.",
@@ -298,6 +306,10 @@
    "summary": "Text-to-image and editing with ChatR Labs Uncensored Omni",
    "ja": "ChatR Labs の Uncensored Omni で、文から画像を作って直します。"
   },
+  "project-3893bb32559e87fc2f3459577e171a4dd58bd1c66e50f60fd4191257c1b5ef67": {
+   "summary": "Local stdio MCP server for ModelForge: generate 3D models (GLB) from text or images and save them into a folder on your machine.",
+   "ja": "ModelForge の、手元で動く stdio の MCP サーバー。文や画像から 3D モデル（GLB）を作り、手元のフォルダに保存します。"
+  },
   "project-38ce8ba2c6c8a1e0325f366c33bf8f2fed029d41684a6adc8679ab61173497d2": {
    "summary": "MCP server connecting AI agents to Scavio: web search, page extraction, and structured e-commerce, social, travel, jobs, real-estate, app-store, ad-library and company-filing data. 1622 tools across 206 platforms plus Extract, Company Enrich, site map, cr",
    "ja": "AI の Agent を Scavio につなぐ MCP サーバー: Web の検索、頁の取り出し、通販・SNS・旅・求人・不動産・アプリストア・広告の一覧・会社の届け出の整ったデータ。206 の場所にまたがる 1622 の道具と、取り出し・会社の情報の補い・サイトの地図など。"
@@ -309,6 +321,10 @@
   "project-3955f02511e4435f80f051699896679a1800e941c4025243918676eefcb53fbf": {
    "summary": "Fast, low-token web reader and focused crawler. Returns query-ranked passages instead of whole pages; reads PDFs and JavaScript pages (headless Chrome), no API key.",
    "ja": "速くトークンの少ない Web の読み手と、的を絞った巡回。頁全体ではなく、質問に合う順の文を返します。PDF と JavaScript の頁も読めます（画面無しの Chrome）。API のキー不要。"
+  },
+  "project-3a48ae2de10e0e75610e2ae4caf288775c3d27e257d81e457d907df9d210c726": {
+   "summary": "StarReel MCP server — drive the AI short-drama production pipeline (script → storyboards → frames → video → final cut) from Claude, Cursor, or any MCP client",
+   "ja": "StarReel の MCP サーバー。AI のショートドラマの制作の流れ（脚本 → 絵コンテ → コマ → 動画 → 仕上げ）を、Claude・Cursor など、どの MCP クライアントからも動かせます。"
   },
   "project-3cd6a875f84acd9cc4dc7b51fd3d72021a55fcb400153ba2a91f5f5447d07e88": {
    "summary": "Create, re-target, pause and delete Instagram comment-to-DM keyword automations in CommentKeyword, including one armed for the next post or reel. Ships with an agent skill that writes the \"comment X\" CTA and the DM.",
@@ -654,6 +670,10 @@
    "summary": "One-Person On-Chain Finance Business Desk powered by SoSoValue OpenAPI v1 & Live SoDEX Mainnet/Testnet Orderbooks",
    "ja": "SoSoValue の OpenAPI v1 と、SoDEX の本番・試験のネットワークの今の板で動く、1 人のためのチェーン上の金融の事業の机。"
   },
+  "project-8894dc2e5960ca8181669f6d7f391ab2728b9475fa7cc4c50d145e7461d90354": {
+   "summary": "MCP server for the Slates desktop app. Your AI agent (ChatGPT via Codex, Claude, Cursor, or another local MCP client) drives a local AI video studio: projects, characters, storyboards, image and video generation. Files land on disk.",
+   "ja": "Slates のデスクトップのアプリの MCP サーバー。AI の Agent（Codex 経由の ChatGPT・Claude・Cursor など手元の MCP クライアント）が、手元の AI の動画スタジオを動かします: プロジェクト・登場人物・絵コンテ・画像と動画の生成。ファイルは手元のディスクに保存されます。"
+  },
   "project-88bb58f5f7367aafad57cdb3dbf8d20ba6d6e2f3a7b58cc91d20796883dbdcd9": {
    "summary": "Check if job postings are still open, with posted date and age in days",
    "ja": "求人がまだ受け付けているかを、出た日と経った日数付きで確かめます。"
@@ -681,6 +701,10 @@
   "project-8b53794e684fa3b31be0e04bb9ae637684d6f278a19a8c01d8cbf1cbad659816": {
    "summary": "Mimi Seed MCP server — Firebase + AdMob + Google Play + App Store management for Claude Code / Codex / Cursor / any MCP client.",
    "ja": "Mimi Seed の MCP サーバー。Claude Code・Codex・Cursor などの MCP のクライアントから、Firebase・AdMob・Google Play・App Store を管理します。"
+  },
+  "project-8beb5a638a6717aa333618033af20726d4457ae9b2e7e29e3e14080ab9fd8517": {
+   "summary": "Animate an image with Lightricks LTX-Video",
+   "ja": "Lightricks の LTX-Video で、画像を動かします。"
   },
   "project-8c24c5f03deb337a2351e68dc7f78f1937fa2c06b4837a2843b2e1cf47e4437a": {
    "summary": "Fast 4-8 step NVFP4 MiniMax-H3 video+audio (288p-768p)",
@@ -725,6 +749,10 @@
   "project-9409f8c17c407ebef00b8cedaa2b93353026e1c5a58e77d7b1dd650fd1b0f42a": {
    "summary": "DeepSeek Harness (DSH) —— DeepSeek AI 开源的 Agent 智能体框架，群晖 Synology DSM / 飞牛 fnOS NAS 原生打包（SPK/FPK），无需 Docker，开箱即用。Web UI 管理、多模型、内置反向代理与局域网安全限制。",
    "ja": "DeepSeek Harness（DSH）。DeepSeek AI のオープンソースの Agent の枠組みを、Synology DSM・fnOS の NAS 向けにそのまま包んだ物（SPK・FPK）。Docker 不要で、すぐ使えます。Web の画面での管理、複数のモデル、内蔵のリバースプロキシと LAN の安全の制限。"
+  },
+  "project-95213343476c8c463053b79177815b62226d25ec045f5753b5e4cc46fc66864d": {
+   "summary": "Video editing: timeline editing, five-layer compositing, semantic operations and FFmpeg rendering to 1080p H.264.",
+   "ja": "動画の編集: タイムラインの編集、5 層の合成、意味での操作と、FFmpeg での 1080p H.264 への書き出し。"
   },
   "project-95882fcade3fe9621e22e937ad288363b36a1e80b4dd75b6bbd08320a3bf8671": {
    "summary": "Mebular memory, task graph, and shared Console for DeepSeek Harness. | Mebular 为 DeepSeek Harness 提供记忆、任务图与共享 Console。",
@@ -782,6 +810,10 @@
    "summary": "Chinese-animation/CG finetune of LTX-2.5 with native audio",
    "ja": "中国のアニメと CG 向けに LTX-2.5 を調整した、音付きの物。"
   },
+  "project-a07f48eebee14071805dc546cb655185d3b33a3ac63f1c62a5ede6ba68a82a70": {
+   "summary": "Robotics agent skills (MuJoCo, perception, planning, sim2real, bring-up) for Claude Code, Antigravity, Codex, Gemini CLI, Cursor and more. Adapted from google-deepmind/robotics-antigravity-plugin (Apache-2.0).",
+   "ja": "Claude Code・Antigravity・Codex・Gemini CLI・Cursor などで使える、ロボットの Agent の技能（MuJoCo・知覚・計画・sim2real・立ち上げ）。google-deepmind/robotics-antigravity-plugin（Apache-2.0）を元にしています。"
+  },
   "project-a12b1bfded8bc180f5bb0ea6ad93d01025f61dc0746bae9700f596b75bad8483": {
    "summary": "Consistent shot-by-shot video with an evolving entity memory",
    "ja": "育っていく物の記憶で、場面ごとに一貫した動画を作ります。"
@@ -822,6 +854,10 @@
    "summary": "fck_data_brokers.py is a free, open-source Python script that sends opt-out and deletion requests to data brokers on your behalf.",
    "ja": "fck_data_brokers.py は、本人に代わってデータの仲介業者に拒否と削除の依頼を送る、無料でオープンソースの Python のスクリプトです。"
   },
+  "project-a6b3dc98054179521bb5231ebe7c950eaf16886d338f85fa5869bb91b11dc9ff": {
+   "summary": "Game art and audio for AI agents: MCP server + live web UI for pixel-art sprites, rigs and animations, tilesets, textures, low-poly 3D models (.glb), combat effects, planets, sound effects and music.",
+   "ja": "AI の Agent 向けのゲームの絵と音。MCP サーバーと、その場で見られる Web の画面で、ドット絵のスプライト・骨組みと動き・タイルセット・テクスチャ・ローポリの 3D モデル（.glb）・戦闘の効果・惑星・効果音・音楽を作ります。"
+  },
   "project-a6b9fbc5cfe44c6324f2de9d6868c6b2252c149ab38d500b702b656598ec8069": {
    "summary": "simple text processor",
    "ja": "簡単な文の処理の道具。"
@@ -833,6 +869,10 @@
   "project-a836fdf0cbaaa308c0e959df21a93049c685b407fec0639d165b08d929ff1383": {
    "summary": "Send and verify SMS, email and OTP login codes for Israeli apps (+972) via Otipi: free test mode with real delivery to your own phone, Next.js and Supabase snippets. Also hosted at https://otipi.co.il/mcp.",
    "ja": "Otipi を通して、イスラエルのアプリ（+972）の SMS・メール・ログインの確認コードを送って確かめます。自分の電話に本当に届く無料の試しのモード、Next.js と Supabase のコードの例。https://otipi.co.il/mcp にも置いてあります。"
+  },
+  "project-a92f28a341a4db02d7441cb41d70719137ad8739abba0124beaed595203e9a64": {
+   "summary": "Music, image, video and audio generation across Suno, Grok Imagine, Seedance, Kling, Veo, Ideogram and more: generate, edit, upscale, reframe and master.",
+   "ja": "Suno・Grok Imagine・Seedance・Kling・Veo・Ideogram などで、音楽・画像・動画・音声を作ります: 生成・編集・高画質化・構図の変更・仕上げ。"
   },
   "project-aaa142129e2f1387afe299836a0a613dbd2658afb3f757731b7dd64a7e216b30": {
    "summary": "MCP server for the SlabUI registry: lets AI editors and agents search, read and compare SlabUI components",
@@ -878,6 +918,10 @@
    "summary": "Turn an old Android phone into a customizable desk panel and touch control deck for Windows, Linux and macOS. 124 widgets and 30 templates for system stats, AI coding, media and automation, in 13 languages. USB or paired Wi-Fi. No cloud required.",
    "ja": "古い Android のスマホを、Windows・Linux・macOS 用の自由に変えられる机のパネルとタッチの操作盤にします。システムの状態・AI のコーディング・メディア・自動化の 124 の部品と 30 のひな形、13 の言語。USB か組んだ Wi-Fi で、クラウドは不要。"
   },
+  "project-b7570fc8f945990a7051fbea78cc963d4af6e94a1adaa49b0451bccefc44bde7": {
+   "summary": "Multi-subject reference images to video with LTX-2.5",
+   "ja": "LTX-2.5 で、複数の人や物の参考の画像から動画を作ります。"
+  },
   "project-b7ca35c772f69089821004c3a75a487493a33b9c5f140ed0f3552c24f8924bcf": {
    "summary": "All-in-one video creation and editing with VACE",
    "ja": "VACE で、動画を作るのも直すのも 1 か所で。"
@@ -885,6 +929,10 @@
   "project-b7eae16639fe8927c80219982425949fe6c985ae08bc2a6a55cf6369942070b2": {
    "summary": "Rent GPUs by the minute from an agent (list GPUs with price and VRAM, start a rental over JupyterLab or SSH or with an app such as ComfyUI, stop it), and for GPU providers manage their own nodes, prices and earnings.",
    "ja": "Agent から GPU を分単位で借ります（値段と VRAM 付きの GPU の一覧、JupyterLab・SSH・ComfyUI などのアプリでの貸し出しの開始と停止）。GPU を貸す側は、自分のノード・値段・稼ぎを管理します。"
+  },
+  "project-b98c5a1a5ddee55035cbc74efc0b7f24e5e440a746d39a8f404368c28cc4c029": {
+   "summary": "AI Agent 驱动的开源可自部署视频工作台：将小说与剧本转为角色、场景、道具资产、分镜、视频和剪映草稿，支持跨镜头一致性、多供应商与费用追踪 | Self-hosted AI video workspace for stories, storyboards and short-form video production",
+   "ja": "AI の Agent で動く、自分で置けるオープンソースの動画の作業場。小説や脚本を、登場人物・場面・小道具・絵コンテ・動画・剪映の下書きに変えます。カットをまたいだ一貫性、複数の提供元、費用の記録に対応しています。"
   },
   "project-b9a30d2f2aacd95e503355896427a26183e1a140ef8adaee32a5f0a14b8ec898": {
    "summary": "Indicative GPU rental reference prices (spot, on-demand, DePIN) in USD per GPU-hour, refreshed every 6 hours; every value carries a verify URL. Five read-only, key-free tools. `uvx flopsindex-mcp`",
@@ -905,6 +953,10 @@
   "project-bcd2c80af070c0aec7b6e4e53d201da01409a67186cb123fe57c749dcb790ba6": {
    "summary": "Add fine detail to images with a Krea 2 edit LoRA",
    "ja": "Krea 2 の編集の LoRA で、画像に細かい描き込みを足します。"
+  },
+  "project-bce7d0949a09879505676da9ca84173ade78a5135fe445fc9161e5ef27f2273c": {
+   "summary": "Streaming second-by-second soccer commentary from video",
+   "ja": "動画から、サッカーの実況を毎秒流し続けます。"
   },
   "project-bd01c9f7cb7aa9685435d3962a709532c158ccb104d8050fb5ce386ae2bf3a38": {
    "summary": "Professional animated SVG (CSS & SMIL) to Video (MP4/WebM/MKV/MOV) and Animated Image (aPNG/GIF) converter featuring frame-accurate rendering, CLI automation, Model Context Protocol (MCP) server integration, and a serverless Web Studio.",
@@ -1017,6 +1069,10 @@
   "project-da0159ad9f7a39dde398668050f2177517247996b4741015ad32aa6e30014b8b": {
    "summary": "Bookmaker odds from 100+ sportsbooks (AU, US, EU) via RapidOddsAPI: odds comparison, futures, arbitrage and value bet finders, live scores and player stats.",
    "ja": "RapidOddsAPI を通した、100 以上のブックメーカー（AU・US・EU）のオッズ。オッズの比べ、先物、裁定とバリューベットの探し、試合の速報と選手の成績。"
+  },
+  "project-dab21d2aa9450f0b0de30f4b1a831cbbd6e93f7e7242b350b835bc3975e45917": {
+   "summary": "Prompt plus person and reference images to video",
+   "ja": "プロンプトと人物・参考の画像から、動画を作ります。"
   },
   "project-db040c889f326a181e6a2a825ba56c200945aabf51d394dec117954f029a01c5": {
    "summary": "Unofficial, read-only access to the Somtoday parent portal (Dutch secondary schools): timetable, homework, grades, assignments, absence, messages and signed documents. You sign in on Somtoday's own login page; nothing is written.",
@@ -1133,6 +1189,10 @@
   "project-f37fc4204543ec59f577a0521fc1e7ff8a351d3933346a96f3c6dae292868946": {
    "summary": "Shared memory for AI coding agents. A writer on every note (stamped by the server for token callers; a config label for local stdio apps), injection-linted writes, undo for replacements and edits. Self-hosted, MIT.",
    "ja": "AI のコーディングの Agent の共有の記憶。メモごとに書いた人（トークンで呼ぶ人はサーバーが印を押し、手元の stdio のアプリは設定の名前）、注入の検査をした書き込み、置き換えと編集の取り消し。自分で置く、MIT。"
+  },
+  "project-f4ff3a65f24783316c93a618647f123d2618ff7b8df042e473d262c0fc2184fe": {
+   "summary": "Prompt plus person and reference images to video",
+   "ja": "プロンプトと人物・参考の画像から、動画を作ります。"
   },
   "project-f55e1cc650cedc22b135809bd764853ceb80626602145ae5b135f588f3259371": {
    "summary": "Fine-grained road-surface classification in 27 classes",
