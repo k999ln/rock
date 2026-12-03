@@ -102,6 +102,10 @@
 
 - Eve・Noahの開発・受注・参加型計算・還元を、[フロント仕様](docs/noah/business-frontend-spec.md)・[バックエンド仕様](docs/noah/business-backend-spec.md)・[ER図](docs/noah/business-er.md)に記録（task130、[PR #124](https://github.com/iceiceice999/rock/pull/124)）。
 
+## 2026-11-28
+
+- Noahの戻る操作を直した。Eveの会話ごとにURL（`?eveChat=`）を持たせ、戻ると前の会話、次にEveの前の画面へ戻る。パッケージ詳細を閉じると1段戻る。共通メニューとロゴは読み直さずに移り、一覧ではロゴで先頭へ戻る。iPhoneのホーム画面版に左端からの戻るスワイプを追加。新しい画面だけ160msで出す。設計は `docs/noah/spec-128-back-and-feel.md`（有名なWebアプリ7つとAppleの指針から優先順位を決めた。PR #128）。
+
 ## 2026-11-27
 
 - Noahの本人用Workに資料・固定条件・検品を保存し、原文を保った修正と次の依頼への引継ぎ、既存の確認待ち一覧を接続（task143、[PR #123](https://github.com/iceiceice999/rock/pull/123)。本番未公開）。
