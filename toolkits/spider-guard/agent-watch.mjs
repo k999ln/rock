@@ -9,7 +9,9 @@ import { inspectProgram } from './program-inspector.mjs';
 const defaultDb = fileURLToPath(new URL('../../work/spider-agent-watch/state.sqlite', import.meta.url));
 const collector = fileURLToPath(new URL('./onion-feeds.py', import.meta.url));
 const levels = ['mention', 'documented', 'tested'];
-const scopes = ['onion-mention', 'underground', 'tor-service'];
+const claims = new Map([['underground', '地下での提供・利用'], ['tor-service', 'Tor上での提供']]);
+const evidenceLabels = ['発信者の主張', '第三者が資料を確認', '独立した動作検証'];
+const projectReleases = 'https://github.com/Future-House/paper-qa/releases';
 const sources = new Set([
   'blog.torproject.org', 'proton.me', 'planet.debian.org', 'cloud.google.com', 'sophos.com',
   'trellix.com', 'blog.eclecticiq.com', 'research.checkpoint.com', 'arxiv.org', 'usenix.org',
@@ -29,10 +31,11 @@ function isClear(text) {
 function publicSource(value) {
   try {
     const url = new URL(value);
-    if (url.protocol !== 'https:' || url.username || url.password || url.port ||
-        !sources.has(url.hostname.replace(/^www\./, ''))) return null;
+    if (url.protocol !== 'https:' || url.username || url.password || url.port) return null;
     url.hash = '';
     url.search = '';
+    if (!sources.has(url.hostname.replace(/^www\./, '')) &&
+        url.href !== projectReleases && !url.href.startsWith(projectReleases + '/tag/')) return null;
     return isClear(url.href) ? url.href : null;
   } catch {
     return null;
@@ -58,6 +61,25 @@ export function openWatch(path = defaultDb) {
     INSERT OR IGNORE INTO agent_scope SELECT identity, CASE WHEN EXISTS
       (SELECT 1 FROM alerts WHERE alerts.identity=agents.identity AND origin='onion-publication')
       THEN 0 ELSE 1 END FROM agents;`);
+  transaction(db, () => {
+    if (db.prepare("SELECT 1 FROM sqlite_master WHERE type='table' AND name='evidence_levels'").get()) return;
+    db.exec(`
+      ALTER TABLE articles ADD COLUMN origin TEXT NOT NULL DEFAULT 'onion-publication';
+      ALTER TABLE observations ADD COLUMN published TEXT;
+      CREATE TABLE evidence_levels (identity TEXT, scope TEXT, level INTEGER NOT NULL, PRIMARY KEY(identity,scope));
+      CREATE TABLE alert_changes (alert_id INTEGER PRIMARY KEY, previous_level INTEGER, published TEXT);
+      INSERT INTO evidence_levels
+        SELECT identity,scope,MAX(CASE evidence WHEN 'tested' THEN 2 WHEN 'documented' THEN 1 ELSE 0 END)
+        FROM (
+          SELECT identity,scope,evidence FROM observations
+          UNION ALL SELECT identity,scope,evidence FROM alerts JOIN alert_scope ON alert_id=alerts.id
+        ) GROUP BY identity,scope;
+      -- Source-less baselines only have a legacy rank. Prefer scoped records whenever available.
+      INSERT OR IGNORE INTO evidence_levels
+        SELECT identity,CASE rank WHEN 0 THEN 'onion-mention' WHEN 1 THEN 'underground' ELSE 'tor-service' END,level
+        FROM agents JOIN agent_scope USING(identity);
+    `);
+  });
   return db;
 }
 
@@ -74,7 +96,7 @@ function transaction(db, fn) {
 }
 
 export function storeFeeds(db, feeds) {
-  const insert = db.prepare('INSERT OR IGNORE INTO articles (id,publisher,reference,title,excerpt,published) VALUES (?,?,?,?,?,?)');
+  const insert = db.prepare('INSERT OR IGNORE INTO articles (id,publisher,reference,title,excerpt,published,origin) VALUES (?,?,?,?,?,?,?)');
   return transaction(db, () => feeds.map(feed => {
     let added = 0, withheld = 0;
     for (const item of feed.items) {
@@ -83,7 +105,8 @@ export function storeFeeds(db, feeds) {
       const id = hash([feed.name, item.key, content].join('\n'));
       const reference = publicSource(item.link) ?? publicSource(feed.reference);
       if (!reference) { withheld++; continue; }
-      const fresh = insert.run(id, feed.name, reference, item.title, item.excerpt, item.published).changes;
+      const fresh = insert.run(id, feed.name, reference, item.title, item.excerpt, item.published,
+        feed.origin ?? 'onion-publication').changes;
       added += Number(fresh);
       if (!fresh) db.prepare('UPDATE articles SET reference=? WHERE id=? AND reference<>?').run(reference, id, reference);
     }
@@ -92,45 +115,57 @@ export function storeFeeds(db, feeds) {
 }
 
 export function record(db, observation, baseline = false) {
-  const { name, role, evidence, articleId, scope } = observation;
+  const { name, role, evidence, articleId } = observation;
+  let { scope } = observation;
   const level = levels.indexOf(evidence);
-  const scopeRank = scopes.indexOf(scope);
-  if (level < 0 || scopeRank < 0 || typeof name !== 'string' || typeof role !== 'string' ||
+  if (level < 0 || !(claims.has(scope) || scope === 'onion-mention' || scope === 'public-mention') ||
+      typeof name !== 'string' || typeof role !== 'string' ||
       !name.trim() || name.length > 110 || !role.trim() || role.length > 450 ||
       /[\x00-\x1f\x7f<>\[\]\u202a-\u202e\u2066-\u2069]|https?:|\.onion\b/i.test(name + role) ||
       !isClear(name + '\n' + role)) throw new Error('Invalid observation text or evidence level');
-  const article = articleId && db.prepare('SELECT reference FROM articles WHERE id=?').get(articleId);
+  const article = articleId && db.prepare('SELECT reference,published,origin FROM articles WHERE id=?').get(articleId);
   if (articleId && !article) throw new Error('Unknown captured article');
   const reference = observation.reference ? publicSource(observation.reference) : article?.reference;
   if (!baseline && !reference) throw new Error('A recognized publisher reference is required');
+  if (article?.origin === 'public-publication' && scope === 'onion-mention') scope = 'public-mention';
+  const published = observation.published ?? (article?.reference === reference ? article?.published || null : null);
+  if (observation.published != null && (typeof published !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(published) ||
+      !Number.isFinite(Date.parse(published)) || new Date(published).toISOString().slice(0, 10) !== published)) {
+    throw new Error('Expected a publication date in YYYY-MM-DD format');
+  }
   const identity = name.normalize('NFKC').toLowerCase().replace(/[\p{P}\p{Z}]+/gu, ' ').trim();
   if (!identity) throw new Error('Missing agent identity');
   return transaction(db, () => {
-    if (reference) db.prepare('INSERT OR IGNORE INTO observations VALUES (?,?,?,?,?,?,?)')
-      .run(identity, reference, scope, evidence, role.trim(), articleId || null, stamp());
-    const old = db.prepare('SELECT level,rank FROM agents JOIN agent_scope USING(identity) WHERE identity=?').get(identity);
-    // A mention in a syndicated article alone never validates an underground service.
-    // Track capabilities only when the observation itself establishes that connection.
-    const relevantLevel = scopeRank === 0 ? -1 : level;
-    if (old && old.level >= relevantLevel && old.rank >= scopeRank) return { change: 'unchanged' };
-    db.prepare('INSERT INTO agents VALUES (?,?) ON CONFLICT(identity) DO UPDATE SET level=max(level,excluded.level)').run(identity, relevantLevel);
-    db.prepare('INSERT INTO agent_scope VALUES (?,?) ON CONFLICT(identity) DO UPDATE SET rank=max(rank,excluded.rank)').run(identity, scopeRank);
-    if (!baseline && scopeRank > 0) {
-      const alert = db.prepare('INSERT INTO alerts (identity,name,role,evidence,reference,origin,checked) VALUES (?,?,?,?,?,?,?)')
-        .run(identity, name.trim(), role.trim(), evidence, reference, article ? 'onion-publication' : 'research-report', stamp());
-      if (article) db.prepare('INSERT INTO alert_articles VALUES (?,?)').run(alert.lastInsertRowid, articleId);
-      db.prepare('INSERT INTO alert_scope VALUES (?,?)').run(alert.lastInsertRowid, scope);
-    }
-    if (baseline || scopeRank === 0) return { change: baseline ? 'baseline' : 'candidate-only' };
-    return { change: old?.rank > 0 ? 'new-evidence' : 'new-agent' };
+    if (reference) db.prepare(`INSERT INTO observations (identity,reference,scope,evidence,role,article_id,checked,published)
+      VALUES (?,?,?,?,?,?,?,?) ON CONFLICT(identity,reference,scope,evidence)
+      DO UPDATE SET published=coalesce(observations.published,excluded.published)`)
+      .run(identity, reference, scope, evidence, role.trim(), articleId || null, stamp(), published);
+    const old = db.prepare('SELECT level FROM evidence_levels WHERE identity=? AND scope=?').get(identity, scope);
+    if (old && old.level >= level) return { change: 'unchanged' };
+    const known = db.prepare("SELECT 1 FROM evidence_levels WHERE identity=? AND scope IN ('underground','tor-service')").get(identity);
+    db.prepare('INSERT INTO evidence_levels VALUES (?,?,?) ON CONFLICT(identity,scope) DO UPDATE SET level=excluded.level')
+      .run(identity, scope, level);
+    if (baseline || !claims.has(scope)) return { change: baseline ? 'baseline' : 'candidate-only' };
+    const alert = db.prepare('INSERT INTO alerts (identity,name,role,evidence,reference,origin,checked) VALUES (?,?,?,?,?,?,?)')
+      .run(identity, name.trim(), role.trim(), evidence, reference, article?.origin ?? 'research-report', stamp());
+    if (article) db.prepare('INSERT INTO alert_articles VALUES (?,?)').run(alert.lastInsertRowid, articleId);
+    db.prepare('INSERT INTO alert_scope VALUES (?,?)').run(alert.lastInsertRowid, scope);
+    db.prepare('INSERT INTO alert_changes VALUES (?,?,?)').run(alert.lastInsertRowid, old?.level ?? null, published);
+    return { change: known ? 'new-evidence' : 'new-agent' };
   });
 }
 
 export function pending(db) {
-  return db.prepare(`SELECT alerts.id,name,role,evidence,scope,alerts.reference,origin,checked,articles.publisher
+  return db.prepare(`SELECT alerts.id,name,role,evidence,scope,alerts.reference,alerts.origin,checked,articles.publisher,
+    alert_changes.alert_id AS changeId,previous_level,alert_changes.published
     FROM alerts LEFT JOIN alert_articles ON alert_articles.alert_id=alerts.id LEFT JOIN articles ON articles.id=alert_articles.article_id
     LEFT JOIN alert_scope ON alert_scope.alert_id=alerts.id
-    WHERE delivered=0 ORDER BY alerts.id`).all();
+    LEFT JOIN alert_changes ON alert_changes.alert_id=alerts.id
+    WHERE delivered=0 ORDER BY alerts.id`).all().map(({ changeId, previous_level, ...alert }) => {
+      const change = previous_level == null ? '初出' : `前回は「${evidenceLabels[previous_level]}」`;
+      const delta = changeId == null ? null : `${claims.get(alert.scope)}は${change}。今回の根拠は「${evidenceLabels[levels.indexOf(alert.evidence)]}」。`;
+      return { ...alert, delta };
+    });
 }
 
 function main() {

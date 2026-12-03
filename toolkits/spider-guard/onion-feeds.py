@@ -1,4 +1,4 @@
-"""Read the public RSS/Atom feeds over Tor. Emit bounded text, never follow entry links."""
+"""Read the configured RSS/Atom feeds. Emit bounded text, never follow entry links."""
 
 from concurrent.futures import ThreadPoolExecutor
 from hashlib import sha256
@@ -6,6 +6,7 @@ from html.parser import HTMLParser
 import json
 import re
 import subprocess
+from urllib.parse import urlsplit
 import xml.etree.ElementTree as ET
 
 
@@ -20,6 +21,9 @@ FEEDS = (
      "https://proton.me/blog"),
     ("Planet Debian", "http://3cbzkrvakrpetjjppdwzbzqrlkmzatjs7jbyazap5gwutj32gcltjpqd.onion/rss20.xml",
      "https://planet.debian.org/"),
+    ("PaperQA releases", "https://github.com/Future-House/paper-qa/releases.atom",
+     "https://github.com/Future-House/paper-qa/releases"),
+    ("Check Point Research", "https://research.checkpoint.com/feed/", "https://research.checkpoint.com/"),
 )
 
 
@@ -85,16 +89,19 @@ def entries(data):
 
 def read_feed(feed):
     name, url, reference = feed
+    onion = urlsplit(url).hostname.endswith(".onion")
+    connection = ["--noproxy", "", "--proxy", "socks5h://127.0.0.1:9050"] if onion else []
+    origin = "onion-publication" if onion else "public-publication"
     try:
         result = subprocess.run([
-            "curl", "--disable", "--silent", "--show-error", "--fail", "--noproxy", "",
-            "--proxy", "socks5h://127.0.0.1:9050", "--proto", "=http,https",
+            "curl", "--disable", "--silent", "--show-error", "--fail", *connection,
+            "--proto", "=http,https" if onion else "=https",
             "--max-time", "50", "--max-filesize", "4194304", "--write-out", "\n%{http_code}", url,
         ], capture_output=True, timeout=55, check=True)
         data, status = result.stdout.rsplit(b"\n", 1)
         if status != b"200":
             raise ValueError("unexpected response")
-        return dict(name=name, reference=reference, ok=True, items=list(entries(data)))
+        return dict(name=name, reference=reference, origin=origin, ok=True, items=list(entries(data)))
     except (OSError, subprocess.SubprocessError, ValueError, ET.ParseError) as error:
         return dict(name=name, reference=reference, ok=False, error=type(error).__name__, items=[])
 
