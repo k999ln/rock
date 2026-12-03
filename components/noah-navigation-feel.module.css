@@ -1,0 +1,44 @@
+/* キーボードの近道の一覧（spec-128 の 5 章の 7）。色は殻（noah-service-shell）の値を使う。 */
+.shortcuts {
+  width: min(420px, calc(100% - 32px));
+  max-height: min(560px, calc(100dvh - 48px));
+  margin: auto;
+  padding: 20px;
+  border: 1px solid var(--sky-line);
+  border-radius: 16px;
+  background: var(--sky-panel);
+  color: var(--sky-text);
+  box-shadow: 0 24px 48px rgb(0 0 0 / 0.18);
+}
+.shortcuts::backdrop { background: rgb(0 0 0 / 0.4); }
+.head { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 8px; }
+.head h2 { margin: 0; font-size: 1.05rem; }
+.close {
+  display: inline-grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+}
+.close:hover { background: var(--sky-accent); }
+.list { display: grid; gap: 4px; margin: 0; }
+.row { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: center; gap: 12px; padding: 8px 0; border-top: 1px solid var(--sky-line); }
+.row:first-child { border-top: 0; }
+.row dt { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; }
+.row dd { margin: 0; color: var(--sky-muted); }
+.key { display: inline-flex; align-items: center; gap: 4px; }
+.joiner { color: var(--sky-muted); font-size: 0.8rem; }
+.row kbd {
+  min-width: 28px;
+  padding: 2px 8px;
+  border: 1px solid var(--sky-line);
+  border-bottom-width: 2px;
+  border-radius: 6px;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 0.85rem;
+  text-align: center;
+}

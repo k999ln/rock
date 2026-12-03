@@ -101,3 +101,47 @@ export const NOAH_ENTER_TIMING: KeyframeAnimationOptions = { duration: 160, easi
 export function noahBrandScrollsToTop(input: { path: string; base: string; search: string }): boolean {
   return input.path === input.base && [...new URLSearchParams(input.search).keys()].length === 0;
 }
+
+// PCのキーボードの近道（spec-128 の 5 章の 7。Spotify・Linear と同じ形）。
+
+/** 近道で行く先。共通メニューにある行き先だけを指す（メニューのリンクを押して移る）。 */
+export function noahShortcutDestinations(base: string): Record<'h' | 'e' | 'a' | 's', string[]> {
+  return { h: [base], e: ['/noah/engineering'], a: [`${base}/activity`], s: [`${base}/saved?tab=results`, `${base}/saved`] };
+}
+
+export type NoahShortcut = { kind: 'search' } | { kind: 'help' } | { kind: 'go'; hrefs: string[] };
+
+/** 近道の一覧に出す順と、押すキー。文言は近道の一覧の画面で訳す。 */
+/** sequence が true のキーは続けて押す。false のキーは、どれか1つを押す。 */
+export const NOAH_SHORTCUT_LIST: readonly { keys: readonly string[]; sequence: boolean; label: string }[] = [
+  { keys: ['⌘K', 'Ctrl+K'], sequence: false, label: 'Agentを探す' },
+  { keys: ['/'], sequence: false, label: 'Agentを探す' },
+  { keys: ['g', 'h'], sequence: true, label: 'ホームへ' },
+  { keys: ['g', 'e'], sequence: true, label: 'Agentエンジニアリングへ' },
+  { keys: ['g', 'a'], sequence: true, label: '実行中へ' },
+  { keys: ['g', 's'], sequence: true, label: '保存した成果へ' },
+  { keys: ['?'], sequence: false, label: 'キーボードの近道' },
+  { keys: ['Esc'], sequence: false, label: '開いている枠を閉じる' },
+];
+
+/** 「g」を押してから次のキーを待つ時間。 */
+export const NOAH_SHORTCUT_SEQUENCE_MS = 1500;
+
+/**
+ * 押されたキーから近道を決める。Cmd/Ctrl+K だけは文字を入れている途中でも効く（Spotify・Linear と同じ）。
+ * それ以外は、入力中・修飾キーつき・日本語の変換中は何もしない。pending は「g」を押した後の待ちの状態。
+ */
+export function noahShortcutFor(input: { key: string; meta: boolean; ctrl: boolean; alt: boolean; editing: boolean; composing: boolean; pending: 'g' | null; base: string }): { action: NoahShortcut | null; pending: 'g' | null } {
+  if (input.composing) return { action: null, pending: null };
+  if ((input.meta || input.ctrl) && !input.alt && input.key.toLowerCase() === 'k') return { action: { kind: 'search' }, pending: null };
+  if (input.editing || input.meta || input.ctrl || input.alt) return { action: null, pending: null };
+  if (input.pending === 'g') {
+    const key = input.key.toLowerCase();
+    const destinations = noahShortcutDestinations(input.base);
+    return { action: key === 'h' || key === 'e' || key === 'a' || key === 's' ? { kind: 'go', hrefs: destinations[key] } : null, pending: null };
+  }
+  if (input.key === '/') return { action: { kind: 'search' }, pending: null };
+  if (input.key === '?') return { action: { kind: 'help' }, pending: null };
+  if (input.key === 'g') return { action: null, pending: 'g' };
+  return { action: null, pending: null };
+}

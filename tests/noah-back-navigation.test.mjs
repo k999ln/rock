@@ -130,3 +130,75 @@ void test('the shell moves without reloading, mounts the navigation feel once, a
   assert.match(feel, /addEventListener\('touchmove', onMove, \{ passive: false \}\)/, 'the swipe can stop the page from scrolling sideways');
   assert.match(feel, /if \(!noahNeedsOwnBackSwipe\(navigator\)\) return;/, 'browsers and Android keep their own back');
 });
+
+void test('keyboard shortcuts follow Spotify and Linear: Cmd/Ctrl+K anywhere, the rest only outside text fields', async () => {
+  const { NOAH_MESSAGES } = await import('../lib/noah-i18n.ts');
+  const press = (key, change = {}) => back.noahShortcutFor({ key, meta: false, ctrl: false, alt: false, editing: false, composing: false, pending: null, base: '/noah', ...change });
+  assert.deepEqual(press('k', { meta: true, editing: true }).action, { kind: 'search' }, 'Cmd+K works while typing');
+  assert.deepEqual(press('K', { ctrl: true }).action, { kind: 'search' });
+  assert.equal(press('k', { ctrl: true, alt: true }).action, null);
+  assert.deepEqual(press('/').action, { kind: 'search' });
+  assert.equal(press('/', { editing: true }).action, null, 'typing a slash stays a slash');
+  assert.deepEqual(press('?').action, { kind: 'help' });
+  assert.equal(press('?', { composing: true }).action, null, 'Japanese input in progress is never a shortcut');
+  assert.equal(press('k', { meta: true, composing: true }).action, null);
+  const g = press('g');
+  assert.equal(g.action, null); assert.equal(g.pending, 'g');
+  assert.deepEqual(press('h', { pending: 'g' }), { action: { kind: 'go', hrefs: ['/noah'] }, pending: null });
+  assert.deepEqual(press('e', { pending: 'g' }).action, { kind: 'go', hrefs: ['/noah/engineering'] });
+  assert.deepEqual(press('a', { pending: 'g', base: '/noah/public' }).action, { kind: 'go', hrefs: ['/noah/public/activity'] });
+  assert.deepEqual(press('s', { pending: 'g' }).action, { kind: 'go', hrefs: ['/noah/saved?tab=results', '/noah/saved'] });
+  assert.deepEqual(press('x', { pending: 'g' }), { action: null, pending: null }, 'an unknown second key cancels the sequence');
+  assert.deepEqual(press('h', { pending: 'g', editing: true }), { action: null, pending: null });
+  assert.equal(back.NOAH_SHORTCUT_SEQUENCE_MS, 1500);
+  for (const { label } of back.NOAH_SHORTCUT_LIST) assert.equal(NOAH_MESSAGES[label]?.length, 5, label);
+  for (const text of ['続けて押す', '近道の一覧を閉じる', 'キーボードの近道']) assert.equal(NOAH_MESSAGES[text]?.length, 5, text);
+});
+
+void test('the shell carries one shortcuts list without adding a form, a link or a navigation landmark', async () => {
+  const surface = await import('../lib/noah-surface.ts');
+  for (const locale of ['ja', 'en']) {
+    const ui = screen({ locale, modules: { 'next/navigation': { usePathname: () => '/noah' }, '@/lib/noah-surface': surface } });
+    const shell = ui.mount('components/noah-shell.tsx', { mode: 'public', children: 'PAGE CONTENT' });
+    const dialogs = shell.find('dialog');
+    assert.equal(dialogs.length, 1);
+    assert.equal(shell.find('form').filter(form => shell.nodes(dialogs[0]).includes(form)).length, 0);
+    assert.equal(shell.find('a').filter(link => shell.nodes(dialogs[0]).includes(link)).length, 0);
+    assert.equal(shell.find('nav').length, 1);
+    assert.match(shell.text(dialogs[0]), locale === 'ja' ? /キーボードの近道/ : /Keyboard shortcuts/);
+    assert.match(shell.text(dialogs[0]), locale === 'ja' ? /続けて押す/ : /then/);
+  }
+});
+
+void test('saving to a board shows the mark before the reply and puts it back when the save fails', async () => {
+  for (const outcome of ['ok', 'fail']) {
+    let release = null;
+    const changes = [];
+    const ui = screen({ fetch: ({ method }) => method === 'GET'
+      ? { body: { mine: [{ id: 'board-1', name: '仕事の道具', visibility: 'private', pins: 2, revision: 1 }] } }
+      : new Promise(resolve => { release = () => resolve(outcome === 'ok' ? { body: {} } : { status: 500, body: { error: '保存できません。' } }); }) });
+    const sheet = ui.mount('components/noah-pin-grid.tsx#NoahSaveSheet', { pin: { id: 'family-1', name: '議事録Agent', savedIn: [] }, signedIn: true, ownerScope: 'scope-1', onClose() {}, onChange: next => changes.push(next) });
+    await sheet.flush();
+    const button = () => sheet.find('button', '仕事の道具')[0];
+    assert.equal(button().props['aria-pressed'], false);
+    button().props.onClick();
+    sheet.render();
+    assert.equal(button().props['aria-pressed'], true, 'the mark changes before the server answers');
+    assert.match(sheet.text(button()), /3 件/);
+    assert.equal(button().props.disabled, false, 'the list does not grey out while saving');
+    assert.equal(JSON.stringify(changes), JSON.stringify([['board-1']]));
+    assert.equal(ui.calls.filter(call => call.method === 'POST').length, 1);
+    release();
+    await sheet.flush();
+    if (outcome === 'ok') {
+      assert.equal(button().props['aria-pressed'], true);
+      assert.match(sheet.text(button()), /3 件/);
+      assert.doesNotMatch(sheet.text(), /保存できません/);
+    } else {
+      assert.equal(button().props['aria-pressed'], false, 'a failed save puts the mark back');
+      assert.match(sheet.text(button()), /2 件/);
+      assert.match(sheet.text(), /保存できません/);
+      assert.equal(JSON.stringify(changes), JSON.stringify([['board-1'], []]));
+    }
+  }
+});
