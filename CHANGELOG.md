@@ -1,5 +1,7 @@
 ## 2026-12-04
 
+- NoahのSORACOM問い合わせ受付 #40809 の送信記録を申請資料とtask11に復元し、未送信の旧文案と区別（PR番号追記予定）。
+
 - 別チャットの保存用ブランチからNoahの相棒と登録、Eveの既存Agent取り込み、Spiderの検査、miiの検証資料、Codexの担当設定を統合（task138、[PR #174](https://github.com/iceiceice999/rock/pull/174)）。
 
 ## 2026-12-03
