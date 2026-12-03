@@ -15,9 +15,10 @@ import { useNoahLocale } from './noah-locale';
 import NoahLoading from './noah-loading';
 import NoahContractLinks from './noah-contract-links';
 import NoahProfileAppearance from './noah-profile-appearance';
+import NoahCompanionProfile from './noah-companion-profile';
 export const delegationLabels:Record<DelegationMode,string>={allow:'任せる',confirm:'確認して実行',deny:'任せない'};
 
-export default function NoahProfile(){
+export default function NoahProfile({ fromCompanion = false }: { fromCompanion?: boolean } = {}){
   const {t, locale}=useNoahLocale();
   const surface = useNoahSurface();
   const usageMeter = surface?.usageMeter;
@@ -30,6 +31,10 @@ export default function NoahProfile(){
   const displayName = state.profile?.fields.displayName?.trim();
   const registration = useRef<HTMLDetailsElement>(null);
   const [editingAppearance, setEditingAppearance] = useState(false);
+  if (fromCompanion && state.profile?.companion) {
+    return <NoahCompanionProfile key={state.profile.ownerScope} profile={state.profile}
+      companion={state.profile.companion} busy={state.busy} save={state.save} error={state.error}/>;
+  }
   return <main className={styles.page} data-noah-profile>
     <Link className={styles.homeLink} href={surface?.base ?? '/noah'} aria-label={t('ホーム')}>
       <Image src="/brand/noah-icon-v2.png" width={36} height={36} alt="" unoptimized />

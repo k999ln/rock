@@ -1,5 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import * as existing from '../lib/eve-existing-agent.ts';
 import * as engineering from '../lib/noah-engineering.ts';
 import * as eveNavigation from '../lib/eve-engineering-navigation.ts';
 import * as navigation from '../lib/noah-navigation.ts';
@@ -10,6 +11,7 @@ const agent = { id, manifest: { name: '研修の準備', version: '1.0.0' }, upl
 const scope = 'engineering-test-owner';
 function browse(stage, selected, fetch, management = false) {
   const ui = screen({ fetch, modules: {
+    '@/lib/eve-existing-agent': existing,
     '@/lib/eve-engineering-navigation': eveNavigation, '@/lib/noah-engineering': engineering, '@/lib/noah-navigation': navigation,
     './noah-engineering-eve': { default: ({stage}) => 'Eve-' + stage },
     './noah-agent-upload-form': { default: ({ engineeringMode }) => 'upload-' + engineeringMode },

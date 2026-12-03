@@ -6,7 +6,7 @@ import static org.junit.Assert.*;
 public final class WorkPresentationTest {
     @Test public void incompleteReviewIsAnIssueInsteadOfACompletedArtifact() {
         assertEquals("対応が必要", WorkPresentation.state("review", true, false));
-        assertEquals("あなたの確認待ち", WorkPresentation.state("review", false, false));
+        assertEquals("成果の確認待ち", WorkPresentation.state("review", false, false));
         assertEquals("一時停止中", WorkPresentation.state("active", false, true));
     }
     @Test public void attentionIsSortedBeforeOldHistoryAndRunningWork() {

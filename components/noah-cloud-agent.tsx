@@ -47,7 +47,7 @@ function CombinationReply({ proposal }: { proposal: EveProposal }) {
     </li>)}</ol>
   </section>;
 }
-export default function NoahCloudAgent({ projectId, profile, providerFamilyId, eveDraft, proposeCombination = false }: { projectId: string; profile: NoahCloudProfile; providerFamilyId: string | null; eveDraft?: string; proposeCombination?: boolean }) {
+export default function NoahCloudAgent({ projectId, profile, providerFamilyId, eveDraft, proposeCombination = false, onExistingAgent }: { projectId: string; profile: NoahCloudProfile; providerFamilyId: string | null; eveDraft?: string; proposeCombination?: boolean; onExistingAgent?: (input: string, file?: File) => void }) {
   const { t, locale } = useNoahLocale();
   const [state, setState] = useState<State | null>(null), [error, setError] = useState(''), [readError, setReadError] = useState('');
   const [materialsPending,setMaterialsPending]=useState(false);
@@ -108,6 +108,10 @@ export default function NoahCloudAgent({ projectId, profile, providerFamilyId, e
     } catch (e) { setError(e instanceof Error ? e.message : '操作できませんでした。'); }
     finally { setPending(false); }
   }
+  function prepareExisting(file?: File) {
+    try { onExistingAgent?.(prompt, file); setError(''); setConfirmation(null); }
+    catch (e) { setError(e instanceof Error ? e.message : 'Agentの入力を確認してください。'); }
+  }
   return <section className={styles.panel} aria-label={t('クラウドで使う')}>
     {providerFamilyId && <div className={styles.places} aria-label={t('実行先')}><button aria-pressed={place === 'cloud'} onClick={() => setPlace('cloud')}>{t('Noahのクラウド')}</button><button aria-pressed={place === 'provider'} onClick={() => setPlace('provider')}>{t('提供元に直接接続')}</button></div>}
     {place === 'provider' && providerFamilyId ? <NoahReadyDetail id={providerFamilyId} internalOnly /> : <>
@@ -123,8 +127,15 @@ export default function NoahCloudAgent({ projectId, profile, providerFamilyId, e
       {error && <p role="alert" className={styles.error}>{t(error)}</p>}
       {confirmation && <div><p>{t('表示中の入力と送信先を確認して、この操作を実行します。')}</p><button disabled={pending || !state || (confirmation === 'start' && materialsPending)} onClick={() => void act(confirmation, undefined, true)}>{t(confirmation === 'connect' ? '確認して接続' : '確認して依頼')}</button><button disabled={pending} onClick={() => setConfirmation(null)}>{t('戻る')}</button></div>}
       {!state && !readError && <NoahLoading compact label={t('クラウドの接続を確認中')} />}
-      {consultation && <><label htmlFor="eve-engineering-question">{t('相談したいこと')}</label>
-        <textarea id="eve-engineering-question" value={prompt} placeholder={proposeCombination ? t('例：会議メモから要点をまとめ、担当者ごとのタスクを作りたい') : undefined} maxLength={12000} rows={5} disabled={pending} onChange={event => { setPrompt(event.target.value); setConfirmation(null); }} /></>}
+      {consultation && <><label htmlFor="eve-engineering-question">{t(onExistingAgent ? '相談したいこと・既存AgentのURLやコード' : '相談したいこと')}</label>
+        <textarea id="eve-engineering-question" value={prompt} placeholder={onExistingAgent ? t('作りたいAgentの相談、または既存AgentのURL・コードを貼り付ける') : proposeCombination ? t('例：会議メモから要点をまとめ、担当者ごとのタスクを作りたい') : undefined} maxLength={onExistingAgent ? 65536 : 12000} rows={5} disabled={pending} onChange={event => { setPrompt(event.target.value); setConfirmation(null); }} /></>}
+      {consultation && onExistingAgent && <div className={styles.files}>
+        <button type="button" disabled={pending || !prompt.trim() || prompt === eveDraft} onClick={() => prepareExisting()}>{t('このAgentを整えて掲載する')}</button>
+        <label className={styles.attachment}>{t('Agentのファイルを添付')}<input type="file" disabled={pending} onChange={event => {
+          const file = event.target.files?.[0]; if (file) prepareExisting(file); event.target.value = '';
+        }} /></label>
+        <p className={styles.note}>{t('原本を保存し、対応するコードをリファクタしてから掲載内容を確認します。URLだけの場合は接続情報を準備します。')}</p>
+      </div>}
       {state && <>
         {state.firstEarning && <p className={styles.note}>
           <Link href="/noah/first-earning">初回の売上・納品・振込確認</Link>

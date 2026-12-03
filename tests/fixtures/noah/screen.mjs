@@ -152,6 +152,8 @@ export function screen(options = {}) {
       if(id==='@/lib/noah-result-media')return resultMedia;
       if(id==='@/components/noah-work-page')return load('components/noah-work-page.tsx');
       if(id==='@/lib/noah-profile-contract')return profileContract;
+      if(id==='@/lib/noah-companion-registration')return load('lib/noah-companion-registration.ts');
+      if(id==='@/lib/noah-companion')return load('lib/noah-companion.ts');
       if (id === '../services/sky-web/noah-page-routes.mjs') return noahPageRoutes;
       if (id === '@/lib/noah-theater-films') return theaterFilms;
       if (id === '@/lib/noah-haptics') return load('lib/noah-haptics.ts');

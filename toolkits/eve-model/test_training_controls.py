@@ -27,7 +27,7 @@ class TrainingControlTests(unittest.TestCase):
     def test_sigterm_supervisor_reaps_its_owned_synthetic_child(self):
         with tempfile.TemporaryDirectory() as td:
             root=Path(td);module=str(Path(__file__).parent.resolve());pidfile=root/'child.pid'
-            child_code='import os,time,pathlib;pathlib.Path('+repr(str(pidfile))+').write_text(str(os.getpid()));time.sleep(60)'
+            child_code='import os,time,pathlib;p=pathlib.Path('+repr(str(pidfile))+');t=p.with_suffix(".tmp");t.write_text(str(os.getpid()));t.replace(p);time.sleep(60)'
             control='import sys,json,pathlib;sys.path.insert(0,'+repr(module)+');from train import supervise_owned;from manifest import atomic_json;r=supervise_owned([sys.executable,"-c",'+repr(child_code)+'],pathlib.Path('+repr(td)+'),60);atomic_json(pathlib.Path('+repr(str(root/'receipt.json'))+'),r)'
             parent=subprocess.Popen([sys.executable,'-c',control],stdout=subprocess.DEVNULL,stderr=subprocess.PIPE)
             try:

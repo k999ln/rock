@@ -22,7 +22,28 @@ final class ToolConnection {
         final String outcome, output;
         Result(String outcome, String output) { this.outcome = outcome; this.output = output; }
     }
+    private static final java.util.Map<String,ToolConnection> ACTIVE=new java.util.HashMap<>();
+    private static final Object ACTIVE_LOCK=new Object();
+    private static android.content.SharedPreferences stopPrefs(Context context){return context.getSharedPreferences("sky-stop-"+Engine.digest(AndroidOwner.current(context)),Context.MODE_PRIVATE);}
+    private static void saveStop(Context context,String id,String state){if(!stopPrefs(context).edit().putString(id,state).commit())android.util.Log.w("SkyStop","stop confirmation could not be saved");}
+    static boolean stopUnconfirmed(Context context,String id){String state=stopPrefs(context).getString(id,"");return "unconfirmed".equals(state)||("stopping".equals(state)&&!isStopping(context,id));}
+    static void cancelWork(Context context,String workId) {
+        synchronized(ACTIVE_LOCK){ToolConnection running=ACTIVE.get(AndroidOwner.current(context)+"\n"+workId);
+            android.util.Log.i("SkyStop","matched="+(running!=null)+" runtime="+(running!=null&&running.local!=null));
+            if(running!=null){if(running.local!=null)saveStop(context,workId,"stopping");running.cancel();}}
+    }
+    static boolean isStopping(Context context,String workId) {
+        synchronized(ACTIVE_LOCK){ToolConnection active=ACTIVE.get(AndroidOwner.current(context)+"\n"+workId);return active!=null&&active.cancelled.get()&&"stopping".equals(stopPrefs(context).getString(workId,""));}
+    }
     Result execute(Engine.Ticket ticket) throws Exception {
+        String key=AndroidOwner.current(context)+"\n"+ticket.workId;
+        synchronized(ACTIVE_LOCK){
+            if(!"active".equals(engine.work(ticket.workId).get("state"))||engine.paused())throw new InterruptedException("WORK_STOPPED");
+            if(ACTIVE.putIfAbsent(key,this)!=null)throw new IllegalStateException("WORK_ALREADY_RUNNING");
+        }
+        try{return executeBound(ticket);}finally{synchronized(ACTIVE_LOCK){ACTIVE.remove(key,this);}}
+    }
+    private Result executeBound(Engine.Ticket ticket) throws Exception {
         token = ticket.token;
         Engine engineForAgent=engine;
         org.json.JSONObject agentRecipe;
@@ -100,7 +121,7 @@ final class ToolConnection {
                 return new Result(repairable?"retryable_idea":"held", code);
             } catch (IllegalStateException unavailable) {
                 return new Result("held", "LOCAL_AI_INTERRUPTED".equals(unavailable.getMessage()) ? "LOCAL_GENERATION_TIMED_OUT" : "LOCAL_GENERATION_UNAVAILABLE");
-            } finally { local = null; }
+            } finally {if(cancelled.get()&&"stopping".equals(stopPrefs(context).getString(ticket.workId,"")))saveStop(context,ticket.workId,runtime.runtimeStopObserved()?"confirmed":"unconfirmed");local = null; }
         }
         if (LocalIdeaBatch.SEAL.equals(ticket.tool)) {
             if (cancelled.get()) throw new InterruptedException();
@@ -148,6 +169,7 @@ final class ToolConnection {
                     finished.countDown();
                 }
             });
+            if(cancelled.get())tool.cancel(ticket.token);
             if (!finished.await(20, TimeUnit.SECONDS) || cancelled.get() || result.get() == null)
                 throw new IllegalStateException("TOOL_INTERRUPTED");
             return result.get();

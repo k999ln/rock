@@ -20,15 +20,15 @@ import android.widget.TextView;
 
 /** Shared, density-aware presentation. No execution or persistence authority. */
 final class ShellUi {
-    static final int BACKGROUND = 0xff0a1019;
-    static final int SURFACE = 0xff131e2b;
-    static final int RAISED = 0xff1d2b3c;
-    static final int LINE = 0xff304155;
-    static final int INK = 0xfff4f6f8;
-    static final int MUTED = 0xffa0a8b3;
-    static final int ACCENT = 0xffb2ddff;
-    static final int SUCCESS = 0xff9ce0c2;
-    static final int WARNING = 0xffffd39b;
+    static final int BACKGROUND = 0xfff8f7f5;
+    static final int SURFACE = 0xffffffff;
+    static final int RAISED = 0xfff1f0ee;
+    static final int LINE = 0xffdedddb;
+    static final int INK = 0xff242424;
+    static final int MUTED = 0xff686868;
+    static final int ACCENT = 0xffd9365d;
+    static final int SUCCESS = 0xff176d51;
+    static final int WARNING = 0xff80520c;
     private final Context context;
 
     ShellUi(Context context) { this.context = context; }
@@ -69,7 +69,7 @@ final class ShellUi {
         input.setTextColor(INK); input.setHintTextColor(MUTED); input.setTextSize(16);
         input.setPadding(dp(14), dp(12), dp(14), dp(12));
         input.setMinHeight(dp(52)); input.setGravity(Gravity.TOP | Gravity.START);
-        input.setBackground(surface(BACKGROUND, LINE, 12));
+        input.setBackground(surface(SURFACE, LINE, 24));
         input.setBackgroundTintList(null);
     }
     Button button(LinearLayout parent, String text, Runnable action) {
@@ -78,7 +78,7 @@ final class ShellUi {
         view.setAllCaps(false); view.setMinHeight(dp(52));
         view.setPadding(dp(14), dp(10), dp(14), dp(10));
         view.setTypeface(Typeface.create("sans-serif-medium", Typeface.NORMAL));
-        view.setBackground(new RippleDrawable(ColorStateList.valueOf(0x337f8b99), surface(RAISED, LINE, 14), null));
+        view.setBackground(new RippleDrawable(ColorStateList.valueOf(0x22d9365d), surface(SURFACE, LINE, 26), null));
         view.setOnClickListener(v -> action.run());
         LinearLayout.LayoutParams params = new LinearLayout.LayoutParams(-1, -2);
         params.topMargin = dp(8);
@@ -87,7 +87,12 @@ final class ShellUi {
     }
     void primary(Button view) {
         view.setTextColor(SURFACE);
-        view.setBackground(new RippleDrawable(ColorStateList.valueOf(0x337f8b99), surface(ACCENT, 0, 14), null));
+        view.setBackground(new RippleDrawable(ColorStateList.valueOf(0x22ffffff), surface(ACCENT, 0, 26), null));
+    }
+    void quiet(Button view) {
+        view.setTextColor(MUTED); view.setGravity(Gravity.START | Gravity.CENTER_VERTICAL);
+        view.setMinHeight(dp(48)); view.setPadding(dp(8), dp(8), dp(8), dp(8));
+        view.setBackground(new RippleDrawable(ColorStateList.valueOf(0x337f8b99), null, surface(INK, 0, 10)));
     }
     TextView badge(LinearLayout parent, String text, int color) {
         TextView view = text(parent, text, 12);
@@ -113,8 +118,8 @@ final class ShellUi {
     void selectNavigation(TextView view, int index, boolean selected) {
         int color = selected ? INK : MUTED;
         view.setSelected(selected);
-        view.setBackground(new RippleDrawable(ColorStateList.valueOf(0x337f8b99),
-            surface(selected ? RAISED : BACKGROUND, selected ? LINE : 0, 8), null));
+        view.setBackground(new RippleDrawable(ColorStateList.valueOf(0x22d9365d),
+            surface(selected ? RAISED : SURFACE, selected ? LINE : 0, 18), null));
         view.setTextColor(color);
         view.setTypeface(Typeface.create(selected ? "sans-serif-medium" : "sans-serif", Typeface.NORMAL));
         view.setStateDescription(selected ? "選択中" : null);

@@ -5,7 +5,7 @@ import type { DraftBucket } from './noah-draft-storage.ts';
 import { noahAgentStore } from './noah-agent-store.ts';
 import { NOAH_CODE_LIMIT, NOAH_MANIFEST_LIMIT, NOAH_SOURCE_LIMIT, NoahAgentError, noahSha256, noahUploadId, parseNoahAgentManifest } from './noah-agent-upload.ts';
 import { ownerScopeFor, OWNER_SCOPE_HEADER } from './owner-intent.ts';
-import { refactorNoahSource } from './noah-upload-refactor.ts';
+import { refactorNoahRegistration } from './noah-registration-refactor.ts';
 import { createNoahBrowserQuota, NOAH_BROWSER_QUOTA_MESSAGE, noahBrowserOwner } from './noah-browser-quota.ts';
 import { importNoahSource } from './noah-source-import.ts';
 import type { ProcessingReference, ProcessingResolver } from './noah-processing-receipt.ts';
@@ -172,7 +172,8 @@ export function createNoahAgentApi(deps: {
       if (agent.uploadState === 'pending' && source && sourceBytes) {
         // Reserve before R2 so failed uploads remain owned, bounded and retryable.
         await deps.bucket!.put(source.key, sourceBytes, { httpMetadata: { contentType: 'application/octet-stream' }, customMetadata: { sha256: source.sha256 } });
-        const processed = processingReference ? await deps.resolveProcessing!(request, processingReference, { id, name: source.name, sha256: source.sha256, user }) : await refactorNoahSource(source.name, sourceBytes);
+        const processed = await refactorNoahRegistration(source.name, sourceBytes, processingReference
+          ? () => deps.resolveProcessing!(request, processingReference, { id, name: source!.name, sha256: source!.sha256, user }) : undefined);
         const digest = await noahSha256(processed.bytes);
         const result = { ...source, key: source.key.slice(0, source.key.lastIndexOf('/') + 1) + digest, bytes: processed.bytes.byteLength, sha256: digest };
         if (digest !== source.sha256) await deps.bucket!.put(result.key, processed.bytes, { httpMetadata: { contentType: 'application/octet-stream' }, customMetadata: { sha256: digest } });

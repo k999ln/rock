@@ -133,6 +133,7 @@
 - 合格条件: PC 1280pxの左メニューとスマホ390pxのメニューから3画面へ進める。各ページに重複する横タブが無い。見出し・保存内容の絞り込み・旧URLの読み取りを維持する。
 - [PR #85](https://github.com/iceiceice999/rock/pull/85)。既存の画面・URLテスト7件成功。PC 1280pxとスマホ390pxで重複タブ撤去とメニュー遷移を確認。全体検証と公開状態はPR本文へ記録する。他の未受入項目は継続。
 
+
 ### 2026-11-26 研修Agent詳細の画面構成
 
 本人の手描き参照に従い、全面スクリーン → Agent名と右側のインストール → 詳細 → 口コミ・評価へ変更。設定は折りたたみ、インストールから展開。既存project IDで評価を取得。390px/1280pxで確認用データの表示・横あふれなし・設定展開を確認。`npm run typecheck`、対象oxlint、`node --experimental-strip-types --test tests/noah-first-job-ui.test.mjs tests/noah-project.test.mjs tests/noah-theater-player.test.mjs`（28件成功）。PR未作成・公開未実施、全体verifyは未実施。
@@ -163,3 +164,9 @@
 - [PR #90](https://github.com/iceiceice999/rock/pull/90)。統合後の本番build・HTTP検査（9経路/8ヘッダー）・release:check・公開asset検査（414参照、欠落0）が成功。公開後のmain SHAとSites版はPRに追記する。
 
 - 第249版の本番確認で接続対応Agentの口コミID解決に400を検出。掲載済み系列だけを正規評価IDへ解決する読み取り専用経路に修正。画面から実APIを通す回帰試験を含む関連29試験成功（[PR #94](https://github.com/iceiceice999/rock/pull/94)）。
+
+### 2026-11-26 左サイドバー撤去
+
+本人の添付画面の指示に従い、`noah-shell.tsx` の左サイドバーを撤去。既存の上部メニューをPC・スマホ共通にし、本文を1列に変更。ローカル `/noah/profile` を390×844px・1280×900pxで確認し、aside 0・横あふれなし、メニュー内のAgent・実行中・保存・登録情報・操作の設定を確認。`npm run typecheck`、`npx oxlint components/noah-shell.tsx`、`node --experimental-strip-types --test tests/noah-ready-ui.test.mjs tests/noah-mac-menu.test.mjs` 成功。全体verify・PR作成・公開は未実施。
+
+追補: 本番との同期後はmainの整理済みメニューを採用し、登録情報と任せる範囲は人型アイコン、検索とタイムラインはホームに統合する。左サイドバー撤去だけを追加差分として維持。同期と環境差分はtask138の19時台の記録を参照。

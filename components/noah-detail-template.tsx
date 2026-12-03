@@ -2,6 +2,8 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { NoahPinMotion, type NoahCoverView } from './noah-art-motion';
 import NoahAgentFeedback from './noah-agent-feedback';
+import NoahCharacterLine from './noah-character-line';
+import { agentCharacterId } from '@/lib/noah-companion';
 import { useNoahAppearance } from './noah-appearance';
 import { useNoahLocale } from './noah-locale';
 import { noahTrainingFilm } from '@/lib/noah-theater-films';
@@ -36,14 +38,14 @@ function DetailFeedback({ id }: { id: string }) {
  */
 export default function NoahDetailTemplate({ id, name, provider, summary, artSummary, original, action, children, meta, feedbackId,
   icon, overviewTitle, intro, requestForm, detailsLabel, actionNote, facts, explain,
-  cover, pin, assignedVideo, mediaId = id, category, privateAgent = false,
+  cover, pin, assignedVideo, mediaId = id, category, privateAgent = false, previewOnly = false,
 }: { id: string; name: string; provider?: string; summary?: string;
   /** 頭の絵を選ぶ元の説明（一覧のカードと同じ英語の説明）。無ければ summary。絵の中の字は、いつも summary（見せる説明）。 */
   artSummary?: string;
   /** summary が訳の時の、提供者が書いた元の説明。「自動翻訳 · 原文」を開くと読める（spec-74: 提供者の文を、いつでも読めるように）。 */
   original?: string; action?: ReactNode; children?: ReactNode;
   meta?: ReactNode; feedbackId?: string; cover?: NoahCoverView; pin?: NoahPin; assignedVideo?: NoahPinVideo; mediaId?: string;
-  category?: string; privateAgent?: boolean;
+  category?: string; privateAgent?: boolean; previewOnly?: boolean;
   icon?: ReactNode; overviewTitle?: string; intro?: ReactNode; requestForm?: ReactNode; detailsLabel?: string;
   /** 「接続」などの主な操作を押すと何が起きるかの 1 行。名前の行のすぐ下に出す（2026-11-28）。 */
   actionNote?: ReactNode;
@@ -73,6 +75,7 @@ export default function NoahDetailTemplate({ id, name, provider, summary, artSum
       {actionNote && <p className={styles.actionNote}>{actionNote}</p>}
       {facts && <div className={styles.templateFacts}>{facts}</div>}
       <section className={styles.overview} aria-label={t('詳細')}><h2>{overviewTitle ?? t('詳細')}</h2>
+        {!previewOnly && <NoahCharacterLine characterId={agentCharacterId(id)} />}
         {category && <p className={styles.category}>{category}</p>}
         {pin && <p className={styles.pinExchange}><span>{pin.give}</span><span aria-hidden="true">→</span><span>{pin.get}</span></p>}
         {summary && <p className={`${styles.summary} ${styles.templateSummary}`} title={summary}>{summary}</p>}

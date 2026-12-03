@@ -36,7 +36,7 @@ export function recipes(raw) {
   } catch { return []; }
 }
 export function validValues(recipe, values) {
-  return values && typeof values === 'object' && !Array.isArray(values) && Object.keys(values).every(k => recipe.fields.some(f => f.key === k)) && recipe.fields.every(f => typeof values[f.key] === 'string' && values[f.key].length <= 1024 && (!f.required || values[f.key].trim()));
+  return values && typeof values === 'object' && !Array.isArray(values) && Object.keys(values).every(k => recipe.fields.some(f => f.key === k) && typeof values[k] === 'string' && values[k].length <= 1024) && recipe.fields.every(f => !f.required || typeof values[f.key] === 'string' && Boolean(values[f.key].trim()));
 }
 export function validInput(input) {
   if (!input || !Number.isSafeInteger(input.sequence) || input.sequence < 1) return false;

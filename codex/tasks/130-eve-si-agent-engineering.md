@@ -32,6 +32,15 @@
 
 対象の回帰検査は `node --experimental-strip-types --test tests/noah-work-revenue-api.test.mjs tests/noah-work-revenue-receipt.test.mjs tests/noah-provider-mcp.test.mjs tests/noah-ask-ui.test.mjs tests/eve-start-revenue-work.test.mjs`。本番の実入金の受入には、提供元の接続と当該利用者の入金済みの仕事が必要。
 
+## 2026-12-02 既存Agentの受付とリファクタ
+
+- Eveの相談入力欄と添付から、既存Agentの公開URL・コード・ファイルを登録フォームへ渡す。`lib/eve-existing-agent.ts`で入力を分類し、元の入力・権利確認・既存の下書きと登録APIを使う。登録後は返されたIDの検証結果・差分から同じIDの掲載準備へ進む。
+- 公開リポジトリURLは取得欄へ引継ぎ、取得前の登録を止める。接続URLは方式を作者が確認。コードを相談モデルへ自動送信しない。対応する構文整理とローカル固定テスト付き整理の既存境界を維持。
+- 検証: 関連53件成功（`/tmp/eve-existing-tests.log`）。型チェック・製品lint成功。Chromeで390px/1280pxの実画面を合成APIと実際の登録リファクタ関数で操作し、貼付原本の一致→構文整理→同一IDの結果画面と掲載リンクを確認。横はみ出し・ブラウザ例外0。記録は `/tmp/eve-existing-browser/report.json`、画面PNGは同ディレクトリ。外部モデル・本番保存・掲載申請は行っていない。
+- 全体`verify`は `release:check` の既存Webセキュリティ実測/input hash不一致で停止（`/tmp/eve-existing-verify.log`）。全体合格とはしない。
+- 再開: `node --experimental-strip-types --test tests/eve-existing-agent.test.mjs tests/noah-engineering-eve.test.mjs tests/noah-engineering-hub.test.mjs tests/noah-upload-account-ui.test.mjs tests/noah-agent-upload.test.mjs tests/noah-registration-spider.test.mjs tests/noah-upload-refactor.test.mjs`、`npm run typecheck`、`npm run lint:product`。
+- 未完了: 本番配備・本番通し受入、公開Webから固定テスト付き修正への接続（task77）。今回の入口追加は任意Agentの完全自動リファクタ/自動公開の受入ではない。PR未作成。
+
 ## 2026-12-03 Agent Engineering の設計雛形とモデル選定
 
 [雛形](../../examples/eve-agent-engineering/meeting-actions.json)の目的・入出力・制約・例題を使い、既存LLMで動くNoah用のZIPを生成する。[作者の操作、登録と実行の型](../../docs/services/eve-agent-build.md#agent-engineering)。

@@ -3,6 +3,8 @@ import { noahSignInHref } from '@/lib/noah-navigation';
 import { useEffect, useRef, useState } from 'react';
 import { useNoahLocale } from './noah-locale';
 import NoahLoading from './noah-loading';
+import NoahCharacterLine from './noah-character-line';
+import { registrationCompanionLine, type RegistrationCompanionStage } from '@/lib/noah-companion-registration';
 import { noahHaptic } from '@/lib/noah-haptics';
 import Link from 'next/link';
 import { ArrowRight, LockKeyhole } from 'lucide-react';
@@ -23,7 +25,9 @@ export default function NoahRegistration({ agentId,onReturn }: { agentId: string
   const [providers, setProviders] = useState<RegistrationProvider[] | null>(null), [selected, setSelected] = useState(''), [agent, setAgent] = useState(agentId);
   const [history,setHistory]=useState<Pending[]>([]);
   const [values, setValues] = useState<Record<string, string>>({});
-  const [job, setJob] = useState<RegistrationStatus | null>(null), [pending, setPending] = useState<Pending | null>(null), [busy, setBusy] = useState(false), [error, setError] = useState(''), [reload, setReload] = useState(0);
+  const [job, setJob] = useState<RegistrationStatus | null>(null), [pending, setPending] = useState<Pending | null>(null), [error, setError] = useState(''), [reload, setReload] = useState(0);
+  const [activity, setActivity] = useState<'idle' | 'preparing' | 'sending' | 'reading'>('idle');
+  const busy = activity !== 'idle';
   const active = useRef({ generation: 0, mounted: false, busy: false });
   const celebrated=useRef(''),observedPending=useRef('');
   const statusBudget = useRef({ id: '', reads: 0 });
@@ -41,9 +45,10 @@ export default function NoahRegistration({ agentId,onReturn }: { agentId: string
   const cooldownNotice=retryAt?<p>{t('受付再開の目安: {time}',{time:new Date(retryAt).toLocaleString(locale)})}</p>:null;
   const reuseAllowed=Boolean(vault.profile?.reuseEnabled && vault.profile && hasCurrentProfileConsent(vault.profile));
   const reusable=provider?.fields.filter(f=>reuseAllowed && f.profileField && f.type!=='password' && (f.profileField==='identityDocument'?vault.profile?.documents.length:profileField(f.profileField)&&vault.profile?.fields[f.profileField]) && !excluded.includes(f.key)).map(f=>f.key)??[];
-  const missingRequired=provider?.fields.some(f=>f.required&&!reusable.includes(f.key)&&(!values[f.key]?.trim()||f.type==='file'))??true;
-  const profileReady = Boolean(vault.profile || vault.guest);
   const newFields = provider?.fields.filter(f => !reusable.includes(f.key)) ?? [];
+  const missingCount = newFields.filter(field => field.required && (!values[field.key]?.trim() || field.type === 'file')).length;
+  const missingRequired = !provider || missingCount > 0;
+  const profileReady = Boolean(vault.profile || vault.guest);
   const saveable = newFields.filter(f => f.type !== 'password' && profileField(f.profileField));
   const canSave = Boolean(vault.profile?.available && saveable.some(f => f.required || values[f.key]?.trim()));
   const usedDocument=documentId||vault.profile?.documents[0]?.id||'';
@@ -69,7 +74,7 @@ export default function NoahRegistration({ agentId,onReturn }: { agentId: string
   }, [agentId, reload, vault.profile?.ownerScope]);
   async function run(start: boolean) {
     if (active.current.busy || generation !== active.current.generation || !active.current.mounted || (start && (!provider || provider.accountState || pending || !profileReady || missingRequired || vault.busy))) return;
-    active.current.busy = true; setBusy(true); setError('');
+    active.current.busy = true; setActivity(start ? 'preparing' : 'reading'); setError('');
     const current = active.current.generation;
     let ticket = pending, dispatched = false;
     try {
@@ -88,6 +93,7 @@ export default function NoahRegistration({ agentId,onReturn }: { agentId: string
       }
       if (!ticket) return;
       dispatched = start;
+      if (start) setActivity('sending');
       const response = await fetch(`/api/noah/registration${start ? '' : `?job=${encodeURIComponent(ticket.id)}`}`, {
         method: start ? 'POST' : 'GET', cache: 'no-store', signal: AbortSignal.timeout(25_000), headers: { 'X-Noah-Registration-Key': ticket.key, ...(start ? { 'Content-Type': 'application/json', ...(profile?{[OWNER_SCOPE_HEADER]:profile.ownerScope}:{}) } : {}) },
         ...(start ? { body: JSON.stringify({ action: 'start', id: ticket.id, providerId: provider!.id, agentId: agent, revision: provider!.revision, termsVersion: provider!.termsVersion, values:Object.fromEntries(Object.entries(values).filter(([key])=>!reusable.includes(key))), ...(profile&&reusable.length?{profile:{revision:profile.revision,fields:reusable,...(provider!.fields.some(f=>f.profileField==='identityDocument'&&reusable.includes(f.key))?{documentId:usedDocument}:{})}}:{}), consent: true, termsAccepted: true }) } : {}),
@@ -102,7 +108,7 @@ export default function NoahRegistration({ agentId,onReturn }: { agentId: string
       if(data.job.state==='completed'&&(start||observedPending.current===data.job.id)&&celebrated.current!==data.job.id){celebrated.current=data.job.id;noahHaptic('success');}
     } catch (e) {
       if (active.current.mounted && current === active.current.generation) { if(dispatched)setValues({}); setError(e instanceof Error ? e.message : '結果を確認できません。同じ仕事の状況を確認してください。'); }
-    } finally { if (active.current.mounted && current === active.current.generation) { active.current.busy = false; setBusy(false); } }
+    } finally { if (active.current.mounted && current === active.current.generation) { active.current.busy = false; setActivity('idle'); } }
   }
   // 同じ登録の状態だけを読む。本人確認から戻った時も、登録情報は再送しない。
   // 画面が裏の間は通信せず、1回の表示につき自動照会は12回まで。
@@ -153,19 +159,34 @@ export default function NoahRegistration({ agentId,onReturn }: { agentId: string
         onChange={e => setValues(v => ({ ...v, [field.key]: e.target.value }))} />}
     </label></div>;
   }
+  function companionLine(stage: RegistrationCompanionStage, heading = false) {
+    const companion = vault.profile?.companion;
+    if (!companion) return null;
+    const { source, mood } = registrationCompanionLine(companion.characterId, stage);
+    const message = t(source, { saved: reusable.length, missing: missingCount });
+    return <NoahCharacterLine characterId={companion.characterId} mood={mood}>
+      {heading ? <h2>{message}</h2> : message}
+    </NoahCharacterLine>;
+  }
+  let formStage: RegistrationCompanionStage = missingCount ? 'manualMissing' : 'manualReady';
+  if (reusable.length) formStage = missingCount ? 'missing' : 'ready';
+  const progressStage = activity === 'sending' ? 'sending' : error ? 'unknown' : job?.state ?? 'checking';
+  const accountStages = { ready: 'connected', pending: 'checking', cooldown: 'cooldown', unavailable: 'unavailable' } as const;
   return <main className={styles.page}>
     <header>
       <p className={styles.eyebrow}>{provider?.name ?? 'Noah'}</p>
       <h1>{t(pending || provider?.accountState ? '利用の準備' : reusable.length && !newFields.some(f=>f.required) ? '入力は、もうできています。' : 'このAgentに、必要な分だけ。')}</h1>
-      {!pending && !provider?.accountState && <p>{t('保存した情報を使って、次のAgentもスムーズに。送る内容を確認したら、そのまま続けられます。')}</p>}
+      {!pending && !provider?.accountState && (provider && vault.profile?.companion
+        ? companionLine(formStage)
+        : <p>{t('保存した情報を使って、次のAgentもスムーズに。送る内容を確認したら、そのまま続けられます。')}</p>)}
     </header>
     {error && <p role="alert" className={styles.error}>{t(error)}</p>}
     {providers === null && !error && <NoahLoading label={t("登録先を確認しています…")} />}
     {providers === null && error && <button disabled={busy} onClick={() => setReload(n => n + 1)}>{t("再読み込み")}</button>}
     {provider?.accountState&&providers&&providers.length>1&&<label>{t('登録するサービス')}<select value={selected} disabled={busy} onChange={e=>{setSelected(e.target.value);setAgent(agentId||providers.find(p=>p.id===e.target.value)?.agentIds[0]||'');setValues({});}}>{providers.map(p=><option key={p.id} value={p.id}>{p.name}</option>)}</select></label>}
-    {provider?.accountState ? <section className={styles.panel}><h2>{provider.name}</h2><p>{t(provider.accountState==='ready'?'登録済みです。保存した接続で使えます。':provider.accountState==='pending'?'登録を確認中です。情報は再送しません。':provider.accountState==='cooldown'?'登録先の受付が混み合っています。':'登録状況を取得できません。再読み込みしてください。')}</p>{provider.accountState==='cooldown'&&cooldownNotice}{provider.accountState==='ready'?<Link className={styles.primary} href={`/noah/ready/agent?id=${encodeURIComponent(agent)}`} onClick={onReturn}>{t('Agentを使う')}<ArrowRight size={16}/></Link>:<button disabled={busy||cooling} onClick={()=>setReload(n=>n+1)}>{t('再読み込み')}</button>}{pending&&provider.accountState==='pending'&&<button disabled={busy} onClick={()=>{void run(false);}}>{t('登録の状況を確認')}</button>}</section> : pending ? <section className={styles.panel} aria-label={t("登録の進捗")} aria-live="polite"><h2>{job ? t(labels[job.state]) : t("登録の受付状況を確認してください")}</h2>
+    {provider?.accountState ? <section className={styles.panel}><h2>{provider.name}</h2>{companionLine(accountStages[provider.accountState]) ?? <p>{t(provider.accountState==='ready'?'登録済みです。保存した接続で使えます。':provider.accountState==='pending'?'登録を確認中です。情報は再送しません。':provider.accountState==='cooldown'?'登録先の受付が混み合っています。':'登録状況を取得できません。再読み込みしてください。')}</p>}{provider.accountState==='cooldown'&&cooldownNotice}{provider.accountState==='ready'?<Link className={styles.primary} href={`/noah/ready/agent?id=${encodeURIComponent(agent)}`} onClick={onReturn}>{t('Agentを使う')}<ArrowRight size={16}/></Link>:<button disabled={busy||cooling} onClick={()=>setReload(n=>n+1)}>{t('再読み込み')}</button>}{pending&&provider.accountState==='pending'&&<button disabled={busy} onClick={()=>{void run(false);}}>{t('登録の状況を確認')}</button>}</section> : pending ? <section className={styles.panel} aria-label={t("登録の進捗")}><div aria-live="polite" aria-atomic="true">{companionLine(progressStage, true) ?? <h2>{job ? t(labels[job.state]) : t("登録の受付状況を確認してください")}</h2>}</div>
       {job && <><p>{t("登録先：")}{job.providerName}（{job.providerOrigin}）</p><p>{t("確認期限：")}{new Date(job.expiresAt).toLocaleString(locale)}</p></>}
-      {job?.state === 'needs_user' && <><p>{t("本人による確認が必要です。")}</p>{job.verificationUrl && (job.verificationUrl.startsWith('/noah/')?<Link href={job.verificationUrl}>{t("確認を続ける")}<ArrowRight size={16}/></Link>:<a href={job.verificationUrl} target="_blank" rel="noreferrer">{t("登録先で確認する")}<ArrowRight size={16} /></a>)}</>}
+      {job?.state === 'needs_user' && <>{!vault.profile?.companion && <p>{t("本人による確認が必要です。")}</p>}{job.verificationUrl && (job.verificationUrl.startsWith('/noah/')?<Link href={job.verificationUrl}>{t("確認を続ける")}<ArrowRight size={16}/></Link>:<a href={job.verificationUrl} target="_blank" rel="noreferrer">{t("登録先で確認する")}<ArrowRight size={16} /></a>)}</>}
       {job?.state === 'completed' && <><p>{t("実際の利用可否は、元のAgentへの接続時に確認します。")}</p><Link className={styles.primary} href={job.returnTo} onClick={onReturn}>{t("Agentへ戻って続ける")}<ArrowRight size={16} /></Link></>}
       {(!job || ['running','needs_user','unknown'].includes(job.state)) && <><p>{t("同じ登録を繰り返さず、この仕事の状況を確認します。")}</p><button disabled={busy} onClick={() => { void run(false); }}>{busy ? t("確認中…") : t("登録の状況を確認")}</button></>}
       {job?.state==='failed'&&<>{retryAt&&<p>{t('登録先の受付が混み合っています。')}</p>}{cooldownNotice}<button disabled={busy||cooling} onClick={retryFailed}>{t('もう一度')}</button></>}

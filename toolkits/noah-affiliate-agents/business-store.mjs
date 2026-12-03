@@ -124,7 +124,14 @@ export class BusinessLedger {
         }
         if (v.kind === 'snapshot') return response(state);
         if (v.kind === 'report')
-          return response(businessReport(state, v.config));
+          return response(
+            businessReport(
+              state,
+              v.config,
+              Date.now(),
+              (await tx.get('sources')) || {},
+            ),
+          );
         if (v.kind === 'draft') {
           const c = Object.hasOwn(state.campaigns, v.id)
             ? state.campaigns[v.id]
@@ -138,7 +145,12 @@ export class BusinessLedger {
           return response({
             revision: next.state.revision,
             duplicate: next.duplicate,
-            report: businessReport(next.state, v.config),
+            report: businessReport(
+              next.state,
+              v.config,
+              Date.now(),
+              (await tx.get('sources')) || {},
+            ),
           });
         }
         if (v.kind === 'lead') {

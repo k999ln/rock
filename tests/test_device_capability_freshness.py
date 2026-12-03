@@ -64,7 +64,7 @@ class DeviceCapabilityFreshnessTests(unittest.TestCase):
         # Invalid/missing times retain the existing unknown display and clear its expiry.
         tail = self.method.split(self.guard, 1)[1]
         self.assertRegex(tail, r"\)\s*\{\s*clearDeviceCapabilityExpiry\(\);")
-        self.assertIn("Brokerから新しい情報を取得できません", tail)
+        self.assertIn("実行管理サービスから新しい情報を取得できません", tail)
         self.assertIn("RockstarOS全体の端末適合: 未評価。", tail)
         self.assertIn("mainHandler.postDelayed(deviceCapabilityExpiry, expiresAt - now);", self.method)
 

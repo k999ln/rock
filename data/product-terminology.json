@@ -20,5 +20,23 @@
   "meaning": "Terminology change only; no claim of superintelligence, performance, permissions, execution authority or acceptance.",
   "runtimeLogicChanged": false,
   "designEntry": "docs/service-design/README.md",
-  "integrationContracts": "docs/service-design/06-consistency-contracts.md"
+  "integrationContracts": "docs/service-design/06-consistency-contracts.md",
+  "deviceNaming": {
+    "date": "2026-10-27",
+    "source": "owner explicit terminal naming confirmation",
+    "productId": "avocado-mini",
+    "displayName": "mii",
+    "previousDisplayNames": [
+      "Mini",
+      "avocadoMini"
+    ],
+    "scope": "current product design and human-facing explanations; deployed UI migration pending",
+    "compatibilityPreserved": [
+      "paths and identifiers",
+      "task IDs",
+      "fixed original packages",
+      "historical evidence"
+    ],
+    "designEntry": "docs/avocado-mini-r5/README.md"
+  }
 }

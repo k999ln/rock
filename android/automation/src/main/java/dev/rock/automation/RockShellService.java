@@ -79,7 +79,11 @@ public final class RockShellService extends Service {
             } finally {Binder.restoreCallingIdentity(identity);}
         }
         @Override public void retry(String workId) { enforceShellCaller(); validWorkId(workId); engine().retry(workId); Scheduler.schedule(RockShellService.this); WorkChangeSignal.changed(RockShellService.this, workId); }
-        @Override public void cancel(String workId) { enforceShellCaller(); validWorkId(workId); engine().cancel(workId); WorkChangeSignal.changed(RockShellService.this, workId); }
+        @Override public void cancel(String workId) {
+            enforceShellCaller();validWorkId(workId);long identity=Binder.clearCallingIdentity();
+            try {engine().cancel(workId);ToolConnection.cancelWork(RockShellService.this,workId);WorkChangeSignal.changed(RockShellService.this,workId);}
+            finally {Binder.restoreCallingIdentity(identity);}
+        }
         @Override public String localAiStatus() throws android.os.RemoteException {
             enforceShellCaller();
             try { return new LocalAiConnection(RockShellService.this).status(); }
@@ -199,6 +203,7 @@ public final class RockShellService extends Service {
                 catch(Exception ignored){return "{\"status\":\"blocked\",\"code\":\"ADDON_UNAVAILABLE\"}";}
             }finally{Binder.restoreCallingIdentity(identity);}
         }
+        @Override public String prepareOwnedSkyAgent(String name,String instructions,String task){return addonCall(()->new SkyAddonStore(RockShellService.this).proposeOwned(name,instructions,task));}
         @Override public String inspectSkyAddon(String source){return addonCall(()->new SkyAddonResolver(RockShellService.this).inspect(source));}
         @Override public String addSkyAddon(String proposal,String digest,boolean consent){return addonCall(()->new SkyAddonStore(RockShellService.this).add(proposal,digest,consent));}
         @Override public String configureSkyModelAutomaticTasks(String digest,long revision,String tasks,boolean consent){return addonCall(()->new SkyAddonStore(RockShellService.this).configureAutomatic(digest,revision,tasks,consent));}
@@ -1023,6 +1028,8 @@ public final class RockShellService extends Service {
                 Map<String,String> work = workItems.get(index);
                 JSONObject item = new JSONObject();
                 item.put("id", work.get("id")); item.put("state", work.get("state")); item.put("sample", "1".equals(work.get("sample")));
+                item.put("stopping",ToolConnection.isStopping(this,work.get("id")));
+                item.put("stopUnconfirmed",ToolConnection.stopUnconfirmed(this,work.get("id")));
                 try {
                     Map<String,String> pin = platform().modelProfileForPin(AndroidOwner.current(this), work.get("id"));
                     item.put("planner", new JSONObject().put("name", "Jennifer local")

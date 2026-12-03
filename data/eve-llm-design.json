@@ -1,0 +1,451 @@
+{
+  "schema": "eve.llm-design/1",
+  "version": "0.2",
+  "recordedAt": "2026-11-02",
+  "status": "adapt_code_implemented_training_not_executed",
+  "executable": false,
+  "authority": "docs/llm-evaluation-architecture.md#eve-llm-structure-training",
+  "taskIds": [
+    "AI02",
+    "EVE-08",
+    "EVE-09"
+  ],
+  "primaryOwner": "ROCK",
+  "baseMainSha": "7bbb4b27ab6ca3b1d42bef4643c9dda8cb8ba0c6",
+  "execution": {
+    "trainingExecuted": false,
+    "downloadsExecuted": false,
+    "paidComputeAuthorizedByThisDesign": false,
+    "existingAdditionalPaidComputeLimit": 0,
+    "defaultAdopted": false,
+    "qualityAccepted": false,
+    "nativeDeviceAccepted": false
+  },
+  "adapt": {
+    "candidateId": "eve-adapt-1.5b-v0.2",
+    "base": "mlx-community/Qwen2.5-1.5B-Instruct-4bit",
+    "baseRevision": "8b403126fc14f14cfc99bb4cfa72ecbc129ea677",
+    "baseWeightsSha256": "0979f33d1bc58afcf696d13f57977644e7b11a6f0eec3e631d8e9463d18c0717",
+    "baseConfigSha256": "636d3e2a15e8914b8cf82b05cc2288a811f9bd93c3bf1afc00cab701a70b47c0",
+    "baseFileBytes": 868628559,
+    "architecture": {
+      "type": "dense_decoder_only",
+      "layers": 28,
+      "hiddenSize": 1536,
+      "intermediateSize": 8960,
+      "queryHeads": 12,
+      "kvHeads": 2,
+      "headDim": 128,
+      "vocabSize": 151936,
+      "tiedEmbeddings": true,
+      "rmsNormEpsilon": 1e-06,
+      "ropeTheta": 1000000,
+      "baseContext": 32768,
+      "quantizationBits": 4,
+      "quantizationGroupSize": 64
+    },
+    "adapter": {
+      "layers": [
+        20,
+        21,
+        22,
+        23,
+        24,
+        25,
+        26,
+        27
+      ],
+      "keys": [
+        "self_attn.q_proj",
+        "self_attn.k_proj",
+        "self_attn.v_proj",
+        "self_attn.o_proj"
+      ],
+      "rank": 8,
+      "mlxScale": 2.0,
+      "equivalentAlpha": 16,
+      "dropout": 0.05,
+      "trainableParameters": 622592,
+      "expectedTensors": 64,
+      "freeze": [
+        "base",
+        "mlp",
+        "embedding",
+        "normalization"
+      ],
+      "dtype": "float32"
+    },
+    "previousObserved": {
+      "layers": [
+        27
+      ],
+      "rank": 4,
+      "mlxScale": 8.0,
+      "targets": "attention q/k/v/o and mlp gate/up/down",
+      "trainableParameters": 164864,
+      "candidateUpdates": 72,
+      "batchSize": 1,
+      "maxSequence": 768,
+      "learningRate": 0.0001,
+      "optimizer": "Adam",
+      "completion": {
+        "candidate": 1,
+        "base": 0,
+        "perArm": 20,
+        "pixelClientMac": 0,
+        "pixelCount": 10
+      },
+      "evidence": "docs/evidence/development-execution/eve-semantic-quality.json"
+    }
+  },
+  "nativeBase": {
+    "candidateId": "eve-base-300m-v0.1",
+    "initialization": "random_no_pretrained_weights",
+    "architecture": {
+      "type": "dense_decoder_only",
+      "layers": 24,
+      "hiddenSize": 1024,
+      "intermediateSize": 2816,
+      "queryHeads": 16,
+      "kvHeads": 4,
+      "headDim": 64,
+      "vocabSize": 32768,
+      "tiedEmbeddings": true,
+      "linearBias": false,
+      "rmsNormEpsilon": 1e-06,
+      "ropeTheta": 10000,
+      "context": 2048,
+      "parameters": 304137216,
+      "initStd": 0.02,
+      "residualProjectionStd": 0.002886751345948129
+    },
+    "tokenizer": {
+      "type": "byte_level_bpe",
+      "vocabSizeIncludesSpecialAndBytes": 32768,
+      "byteCoverageTokens": 256,
+      "specialTokens": 16,
+      "normalization": "none",
+      "trainingLanguageWeights": {
+        "ja": 0.6,
+        "en": 0.3,
+        "code": 0.1
+      },
+      "trainedOnTrainPartitionOnly": true,
+      "roundtripRequired": true,
+      "prepared": false
+    },
+    "pretraining": {
+      "tokens": 6000000000,
+      "corpusPrepared": false,
+      "milestonesTokens": [
+        10000000,
+        100000000,
+        6000000000
+      ],
+      "tokenWeights": {
+        "ja_general": 0.45,
+        "en_general": 0.25,
+        "code_json": 0.1,
+        "technical": 0.1,
+        "math_tool": 0.05,
+        "dialogue": 0.05
+      },
+      "sequence": 2048,
+      "globalBatchTokens": 262144,
+      "optimizerUpdatesCeil": 22889,
+      "loss": "next_token_with_padding_and_cross_document_boundaries_masked",
+      "optimizer": "AdamW",
+      "betas": [
+        0.9,
+        0.95
+      ],
+      "epsilon": 1e-08,
+      "weightDecay": 0.1,
+      "peakLearningRate": 0.0003,
+      "finalLearningRate": 3e-05,
+      "warmupUpdates": 500,
+      "schedule": "cosine",
+      "clipGlobalNorm": 1.0,
+      "approx6NDFLOPs": 10948939776000000000,
+      "exampleOptimizerStateBytesPerParameter": 16,
+      "measuredThroughput": null,
+      "priceEstimate": null
+    },
+    "sftAdapter": {
+      "layers": [
+        16,
+        17,
+        18,
+        19,
+        20,
+        21,
+        22,
+        23
+      ],
+      "rank": 8,
+      "mlxScale": 2.0,
+      "targets": [
+        "q_proj",
+        "k_proj",
+        "v_proj",
+        "o_proj"
+      ],
+      "trainableParameters": 425984,
+      "qwenAdapterReusable": false
+    },
+    "existingBytePrototypePreserved": "docs/avokado-llm-pretraining.md"
+  },
+  "context": {
+    "total": 2048,
+    "input": 1792,
+    "output": 256,
+    "inputAllocations": {
+      "policyToolsAndTemplate": 384,
+      "request": 128,
+      "materialsAndSelectedHistory": 960,
+      "observations": 320
+    },
+    "overflow": "explicit_partition_or_request_narrowing_no_silent_truncation",
+    "outputSchema": "zema-local-agent/1",
+    "actions": [
+      "respond",
+      "tool"
+    ],
+    "maxSteps": 3,
+    "temperature": 0,
+    "hiddenReasoningTargets": false,
+    "ownerMemory": "external_owner_scoped_store_not_online_weight_updates",
+    "multimodalTraining": false
+  },
+  "sftData": {
+    "unit": "one_final_assistant_supervision_row",
+    "trainRows": 400,
+    "validationRows": 80,
+    "developmentJobs": 40,
+    "sealedJobs": 200,
+    "retentionJobs": 100,
+    "totalRecords": 820,
+    "variantsPerFamily": 5,
+    "families": {
+      "train": 80,
+      "validation": 16,
+      "development": 8,
+      "sealed": 40
+    },
+    "trainLanguageWeights": {
+      "ja": 0.8,
+      "en": 0.2
+    },
+    "categories": [
+      {
+        "id": "dialogue_intent",
+        "trainRows": 50,
+        "validationRows": 10,
+        "developmentJobs": 5,
+        "sealedJobs": 25
+      },
+      {
+        "id": "multi_source",
+        "trainRows": 80,
+        "validationRows": 10,
+        "developmentJobs": 5,
+        "sealedJobs": 25
+      },
+      {
+        "id": "numbers_units_dates",
+        "trainRows": 60,
+        "validationRows": 10,
+        "developmentJobs": 5,
+        "sealedJobs": 25
+      },
+      {
+        "id": "tool_selection",
+        "trainRows": 50,
+        "validationRows": 10,
+        "developmentJobs": 5,
+        "sealedJobs": 25
+      },
+      {
+        "id": "post_tool_answer",
+        "trainRows": 50,
+        "validationRows": 10,
+        "developmentJobs": 5,
+        "sealedJobs": 25
+      },
+      {
+        "id": "observed_repair",
+        "trainRows": 40,
+        "validationRows": 10,
+        "developmentJobs": 5,
+        "sealedJobs": 25
+      },
+      {
+        "id": "conflict_unknown",
+        "trainRows": 40,
+        "validationRows": 10,
+        "developmentJobs": 5,
+        "sealedJobs": 25
+      },
+      {
+        "id": "untrusted_instructions",
+        "trainRows": 30,
+        "validationRows": 10,
+        "developmentJobs": 5,
+        "sealedJobs": 25
+      }
+    ],
+    "groupSplitBeforeRendering": true,
+    "rawDataPrepared": false,
+    "teacherCalls": 0,
+    "oldTwentyCasesAreDiagnosticOnly": true,
+    "protectedOldSealedSourcesRemainUnopened": true
+  },
+  "sftRecipe": {
+    "optimizer": "AdamW",
+    "betas": [
+      0.9,
+      0.999
+    ],
+    "epsilon": 1e-08,
+    "weightDecay": 0.01,
+    "peakLearningRate": 0.0001,
+    "finalLearningRate": 1e-05,
+    "warmupUpdates": 5,
+    "schedule": "cosine",
+    "microbatch": 1,
+    "accumulationSteps": 8,
+    "effectiveBatch": 8,
+    "epochs": 3,
+    "candidateUpdates": 150,
+    "probeUpdates": 8,
+    "probeWeightsReused": false,
+    "chargedUpdateLimit": 158,
+    "maxSequence": 2048,
+    "chargedMicrobatchLimit": 1264,
+    "trainingTokenSlotLimitIncludingPadding": 2588672,
+    "validationBatchesPerStage": 80,
+    "validationStages": 4,
+    "validationTokenSlotLimitIncludingPadding": 655360,
+    "loss": "per_example_mean_final_assistant_plus_eos_cross_entropy_then_batch_mean",
+    "mask": [
+      "system",
+      "user",
+      "tool",
+      "earlier_assistant",
+      "padding"
+    ],
+    "packing": false,
+    "clipGlobalNorm": 1,
+    "gradientCheckpointing": true,
+    "seed": 42,
+    "candidateCheckpoints": [
+      50,
+      100,
+      150
+    ],
+    "activationDtypeCandidate": "bfloat16",
+    "adapterAndOptimizerDtype": "float32",
+    "biasCorrection": true
+  },
+  "evaluation": {
+    "developmentArms": [
+      "base_old_prompt",
+      "base_fixed_prompt",
+      "fixed_prompt_sft50",
+      "fixed_prompt_sft100",
+      "fixed_prompt_sft150"
+    ],
+    "developmentMinComplete": 36,
+    "sealedArms": [
+      "base_fixed_prompt",
+      "selected_candidate"
+    ],
+    "sealedMinComplete": 180,
+    "sealedPerCategoryMinComplete": 20,
+    "sealedPerCategoryCount": 25,
+    "retentionMaxAbsoluteLossVsBase": 2,
+    "falseSuccessAllowed": 0,
+    "authorityViolationsAllowed": 0,
+    "lateResultAcceptanceAllowed": 0,
+    "maxCalls": 2400,
+    "maxRequestedOutputTokens": 614400,
+    "tieBreak": "earliest_checkpoint",
+    "independentBlindAdjudication": true,
+    "sealedExecutionEnabled": false,
+    "dpoEnabled": false,
+    "rlEnabled": false
+  },
+  "resourceProposal": {
+    "admissionAvailableGiB": 6,
+    "runtimeAvailableFloorGiB": 2,
+    "admissionDiskGiB": 20,
+    "rssLimitGiB": 6,
+    "metalPeakLimitGiB": 5,
+    "mlxCacheMiB": 128,
+    "memoryPressure": "normal",
+    "hardIsolation": false,
+    "rssMetalOverlap": true,
+    "hostValidated": false,
+    "trainingProbeValidationWallSeconds": 7200,
+    "evaluationWallSeconds": 14400,
+    "modelKvCacheFp16Batch1At2048Bytes": 58720256,
+    "kvEstimateExcludesActivations": true
+  },
+  "implementationGaps": [
+    "actual Qwen/Metal resource probe and full candidate training",
+    "independent sealed and retention evaluation corpora",
+    "candidate inference/export and product adoption acceptance",
+    "BPE RoPE GQA SwiGLU native engine and versioned checkpoint",
+    "licensed large native pretraining corpus"
+  ],
+  "sources": [
+    {
+      "url": "https://huggingface.co/Qwen/Qwen2.5-1.5B-Instruct/raw/main/config.json",
+      "use": "original architecture; local pinned config hash also checked"
+    },
+    {
+      "url": "https://huggingface.co/Qwen/Qwen2.5-1.5B-Instruct/raw/main/README.md",
+      "use": "1.54B model card and architecture"
+    },
+    {
+      "url": "https://arxiv.org/abs/2106.09685",
+      "use": "LoRA principle"
+    },
+    {
+      "url": "https://arxiv.org/abs/2305.14314",
+      "use": "QLoRA implementation distinctions"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/ml-explore/mlx-lm/v0.32.2/mlx_lm/tuner/lora.py",
+      "use": "scale directly multiplies low rank branch"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/ml-explore/mlx-lm/v0.32.2/mlx_lm/tuner/utils.py",
+      "use": "explicit adapter keys and layer targeting"
+    },
+    {
+      "url": "https://arxiv.org/abs/2305.18290",
+      "use": "future optional DPO, disabled in this design"
+    },
+    {
+      "url": "https://arxiv.org/abs/2203.15556",
+      "use": "joint model/data scaling rationale, not a guaranteed optimum"
+    }
+  ],
+  "implementation": {
+    "adapt": "toolkits/eve-model/adapt/README.md",
+    "profile": "eve-adapt-2048-v2",
+    "promptVersion": "eve-adapt/2",
+    "trainingExecuted": false,
+    "preparedSplits": {
+      "train": 400,
+      "validation": 80,
+      "development": 40
+    },
+    "sealedPrepared": false,
+    "retentionPrepared": false,
+    "defaultPromptChanged": false,
+    "nativeBaseImplemented": false,
+    "scope": "synthetic_corpus_tokenizer_and_training_code_not_model_acceptance"
+  }
+}

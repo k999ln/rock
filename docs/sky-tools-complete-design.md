@@ -1,3 +1,17 @@
+## Noah / Eve接続と使用量の第一実装
+
+[設計04 §9](structure/04-eve-noa-amc-sky.md#noah-eve-cloud) にAgent作成・接続・入力/出力・使用量・状態・保存・復旧・承認・合格条件・未決定を集約。`/noah` と既存Agent/Workを接続し、実行先未決のCloudは無効、ローカル合成試験のみ。Skyという独立systemは追加しない。
+
+## 現在の役割：Eveでビルド、NoahでAdd（2026-11-04本人指示）
+
+Eveは作者の目的・知識・Tool・対応機器を組み合わせてAgentをビルドし、各Agentの共通知能を提供する。Noahはビルド済みの版を作者または受取人が自分の端末に追加するストア。利用者はNoahでAgentを探し、内部のTool・MCP接続はSkyが担当する。現在の役割は[設計正本](structure/04-eve-noa-amc-sky.md)を参照する。[11月4日の役割案](../data/eve-noah-design.json)は当時の検討記録。旧path・API・保存schema・過去の受入は互換と履歴の参照として保持する。今回の変更は設計であり、runtimeの削除/移行・新料金・学習・公開の完了を意味しない。
+
+Eve Adaptの教材生成・学習コードを追加（AI02/EVE-08/EVE-09、ROCK）。[現行実装境界](llm-evaluation-architecture.md#eve-llm-structure-training)、[入出力・台帳・停止/再開・検証手順](../toolkits/eve-model/adapt/README.md)。Tool権限・料金・製品既定を変更せず、学習・品質・実機は未受入。
+
+## EveとNoaの仕事完遂契約（2026-11-02）
+
+現行の役割分担と次の実装契約は [Eve仕事完遂設計](structure/04-eve-noa-amc-sky.md#eve-work-completion) を参照する。目的・利用体験・責任・入出力・状態・保存・失敗・復旧・承認・合格条件・未決定を具体化した設計初稿である。Mac追加学習候補は作成済みだが比較1/20・Pixel client→Mac 0/10で品質未受入。下記の「未学習」等の日付付き記録は当時の状態として保持する。実験用localhostと製品account/Work統合を区別し、今回の文書更新を実装・学習・実機合格にしない。
+
 <a id="smith-local-agent-settings-rejection"></a>
 ## Smith Local Agentの設定不一致応答
 
@@ -364,6 +378,8 @@ miiからの合成文章も同じrunnerへ渡し、観測だけでprepare・本�
 失敗・復旧: owner、契約、Package、manifest、権限版の不一致、失効/期限切れ/削除、取消、既存claimは同じSQL更新を失敗させる。authority ID/revisionが同じでも、差し替えた契約を保存済みjobへ借用させない。旧WorkJobの読取り/取消を維持し、参照のないjobへのfixture claimを拒否する。照合不能を新しいjobや再送で解消せず、元のjobを読む。
 
 承認・合格条件・未決: SQL一致は発行者の正当性、本人認証、service scope/session、Agent/Package review、Connectorの一回承認、価格/予算、実Tool成功を証明しない。元32試験で見逃した契約借用を再現し、修正後35fixture（型/9項目・DB再open・取消/再送・旧job）を確認する。実concurrent D1、認証UI/Connector/Provider/課金は未受入。正当な発行/更新/失効主体とoffer→Package pinの証明、現在の信頼revisionとの原子的接続を別設計・独立検収で決めるまで本番gateを開かない。[証拠](evidence/development-execution/smith-mcp-package-authority-contract.json)。
+
+miiからの合成文章も同じrunnerへ渡し、観測だけでprepare・本人承認・claimを省略しない。入力や実行先の変更時に旧runnerの非同期処理も世代照合で拒否する。既に送信済みの処理は同じjobへ照合し、物理停止とは区別する。
 
 有限範囲は本人設定済みのloopback local-previewと合成Tool。実account/eSIMの権限・有料Toolの見積/予約/usage・外部Providerと実機は未受入。別owner・期限切れ・旧版・schema変更・失効・取消競合・不明応答を拒否または未確認とする。詳細は[共通契約](service-design/02-system-contracts.md#eve-smith-miiの同じ仕事)。
 

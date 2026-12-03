@@ -46,7 +46,7 @@ void test('separate browsers have separate owners; forged, duplicate and other-o
 void test('browser capability never grants admin, account, payment, local runner or alternate methods', async () => {
   const sessions = createNoahBrowserSessions(keyset()), cookie = (await sessions.issue(request())).split(';')[0];
   for (const [path, methods] of [
-    ['/api/noah/profile', ['GET', 'POST']], ['/api/noah/ask/id', ['GET', 'POST']],
+    ['/api/noah/profile', ['GET', 'POST']], ['/api/noah/profile/companion', ['GET', 'POST']], ['/api/noah/ask/id', ['GET', 'POST']],
     ['/api/noah/intake', ['GET']], ['/api/noah/boards', ['GET', 'POST']],
     ['/api/noah/connect/id/tools', ['GET']], ['/api/noah/registration', ['GET', 'POST']],
   ]) for (const method of methods) assert.ok(await sessions.authenticate(request(path, { method, cookie })));
@@ -130,6 +130,16 @@ void test('cookie ownership reaches encrypted profile APIs and cannot read or al
   assert.equal((await api.collection(write(b))).status, 409);
   assert.doesNotMatch(JSON.stringify([...objects.values()]), /Synthetic browser owner/);
   assert.equal(av.ownerScope, await ownerScopeFor(await sessions.authenticate(ar)));
+  const path = '/api/noah/profile/companion';
+  const draw = cookie => new Request(`${ORIGIN}${path}`, { method: 'POST', headers: { Origin: ORIGIN, Cookie: cookie, 'Content-Type': 'application/json', 'X-Rock-Owner-Scope': av.ownerScope }, body: '{}' });
+  assert.equal((await api.companion(draw(b))).status, 409);
+  const drawn = await api.companion(draw(a));
+  assert.equal(drawn.status, 200);
+  const { companion } = await drawn.json();
+  assert.ok(companion.id);
+  assert.deepEqual((await (await api.companion(request(path, { cookie: a }))).json()).companion, companion);
+  assert.equal((await (await api.companion(request(path, { cookie: b }))).json()).companion, null);
+  assert.equal(noahBrowserRequestAllowed(request(path, { method: 'DELETE' })), false);
 });
 
 void test('anonymous browser can connect, ask, reopen a result, while another browser cannot read it', async t => {

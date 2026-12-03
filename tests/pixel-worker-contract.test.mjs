@@ -25,7 +25,7 @@ from pathlib import Path
 spec=importlib.util.spec_from_file_location('worker','toolkits/sky-linux-local/worker.py')
 w=importlib.util.module_from_spec(spec);spec.loader.exec_module(w)
 with tempfile.TemporaryDirectory(prefix='sky-worker-bounds-') as folder:
- w.ROOT=Path(folder);model=b'synthetic model';(w.ROOT/'model.gguf').write_bytes(model)
+ w.ROOT=Path(folder);model=__import__('runpy').run_path('tests/fixtures/gguf-fixture.py')['minimal_gguf']();(w.ROOT/'model.gguf').write_bytes(model)
  descriptor={'id':'fixture','bytes':len(model),'sha256':hashlib.sha256(model).hexdigest()}
  (w.ROOT/'runtime-lock.json').write_text(json.dumps({'directory':'fixture','model':descriptor}))
  binary=w.ROOT/'runtime/fixture/llama-completion';binary.parent.mkdir(parents=True);binary.write_bytes(b'non executable fixture')

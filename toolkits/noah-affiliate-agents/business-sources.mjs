@@ -186,7 +186,8 @@ export function matchBankEntries(
     Array.isArray(entries) && entries.length <= 2000 && Array.isArray(payouts),
     '照合件数を確認してください。',
   );
-  const ids = new Set();
+  const ids = new Set(),
+    references = new Set();
   for (const e of entries) {
     check(
       exact(e, [
@@ -206,11 +207,13 @@ export function matchBankEntries(
         e.amountYen > 0 &&
         day(e.receivedOn) &&
         typeof e.sourceRef === 'string' &&
+        !references.has(e.sourceRef) &&
         e.sourceRef.length > 0 &&
         e.sourceRef.length <= 160,
       '銀行明細の形式が不正です。',
     );
     ids.add(e.id);
+    references.add(e.sourceRef);
   }
   const candidates = payouts.map((p) => ({
     p,

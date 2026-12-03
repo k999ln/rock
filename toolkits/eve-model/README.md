@@ -1,5 +1,7 @@
 # Eve local model development toolkit
 
+Eve Adapt v0.2の教材生成・2048-token学習処理は [adapt/README.md](adapt/README.md)。旧実験のprofile/上限を変更せず、別sessionで扱う。新版の本学習・品質受入は未実施。
+
 This is an experimental Mac training and Pixel-client test unit. It does not add a production account, an OS Tool, execution authority, a paid provider, or a native Android model. A saved adapter and low loss are not quality acceptance.
 
 The session uses the cached `mlx-community/Qwen2.5-1.5B-Instruct-4bit` at revision `8b403126fc14f14cfc99bb4cfa72ecbc129ea677`. The weight SHA-256 is checked against `0979f33d1bc58afcf696d13f57977644e7b11a6f0eec3e631d8e9463d18c0717`. Tokenizer/config/template, data, adapter and runtime identities are recorded separately. There are no model downloads, external teacher calls, or paid API calls in these commands.
@@ -126,3 +128,7 @@ node --test tests/eve-model-toolkit.test.mjs
 Independent semantic adjudication must supply every run ID exactly once with booleans or explicit unavailable values. Unknown/duplicate/missing identities and malformed judgments fail closed. Planned tasks, failed/not-started tasks, raw/parsed decisions, lexical diagnostics and semantic content/support are distinct. Strict-schema rates use all reserved generation attempts, including missing outputs; unassigned attempts are reported explicitly. Known generation time is not whole-phone interaction latency. No sealed test or80-prompt retention execution is authorized by the initial A/C budget; retention delta stays unavailable.
 
 Physical P01–P10 require actual observed UI and stored state, including stop/reopen/unknown reconciliation. Unit fake planners, screenshots alone, historical phone models and previous smoke do not prove that this trained candidate ran on the Pixel, and do not prove native phone inference. Full repository verification and exact-SHA Git/CI status must be reported separately from model and physical evidence.
+
+## Noahから実モデルへ接続
+
+`gateway.py`は学習済み候補を固定して認証・有限実行・使用量receiptを提供する。準備/起動、Noahのserver環境設定、cloud構成・費用・未完了gateは [CLOUD.md](CLOUD.md)。合成HTTP試験と実モデル推論、品質受入、実cloudを区別する。

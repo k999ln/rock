@@ -1,4 +1,5 @@
 import hashlib
+import runpy
 import importlib.util
 import io
 import json
@@ -24,7 +25,7 @@ class CachedPrepareTest(unittest.TestCase):
         self.cdll = patch.object(p.ctypes, 'CDLL').start()
         self.run = patch.object(p.subprocess, 'run', side_effect=AssertionError('No executable, apt or shell in inventory')).start()
         self.fetch = patch.object(p.urllib.request, 'build_opener', side_effect=AssertionError('No network')).start()
-        self.data = b'GGUF' + b'x' * 1020
+        self.data = runpy.run_path(str(Path(__file__).parent / 'fixtures/gguf-fixture.py'))['minimal_gguf']()
         self.model = {'id':'fixture','bytes':len(self.data),'sha256':hashlib.sha256(self.data).hexdigest(),'promptFormat':'chatml'}
         self.dist = self.root / 'distribution';self.dist.mkdir()
         runtime = self.root / 'runtime' / 'fixture';runtime.mkdir(parents=True)

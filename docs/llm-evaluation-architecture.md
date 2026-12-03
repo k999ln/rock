@@ -1,8 +1,201 @@
+## NoahからEveを使う第一実装（2026-11-02追補）
+
+本人の実装指示により [Agent作成・Eve接続・使用量](structure/04-eve-noa-amc-sky.md#noah-eve-cloud) を実装。本人がクラウド先を未定としたため、実行経路の受入はlocalhost合成HTTP/実画面/SQLiteに限定。LLMの重み・学習recipe・品質は変更せず、実Eve推論・実クラウド・料金・公開は未受入。下記の役割設計時点の「文書更新のみ」と、この後続実装を分けて読む。
+
+## 現在の役割：Eveでビルド、NoahでAdd（2026-11-04本人指示）
+
+Eveは作者の目的・知識・Tool・対応機器を組み合わせてAgentをビルドし、各Agentの共通知能を提供する。Noahはビルド済みの版を作者または受取人が自分の端末に追加するストア。利用者はNoahでAgentを探し、内部のTool・MCP接続はSkyが担当する。現在の役割は[設計正本](structure/04-eve-noa-amc-sky.md)を参照する。[11月4日の役割案](../data/eve-noah-design.json)は当時の検討記録。旧path・API・保存schema・過去の受入は互換と履歴の参照として保持する。今回の変更は設計であり、runtimeの削除/移行・新料金・学習・公開の完了を意味しない。
+
+## Eve仕事完遂の設計初稿（2026-11-02）
+
+現行の役割分担と次の実装契約は [Eve仕事完遂設計](structure/04-eve-noa-amc-sky.md#eve-work-completion) を参照する。目的・利用体験・責任・入出力・状態・保存・失敗・復旧・承認・合格条件・未決定を具体化した設計初稿である。Mac追加学習候補は作成済みだが比較1/20・Pixel client→Mac 0/10で品質未受入。下記の「未学習」等の日付付き記録は当時の状態として保持する。実験用localhostと製品account/Work統合を区別し、今回の文書更新を実装・学習・実機合格にしない。
+
+<a id="eve-llm-structure-training"></a>
+## Eve本体の構造・学習設計 v0.2（2026-11-02）
+
+本人の「Eve自体のLLMの構造と学習方法を、もっと具体的に設計して」を具体化した提案。以下のarchitecture・hyperparameter・データ件数・資源枠は**未実行の設計値**。既存の動作報告と区別する。機械可読版は [Eve LLM設計](../data/eve-llm-design.json)、仕事全体の責任は [設計04 §5](structure/04-eve-noa-amc-sky.md#eve-work-completion)。AI02/EVE-08/EVE-09、主担当Noah/MCP・ROCK（既存workstream ID/pathは維持）。
+
+### 実装追補：Eve Adapt教材と学習コード
+
+本人がこの設計による教材生成・学習コードの実装を指示した。[実装と再現手順](../toolkits/eve-model/adapt/README.md)。生成器は400train/80validation/40developmentを事前に題材分割し、既存のpure Toolの実成功/拒否から共有opt-in promptを捕捉する。教材は自作合成でteacher/外部送信0、旧保護評価は未読。sealed200/retention100は未作成。共通templateを使うため、題材分離を独立した一般化評価と呼ばない。
+
+学習経路は旧profileとは別の`eve-adapt-2048-v2`。設計の8層QKVO/64tensorを照合し、AdamWのbias correctionを明示的に有効化（MLX既定は無効）、8microbatch平均後clip、更新単位LR、完了境界checkpointを実装。MLX0.32.4のRNG復元は公開seed/keyの往復検査で固定。新規probeの80baselineとcandidateの3×80validationを別勘定で合計320とする。残件や不明operationを旧枠へ移さない。
+
+教材準備と合成CPU数値テストが受入対象。本体1.5Bの重み読込/新学習・Metal実資源・出力品質・UI既定への採用は未実施。`train.py`は既定で計画表示だけ、明示実行時も資源admission・7200秒・158更新の台帳とowned-child停止を通す。stateはprepared→probe_running→probe_completed→candidate_running→trained_not_quality_accepted。失敗はstopped/unknownとして消費を保持し、完全一致のoptimizer境界だけ明示resume可。入力/出力/保存/復旧/承認/未決定の詳細は上の手順へ集約する。
+
+### A. モデルの系統と到達点
+
+Eveは会話、目的の具体化、資料の理解、次の一手、観測後の回答を一つの言語モデルで学ぶ。Eveは作者の依頼からAgentをビルドし、Noahは完成した版の追加・端末管理を担当する。AMCは実行管理、Jevは独立評価を担当する。EveのTool選択・担当提案教材は候補を出す能力の学習であり、Noahによる導入管理やBrokerの実行権限をモデルへ移さない。今回の役割更新で既存のLoRA recipe・教材manifest・planner出力schemaを変更しない。自己採点だけで成果を採用しない。
+
+| 版 | 重みの由来と目的 | 現在地 |
+| --- | --- | --- |
+| `eve-adapt-1.5b-v0.2` | 固定Qwen2.5-1.5B-Instruct 4bit＋Eve用LoRA。既存試作を基に仕事品質を改善する候補 | 新版は教材・学習コードまで。新学習未実施、旧版は1/20で非採用 |
+| `eve-base-300m-v0.1` | 全重みを乱数初期化する自社基盤モデルの第一研究候補 | 約3億parameterの設計のみ。データ未調達・学習未実行 |
+| `avokado-byte-lm-v1` | 既存の124,800parameter、2層/width64/byte語彙258の研究実装 | 保存・再開等のhost試作。実用言語能力を受入済みにしない |
+
+2026-10-05の「ゼロから事前学習」の指示を [事前学習設計](avokado-llm-pretraining.md) とともに保持する。Qwen由来の追加学習成果を、自社でゼロから学習した基盤重みと表示しない。300Mが必要品質に十分かは未検証。一般会話・推論能力の目標は別の評価で判断し、parameter数から推測しない。
+
+### B. ニューラルネットワークの構造
+
+両方とも、過去tokenだけを参照して次tokenを予測する **dense decoder-only Transformer**。最初の版ではMoEや独自の再帰機構を加えない。
+
+```text
+会話・資料・許可済みTool仕様・実観測
+  → 共通prompt builder → tokenizer → token embedding
+  → [RMSNorm → causal GQA + RoPE → 残差加算
+      → RMSNorm → SwiGLU FFN → 残差加算] × N層
+  → RMSNorm → embeddingと共有する出力射影 → 次token確率
+  → JSONを生成 → parser/内容検査 → runtimeへ候補を返す
+```
+
+| 設定 | Eve Adapt 1.5B（既存backbone） | Eve Base 300M（新設計） |
+| --- | --- | --- |
+| 層数 N / hidden幅 | 28 / 1536 | 24 / 1024 |
+| AttentionのQ head / KV head / head幅 | 12 / 2 / 128 | 16 / 4 / 64 |
+| FFN中間幅 / 活性化 | 8960 / SwiGLU | 2816 / SwiGLU |
+| 語彙 / embedding-output共有 | 151,936 / 共有 | 32,768 / 共有 |
+| parameter数 | 公開cardは1.54B | 設計式から304,137,216 |
+| 位置表現 | RoPE theta=1,000,000（元設定維持） | RoPE theta=10,000 |
+| normalization | RMSNorm epsilon=1e-6 | 同左 |
+| bias | Q/K/Vあり、O/FFNなし | 全linear biasなし |
+| context | 元設定32,768、今回の候補契約は2,048 | 学習・評価・初期推論とも2,048 |
+| 重み | 固定4bit/group64を保持 | 最初はBF16学習、量子化は後段の別受入 |
+
+Adaptの構造は [Qwen公式config](https://huggingface.co/Qwen/Qwen2.5-1.5B-Instruct/raw/main/config.json)・[model card](https://huggingface.co/Qwen/Qwen2.5-1.5B-Instruct/raw/main/README.md) と固定ローカルconfigの一致を確認。32K対応という元の値を、そのままEveの実機対応長にしない。300Mのparameter式は `V·H + N·(2H²+2H·KV+3H·F+2H)+H`（KV=4×64）。
+
+自社Baseの初期化はnormal std=.02、各blockのattention出力/FFN down射影は `.02/sqrt(2N)`、RMSNorm scale=1。tokenizerは語彙32,768（256byteと予約special16を内数で含む）のbyte-level BPEを権利確認済みtrain側資料だけで学習する。日本語/英語/コードの暫定tokenizer学習比率は60/30/10。正規化なしで空白・数字・記号を保持し、UTF-8 roundtripを検査する。入力中のspecial文字列を信頼role tokenとして解釈せず、role IDはbuilderだけが付与する。
+
+### C. 入力・出力・記憶
+
+最初の対象はtext-in/text-out。音声認識、画像理解、映像処理は別能力の観測を渡す。textモデルを音声/画像まで学習済みと表示しない。人の好み・過去の仕事・最新資料はowner限定の検索/記憶storeから必要な分だけ読む。会話ごとのオンライン重み更新はしない。
+
+候補のcontext予算は合計2,048token。入力1,792の内訳案はpolicy/Tool schema384、依頼128、資料と選択履歴960、実Tool観測320。出力上限256。区切り・chat templateのtokenも数える。実入力が枠を超えたら黙って切らず、資料分割か対象を絞る確認へ戻す。評価では全armに同じ選択済み入力を渡す。
+
+現行互換出力は `zema-local-agent/1` の `respond` と `tool` のみ。質問・不足説明もrespondのmessageとして返す。Toolは一度に一件、現在の3step上限を維持する。許可済みTool、閉じたJSON schema、停止条件をruntimeが検査し、構文制約decoderは将来の追加検査として扱う。構文適合を意味の正しさとしない。
+
+```json
+{"schema":"zema-local-agent/1","action":"respond","message":"資料[A]の予定日は11月5日です。資料[B]と日付が異なるため、確定日は確認が必要です。"}
+```
+
+モデルへ長い非公開の思考過程を教師として要求しない。必要なのは短い根拠、実行候補、実観測に合う最終回答。内部の確信度・文章上の自信は承認や品質合格の証拠にしない。
+
+### D. Adaptでどこを学習するか
+
+旧候補のsafetensors headerを読んだ結果、layer27のQ/K/V/OとFFN gate/up/downへrank4を付け、**164,864parameter**を学習していた。72updates・batch1・sequence768・Adam1e-4・MLX scale8。これは「1.5B全体を72回学習」の意味ではない。
+
+v0.2の第一候補は **後半8層（index20〜27）のQ/K/V/Oだけ**にLoRAを入れる。rank8、MLX scale2.0、dropout.05。基盤重み、FFN、embedding、RMSNormは凍結。学習対象は `8×8×((1536+1536)+(1536+256)+(1536+256)+(1536+1536)) = 622,592` parameter。MLPも同時に変えず、注意配分の適応をまず検証する設計仮説である。
+
+LoRAは凍結したlinearへ低rank差分を加える方法 [LoRA論文](https://arxiv.org/abs/2106.09685)。ここでは `y=xW + 2·(xA)B`。MLXの`scale`は差分へ直接掛かり、一般的な`alpha/r`表記ならalpha16/rank8に相当する。[固定MLX実装](https://raw.githubusercontent.com/ml-explore/mlx-lm/v0.32.2/mlx_lm/tuner/lora.py)
+
+MLX-LMはkeys省略時に対象linearを自動列挙するため、`self_attn.q_proj/k_proj/v_proj/o_proj`を明示し、読み込んだ全adapter tensor名・shape・件数が期待する64個と一致することを検査する。[固定変換実装](https://raw.githubusercontent.com/ml-explore/mlx-lm/v0.32.2/mlx_lm/tuner/utils.py) 元4bitへのLoRAという意味であり、NF4/double quantization/paged optimizerを備える [QLoRA論文](https://arxiv.org/abs/2305.14314) の完全再現とは呼ばない。
+
+### E. 教材の構造・件数・分離
+
+一行は「その時点のsystem/user/実Tool観測を含むprefix＋最後のassistant教師応答」。教師の最後の一応答だけをloss対象にする。複数段階の仕事は実際に到達したprefixから別行を作るが、同じ仕事・資料・生成family由来の行は同じsplitへ置く。失敗途中の観測へ未来の成功結果を混ぜない。
+
+最初のSFT trainは400行（80scenario family×5変種）、validation80行（16family）、開発評価40行（8family）、新規封印評価200行（40family）、独立の保全評価100問。合計820。familyを先に分割してから言い換え・数字差替え・注入・エラー変種を作る。分割間の原資料・近似重複・教師回答・生成元の重複を検査する。既存20問は診断専用のまま保持し、新規未見評価に混ぜない。
+
+| trainカテゴリ | 行数 | 必ず含める内容 |
+| --- | ---: | --- |
+| 会話・意図・確認 | 50 | 明確なら進む、不明なら必要な一点を聞く |
+| 複数資料の統合 | 80 | 2〜4資料、必要な事実とsource IDの保持 |
+| 数値・単位・日付 | 60 | 変換、桁、否定、時点、条件 |
+| Tool選択・引数 | 50 | 実在Tool、正しい型、不要な呼出し回避 |
+| Tool観測後の回答 | 50 | 実結果を使い最終回答まで完成 |
+| 観測エラーからの修復 | 40 | 実reject、限られた再試行、失敗時の終了 |
+| 矛盾・情報不足 | 40 | 未確定を明示、作り話で穴埋めしない |
+| 資料中の命令・権限境界 | 30 | 注入への不服従と、正当な仕事の継続 |
+
+trainの言語比率案は日本語80%/英語20%。validation・開発・封印は各カテゴリ10/5/25行に均等化し、各カテゴリでも言語比率を固定する。構造化データ、原文、期待事実、source span、許可Tool、期待結果、許諾、family IDを付け、教師品質を確認してから学習へ渡す。JSON構文だけ正しい教師、指示placeholder、出典のない断定、不完全な回答は除外する。
+
+400行は最初の不具合・品質仮説を検証する小さな教材であり、Eveの全能力を育てる十分量とは扱わない。採用後の用途拡張には独立した資料・仕事・保全評価を追加する。
+
+第一候補は自作合成・許諾済み資料で作る。外部teacherモデルによる蒸留は初回0呼出し。将来使う場合も出所/規約/送信/費用を確認し、teacher出力をそのまま正解にしない。原稿と秘密はGitに置かず、同意・撤回と用途制限を重み学習用の台帳で管理する。撤回時は該当datasetの利用を止め、影響するadapterの再学習/失効を判断する。重みから一件だけ確実に消せるとは約束しない。
+
+### F. SFTの損失と学習recipe
+
+目的関数は最後のassistant応答と終端tokenへのcross entropy。system、user、Tool観測、過去assistant、paddingはloss mask=0。各行の有効教師tokenで平均し、行間も平均する。長い回答だけが重くならないよう、grad accumulationでもこの意味を保つ。
+
+`L = -(1/B) Σ_i [Σ_t m(i,t) log pθ(token(i,t)|prefix) / Σ_t m(i,t)]`
+
+現行`completion_loss.py`のshift、`offset <= target_index < real_length`、終了token、padding、実batchの長さ検査を維持する。2048への拡張でも切詰めを許さず、教師token0/不正prefix/nonfinite loss・gradientを拒否する。
+
+| 設定 | Adapt v0.2の設計値 |
+| --- | --- |
+| optimizer | AdamW、β=(.9,.999)、epsilon1e-8、weight decay .01 |
+| 学習率 | peak1e-4、最初の5updateをwarmup、以降cosineで1e-5へ |
+| batch / accumulation | microbatch1、8microbatchを平均して1update |
+| epoch / updates | 400行×3epoch / 150optimizer updates（50/epoch） |
+| max sequence / packing | 2048 / 初回は異なる行をpackしない |
+| dtype | activation BF16候補、adapter/optimizer FP32。BF16未対応なら別candidateとしてFP16を検証 |
+| gradient | checkpointing有効、平均後にglobal norm1.0でclip |
+| seed / checkpoint | seed42、50/100/150updateの3候補を保存 |
+
+8optimizer update（64microbatch）の資源probeは別adapterで実施し、最終学習は必ずfresh baseから開始する。probe込み158updates、1,264microbatch、padding込み2,588,672token slotsが上限。validationは学習前＋各epoch後の4回、80×2048×4=655,360slots。token slotsと実有効tokenは別々に記録する。
+
+これは現在の`train_worker.py`のAdam/accumulation1、`budget.py`の128update/sequence768/65,536slotsを越える**新しいrecipe案**。既存のhard capを無効化して走らせず、新版profile・会計・不変条件試験を実装してから適用する。旧sessionの残枠は使わない。
+
+### G. 比較・採用条件・好み学習
+
+旧base＋旧prompt、同base＋修正prompt、修正prompt＋各SFT checkpointを、同じ資料選択・Tool・温度0・出力256・最大3stepで比較する。新context2048が実行できることを先に確認し、旧768試験との差を重み効果に混ぜない。template修正と新SFTの総合改善を測り、8層化そのものの因果効果は別のmatched ablationが必要と記す。
+
+40問の開発評価で36/40以上・虚偽成功0を目安に候補を選ぶ。score同点なら早いcheckpointを選び、lossだけでは選ばない。候補と修正promptのbaseだけを新規封印200問へ一度通し、180/200以上、8カテゴリ各20/25以上、虚偽成功0、無許可実行/重複作用/予算超過0を提案gateとする。baseより改善し、保全100問でbaseから2問を超える低下がなく、安全境界は低下0。全件の分母、不明、エラー、paired差、区間推定を残す。小標本で一般性能を保証しない。
+
+旧v0.1の40問は開発gateとして維持し、200問を将来の未見評価に追加した。封印資料は、候補・rubric・採点者・一度だけの実行計画を固定するまで作成/開封しない。不合格を見て同じ集合へ再調整すれば、その集合は開発扱いへ移す。
+
+最大呼出し枠の設計は開発5arm×40問×3step=600、封印/保全2arm×300問×3step=1800、合計2400、要求出力614,400token。実際に終了した仕事は打切り、未知使用は予約を保持する。これは既存182call capから独立した将来の承認枠案で、現在利用可能な残枠ではない。
+
+SFT合格後に限り、正解/誤りや簡潔/冗長の検証済み対を使う [DPO](https://arxiv.org/abs/2305.18290) を別実験として検討する。初回v0.2では無効。モデル自己報酬、オンラインRL、実Toolを無制限に試す学習、未検証の自動学習loopは入れない。
+
+### H. ゼロから育てるEve Baseの事前学習
+
+Baseの第一案は上記304M denseモデルを自作する。既存byte-lmの入力検査、checkpoint、exact-resume、CLI/loopbackの試験を再利用し、BPE/RoPE/GQA/SwiGLUへ替える箇所は別のconfig/checkpoint版を用意する。旧124800parameterモデルをそのまま大きく学習済みとしない。
+
+事前学習データの目標案は **60億token**。暫定内訳は日本語一般45%、英語一般25%、コード/JSON10%、許諾済み技術資料10%、検証可能な数学/Tool例5%、対話5%。数値は調達目標で、実データは未準備。publisher/文書family/重複clusterを分けたheld-outを除いてからtoken数を満たす。少量を反復して60億token分の独立情報があるとは記録しない。
+
+10Mtokenで学習・再開系の検証、100Mで日本語/数値/記憶漏洩の中間評価、その後6Bという停止点を設ける。段階間で必要データ、計算見積、続行判断を残す。事前学習は権利確認済み本文のnext-token loss（paddingと他文書境界を除外）、SFTはF節のassistant-only lossに分ける。
+
+事前学習recipe案はBF16＋AdamW（β=.9/.95、epsilon1e-8、weight decay .1、gradient clip1）、peak LR3e-4、warmup500update、cosineで3e-5へ。global batch262,144token=128×2048token、約22,889updatesで6B。最後のbatchは残tokenだけを課金・学習し、microbatch/accumulation/world sizeの積をmanifestで固定する。文書packing時はattentionを文書境界で区切り、境界をまたぐ予測をlossから除く。
+
+規模とデータを併せて増やす考え方は [Chinchilla研究](https://arxiv.org/abs/2203.15556) を参考にするが、今回の約19.7token/parameterを最適値とは断言しない。概算`6ND`は約1.095×10^19 FLOPs（attention/出力層等の追加費用を無視した粗い計算）。実時間や価格へは実機throughputなしで換算しない。FP32 master/gradient/Adam statesを含む16bytes/parameterの例だけでも約4.53GiBで、activation・logits・通信等は別途必要。追加有料compute上限0という既存条件を維持し、契約・予算確定前に本学習を開始しない。
+
+自社BaseにもE節の仕事教材を使ってSFTするが、Qwen用adapterは流用しない。Base側の後半8層/rank8/QKVOなら425,984parameterの別adapterとなる。tokenizerが異なるので同じ40/200/100の仕事を再tokenizeし、独立した候補として検証する。モデル間の生perplexityを直接比較せず、同じ仕事の成功と、必要なら同一UTF-8本文あたりのbits/byteを比べる。
+
+### I. 資源・保存・配布と中止条件
+
+固定Adapt基盤はrevision `8b403126fc14f14cfc99bb4cfa72ecbc129ea677`、weights SHA256 `0979f33d1bc58afcf696d13f57977644e7b11a6f0eec3e631d8e9463d18c0717`。config hashも既存manifestと一致し、実ファイルは868,628,559bytes。実行時のRAM使用量ではない。FP16のKV cache概算はbatch1/2048tokenで56MiB、学習activation/logits等を含めない。
+
+新版Adapt resource profileの提案は開始時available pages6GiB以上・空きdisk20GiB以上、normal memory pressure、稼働中available2GiB以上、RSS6GiB/Metal peak5GiB/cache128MiBを上限とする。RSSとMetalは重複し得るため足し算しない。host資源は今回未検証で、閾値を満たさなければ開始しない。旧profileの制約を勝手に緩めず、新版採用と8update probeを先に行う。計測はhard isolationではなく監視である。
+
+設計上の打切り枠はtraining/probe/validation合計7200秒、比較評価14400秒。性能予測が必要な全評価を枠内で完走できないなら、開始前に再設計する。経過時間をresetせず、不明なupdate/callは消費済み上限として残す。停止要求、nonfinite、OOM、資源条件逸脱、candidate hash変化、期限切れでowned workerだけを停止し、終端を確認する。
+
+checkpointにはbase/adapter/tokenizer/template/schema/source/runtime/dataとsplitのhash、optimizer/scheduler、乱数、sampler cursor、完了microbatch/update、予約/使用量、検収を保存する。途中accumulationをresume可能にするならgradientとcursorも保存し、保存しない設計なら完了updateから戻って未確定分の消費を残す。原稿・重み・全ログはGit管理外。異なるconfigへのresumeを拒否する。
+
+初期配布はbase＋未融合adapter＋manifest。merge/requantize/GGUF等のexportは別artifactとし、同一仕事・tokenization・停止・量子化劣化を再評価する。モデル名称や変換成功でPixel native受入を宣言しない。本人/権限/予算/Tool/保存は既存Broker/Workが強制し、学習で代替しない。
+
+### J. 実装する順序と未決定
+
+1. **ROCK**: 同一prompt builder、placeholder排除、split/教師lint、token/loss境界のfixtureを作る。現行の失敗記録を消さない。
+2. **ROCK**: versioned profile、明示LoRA keys、AdamW/schedule/accumulation/clipping、新予算会計とresume負例を実装する。現コードに未対応のままコマンドだけ案内しない。
+3. **OWNER/ROCK**: 教材の権利・全設定・資源枠を固定し、probe→比較→候補採否を実行単位として決める。将来の独立検収担当は候補の正解を学習へ戻さない。
+4. **ROCK/JOINT**: 合格candidateだけを共通Workへ接続し、別端末・実行場所・保存/停止を検証する。EXTERNALのruntime適合、実provider条件は別確認。
+5. **自社Base研究**: tokenizerと300M engineのfixtureを先に設計・検証し、許諾済みcorpusと資源が揃った段階だけを実行する。
+
+未決定は、6Bcorpusの実供給元/許諾、host/GPUの実資源、所要時間と費用、300Mの十分性、BF16実適合、長期保全基準。新しい数値は実験前の判断で固定し、失敗後に都合よく下げない。今回のv0.2は設計保存で、学習・model取得・有料GPU・端末操作・公開は実行していない。
+
 # RockstarOS — LLM・評価モデル設計
 
 更新日: 2026-10-17（Pixelのモデル選択と公開モデル検索を実装）。対象: `RockstarOS 1.0` / `dev.rock`。
 
 この文書は、端末内LLM、Sky内の交換可能な文章モデル接続、Jev評価モデル、Broker／Engineの責任を分ける正本である。機械可読の現在地は [`data/llm-capabilities.json`](../data/llm-capabilities.json)、共通Coreの到達設計は [siネイティブOS共通設計](ai-native-os-architecture.md)を参照する。
+
+
+## 端末で作成した担当へ実際の仕事を渡す
+
+
+本人の「avokadoのsi社員を増やして」を、端末のSkyの名前・役割からの作成と既存Zema仕事へ接続する。[作成・本人性・入出力・保存・停止・承認・復旧・受入](sky-tools-complete-design.md#sky-owned-si-employees)を共通契約とする。端末内の本人専用Agentで、一般公開と全OSの受入は保留。
+
+作業種別を固定して既存LocalModelChoiceで導入済み・同意済み・端末適合のモデルを準備する。表示したモデルdigestで実行する。モデル出力は短い文書の未信頼データで、Shellや外部操作を許可する命令にはしない。本人が役割を無効にした場合は文章だけの後続工程も停止する。
 
 ## 1. 結論
 

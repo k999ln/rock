@@ -134,6 +134,7 @@
 .work { list-style:none; margin:14px 0 0; padding:0; border:1px solid var(--noah-theme-line, #ececef); border-radius:12px; background:var(--noah-theme-panel, #fff); }
 .work li { padding:14px 16px; min-width:0; }
 .work li + li { border-top:1px solid var(--noah-theme-line, #ececef); }
+.workStatus { display:flex; align-items:center; gap:8px; min-width:0; }
 .workHead { display:flex; align-items:center; justify-content:space-between; gap:12px; }
 .workState { margin:0; font-size:14px; font-weight:650; min-width:0; overflow-wrap:anywhere; }
 .workTool { margin:4px 0 0; color:var(--noah-theme-muted, #52525b); font-size:12px; line-height:1.8; overflow-wrap:anywhere; }

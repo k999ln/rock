@@ -8,6 +8,11 @@
 
 **結論: GrapheneOSを改変して独自のPixel向けRockstarOSをbuildする道はある。eSIM商品、OS導入、LLMクラウドは独立した基盤を結合して成立させる。** 現在はsource・host/fixture・試験APKの系列があり、正式全OS・実回線・本番LLM/課金が完成した状態ではない。
 
+
+## Skyの本人専用si社員と実依頼
+
+本人の「avokadoのsi社員を増やして」を、端末のSkyの名前・役割からの作成と既存Zema仕事へ接続する。[作成・本人性・入出力・保存・停止・承認・復旧・受入](sky-tools-complete-design.md#sky-owned-si-employees)を共通契約とする。端末内の本人専用Agentで、一般公開と全OSの受入は保留。
+
 ## 1. 本人が更新した商品の入口
 
 2026-10-15、本人はeSIMの役割として「通信とsi利用権をまとめて提供する商品の入口」を選択した。2026-10-10のaccount先行/一般eSIM販売保留という**商品設計方針**を更新する。accountは本人・契約・Job・Artifact・費用の正本で、eSIM profile番号をownerにしない。無料account/対応Toolの試用、既存OS client/browser経路、Miniのoffline利用は維持する。商品入口の更新は実発行・契約・課金・flash開始の許可/成功ではなく、既存runtime gateは閉じたまま。

@@ -8,7 +8,7 @@ import {useNoahProfile} from './use-noah-profile';
 import {OWNER_SCOPE_HEADER} from '@/lib/owner-intent';
 import NoahLoading from './noah-loading';
 import styles from './noah-registration-browser.module.css';
-type Frame={id:string;state:string;image?:string;sequence?:number;error?:string};
+type Frame={id:string;state:string;image?:string;sequence?:number;requiresReview?:boolean;error?:string};
 export default function NoahRegistrationBrowser({job,provider}:{job:string;provider:string}){
   const {t}=useNoahLocale();
 
@@ -45,6 +45,7 @@ function BrowserSession({query,ownerScope}:{query:string;ownerScope:string}){
   return <>
     {error&&<p role="alert">{t(error)} <button onClick={()=>void send()} disabled={busy}>{t("読み直す")}</button></p>}
     {!frame?<NoahLoading label={t("登録画面を読み込み中")}/>:terminal?<output>{frame.state==='completed'?t("接続の準備ができました。登録へ戻ってAgentを使えます。"):frame.state==='failed'?t("登録の操作を停止しました。"):t("登録の結果を確認してください。自動で登録し直すことはありません。")}</output>:<>
+      {frame.requiresReview&&<output>{t("登録先の入力欄が設定と異なります。自動送信を止めました。画面の内容を確認して、必要な操作をしてください。")}</output>}
       <div className={styles.screen} aria-label={t("登録先の専用ブラウザ")}>
         {frame.image&&<button className={styles.screenButton} aria-label={t("登録先の画面を操作")} disabled={busy} onClick={event=>{const rect=event.currentTarget.getBoundingClientRect();void send('input',{kind:'click',x:event.detail===0?195:(event.clientX-rect.left)*390/rect.width,y:event.detail===0?320:(event.clientY-rect.top)*640/rect.height});}}><Image src={`data:image/jpeg;base64,${frame.image}`} alt="登録先の確認画面。入力欄をタップして下の欄から文字を送れます。" width={390} height={640} unoptimized draggable={false}/></button>}
       </div>
