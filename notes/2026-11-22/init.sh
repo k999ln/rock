@@ -117,3 +117,13 @@ git worktree add -q --detach ../menuwt origin/claude/ice2/noah-card-menu 2>/dev/
   node --experimental-strip-types --test tests/noah-card-menu.test.mjs tests/noah-project-detail-ja.test.mjs tests/noah-collection-impersonation.test.mjs \
     tests/noah-collection-circumvention.test.mjs tests/noah-summary-ja.test.mjs tests/noah-pins.test.mjs && \
   npm run -s typecheck && npm run -s lint:product )
+# 12-04 catch-up (Japanese lines + tool copies for series listed after 11-28): branch claude/ice2/noah-ja-catchup-1204 = 85e9dc6a (1 commit on ice/main ecc3003b1).
+# Superseded and not sent: claude/ice2/noah-tool-copies-1129 = cf83586e (11-29 recount).
+git fetch -q origin claude/ice2/noah-ja-catchup-1204
+git worktree add -q --detach ../catchupwt origin/claude/ice2/noah-ja-catchup-1204 2>/dev/null || true
+( cd ../catchupwt && npm ci --ignore-scripts --no-audit --no-fund >/dev/null && \
+  node --experimental-strip-types --test tests/noah-summary-ja.test.mjs tests/noah-tool-summary-ja.test.mjs tests/noah-tool-summary-ja-original-japanese.test.mjs \
+    tests/noah-tool-catalog-refresh.test.mjs tests/noah-tool-list-explanation.test.mjs tests/noah-project-detail-ja.test.mjs && \
+  npm run -s typecheck && npm run -s lint:product )
+# Worker size (Workers limit 10 MiB = 10,240 KiB gzip): npm run build, then
+#   WRANGLER_WRITE_LOGS=false npx wrangler deploy --dry-run --config dist/server/wrangler.json --outdir /tmp/dry | grep "Total Upload"

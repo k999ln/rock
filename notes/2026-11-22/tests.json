@@ -510,6 +510,36 @@
    "branch": "production (main 6c147c33)",
    "command": "node --experimental-strip-types scripts/noah-prod-check.mjs all https://avoado.si",
    "result": "ok: 300 page loads, overflow 0, small 0, errors 0; menus 11/11 diff 0; probe broken 0; failed API calls same as the PR #131 run"
+  },
+  {
+   "branch": "claude/ice2/noah-tool-copies-1129 (cf83586e, on main c69bcea4; not sent, superseded)",
+   "command": "npm test",
+   "result": "5,786 / 5,748 pass / 34 fail (same names as main) / 4 skipped"
+  },
+  {
+   "branch": "claude/ice2/noah-ja-catchup-1204 (85e9dc6a, on main ecc3003b1)",
+   "command": "node --experimental-strip-types --test (31 related files: noah-summary-ja, noah-tool-*, noah-agent-explanation, noah-detail-*, noah-intake-*, noah-collection-*, noah-pins, noah-card-menu, noah-project-detail-ja, ...)",
+   "result": "180 / 180 pass"
+  },
+  {
+   "branch": "claude/ice2/noah-ja-catchup-1204 (85e9dc6a)",
+   "command": "npm test",
+   "result": "5,949 / 5,909 pass / 36 fail / 4 skipped: 34 known names + 2 in tests/noah-eve-browser.test.mjs (new in main ecc3003b1; also fails on clean main)"
+  },
+  {
+   "branch": "claude/ice2/noah-ja-catchup-1204 (85e9dc6a)",
+   "command": "typecheck, lint:product, private, project, repository, noah:screenless, version, release, design, baseline, build, release:web-bundle:check, release:web-assets:check",
+   "result": "all exit 0"
+  },
+  {
+   "branch": "main ecc3003b1 vs claude/ice2/noah-ja-catchup-1204",
+   "command": "npm run build && WRANGLER_WRITE_LOGS=false npx wrangler deploy --dry-run --config dist/server/wrangler.json",
+   "result": "gzip 9,677.95 KiB -> 9,854.42 KiB (limit 10,240 KiB; 96.2%)"
+  },
+  {
+   "branch": "production before the deploy (12-04 03:58-04:02 JST)",
+   "command": "launch/prodja2.mjs; widecheck/recount.mjs before1204",
+   "result": "home Japanese 11/20, 62/100, 125/200, 155/400; tool lists 184 of 496 details (25 listed ids 404)"
   }
  ]
 }
