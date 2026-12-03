@@ -6,7 +6,7 @@ import { EVE_DEMAND_LEDGER, EVE_STATUS_LABEL, eveCombinationCatalog, eveTemplate
 import styles from './eve-combinations.module.css';
 
 export const metadata: Metadata = {
-  title: '組み合わせ例 — Agentエンジニアリング',
+  title: '組み合わせ例 — Agent Engineering',
   description: 'エージェントの出力を別のエージェントの入力につなぎ、最後に外部の入金の記録が出る組み合わせ。',
   robots: { index: false, follow: false },
 };
@@ -21,7 +21,7 @@ export default async function EveCombinationsPage({ searchParams }: { searchPara
     <div className={styles.shell}>
       <article className={`${styles.page} ${columns.container}`} lang="ja" dir="ltr">
         <nav className={styles.trail} aria-label="現在の場所">
-          <Link href={links.consultation}>Agentエンジニアリング</Link>
+          <Link href={links.consultation}>Agent Engineering</Link>
         </nav>
         <header className={styles.hero}>
           <h1>組み合わせ例</h1>

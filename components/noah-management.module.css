@@ -35,6 +35,12 @@
   text-decoration: none;
 }
 
+.tabs[data-agent-tabs] {
+  flex-wrap: nowrap;
+  overflow-x: auto;
+}
+.tabs[data-agent-tabs] a { flex: none; white-space: nowrap; }
+
 .tabs a:hover { color: var(--noah-theme-text, #232129); }
 .tabs a[aria-current='page'] {
   border-color: var(--noah-theme-accent, #b14e12);

@@ -83,8 +83,7 @@ void test('public menu has one home entry and no separate discovery or timeline 
   assert.ok(links.every(node=>!node.props.href.includes('/explore') && !node.props.href.includes('#timeline')));
   assert.deepEqual(links.map(node=>[shell.text(node),node.props.href]), [
     ['ホーム','/noah'],
-    ['仕事・成果','/noah/manage/work'],
-    ['Agent・ストア','/noah/manage/store'],
+    ['Agent管理','/noah/manage/store'],
     ['利用状況・クラウド','/noah/manage/cloud'],
     ['端末・接続','/noah/manage/connections'],
     ['操作の設定','/noah/preferences'],
@@ -112,7 +111,7 @@ void test('all Noah pages keep every primary destination in one top menu without
     const destinations = base === '/noah/public'
       ? [base, '/noah/engineering', '/leo', `${base}/activity`, `${base}/saved?tab=results`, `${base}/preferences`]
       : mode === 'public'
-        ? [base, '/noah/manage/work', '/noah/manage/store', '/noah/manage/cloud', '/noah/manage/connections', `${base}/preferences`]
+        ? [base, '/noah/manage/store', '/noah/manage/cloud', '/noah/manage/connections', `${base}/preferences`]
         : [base, `${base}/activity`, `${base}/saved`, `${base}/engineering`, `${base}/preferences`];
     for (const href of destinations) assert.equal(urls.filter(url=>url===href).length,1,`${pathname} → ${href}`);
     assert.equal(shell.find('nav').length,1,pathname);

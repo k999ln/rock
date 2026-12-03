@@ -1,11 +1,12 @@
 'use client';
+import { noahManagementHref } from '@/lib/noah-management-routes';
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { readOwnerScope } from '@/lib/owner-intent';
 import { workspaceUuid } from '@/lib/noah-workspace';
 import styles from './noah-unified.module.css';
 /** Uses the existing activity page. No execution/retry is triggered by a notification. */
-export default function NoahWorkspaceInbox() {
+export default function NoahWorkspaceInbox({ management = false }: { management?: boolean } = {}) {
   const [items, setItems] = useState<
     { id: string; title: string; pending: number }[]
   >([]);
@@ -84,9 +85,8 @@ export default function NoahWorkspaceInbox() {
           <li key={w.id} className={styles.task} data-attention>
             <Link
               href={
-                '/noah/saved?tab=results&workspace=' +
-                encodeURIComponent(w.id) +
-                '#noah-workspace'
+                (management ? noahManagementHref('store', 'saved', { tab: 'results', workspace: w.id })
+                  : '/noah/saved?tab=results&workspace=' + encodeURIComponent(w.id)) + '#noah-workspace'
               }
             >
               {w.title} · 要確認 {w.pending}件

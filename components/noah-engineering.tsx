@@ -106,7 +106,7 @@ export default function NoahEngineering({ step, agent, draftLocale, starter, man
   }, [existingAgent]);
   return <div className={`${styles.page} ${columns.container}`}>
     <header className={styles.heading}>
-      <h1>{t('EveとAgentを作る')}</h1>
+      <h1>Agent Engineering</h1>
     </header>
     <div className={columns.columns} data-engineering-columns>
       <div className={columns.primary} data-engineering-primary>

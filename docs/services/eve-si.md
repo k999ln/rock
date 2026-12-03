@@ -1,4 +1,6 @@
-# Eve（eve.si）— エージェントエンジニアリング
+# Eve（eve.si）— Agent Engineering
+
+文章を扱うAgentは、[設計ルールの雛形とNoahの型](eve-agent-build.md#agent-engineering)から作れる。
 
 2026-11-26 方針。新規AgentをEveで作る入口と既存外部Agentの保守、開発者への資金の届き方は[Agent開発資金と定期便の設計](eve-noah-agent-fund.md)にまとめた。
 

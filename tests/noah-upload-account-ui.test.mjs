@@ -38,6 +38,7 @@ function harness(fetcher, search = '?launch=1', props) {
       if (id === '@/lib/owner-intent') return { OWNER_SCOPE_HEADER: 'X-Rock-Owner-Scope' };
       if (id === '@/lib/noah-upload-processing-client') return { bundleUploadTest: async file => file };
       if (id === '@/lib/noah-terminal-template') return {};
+      if (id === './eve-engineering-builder') return { default: 'engineering-builder' };
       if (id === './noah-cover-picker') return { default:'cover-picker', coverReady:()=>true };
       if (id === './noah-draft-storage') return { default: 'draft-storage' };
       if (id === './noah-guide-editor') return { default: 'guide-editor' };
@@ -223,4 +224,13 @@ void test('existing Eve source stays unchanged until rights confirmation, then u
   assert.equal(saved.get('processingReceipt'), null, 'public path relies on server syntax refactor, not an invented fixed-test receipt');
   assert.equal(continued, saved.get('id'));
   assert.ok(h.calls.every(c => !c.url.includes('cloud-agents')));
+});
+
+void test('the builder and draft storage keep separate identities after sign-in', async t => {
+  const h = harness(async () => reply(200, { ownerScope: 'owner-a', drafts: [], agents: [] }), '?step=create', { engineeringMode: 'create' });
+  t.after(() => h.unmount());
+  await h.flush();
+  const builder = h.nodes().filter(node => node.type === 'engineering-builder');
+  assert.equal(builder.length, 1);
+  assert.notEqual(builder[0].key, h.nodes().find(node => node.type === 'draft-storage').key);
 });

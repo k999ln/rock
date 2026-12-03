@@ -37,7 +37,7 @@ export default function NoahSaved({ params, management = false }: { params: Noah
         {savedViews.map((key) => (
           <Link
             key={key}
-            href={management ? noahManagementHref('work', 'saved', { tab: key }) : noahMyHref('saved', key, params)}
+            href={management ? noahManagementHref('store', 'saved', { tab: key }) : noahMyHref('saved', key, params)}
             aria-current={tab === key ? 'page' : undefined}
           >
             {t(labels[key])}
@@ -63,6 +63,7 @@ export default function NoahSaved({ params, management = false }: { params: Noah
           </div>
           <NoahWorkPage
             results
+            management={management}
             embedded
             legacyResults={<NoahResultData embedded />}
           />
