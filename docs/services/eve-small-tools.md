@@ -37,10 +37,15 @@
 | 有料の事は、入れる前の説明に書く | 「you must make that clear in the description that the user sees when choosing whether to install it.」 | 同上 |
 | ストアの決済は無い。自分で用意した決済で受ける | 2021-02-01 に、既存の課金も止まった | [決済の廃止の案内](https://developer.chrome.com/webstore/cws-payments-deprecation) |
 | 中身の無いページを大量に作ると、検索に出なくなる | 「Scaled content abuse is when many pages are generated for the primary purpose of manipulating search rankings」「Sites that violate our policies may rank lower in results or not appear in results at all.」 | [Google 検索の迷惑行為の決まり](https://developers.google.com/search/docs/essentials/spam-policies) |
-| 拡張機能の大半は、ほとんど使われない | 111,933 本のうち約 85% は利用者 1,000 人未満（2024 年） | [DebugBear](https://www.debugbear.com/blog/chrome-extension-statistics) |
+| 拡張機能の大半は、ほとんど使われない | 111,933 本のうち約 85% は利用者 1,000 人未満（2024 年）。「242 extensions (0.2%) have been installed more than a million times.」 | [DebugBear](https://www.debugbear.com/blog/chrome-extension-statistics) |
+| よく入れられているのは、広告を消す・文を直す・訳す、の型 | 「the Ad Block extension with 67 million users is the most widely used extension.」「Grammarly with 50 million installations」「Google Translate with 40 million installs」（2024 年。1 位の Adobe Acrobat の 2 億 700 万は、Adobe Reader と一緒に自動で入る数） | 同上 |
+| 10 万人以上が使う拡張機能の名前に多い言葉は、Google・web・video・download・VPN | 「Now the top keywords are “Google”, “web”, “video”, “download”, and “VPN”.」 | 同上 |
+| 本数が一番多い分類は「仕事効率化」 | 「Over half of the extensions we counted were in the Productivity category, with over 62 thousand extensions.」 | 同上 |
 | 小さな有料の道具で、売上を公表した例がある | GoFullPage 月 1 万ドル（2021 年、有料版は月 1 ドル）、Night Eye 月 3,100 ドル、CSS Scan 総額 10 万ドル以上（2020 年、買い切り 69 ドル）。年が古く、今の額ではない | [ExtensionPay の記事](https://extensionpay.com/articles/browser-extensions-make-money) |
 | 無料から有料へ移る人は 2〜4% | 有料の拡張機能 7 本を持つ個人の公表。有料の案内は、上限に届いた時に出すと効きやすい | [dev.to の記事](https://dev.to/ktg0215/monetizing-chrome-extensions-with-freemium-real-numbers-from-7-paid-extensions-5cj) |
 | note は「必ずもうかる」のような言い方と、買った人が損をする商材を禁じている | 「「必ずもうかる」等、ユーザーに著しい誤解を招く表現を用いたもの。」「マルチ商法等、当社がユーザーに不利益をもたらすと判断する情報商材。」 | [note のコミュニティガイドライン](https://www.help-note.com/hc/ja/articles/4409925863193) |
+
+ここから読める事（Claude の読み。既定案）: よく入れられている型（広告を消す・文を直す・訳す）は、大きな会社か、無料の有名な道具がもう押さえている。「video」「download」は名前に多いが、保存の道具はストアに載せられない（1 行目）。小さな道具が狙うのは、検索はあるが大きな会社がやらない 1 つの仕事になる。道具ごとの利用者の数と月の検索数は、まだ 1 つも測っていない（5 章）。
 
 拡張機能を作る既存の AI（Emergent・Kromio・Manus・MindStudio・公開のコード 1 件）は、作る所までを受け持つ。ストアへの提出と決済までを自動でやると書いた物は、見つけた範囲には無かった（[比較の記事](https://emergent.sh/learn/best-ai-chrome-extension-builders)。この記事は Emergent 自身が書いた物）。一覧は `NOAH_TOOL_BUILDERS_SEEN`。
 
