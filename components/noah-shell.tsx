@@ -1,19 +1,22 @@
 'use client';
 /* oxlint-disable next/no-html-link-for-pages -- Hash destinations work in the local OS as well. */
 import { useEffect, useId, useRef, useState, type ReactNode } from 'react';
-import Link from 'next/link';
 import Image from 'next/image';
 import { usePathname, useSearchParams } from 'next/navigation';
-import { Bot, Home, UserRound, RefreshCw, Globe, Bookmark, MoreHorizontal, Search, SquareTerminal, HeartPulse } from 'lucide-react';
+import { Bot, Home, RefreshCw, Globe, Bookmark, MoreHorizontal, Search, SquareTerminal } from 'lucide-react';
 import { noahLegacyHref, type NoahSurfaceMode } from '@/lib/noah-surface';
 import { NOAH_PROFILE_PATH, noahShortPageDestination } from '../services/sky-web/noah-page-routes.mjs';
 import { useNoahLocale } from './noah-locale';
 import styles from './noah-service-shell.module.css';
+import { useNoahUsageMeter } from './use-noah-usage-meter';
+import { NoahProfileLink } from './noah-profile-link';
 import { NoahRevenuePackMenuItem } from './noah-revenue-pack';
 import { NoahSurfaceContext } from './noah-surface-context';
 import { useNoahAppearance } from './noah-appearance';
 import { NoahDetailNavigation } from './noah-detail-navigation';
 import NoahDetailPending from './noah-detail-pending';
+import { noahManagementGroups } from './noah-management-groups';
+import { noahManagementHref } from '@/lib/noah-management-routes';
 import type { NoahDetailPreview } from '@/lib/noah-detail-preview';
 
 export default function NoahShell({ children, mode = 'local' }: { children: ReactNode; mode?: NoahSurfaceMode }) {
@@ -33,6 +36,7 @@ export default function NoahShell({ children, mode = 'local' }: { children: Reac
   const { t } = useNoahLocale();
   const preview = pathname.startsWith('/noah/public');
   const effectiveMode = preview ? 'public' : mode, base = preview ? '/noah/public' : '/noah';
+  const usageMeter = useNoahUsageMeter(effectiveMode === 'public' && !preview && pathname !== '/noah/account');
   const [hash, setHash] = useState('');
   const storeSearchId = useId(), gridMenuId = useId(), gridMenu = useRef<HTMLDivElement>(null);
   useEffect(() => {
@@ -55,31 +59,37 @@ export default function NoahShell({ children, mode = 'local' }: { children: Reac
   const publicStore = effectiveMode === 'public';
   const brandName = publicStore ? 'Nöah' : 'Noah';
   const profileHref = publicStore && !preview ? NOAH_PROFILE_PATH : `${base}/profile`;
-  const localPrimary = [
-    { href: base, label: 'ホーム', Icon: Home, selected: isTimeline },
-    { href: `${base}/activity`, label: '実行中', Icon: RefreshCw, selected: pathname.endsWith('/activity') },
-    { href: `${base}/saved`, label: '保存', Icon: Bookmark, selected: pathname.endsWith('/saved') },
-  ];
-  const secondary = [
-    ...(publicStore ? [
-      { href: '/noah/engineering', label: 'Agentエンジニアリング', Icon: SquareTerminal },
-      { href: `${base}/my?view=agents`, label: '自分のAgent', Icon: Bot },
-      { href: `${base}/activity`, label: '実行中', Icon: RefreshCw },
-      { href: `${base}/saved?tab=results`, label: '保存した成果を見る', Icon: Bookmark },
-      // 目的型の Agent（無料。docs/noah/spec-goal-health.md）。
-      { href: '/noah/goals/health', label: '体調ノート', Icon: HeartPulse },
-    ] : []),
-    { href: `${base}/preferences`, label: '操作の設定', Icon: Globe },
-  ];
-  const gridItems = [
-    ...(publicStore ? [{ href: base, label: 'ホーム', Icon: Home }] : localPrimary),
-    ...(!publicStore ? [{ href: `${base}/registration`, label: '登録サポート', Icon: Bot }] : []),
-    ...secondary,
+  const groupedMenu = publicStore && !preview;
+  const closeMenu = () => gridMenu.current?.hidePopover();
+  const settingsHref = `${base}/preferences`;
+  const legacyMenuItems = publicStore ? [
+    { href: '/noah/engineering', label: 'Agentエンジニアリング', Icon: SquareTerminal },
+    { href: '/leo', label: '自分のAgent', Icon: Bot },
+    { href: `${base}/activity`, label: '実行中', Icon: RefreshCw },
+    { href: `${base}/saved?tab=results`, label: '保存した成果を見る', Icon: Bookmark },
+  ] : [
+    { href: `${base}/activity`, label: '実行中', Icon: RefreshCw },
+    { href: `${base}/saved`, label: '保存', Icon: Bookmark },
+    { href: `${base}/engineering`, label: 'Agentエンジニアリング', Icon: SquareTerminal },
   ];
   const menu = <>
-    <button type="button" className={styles.gridMenuButton} popoverTarget={gridMenuId} aria-label={t('メニュー')}><MoreHorizontal size={22}/><span>{t('メニュー')}</span></button>
+    <button type="button" className={styles.gridMenuButton} popoverTarget={gridMenuId} aria-label={t('メニュー')}><MoreHorizontal size={22} aria-hidden="true"/></button>
     <div ref={gridMenu} id={gridMenuId} popover="auto" className={styles.gridMenuPanel}>
-      <nav aria-label={t('メインメニュー')}><NoahRevenuePackMenuItem onClick={() => gridMenu.current?.hidePopover()}/>{gridItems.map(({ href, label, Icon }) => <a key={href} href={href} onClick={() => gridMenu.current?.hidePopover()}><Icon size={19}/><span>{t(label)}</span></a>)}</nav>
+      <nav aria-label={t('メインメニュー')}>
+        <a href={base} onClick={closeMenu}><Home size={19} aria-hidden="true" />{t('ホーム')}</a>
+        {groupedMenu ? noahManagementGroups.map(({ id, label, Icon }) => {
+          const href = noahManagementHref(id);
+          return <a key={id} href={href} onClick={closeMenu} aria-current={pathname === href ? 'page' : undefined}>
+            <Icon size={19} aria-hidden="true" />{t(label)}
+          </a>;
+        }) : <>
+          <NoahRevenuePackMenuItem onClick={closeMenu} />
+          {legacyMenuItems.map(({ href, label, Icon }) => (
+            <a key={href} href={href} onClick={closeMenu}><Icon size={19} aria-hidden="true" />{t(label)}</a>
+          ))}
+        </>}
+        <a href={settingsHref} onClick={closeMenu}><Globe size={19} aria-hidden="true" />{t('操作の設定')}</a>
+      </nav>
     </div>
   </>;
   const searchForm = <form action={base} className={styles.gridSearch} onSubmit={event=>{
@@ -92,7 +102,7 @@ export default function NoahShell({ children, mode = 'local' }: { children: Reac
         }}>
           <Search size={18} aria-hidden="true" /><input aria-label={t('Agentを探す')} name="q" key={searchParams.get('q') ?? searchParams.get('collectionQuery') ?? ''} defaultValue={searchParams.get('q') ?? searchParams.get('collectionQuery') ?? ''} maxLength={200} placeholder={t('Agentを探す')} type="search" />
         </form>;
-  return <NoahDetailNavigation.Provider value={(href, card) => setOpening({ href, card })}><NoahSurfaceContext.Provider value={{ mode: effectiveMode, base, hash }}>
+  return <NoahDetailNavigation.Provider value={(href, card) => setOpening({ href, card })}><NoahSurfaceContext.Provider value={{ mode: effectiveMode, base, hash, usageMeter }}>
     <div className={styles.shell} data-theme={appearance} data-noah-surface={effectiveMode} data-noah-standalone>
       <a href="#noah-content" className={styles.skip}>{t('メインコンテンツへ')}</a>
       <header className={styles.gridTopbar} data-store-header={(publicStore && gridHome) || undefined} data-detail-header={!gridHome || undefined}>
@@ -103,7 +113,7 @@ export default function NoahShell({ children, mode = 'local' }: { children: Reac
           <search popover="auto" id={storeSearchId} className={styles.storeSearchPanel}>{searchForm}</search>
         </>}
         {menu}
-        <Link href={profileHref} className={styles.gridAccount} aria-label={t('登録情報を見る')} title={t('登録情報')}><UserRound size={22}/></Link>
+        <NoahProfileLink href={profileHref}/>
       </header>
       <div className={gridHome ? styles.gridBody : styles.content} id="noah-content" tabIndex={-1}>{navigating && opening ? <NoahDetailPending href={opening.href} card={opening.card} /> : children}</div>
     </div>

@@ -4,6 +4,7 @@ import Link from 'next/link';
 import { parseSkyToolPackage } from '@/lib/sky-tool-package';
 import { noahPublicationAgentId } from '@/lib/noah-publication-form';
 import { groupNoahAgentPackages } from '@/lib/noah-agent-package-view';
+import { noahMarketplaceHref } from '@/lib/noah-marketplace-view';
 import { NoahAgentPin, NoahAgentPinGrid } from './noah-agent-pin';
 import { noahPrivateCoverUrl, noahReleaseCoverUrl } from '@/lib/noah-cover';
 import NoahCoverPicker, { coverReady, type CoverChoice } from './noah-cover-picker';
@@ -17,7 +18,7 @@ const labels = { submitted:'仕様を保存済み・未提出', published_declar
 const confirmations = { rights:'コード・配布元の権利とライセンスを確認した', pricing:'料金・外部サービスの実費を確認した', sideEffects:'権限・送信先・副作用を確認した', tests:'試験条件と実施結果を確認した' };
 type Check = keyof typeof confirmations;
 const emptyChecks=()=>({rights:false,pricing:false,sideEffects:false,tests:false});
-export default function NoahPublisher({ engineeringAgentId }: { engineeringAgentId?: string } = {}) {
+export default function NoahPublisher({ engineeringAgentId, embedded = false }: { engineeringAgentId?: string; embedded?: boolean } = {}) {
   const [rows,setRows]=useState<StoredSkyToolPackage[]>([]), [scope,setScope]=useState(''), [error,setError]=useState(''), [notice,setNotice]=useState(''), [busy,setBusy]=useState(false), [loading,setLoading]=useState(true);
   const owner=useRef(''), mounted=useRef(true), [blocked,setBlocked]=useState(false);
   const [code,setCode]=useState(''), [checks,setChecks]=useState(emptyChecks), [confirmWithdraw,setConfirmWithdraw]=useState('');
@@ -90,13 +91,14 @@ export default function NoahPublisher({ engineeringAgentId }: { engineeringAgent
       }, 'file' in cover ? cover.file : undefined);
     } catch(e) {setError(e instanceof Error?e.message:'仕様を確認してください。');}
   }
-  const Container = engineeringAgentId ? 'section' : 'main';
-  return <Container className={engineeringAgentId ? styles.formPage : `${styles.page} ${styles.formPage}`}>
-    {!engineeringAgentId && <><nav className={styles.nav}><Link href="/noah/explore">見つける</Link><Link href="/noah/saved?tab=agents">自分のAgent</Link><Link href="/noah/sell">販売管理</Link><Link href="/noah/usage?scope=publisher">利用状況</Link><Link href="/noah/developers">継続改善を依頼</Link></nav>
+  const Container = engineeringAgentId || embedded ? 'section' : 'main';
+  return <Container className={engineeringAgentId || embedded ? styles.formPage : `${styles.page} ${styles.formPage}`}>
+    {!engineeringAgentId && !embedded && <><nav className={styles.nav}><Link href="/noah/explore">見つける</Link><Link href="/noah/saved?tab=agents">自分のAgent</Link><Link href="/noah/sell">販売管理</Link><Link href="/noah/usage?scope=publisher">利用状況</Link><Link href="/noah/developers">継続改善を依頼</Link></nav>
     <header className={styles.hero}><div><span className={styles.eyebrow}>PUBLISH YOUR AGENT</span><h1>Agentを公開する</h1><p>使い方・料金・接続方法を登録して審査へ提出します。本人用のコードは自動公開されません。</p></div></header></>}
     {error&&<p role="alert" className={styles.error}>{error} {!blocked&&<button onClick={()=>void load()}>読み直す</button>}</p>}
     {notice&&<output className={styles.notice}>{notice}</output>}
     {(!engineeringAgentId || selectedUpload) && <section aria-label="公開仕様の登録"><h2>1. 公開仕様を用意する</h2>
+      <p>審査を通過すると、Noahのタイムラインに掲載されます。</p>
       <fieldset className={styles.fields} disabled={busy||blocked||!scope}>
         {!engineeringAgentId && <label>登録済みのAgentから用意する（任意）<select value={uploadId} onChange={e=>{setUploadId(e.target.value);setDistributeSource(false);setCover({kind:'later'});edit('');}}><option value="">新しく用意する</option>{uploads.map(a=><option key={a.id} value={a.id}>{a.manifest.name} · {a.manifest.version}{a.source && " · " + a.source.sha256.slice(0,12)}</option>)}</select></label>}
         <NoahPublicationForm key={uploadId+scope} fixedUpload={Boolean(engineeringAgentId)} upload={uploads.find(a=>a.id===uploadId)} ownerScope={scope} disabled={busy||blocked||!scope} onDirty={()=>edit('')} onBuild={value=>{edit(value);setNotice('公開仕様を用意しました。権利・料金・権限・試験結果を確認して保存してください。');}}/>
@@ -123,6 +125,7 @@ export default function NoahPublisher({ engineeringAgentId }: { engineeringAgent
             {artifact && <p><a href={`/api/noah/releases/${encodeURIComponent(p.packageKey)}/source?manifest=${p.manifestSha256}`}>この版の配布コードを確認</a> · {artifact.name} · {artifact.sha256.slice(0,12)}</p>}
             <details className={styles.publishedSpec}><summary>この版の仕様を見る</summary><pre>{JSON.stringify(p.manifest, null, 2)}</pre></details>
             <div className={styles.actions}>
+              {p.status === 'verified' && p.installable && <Link className={styles.primary} href={noahMarketplaceHref({ package: p.packageKey })}>Noahの掲載ページを開く</Link>}
               {p.status === 'submitted' && <button disabled={mutationDisabled} onClick={() => void mutate('PATCH', { action: 'submit', packageKey: p.packageKey, manifestSha256: p.manifestSha256, status: p.status })}>審査へ提出する</button>}
               {p.status !== 'revoked' && (confirmWithdraw === p.packageKey ? <>
                 <span>この版の公開・審査を撤回します。</span>

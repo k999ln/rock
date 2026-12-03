@@ -28,6 +28,10 @@ export default {
     try {
       const body = await read(request);
       if (body?.action === 'chat') return await eveChat(body, env, ctx);
+      if (body?.action === 'owner-usage') {
+        if (env.NOAH_CLOUD_MODE !== 'free' || !/^[a-f0-9]{64}$/.test(body.owner ?? '')) return json({ error: 'invalid_request' }, 400);
+        return rpc(env.BUDGET.getByName('global'), { action: 'owner-usage', owner: body.owner });
+      }
       if (!body || !/^[a-f0-9]{64}$/.test(body.owner) || !/^project-[a-f0-9]{64}$/.test(body.project) || !Object.hasOwn(profiles, body.profile) || !['status', 'connect', 'disconnect', 'start', 'job', 'stop'].includes(body.action)) return json({ error: 'invalid_request' }, 400);
       if (body.trial !== undefined && (body.action !== 'start' || !validTrial(body.trial))) return json({ error: 'invalid_trial' }, 400);
       if (body.purpose !== undefined && (body.action !== 'start' || body.purpose !== NOAH_EVE_ADVICE_PURPOSE || env.NOAH_CLOUD_MODE !== 'free' || body.profile !== 'hermes' || body.project !== NOAH_EVE_HERMES_PROJECT || (body.mode !== undefined && body.mode !== 'run'))) return json({ error: 'invalid_purpose' }, 400);
@@ -47,6 +51,10 @@ export class NoahCloudBudget extends DurableObject {
       const free = this.env.NOAH_CLOUD_MODE === 'free';
       const quota = free ? NOAH_FREE_CLOUD_LIMITS : limits;
       let state = await this.ctx.storage.get('budget');
+      if (input.action === 'owner-usage') {
+        const used = state?.day === day ? state.ownerNeurons?.[input.owner] ?? 0 : 0;
+        return json({ used, limit: NOAH_FREE_CLOUD_LIMITS.ownerDailyNeurons });
+      }
       if (!state || state.day !== day) state = { day, jobs: 0, probes: 0, owners: {}, neurons: 0, ownerNeurons: {}, leases: state?.leases ?? {}, chatIds: state?.chatIds ?? {} };
       state.neurons ??= 0; state.ownerNeurons ??= {}; state.chatIds ??= {};
       for (const [id, at] of Object.entries(state.chatIds)) if (at < now - 86400000) delete state.chatIds[id];

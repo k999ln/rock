@@ -11,7 +11,12 @@ export function noahPinsDependencies() {
   return { decoratePins: async (items: import('./noah-boards-store').NoahPin[]) => {
     directory ??= noahAgentDirectory();
     const entries=await directory;
-    return items.map(item=>{const entry=entries.find(e=>e.families.includes(item.id));return entry?{...item,feedbackId:entry.card.feedbackId,sources:entry.card.sources}:item;});
+    return items.map(item => {
+      const entry = entries.find(candidate => candidate.families.includes(item.id));
+      if (!entry) return item;
+      const { feedbackId, sources, pinVideo } = entry.card;
+      return { ...item, feedbackId, sources, ...(pinVideo ? { pinVideo } : {}) };
+    });
   }, db: database(), now: Date.now, waitUntil, flags: parseNoahFlags(config),
     ...noahReviewerAccess(requestUser, config.NOAH_REVIEWER_USER_IDS, config.NOAH_REVIEWER_OWNER_SCOPES) };
 }

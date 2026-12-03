@@ -23,7 +23,7 @@ function harness(fetcher, search = '?launch=1', props) {
   const paths = [];
   const jsx = (type, props, key) => ({ type, props, key });
   runInNewContext(code, {
-    exports, Error, AbortController, AbortSignal, URL, URLSearchParams, crypto, TextEncoder,
+    exports, Error, AbortController, AbortSignal, URL, URLSearchParams, crypto, TextEncoder, File, FormData,
     window: { history:{state:{}, replaceState(_state,_title,href){paths.push(href);}}, location: { search }, addEventListener() {}, removeEventListener() {} },
     setTimeout(fn, ms) { const id = setTimeout(() => fn(), ms); timers.add(id); return id; }, clearTimeout,
     fetch: async (url, options) => { calls.push({ url, options }); return url === '/__noah/upload-refactor' ? reply(404, {}) : fetcher(url, options); },
@@ -36,7 +36,8 @@ function harness(fetcher, search = '?launch=1', props) {
       if (id === '@/lib/noah-navigation') return { noahSignInHref };
       if (id === '@/lib/noah-agent-upload') return manifestApi;
       if (id === '@/lib/owner-intent') return { OWNER_SCOPE_HEADER: 'X-Rock-Owner-Scope' };
-      if (['@/lib/noah-terminal-template', '@/lib/noah-upload-processing-client'].includes(id)) return {};
+      if (id === '@/lib/noah-upload-processing-client') return { bundleUploadTest: async file => file };
+      if (id === '@/lib/noah-terminal-template') return {};
       if (id === './noah-cover-picker') return { default:'cover-picker', coverReady:()=>true };
       if (id === './noah-draft-storage') return { default: 'draft-storage' };
       if (id === './noah-guide-editor') return { default: 'guide-editor' };
@@ -186,4 +187,40 @@ void test('engineering keeps the create/connect step across login and saves an e
   assert.equal(saved.manifest.endpointUrl, 'https://my-agent.example.com/mcp');
   assert.equal(continued,saved.id);
   assert.ok(h.paths.some(path => path.startsWith('/noah/engineering?step=connect&draft=')));
+});
+
+void test('existing Eve source stays unchanged until rights confirmation, then uses registration refactor and the exact result id', async t => {
+  const source = 'export function active(value) { if (value) return true; else return false; }';
+  let saved, continued;
+  const h = harness(async (url, options) => {
+    if (url === '/api/noah/agents' && options?.method === 'POST') {
+      saved = options.body;
+      assert.equal(options.headers['X-Rock-Owner-Scope'], 'owner-a');
+      return reply(201, { agent: { id: saved.get('id') } });
+    }
+    if (url === '/api/noah/agents') return reply(200, { ownerScope: 'owner-a' });
+    if (url === '/api/noah/drafts') return reply(200, { ownerScope: 'owner-a', drafts: [] });
+    if (url.startsWith('/api/noah/drafts/') && options.method === 'PUT') {
+      const payload = JSON.parse(options.body);
+      return reply(200, { draft: { id: url.split('/').at(-1), revision: 1, content: payload.content, updatedAt: Date.now() } });
+    }
+    throw Error('Unexpected request ' + url);
+  }, '', { engineeringMode: 'create', existingAgent: { code: source, codeName: 'active.ts', manifest: {
+    ...manifestApi.noahAgentTemplate, adapter: 'source', endpointUrl: null,
+  } }, onRegistered: id => { continued = id; } });
+  t.after(() => h.unmount()); await h.flush();
+  assert.ok(h.nodes().some(n => n.type === 'textarea' && n.props.value === source));
+  assert.equal(h.nodes().find(n => n.type === 'button' && n.props.type === 'submit').disabled, true);
+  assert.equal(saved, undefined);
+  h.nodes().find(n => n.type === 'input' && n.props.type === 'checkbox' && n.props.required).props.onChange({ target: { checked: true } });
+  await h.flush();
+  await h.nodes().find(n => n.type === 'form').props.onSubmit({ preventDefault() {} });
+  await h.flush();
+  assert.ok(saved, h.text());
+  assert.equal(await saved.get('source').text(), source);
+  assert.equal(saved.get('source').name, 'active.ts');
+  assert.equal(saved.get('rightsConfirmed'), 'true');
+  assert.equal(saved.get('processingReceipt'), null, 'public path relies on server syntax refactor, not an invented fixed-test receipt');
+  assert.equal(continued, saved.get('id'));
+  assert.ok(h.calls.every(c => !c.url.includes('cloud-agents')));
 });

@@ -15,6 +15,14 @@ import { NOAH_LOCALES, noahTranslate } from '../lib/noah-i18n.ts';
 function feedScreen(options) {
   const observers = new Set();
   const ui = screen({...options,
+    fetch: async request => {
+      if (request.url === '/api/noah/combinations') return { body: [] };
+      if (request.url === '/api/noah/profile/companion') {
+        assert.equal(request.method, 'GET', 'opening the catalog must never draw a companion');
+        return { body: { ownerScope: 'test-owner', available: true, companion: { id: 'fixture-instance', characterId: 'mugi' } } };
+      }
+      return options.fetch(request);
+    },
     hostElement:(type,props)=>props['data-noah-feed-end']!==undefined ? {end:true} : options.hostElement?.(type,props),
     IntersectionObserver:class {
       constructor(callback){this.callback=callback;}
@@ -57,9 +65,12 @@ void test('the public home has one collection and available task links inside th
     assert.equal(link.props.href,job.href); assert.ok(home.nodes(card).includes(link));
   }
   assert.equal(home.find('a',choices[0].title).length,0);
-  assert.equal(home.find('a','eSIM専用クラウド（準備中）')[0].props.href,'/connect');
-  assert.equal(home.find('a','接続状況を確認')[0].props.href,'/api/noah/cloud-work');
-  assert.equal(ui.calls.length,1); assert.equal(ui.calls[0].method,'GET');
+  for (const label of ['購入履歴', 'ストアに載せる', 'eSIM専用クラウド（準備中）', '接続状況を確認']) {
+    assert.equal(home.find('a', label).length, 0, label);
+  }
+  assert.equal(home.find('summary', '利用状況').length, 0);
+  assert.deepEqual(ui.calls.map(call => call.url.split('?')[0]), ['/api/noah/profile/companion', '/api/noah/discover', '/api/noah/combinations']);
+  assert.ok(ui.calls.every(call => call.method === 'GET'));
 });
 
 void test('catalog cards appear once with or without an available featured job', async () => {
@@ -68,9 +79,16 @@ void test('catalog cards appear once with or without an available featured job',
   for(const jobs of [[choices.find(job=>job.id==='memory')],[]]) {
     const ui=feedScreen({modules:realModules,fetch:async()=>({body:{...pageReply(jobs),items,total:items.length}})});
     const home=ui.mount('components/noah-home.tsx',{mode:'public'});await home.flush();
-    assert.deepEqual(home.find('li').filter(node=>node.props['data-agent-pin-id']).map(node=>node.props['data-agent-pin-id']),items.map(item=>item.id));
+    const cards = home.find('li').filter(node => node.props['data-agent-pin-id']);
+    const toolIds = ['coconala', 'mr-citations', 'mr-free-article'];
+    assert.deepEqual(cards.map(node => node.props['data-agent-pin-id']),
+      [...toolIds, 'noah-revenue-pack', ...items.map(item => item.id)]);
+    for (const toolId of toolIds) {
+      const card = cards.find(node => node.props['data-agent-pin-id'] === toolId);
+      assert.ok(home.nodes(card).some(node => node.type === 'a' && node.props.href === `/noah/tools/${toolId}`));
+    }
     assert.equal(home.find('ul').filter(node=>node.props['data-agent-pin-grid']).length,1);
-    assert.ok(ui.calls.every(call=>call.url.startsWith('/api/noah/discover?')));
+    assert.ok(ui.calls.every(call=>(call.url.startsWith('/api/noah/discover?') || ['/api/noah/combinations', '/api/noah/profile/companion'].includes(call.url))));
   }
 });
 
@@ -114,14 +132,19 @@ void test('only available matching tasks are passed to the shared grid without a
 
 void test('all unavailable and a failed lookup both preserve exploration and saved results; the local home does not request choices', async () => {
   for (const state of ['unavailable', 'error', 'local']) {
-    const ui = feedScreen({ modules, fetch: async () => state === 'error' ? { status: 503, body: { error: 'offline' } } : { body: pageReply(choices.map(job => ({ ...job, href: null }))) } });
+    const visibleModules = { ...modules }; delete visibleModules['./noah-pin-grid'];
+    const ui = feedScreen({ modules: visibleModules, fetch: async () => state === 'error' ? { status: 503, body: { error: 'offline' } } : { body: pageReply(choices.map(job => ({ ...job, href: null }))) } });
     const home = ui.mount('components/noah-home.tsx', { mode: state === 'local' ? 'local' : 'public' });
     await home.flush();
-    assert.equal(ui.calls[0].url.includes('firstJobs'), state !== 'local');
+    const catalog = ui.calls.find(call => call.url.startsWith('/api/noah/discover?'));
+    assert.ok(catalog);
+    assert.equal(catalog.url.includes('firstJobs'), state !== 'local');
+    assert.equal(ui.calls.some(call => call.url === '/api/noah/profile/companion'), state !== 'local');
     assert.equal(home.find('section').length,1);
     assert.equal(home.find('h1','Agentを見つける').length,1);
     if(state==='error') { assert.match(home.text(),/offline/); assert.equal(home.find('button','再試行').length,1); }
-    else assert.match(home.text(),/この条件のAgentはまだありません/);
+    else if (state === 'local') assert.match(home.text(), /この条件のAgentはまだありません/);
+    else assert.ok(home.find('a').some(link => link.props.href === '/noah?pack=revenue'));
   }
 });
 
@@ -136,8 +159,10 @@ void test('loading the next page of cards preserves the selected task links with
   const home = ui.mount('components/noah-home.tsx', { mode: 'public' });
   await home.flush();
   await ui.advance(home);
-  assert.equal(ui.calls.length, 2);
-  assert.ok(!ui.calls[1].url.includes('firstJobs'));
+  const catalogCalls = ui.calls.filter(call => call.url.startsWith('/api/noah/discover?'));
+  assert.equal(catalogCalls.length, 2);
+  assert.ok(!catalogCalls[1].url.includes('firstJobs'));
+  assert.equal(ui.calls.filter(call => call.url === '/api/noah/combinations').length, 1);
   assert.deepEqual(passed, choices);
 });
 
@@ -477,4 +502,80 @@ void test('a reviewed pin leads the detail with Noah attribution and a grounded 
   assert.match(page.text(),/Search a car marketplace\./);
   assert.equal(page.find('span').filter(node=>node.props['data-noah-pin-diagram']!==undefined).length,1);
   assert.equal(ui.calls.length,0);
+});
+
+void test('mobile shows one Agent, advances across pages when skipped, and restores the last card', async () => {
+  const card = id => ({ id, name: id, topic: 'work', shape: 0, summary: 'Agent purpose', host: null,
+    external: true, provider: 'Example', savedIn: [] });
+  const ui = feedScreen({ matchMedia: () => ({ matches: true }), fetch: async ({ url }) => {
+    const cursor = new URL(url, 'https://avoado.si').searchParams.get('cursor');
+    return { body: { items: cursor === '0' ? [card('first'), card('second')] : [card('third')],
+      nextCursor: cursor === '0' ? '2' : null, total: 3, ownerScope: null } };
+  } });
+  const home = ui.mount('components/noah-pin-home.tsx', {});
+  await home.flush();
+  const visible = () => home.find('article').map(article => article.props['data-noah-swipe-card']);
+  assert.deepEqual(visible(), ['first']);
+  assert.equal(home.find('ul').length, 0);
+  await home.click('接続を確認');
+  assert.equal(home.find('a', '詳細を開く')[0].props.href, '/noah/discover/agent?id=first');
+  assert.equal(ui.visits.length, 0);
+  await home.click('見送る');
+  assert.deepEqual(visible(), ['second']);
+  await home.click('見送る');
+  assert.deepEqual(visible(), []);
+  await ui.advance(home);
+  assert.deepEqual(visible(), ['third']);
+  await home.click('元に戻す');
+  assert.deepEqual(visible(), ['second']);
+  assert.ok(ui.calls.every(call => call.method === 'GET'));
+});
+
+
+void test('homepage puts an assigned video above editorial pins and inline agents on both layouts', async () => {
+  const cover = { id: 'video-first', name: 'Video first', topic: 'media', shape: 0, summary: 'Video Agent',
+    provider: 'Example', host: null, external: true, savedIn: [], homeVideo: true,
+    pinVideo: { url: '/cover.mp4', poster: '/cover.jpg' } };
+  const regular = { ...cover, id: 'regular', name: 'Regular Agent', homeVideo: undefined,
+    pinVideo: undefined, host: 'agent.example', external: false };
+  for (const mobile of [false, true]) {
+    const ui = feedScreen({ matchMedia: () => ({ matches: mobile }), fetch: async ({ url }) =>
+      url === '/api/noah/combinations' ? { body: [] } : { body: { ...pageReply([]), items: [cover, regular], total: 2 } } });
+    const home = ui.mount('components/noah-pin-home.tsx', { showFirstJobs: true });
+    await home.flush();
+    assert.ok(ui.calls.some(call => call.url.includes('homeVideos=1')));
+    const articles = home.find('article');
+    assert.equal(articles[0].props['aria-label'], 'Video first');
+    if (mobile) {
+      await home.click('見送る');
+      assert.equal(home.find('article')[0].props['aria-label'], 'Regular Agent');
+    } else {
+      assert.ok(articles.some(article => article.props['aria-label'] === 'Regular Agent'));
+    }
+  }
+});
+
+void test('assigned Agent details show the full video with controls for both setup and ready Agents', async () => {
+  const familyId = 'mcp-registry:test.provider/character';
+  const assigned = { url: '/character.mp4', gif: '/character.gif', poster: '/character.jpg', width: 576, height: 324 };
+  const card = { id: project, feedbackId: project, name: 'Character Agent', topic: 'media', summary: 'Video Agent', pinVideo: assigned };
+  for (const connection of [{ kind: 'setup' }, { kind: 'ready', familyId }]) {
+    const ui = feedScreen({ modules: { ...sharedModules, '@/lib/noah-bot-notice': botNotice, './noah-ask': quiet }, fetch: async ({ url }) => {
+      if (url.startsWith('/api/noah/intake?')) return { body: {
+        ...card, id: familyId, listed: true, ownerScope: null, connection: null, tools: 1, users: 0,
+        connect: { badge: 'unverified', level: 1, placeLabel: 'Noah', price: { model: 'free' } },
+      } };
+      return { body: { items: [], providers: [] } };
+    } });
+    const page = ui.mount(projectDetail, { id: project, initialDetail: { card, connection } });
+    await page.flush();
+    assert.equal(page.find('h1', card.name).length, 1);
+    const [video] = page.find('video');
+    assert.equal(video.props.src, assigned.url);
+    assert.equal(video.props.poster, assigned.poster);
+    assert.equal(video.props.controls, true);
+    assert.equal(video.props.muted, true);
+    assert.equal(video.props.playsInline, true);
+    assert.equal(video.props.autoPlay, undefined);
+  }
 });

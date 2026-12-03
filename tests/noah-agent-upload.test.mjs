@@ -198,3 +198,35 @@ void test('browser cannot supply test results; absent resolver, wrong receipt id
   assert.equal((await api.create(await request({ method: 'POST', form }))).status, 503);
   assert.equal((await (await api.list(await request())).json()).agents.length, 0);
 });
+
+void test('registration persists server Spider results with exact original download and stable retries', async t => {
+  const { api } = fixture(t), id = randomUUID();
+  const content = 'export function ready(x) { if(x) return true; else return false; }';
+  const payload = { id, manifest: { ...manifest(), adapter: 'source', endpointUrl: null }, rightsConfirmed: true, code: { name: 'agent.js', content } };
+  const first = await api.create(await request({ method: 'POST', payload }));
+  assert.equal(first.status, 201);
+  const { agent } = await first.json();
+  assert.equal(agent.processing.spider.before.sha256, agent.original.sha256);
+  assert.equal(agent.processing.spider.after.sha256, agent.source.sha256);
+  assert.equal(agent.processing.spider.decision, 'accepted');
+  assert.equal(agent.processing.status, 'refactored');
+  const retry = await api.create(await request({ method: 'POST', payload }));
+  assert.equal(retry.status, 200);
+  assert.deepEqual((await retry.json()).agent.processing, agent.processing);
+  assert.equal(await (await api.download(await request({ original: true }), id)).text(), content);
+  assert.equal((await api.get(await request({ owner: 'bob' }), id)).status, 404);
+  assert.equal((await api.download(await request({ owner: 'bob', original: true }), id)).status, 404);
+});
+
+void test('detected secrets stay private and are not echoed in processing metadata', async t => {
+  const { api } = fixture(t), id = randomUUID(), token = 'ghp_' + 'x'.repeat(36);
+  const content = `const token='${token}'; export function ready(x) { if(x) return true; else return false; }`;
+  const payload = { id, manifest: { ...manifest(), adapter: 'source', endpointUrl: null }, rightsConfirmed: true, code: { name: 'agent.js', content } };
+  const response = await api.create(await request({ method: 'POST', payload }));
+  assert.equal(response.status, 201);
+  const { agent } = await response.json();
+  assert.equal(agent.source.sha256, agent.original.sha256);
+  assert.ok(agent.processing.spider.after.counts.secret > 0);
+  assert.ok(!JSON.stringify(agent.processing).includes(token));
+  assert.equal(await (await api.download(await request(), id)).text(), content);
+});

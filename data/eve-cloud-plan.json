@@ -1,0 +1,46 @@
+{
+  "schema": "eve.cloud-plan/1",
+  "date": "2026-11-02",
+  "status": "existing_os_cloud_connected",
+  "authority": "docs/structure/04-eve-noa-amc-sky.md#eve-cloud-real-model",
+  "runbook": "toolkits/eve-model/CLOUD.md",
+  "userDirection": "Use the Cloud already integrated in RockstarOS; no new provider contract",
+  "architecture": "Noah Agent -> existing RockstarOS Cloud gate/coordinator -> Eve inference backend -> Work receipts",
+  "provider": "Pollinations Classic",
+  "endpoint": "https://text.pollinations.ai/openai",
+  "requestedModel": "openai-fast",
+  "catalogReportedModel": "GPT-OSS 20B",
+  "ownMlxAdapterLoaded": false,
+  "existingCode": [
+    "lib/sky-free-cloud.ts",
+    "lib/sky-recurring-plan.ts",
+    "lib/work-store.ts"
+  ],
+  "limits": {
+    "ownerRunsPerUtcHour": 8,
+    "maxOutputTokens": 256,
+    "maxInputBytes": 12000,
+    "providerMinIntervalSeconds": 30,
+    "automaticRetry": false,
+    "paidFallback": false
+  },
+  "cost": {
+    "currency": "USD",
+    "confirmedAnonymousInferenceMinor": 0,
+    "unknownInferenceMinor": null,
+    "newCloudResources": 0,
+    "payments": 0,
+    "existingOsSubscriptionUnchanged": true,
+    "source": "https://raw.githubusercontent.com/pollinations/pollinations/master/APIDOCS.md",
+    "observedDate": "2026-11-02"
+  },
+  "catalogSource": "https://text.pollinations.ai/models",
+  "rejectedProposal": "New Scaleway M4-S contract: not adopted after user correction; no resources provisioned",
+  "evidence": "data/noah-os-cloud-acceptance.json",
+  "remaining": [
+    "real account passkey acceptance of this Noah path",
+    "own Eve adapter on a registered compatible host, if needed",
+    "quality acceptance",
+    "parent/child unknown-result reconciliation and deletion linkage"
+  ]
+}

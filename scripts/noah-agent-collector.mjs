@@ -41,7 +41,7 @@ export async function collectAgents({ local, directory, fetcher, now = Date.now,
   const at = now(), scout = readScoutFile(scoutPath, at), leads = feedLeads(local, at);
   steps.scout = { collected: scout.items.length, rejected: scout.rejected };
   if (scout.rejected.file) errors.push({ source: 'scout', code: 'invalid_file' });
-  const snapshotsFor = (exported, now) => collectionSnapshots({ exported, discoveries: candidates, x, now, leads,
+  const snapshotsFor = (exported, now, onUseCaseSelected) => collectionSnapshots({ exported, discoveries: candidates, x, now, leads, onUseCaseSelected,
     sent: importedFamilies(local.sql), xConfigured: !!xToken, scout: scout.items });
   if (pinEnabled && !pinWriter) steps.pins = { status: 'needs_credentials' };
   if (pinWriter && !signal?.aborted) {
@@ -58,7 +58,14 @@ export async function collectAgents({ local, directory, fetcher, now = Date.now,
   }
   writeCollectorJson(join(directory, 'discovery.json'), { schema: 'noah-discovery-export/1', exportedAt, candidates });
   writeCollectorJson(join(directory, 'import.json'), exported);
-  const snapshots = snapshotsFor(exported, exportedAt);
+  const selectedUseCases = {};
+  const snapshots = snapshotsFor(exported, exportedAt, (source, category, url) => {
+    const categories = selectedUseCases[source] ??= {};
+    const row = categories[category] ??= { count: 0, examples: [] };
+    row.count++;
+    if (row.examples.length < 3) row.examples.push(url);
+  });
+  steps.selectedUseCases = selectedUseCases;
   if (pinWriter) addCollectorPins(local, snapshots, exported);
   writeCollectorJson(join(directory, 'collection.json'), { snapshots });
   if (pinEnabled && ['needs_credentials', 'unavailable'].includes(steps.pins?.status)) errors.push({ source: 'pins', code: steps.pins.status });

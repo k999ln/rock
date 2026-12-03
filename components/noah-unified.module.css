@@ -351,3 +351,15 @@
     height: 90px;
   }
 }
+
+.settingsLinks {
+  display: grid;
+  margin-top: 20px;
+}
+
+.settingsLinks a {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  border-bottom: 1px solid var(--noah-theme-line, #e7e4eb);
+}

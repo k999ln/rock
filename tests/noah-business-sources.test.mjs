@@ -255,8 +255,11 @@ await test('bank reconciliation requires account, exact payer, actual credit and
       0,
     );
   assert.equal(
-    matchBankEntries([payout], [entry, { ...entry, id: 'second' }], options)
-      .rows.length,
+    matchBankEntries(
+      [payout],
+      [entry, { ...entry, id: 'second', sourceRef: 'second-bank-proof' }],
+      options,
+    ).rows.length,
     0,
   );
   assert.equal(

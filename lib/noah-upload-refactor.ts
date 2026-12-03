@@ -1,4 +1,5 @@
 import type ts from 'typescript';
+import type { NoahSpiderProcessing } from './noah-source-inspection.ts';
 import { NOAH_CODE_LIMIT } from './noah-agent-upload.ts';
 import { readNoahArchive, writeNoahArchive } from './noah-source-archive.ts';
 
@@ -11,6 +12,7 @@ export type NoahSourceProcessing = {
   files?: { name: string; status: NoahSourceProcessing['status']; message: string }[];
   originalSha256?: string;
   sourceSha256?: string;
+  spider?: NoahSpiderProcessing;
   evidence?: { baseline: unknown; candidate: unknown; proposer: unknown; fixedTests: { name: string; sha256: string }[] };
 };
 

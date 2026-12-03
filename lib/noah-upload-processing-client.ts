@@ -2,7 +2,7 @@ import { OWNER_SCOPE_HEADER } from './owner-intent';
 export { bundleUploadTest } from './noah-upload-bundle';
 import type { ProcessingReference } from './noah-processing-receipt';
 type Processing = { id: string; state: string; message?: string; receipt?: ProcessingReference };
-const labels: Record<string, string> = { queued: '原本を確認中…', validating_original: '変更前の固定テストを確認中…', preparing: '整理担当Agentを準備中…', refactoring: 'Agentがコードを整理中…', validating_candidate: '変更後の固定テストを確認中…' };
+const labels: Record<string, string> = { queued: '原本を確認中…', inspecting_original: 'Spiderが変更前のコードを検査中…', validating_original: '変更前の固定テストを確認中…', preparing: '整理担当Agentを準備中…', refactoring: 'Spiderの検知をもとにAgentがコードを整理中…', inspecting_candidate: 'Spiderが変更後のコードを再検査中…', validating_candidate: '変更後の固定テストを確認中…' };
 export async function processUpload(file: File, id: string, scope: string, onProgress: (text: string) => void, signal: AbortSignal) {
   const headers = { 'Content-Type': 'application/json', [OWNER_SCOPE_HEADER]: scope };
   async function api(path: string, body?: unknown) {

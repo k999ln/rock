@@ -136,6 +136,21 @@
 .gridBrand strong { font-size: 23px; letter-spacing: -1px; }
 .gridMenuButton { cursor: pointer; }
 .gridMenuButton svg { flex-shrink: 0; }
+.gridAccount { position: relative; }
+.accountUsageRing {
+  position: absolute;
+  inset-block: 0;
+  inset-inline: 0;
+  width: 44px;
+  height: 44px;
+  margin: auto;
+  pointer-events: none;
+  fill: none;
+  stroke-width: 2.5;
+  stroke-linecap: round;
+}
+.accountUsageTrack { stroke: var(--noah-theme-line, #e8e5ee); }
+.accountUsageFill { stroke: var(--noah-theme-link, var(--noah-action)); }
 .gridSearchSlot { flex: 1; min-width: 0; }
 .gridSearch {
   display: flex;
@@ -177,12 +192,13 @@
   padding: 6px 10px;
   border-radius: 8px;
 }
-.gridMenuPanel a:hover { background: var(--noah-theme-panel, #fff8f1); }
+.gridMenuPanel a:hover { background: var(--noah-theme-raised, #fff8f1); }
+.gridMenuPanel a[aria-current="page"] { background: var(--noah-theme-raised, #fff8f1); }
 .gridBody { padding: 0 16px 48px; min-width: 0; }
 @media (max-width: 520px) {
   .gridTopbar { gap: 5px; min-height: 58px; padding: 6px 8px; }
   .gridBrand, .gridMenuButton, .gridAccount { padding-inline: 6px; }
-  .gridBrand strong, .gridMenuButton span { display: none; }
+  .gridBrand strong { display: none; }
   .gridBody { padding-inline: 8px; }
 }
 /* Every Noah page uses the top menu; no rail or fixed bottom navigation. */
@@ -255,7 +271,7 @@
   }
   .gridTopbar[data-store-header] .gridBrand { margin-inline-end: auto; gap: 6px; }
   .gridTopbar[data-store-header] .gridBrand strong { display: inline; }
-  .gridTopbar[data-store-header] :is(.gridSearchSlot,.gridMenuButton span) { display: none; }
+  .gridTopbar[data-store-header] .gridSearchSlot { display: none; }
   .gridTopbar[data-store-header] :is(.mobileStoreSearch,.gridMenuButton,.gridAccount) {
     display: inline-grid; place-items: center; width: 44px; height: 44px; min-width: 44px; padding: 0; border: 0;
     border-radius: 50%; background: transparent; color: var(--noah-theme-link, var(--noah-action)); cursor: pointer;
@@ -298,4 +314,5 @@
 
 /* The store header shares the page surface, with no horizontal divider. */
 .gridTopbar[data-store-header] { background: var(--os-bg, #fff); border-bottom: 0; backdrop-filter: none; }
+.shell:has([data-noah-profile]) > .gridTopbar { display: none; }
 .shell:has(> .gridTopbar[data-store-header]) .gridBody { padding-top: 8px; }

@@ -1,3 +1,4 @@
+import type { NoahCompanion } from './noah-companion.ts';
 export const NOAH_PROFILE_FIELDS = {
   name: { label: '氏名', group: '基本情報', max: 120, autocomplete: 'name' },
   nameKana: { label: 'フリガナ', group: '基本情報', max: 120, autocomplete: 'off' },
@@ -30,7 +31,8 @@ export const PROFILE_CONSENT_DETAILS = [
   { title: '停止・削除', text: '再利用への同意は回線契約への同意とは別です。同意しなくても、必要な項目をその都度入力して手続きを進められます。「登録情報」から再利用を停止し、保存した項目や書類を削除できます。送信済みの情報の削除・退会は、送信先の手続きに従います。' },
 ] as const;
 export type ProfileConsent = { version: string; at: number; action: 'save' | 'reuse-stop' | 'reuse-resume'; fields: ProfileField[]; documents: string[] };
-export type NoahProfile = { revision: number; fields: Partial<Record<ProfileField, string>>; documents: NoahIdentityDocument[]; grants: NoahDelegation[]; paused: boolean; reuseEnabled: boolean; consents: ProfileConsent[] };
+export const PROFILE_AVATAR_MAX_LENGTH = 24_000;
+export type NoahProfile = { companion?: NoahCompanion; avatar?: string; revision: number; fields: Partial<Record<ProfileField, string>>; documents: NoahIdentityDocument[]; grants: NoahDelegation[]; paused: boolean; reuseEnabled: boolean; consents: ProfileConsent[] };
 /** Reuse is available only after an explicit receipt for the current explanation version. */
 export const hasCurrentProfileConsent = (profile: Pick<NoahProfile, 'consents'>): boolean =>
   profile.consents.some(consent => consent.version === PROFILE_CONSENT_VERSION && consent.action !== 'reuse-stop');
@@ -47,3 +49,9 @@ export const NOAH_PROFILE_SIGNED_IN_GROUPS: readonly string[] = ['受取口座',
 export const NOAH_PROFILE_SIGNED_IN_ONLY = 'お金の受取口座と本人確認の書類は、サインインした本人だけが保存できます。このブラウザだけの保存先は、同じ端末を使う人が開けるためです。';
 export const profileFieldSignedInOnly = (field: ProfileField): boolean => NOAH_PROFILE_SIGNED_IN_GROUPS.includes(NOAH_PROFILE_FIELDS[field].group);
 
+
+/** Saving one nickname must not enable reuse of other, previously unapproved details. */
+export function companionNameReuseEnabled(profile: NoahProfile): boolean {
+  if (profile.consents.length === 0) return !Object.keys(profile.fields).length && !profile.documents.length;
+  return profile.reuseEnabled && hasCurrentProfileConsent(profile);
+}

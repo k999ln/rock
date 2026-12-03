@@ -63,17 +63,24 @@ export function runBusinessAgent(
     day = businessToday(now);
   if (!agent.enabled || agent.nextRunAt > now)
     return { agent, ledger, ran: false };
-  const report = businessReport(ledger, config, now),
-    totalFinal = report.campaigns.reduce(
-      (n, c) => n + c.approved + c.rejected,
-      0,
-    );
+  const report = businessReport(ledger, config, now, sources),
+    totalFinal = report.stages.decisions.known
+      ? report.campaigns.reduce((n, c) => n + c.approved + c.rejected, 0)
+      : null;
   const observations = sourceStatus(sources, now);
   const aspObserved = observations.every((s) => s.state === 'observed');
   const stale = observations.some((s) => s.state === 'stale');
   // Preserve the initial exploration order until enough real final decisions exist.
   const ranked = report.campaigns
-    .filter((c) => c.id.startsWith('guide-') && c.approved + c.rejected >= 10)
+    .filter(
+      (c) =>
+        aspObserved &&
+        report.stages.bank.state === 'matched' &&
+        c.id.startsWith('guide-') &&
+        c.cashMatchedApprovedYen !== null &&
+        c.cashMatchedApprovedYen > 0 &&
+        c.approved + c.rejected >= 10,
+    )
     .sort(
       (a, b) =>
         b.cashMatchedApprovedYen -

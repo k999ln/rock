@@ -115,14 +115,22 @@ export default function NoahAgentDetail({ id, remote = false, engineering = fals
       {!remote && m.adapter === 'source' && (m.runtime && upload?.uploadState === 'ready' ? <NoahManagedInstallation key={id + scope} id={id} terminal /> : <p className={styles.notice}>コードを保存しています。実行方式と必要な環境の準備が完了すると接続できます。</p>)}
       {message && <output className={styles.notice}>{message}</output>}
       
+        {upload?.processing && <section className={styles.notice}><h3>{{ refactored: 'リファクタして保存しました', unchanged: '変更なしで保存しました', unsupported: '自動整理の対象外・原本を保存', failed: '整理・検証を完了できず・原本を保存' }[upload.processing.status]}</h3><p>{upload.processing.message}</p>
+          {upload.processing.changes.length > 0 && <details><summary>変更内容を見る（{upload.processing.changes.length}件）</summary>{upload.processing.changes.map((c, i) => <div key={i}><p>{c.file && `${c.file} · `}{c.line}行目 · {c.rule === 'agent-refactor' ? 'Agentによる整理・固定テスト確認済み' : 'booleanを返す条件分岐'}</p><p>変更前</p><pre>{c.before}</pre><p>変更後</p><pre>{c.after}</pre></div>)}</details>}
+          {upload.processing.files && <details><summary>ファイル別の処理結果</summary>{upload.processing.files.map(f => <p key={f.name}>{f.name} · {f.message}</p>)}</details>}
+          {upload.processing.spider && <div>
+            <h3>Spiderの検査結果</h3>
+            <p>確認箇所：変更前 {upload.processing.spider.before.counts.total}件 → 保存版 {upload.processing.spider.after.counts.total}件</p>
+            <p>{upload.processing.spider.after.coverageLimited ? '検査できていない範囲があります。原本を保持して確認が必要です。' : upload.processing.spider.after.counts.total ? '未解決の確認箇所があります。掲載前に内容を確認してください。' : '対応する静的ルールでは検知なし。動作・安全性・掲載の合格を示すものではありません。'}</p>
+            {upload.processing.spider.after.findings.length > 0 && <details><summary>確認する箇所を見る</summary>{upload.processing.spider.after.findings.map((finding, i) => <div key={i}><p>{finding.file} · {finding.line}行目 · {finding.title}</p><p>{finding.remediation}</p></div>)}</details>}
+            {upload.processing.spider.after.coverageLimited && <details><summary>検査できなかった範囲</summary>{upload.processing.spider.after.files.filter(file => file.reason).map((file, i) => <p key={i}>{file.name} · {file.reason}</p>)}</details>}
+          </div>}
+          <small>処理器: {upload.processing.engine} · 実行・公開の合格ではありません。</small>
+        </section>}
       {upload && !engineering && <section className={styles.notice}><h2>登録したファイル</h2><p>{upload.source ? `${upload.source.name} · ${(upload.source.bytes / 1024).toFixed(1)} KiB` : '接続先と定義を保存しています。'}</p>
         <p><Link href={`/noah/usage?scope=publisher&agent=${encodeURIComponent(`noah-upload:${upload.id}`)}`}>このAgentの利用状況を見る →</Link></p>
         <details><summary>外部Agentから利用状況を送る</summary><p>サーバー側の報告キーは <code>noah-upload:{upload.id}</code>。既存の開発者キーと利用報告APIを使います。<Link href="/sky/publish">開発者キーの管理</Link></p><p>接続だけでは使用量は届きません。作者がAgentの実行完了・失敗時に報告処理を組み込みます。</p></details>
-        {upload.processing && <div><h3>{{ refactored: 'リファクタして保存しました', unchanged: '変更なしで保存しました', unsupported: '自動整理の対象外・原本を保存', failed: '整理・検証を完了できず・原本を保存' }[upload.processing.status]}</h3><p>{upload.processing.message}</p>
-          {upload.processing.changes.length > 0 && <details><summary>変更内容を見る（{upload.processing.changes.length}件）</summary>{upload.processing.changes.map((c, i) => <div key={i}><p>{c.file && `${c.file} · `}{c.line}行目 · {c.rule === 'agent-refactor' ? 'Agentによる整理・固定テスト確認済み' : 'booleanを返す条件分岐'}</p><p>変更前</p><pre>{c.before}</pre><p>変更後</p><pre>{c.after}</pre></div>)}</details>}
-          {upload.processing.files && <details><summary>ファイル別の処理結果</summary>{upload.processing.files.map(f => <p key={f.name}>{f.name} · {f.message}</p>)}</details>}
-          <small>処理器: {upload.processing.engine} · 実行・公開の合格ではありません。</small>
-        </div>}
+
         <div className={styles.actions}>{upload.source && upload.uploadState === 'ready' && <a href={`/api/noah/agents/${id}/source`}>保存したコード・ファイルをダウンロード</a>}
           {upload.original && <a href={`/api/noah/agents/${id}/source?variant=original`}>元コード・原本をダウンロード</a>}</div>
         {upload.original && <details><summary>コードの照合情報</summary><code className={styles.digest}>原本 SHA-256: {upload.original.sha256}</code><code className={styles.digest}>保存版 SHA-256: {upload.source?.sha256}</code></details>}

@@ -92,6 +92,7 @@ const SKY_PREFIXES = [
   '/noah-downloads',
   '/os',
   '/polymarket',
+  '/princeton',
   '/settings',
   '/sky',
   '/studio',

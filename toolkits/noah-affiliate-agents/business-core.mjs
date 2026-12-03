@@ -597,9 +597,11 @@ export function applyBusinessCommand(current, command, now = Date.now()) {
       );
       check(
         !Object.values(s.deposits).some(
-          (d) => d.id !== row.id && d.payoutId === row.payoutId,
+          (d) =>
+            d.id !== row.id &&
+            (d.payoutId === row.payoutId || d.sourceRef === row.sourceRef),
         ),
-        'この支払は既に入金照合済みです。',
+        'この支払または銀行明細は既に入金照合済みです。',
       );
     });
   } else if (command.action === 'import_costs') {
@@ -662,13 +664,73 @@ export function campaignDraft(c, config, now = Date.now()) {
     published: false,
   };
 }
-export function businessReport(raw, config, now = Date.now()) {
+export function businessReport(raw, config, now = Date.now(), sources = {}) {
   const s = validateLedger(raw),
     all = Object.values(s.conversions),
     payouts = Object.values(s.payouts),
     deposits = Object.values(s.deposits),
     leadByUix = new Map(Object.values(s.leads).map((l) => [l.uix, l]));
-  const paidPayouts = new Set(deposits.map((d) => d.payoutId));
+  // Recheck stored evidence too: older/imported ledgers must not turn a reused
+  // bank row or a broken settlement chain into operating cash.
+  const unmatchedDeposits = [],
+    matchedDeposits = deposits.filter((d) => {
+      const p = s.payouts[d.payoutId];
+      const unique = deposits.every(
+        (other) =>
+          other === d ||
+          (other.id !== d.id &&
+            other.payoutId !== d.payoutId &&
+            other.sourceRef !== d.sourceRef),
+      );
+      const reconciled =
+        unique &&
+        p &&
+        evidence(d.sourceRef) &&
+        evidence(p.sourceRef) &&
+        money(d.amountYen) &&
+        d.amountYen === p.amountYen &&
+        day(d.receivedOn) &&
+        day(p.paidOn) &&
+        d.receivedOn >= p.paidOn &&
+        d.receivedOn <= businessToday(now) &&
+        Array.isArray(p.conversionIds) &&
+        p.conversionIds.length > 0 &&
+        new Set(p.conversionIds).size === p.conversionIds.length &&
+        p.conversionIds.every((cid) => {
+          const c = s.conversions[cid];
+          return (
+            c?.status === 'approved' &&
+            evidence(c.sourceRef) &&
+            money(c.rewardYen) &&
+            day(c.occurredOn) &&
+            day(c.observedOn) &&
+            c.observedOn <= businessToday(now) &&
+            day(c.decisionOn) &&
+            c.occurredOn <= c.decisionOn &&
+            c.decisionOn <= c.observedOn &&
+            c.decisionOn <= p.paidOn &&
+            payouts.every(
+              (other) => other === p || !other.conversionIds.includes(cid),
+            )
+          );
+        }) &&
+        Number.isSafeInteger(p.adjustmentsYen) &&
+        (p.adjustmentsYen === 0 || evidence(p.adjustmentReason)) &&
+        p.conversionIds.reduce(
+          (n, cid) => n + s.conversions[cid].rewardYen,
+          0,
+        ) +
+          p.adjustmentsYen ===
+          p.amountYen;
+      if (!reconciled)
+        unmatchedDeposits.push({
+          id: d.id,
+          payoutId: d.payoutId,
+          reason: unique ? 'settlement_mismatch' : 'duplicate_bank_evidence',
+        });
+      return reconciled;
+    });
+  const paidPayouts = new Set(matchedDeposits.map((d) => d.payoutId));
   const cashIds = new Set(
     payouts
       .filter((p) => paidPayouts.has(p.id))
@@ -677,7 +739,7 @@ export function businessReport(raw, config, now = Date.now()) {
   const sum = (rows) => rows.reduce((a, c) => a + c.rewardYen, 0),
     approved = all.filter((c) => c.status === 'approved'),
     pending = all.filter((c) => c.status === 'pending');
-  const paid = deposits.reduce((a, d) => a + d.amountYen, 0),
+  const paid = matchedDeposits.reduce((a, d) => a + d.amountYen, 0),
     attributable = all.filter(
       (c) =>
         cashIds.has(c.id) &&
@@ -689,6 +751,30 @@ export function businessReport(raw, config, now = Date.now()) {
       .filter((p) => paidPayouts.has(p.id))
       .reduce((n, p) => n + p.adjustmentsYen, 0),
     cost = Object.values(s.costs).reduce((a, c) => a + c.amountYen, 0);
+  const observation = (stream, recordedRows) => {
+    const receipt = sources[stream]?.receipt;
+    return {
+      state: receipt
+        ? Date.parse(receipt.expiresAt) <= now
+          ? 'stale'
+          : 'observed'
+        : recordedRows
+          ? 'recorded'
+          : 'not_observed',
+      observedAt: receipt?.observedAt ?? null,
+      scope: receipt?.scope ?? null,
+      recordedRows,
+      // These are cumulative ledger amounts, not current whole-account totals.
+      known: !!receipt || recordedRows > 0,
+    };
+  };
+  const orders = observation('rentracks_orders', all.length),
+    decisions = observation(
+      'rentracks_approvals',
+      all.filter((c) => c.status !== 'pending').length,
+    ),
+    settlements = observation('rentracks_payouts', payouts.length),
+    bankKnown = deposits.length > 0;
   const campaigns = Object.values(s.campaigns).map((c) => {
     const leads = Object.values(s.leads).filter((l) => l.campaign === c.id),
       conv = all.filter(
@@ -704,12 +790,16 @@ export function businessReport(raw, config, now = Date.now()) {
       consultations: leads.length,
       qualified: leads.filter((l) => l.eligible).length,
       linksIssued: leads.filter((l) => l.referralIssued).length,
-      generated: conv.length,
-      pending: conv.filter((x) => x.status === 'pending').length,
-      approved: a.length,
-      rejected: r.length,
-      approvedYen: sum(a),
-      cashMatchedApprovedYen: sum(conv.filter((x) => cashIds.has(x.id))),
+      generated: orders.known ? conv.length : null,
+      pending: orders.known
+        ? conv.filter((x) => x.status === 'pending').length
+        : null,
+      approved: decisions.known ? a.length : null,
+      rejected: decisions.known ? r.length : null,
+      approvedYen: decisions.known ? sum(a) : null,
+      cashMatchedApprovedYen: bankKnown
+        ? sum(conv.filter((x) => cashIds.has(x.id)))
+        : null,
       costYen: Object.values(s.costs)
         .filter((x) => x.campaign === c.id)
         .reduce((n, x) => n + x.amountYen, 0),
@@ -728,21 +818,51 @@ export function businessReport(raw, config, now = Date.now()) {
     schema: 'noah-business-report/1',
     offerId: config.offerId,
     revision: s.revision,
+    measurement: 'recorded_ledger_rows_not_current_source_totals',
+    stages: {
+      preparation: {
+        generated: Object.keys(s.leads).length,
+        measurement: 'generated_briefs_recorded_not_confirmed_delivery',
+      },
+      advertising: {
+        linksIssued: Object.values(s.leads).filter((l) => l.referralIssued)
+          .length,
+        measurement: 'links_issued_not_clicks_or_applications',
+      },
+      orders,
+      decisions,
+      settlements,
+      bank: {
+        state: !bankKnown
+          ? 'not_observed'
+          : unmatchedDeposits.length
+            ? 'needs_reconciliation'
+            : 'matched',
+        matchedEntries: matchedDeposits.length,
+        unmatchedEntries: unmatchedDeposits.length,
+        completeBankCoverageVerified: false,
+      },
+    },
     totals: {
-      pendingYen: sum(pending),
-      approvedYen: sum(approved),
-      payoutReportedYen: payouts.reduce((a, p) => a + p.amountYen, 0),
-      bankMatchedYen: paid,
+      pendingYen: orders.known ? sum(pending) : null,
+      approvedYen: decisions.known ? sum(approved) : null,
+      payoutReportedYen: settlements.known
+        ? payouts.reduce((a, p) => a + p.amountYen, 0)
+        : null,
+      bankMatchedYen: bankKnown ? paid : null,
       costYen: cost,
-      attributedApprovedCashYen: attributableYen,
-      unallocatedAdjustmentsYen: adjustments,
-      attributedCashLessCostsBeforeAdjustmentsYen: attributableYen - cost,
+      attributedApprovedCashYen: bankKnown ? attributableYen : null,
+      unallocatedAdjustmentsYen: bankKnown ? adjustments : null,
+      attributedCashLessCostsBeforeAdjustmentsYen: bankKnown
+        ? attributableYen - cost
+        : null,
     },
     campaigns,
     unmatchedConversions: all
       .filter((c) => !leadByUix.has(c.uix))
       .map((c) => c.id),
     overdue,
+    unmatchedDeposits,
     unmatchedPayouts: payouts
       .filter((p) => !paidPayouts.has(p.id))
       .map((p) => p.id),

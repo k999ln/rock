@@ -192,11 +192,12 @@ migration 0054 の適用と配備は、本人の許可の後。配備の後、�
 
 - **本人の決定**（2026-11-25）: 見えている間は繰り返す・AI で作られた動画を中心に、足りない所は実写・Agent ごとに中身で探す（同じ動画はなるべく使い回さない）・動画の出どころ（作った人とサイトの名前）は今は書かない。
 - **答えが無かった所の決め方**（本人に聞いて答えが無かったので、こう決めた。変える時は本人に聞く）: ファイルは、GIF と同じ見た目の音の無い mp4（試しの 7 秒の動画では、mp4 0.78 MB・GIF 6.3 MB で、本物の GIF の約 8 分の 1 の重さ）。縦横は縦 3:4。動画が無い Agent は、図解（9 章）を見えている間繰り返す。
-- **1 本の形**（`lib/noah-pin-video.ts` の `parseNoahPinVideo`）: mp4（か webm）と最初の絵（jpg など）。同じサイトの道か https だけ。縦 3:4・5〜8 秒・出どころ（higgsfield・coverr・pexels・other）・元の ID と頁（元をたどるための記録。画面には出さない）・AI で作られた物か。カードの `pinVideo`。
+- **1 本の形**（`lib/noah-pin-video.ts` の `parseNoahPinVideo`）: mp4（か webm）と最初の絵（jpg など）。同じサイトの道か https だけ。3:4 または 16:9・5〜8 秒・出どころ（higgsfield・coverr・pexels・other）・元の ID と頁（元をたどるための記録。画面には出さない）・AI で作られた物か。カードの `pinVideo`。
 - **作り方**（`scripts/noah-pin-video.mjs`）: ffmpeg で、5〜8 秒（既定 6 秒）を切り出し、縦 3:4 に切り抜き（横長は `--x` の位置）、480×640・24 コマ/秒・音なしの H.264 にする。終わりの 0.5 秒で始めの絵へ溶かすので、繰り返してもつなぎ目が見えない。名前は、できた mp4 の SHA-256 の頭 32 字。`--gif` で本物の GIF も作れる（保存や共有の時のため）。
 - **選び方**（`pickNoahPinVideo`）: Agent の中身の言葉（英語。題・入れる物・返る物から AI が書く）と、動画に映っている物の言葉（英語。AI が絵を見て書く）の重なりで選ぶ。重なりが 3 つに 1 つ以上の物だけ。AI の動画に合う物があれば AI から、無ければ実写から。1 回使われるごとに 0.2 点引く。合う物が無ければ図解のまま。
-- **画面**（`components/noah-art-motion.tsx` の `PinLoopVideo`）: 絵の順は、作者の表紙 → ピンの動画 → 図解 → 場面の絵。見えている間だけ読み込んで繰り返し、画面の外では止める。動きを減らす設定の人には、最初の絵だけ（動画は読まない）。カードの絵は縦 3:4。
+- **画面**（`components/noah-art-motion.tsx` の `PinLoopVideo`）: 絵の順は、作者の表紙 → ピンの動画 → 図解 → 場面の絵。見えている間だけ読み込んで繰り返し、画面の外では止める。動きを減らす設定の人には、最初の絵だけ（動画は読まない）。既存の縦 3:4 に加え、本人提供の17本のカードは横 16:9。タイムラインはGIF、詳細は再生操作付きの6秒のMP4を使う。GIFと静止画は枠の全面に表示し、識別しやすいようAgent名は映像の直下に置く。
 - **集める・割り当てる**のは [task 137](../../codex/tasks/137-noah-pin-videos.md)（Codex。本人の Mac で）。
+- **2026-12-01 の手動割当**: 本人が選んだ17本を1本ずつ公開Agentに対応づけ、カードの表紙として表示する。対応は公開Agentの正規IDで記録する。未絞り込みのNoahホームは、PCのカード一覧とスマホのスワイプの先頭に、手動で動画を割り当てたAgentを並べる。自動割当の標本審査は task 137 の手順に従う。
 - **権利**: Higgsfield のみんなの動画は、Higgsfield の決まりでは作った人の物で、他の人が使ってよいという決まりは無い（[Higgsfield のヘルプ](https://higgsfield.ai/creator-hub/help-center/account-and-privacy/who-owns-my-generations-and-can-i-use-them-commercially)）。本人は「すでに許可とってるから大丈夫だよ」と言った。task 132 は、どの動画の許可かを、出どころの記録（`sourceId`・`sourceUrl`）で 1 本ずつたどれるようにする。実写で足す Pexels・Coverr は、商用で使えて作り変えてよい（[Pexels](https://help.pexels.com/hc/en-us/articles/360042295174-What-is-the-license-of-the-photos-and-videos-on-Pexels)・[Coverr](https://coverr.co/license)）。ただし、API の決まりでは、Pexels へのリンク（Pexels）や、Coverr と作った人の名前（Coverr の無料の API）を出す事になっている。本人の決定は「出どころは今は書かない」なので、Pexels・Coverr の API で集める前に、出どころの表示をどうするかを本人に聞く（task 132）。
 - 試験: `tests/noah-pin-video.test.mjs`（1 本の形の確かめ・言葉のそろえ方・AI を先に選ぶ・使い回しを減らす・使う所の決め方・3:4 の切り出し・合成した動画から、音なし・480×640・6 秒の mp4 と最初の絵と GIF を作り、最後のコマが最初のコマへつながる・短すぎる動画は使わない）。ffmpeg が無い所では、変換の試験だけ飛ばす。
 

@@ -7,7 +7,7 @@ import * as guidance from '../lib/noah-engineering-eve.ts';
 import * as intent from '../lib/owner-intent.ts';
 const scope = await intent.ownerScopeFor('eve-test');
 const plan = { name: '議事録', summary: '担当者のタスクを整理', input: 'メモ', outcome: 'タスク', acceptance: '担当者がある', steps: [{ agentId: null, role: '整理', output: '一覧' }] };
-function setup({ saved = [], failedSave = false, failedReply = false, confirm = false } = {}) {
+function setup({ saved = [], failedSave = false, failedReply = false, confirm = false, starter } = {}) {
   const storage = new Map(saved.map(c => [c.id, c]));
   const ui = screen({ modules: { '@/lib/noah-engineering-eve': guidance, '@/lib/owner-intent': intent, '@/lib/eve-chat': chatProtocol,
     '@/lib/eve-chat-local': { ...local, eveLocalStore: () => ({ list: async owner => [...storage.values()].filter(c => c.owner === owner), get: async (owner, id) => storage.get(id)?.owner === owner ? storage.get(id) : null, save: async chat => { if (failedSave) throw Error('保存できません'); const next = { ...chat, revision: chat.revision + 1 }; storage.set(chat.id, structuredClone(next)); return next; } }) },
@@ -19,8 +19,33 @@ function setup({ saved = [], failedSave = false, failedReply = false, confirm = 
     if (confirm && !body.confirm) return { status: 409, body: { confirmationRequired: true } };
     return { body: { ownerScope: scope, reply: '案を作りました。', plan, candidates: [] } };
   } });
-  return { ui, storage, page: ui.mount('components/noah-engineering-eve.tsx', { emptyDraft: true }) };
+  return { ui, storage, page: ui.mount('components/noah-engineering-eve.tsx', { emptyDraft: true, starter }) };
 }
+void test('club agenda link opens an editable conversation, keeps earlier work, and resumes local edits', async () => {
+  const earlier = { ...local.newEveChat(scope), draft: 'A different unfinished question' };
+  const starter = 'club-agenda';
+  const { ui, page, storage } = setup({ saved: [earlier], starter });
+  await page.flush();
+  const suggestion = page.find('textarea')[0].props.value;
+  assert.match(suggestion, /agenda.*tasks/);
+  assert.match(suggestion, /missing owners or deadlines/);
+  assert.match(suggestion, /review it before sharing/);
+  assert.deepEqual([...storage.values()], [earlier]);
+  assert.ok(ui.calls.every(request => request.method === 'GET'));
+
+  const edited = suggestion + ' Group tasks by event.';
+  await page.change(page.find('textarea')[0], edited);
+  await page.find('textarea')[0].props.onBlur();
+  await page.flush();
+  const savedStarter = [...storage.values()].find(chat => chat.starter === starter);
+  assert.equal(savedStarter.draft, edited);
+  assert.notEqual(savedStarter.id, earlier.id);
+  assert.equal(storage.get(earlier.id).draft, earlier.draft);
+  const reopened = setup({ saved: [savedStarter, earlier], starter });
+  await reopened.page.flush();
+  assert.equal(reopened.page.find('textarea')[0].props.value, edited);
+  assert.ok(reopened.ui.calls.every(request => request.method === 'GET'));
+});
 void test('examples never send; submitted turns persist, follow-up includes plan and explicit draft export excludes chat', async () => {
   const { ui, page, storage } = setup(); await page.flush();
   await page.click('会議メモから担当者別のタスクを作りたい');

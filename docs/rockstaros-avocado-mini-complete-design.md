@@ -126,6 +126,8 @@ miiの合成文章入力は[同じ仕事の契約](service-design/02-system-cont
 
 ## 空間設計書のmain対応同期
 
+2026-11-01、本人指定のメタバース調査17項目を[空間設計v0.11](avocado-mini-r5/spatial-computer-use-design.md#metaverse-research-adoption)へ反映。対象確認、操作由来、原本と配置、復旧、共有/アバター/感覚提示/支援入力の境界とMR01〜08を追加した。設計追補であり、各新能力の実装・実機受入や固定R5原本/PDFの改版ではない。
+
 [空間OS設計v0.10](avocado-mini-r5/spatial-computer-use-design.md)はPR238採用済み通信・VIEW_ONLY入力・installerと日米方針の対応を記載します。本文・renderer・画像3はPR240でmain限定採用し、[現行受入](evidence/development-execution/esim-mini-ready-design-main-current.json)で同SHA CIを確認しました。旧local研究sourceは本書の保存だけで採用しません。第1.2章と[参照可用性](evidence/development-execution/mini-spatial-reference-availability.json)で未採用依存を区別し、実光学・最終PCB・実機/製造の未受入を保持します。PDFは再生成しGit外へ保存します。
 
 現行の有限採用: 開発用Mini message serviceとVIEW_ONLY camera/安全なmodel準備、Pixel/Linux test-only補足はPR238/main440fに通常統合しhead14/main13同SHA CI成功。元candidate/snapshotの未採用値は記録時履歴として保持し、物理/実回線/実金融/校正/Eve学習/wholeOS/P02は受入へ昇格しない。[現行受入](evidence/development-execution/prepared-device-mini-main-current.json)。

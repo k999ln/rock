@@ -39,6 +39,14 @@ export async function mergeNoahMarketplaceDirectory(existing: DirectoryEntry[], 
     const projectId = url && urls.get(url) === 1 ? await noahCardIdentity(url, '') : null;
     const prior = projectId ? entries.get(projectId) : undefined;
     const entry = prior ? { ...prior, card: { ...prior.card } } : base(`market:package:${manifest.id}`, manifest.name, manifest.summary, manifest.developer.displayName);
+    // Keep the source identity and saves, but render the same approved version as the detail.
+    entry.card.name = manifest.name;
+    entry.card.summary = manifest.summary;
+    entry.card.provider = manifest.developer.displayName;
+    entry.card.topic = noahPinTopic(manifest.name, manifest.summary);
+    delete entry.card.pin;
+    delete entry.card.pinVideo;
+    delete entry.card.summaryJa;
     entry.card.marketplace = { kind: 'package', key: row.packageKey, label: '料金・購入条件',
       ...(manifest.cover ? { cover: { type: manifest.cover.type, url: noahReleaseCoverUrl(row.packageKey, row.manifestSha256) } } : {}) };
     entry.observedAt = Math.max(entry.observedAt, row.publishedAt ?? row.createdAt);

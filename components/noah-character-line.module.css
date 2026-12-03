@@ -1,0 +1,14 @@
+.line {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-block: 12px 4px;
+  color: var(--noah-theme-text, #272422);
+  font-size: 14px;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+.line > :first-child { flex: none; }
+.line strong { font-size: 13px; }
+.line > div { min-width: 0; }
+.line h2 { margin: 0; font-size: inherit; font-weight: 500; line-height: inherit; }

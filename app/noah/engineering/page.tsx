@@ -7,5 +7,7 @@ export const metadata = { title: 'Agentエンジニアリング — Noah' };
 
 export default async function Page({ searchParams }: { searchParams: Promise<NoahPageParams> }) {
   const params = await searchParams;
-  return <NoahEngineering {...noahEngineeringSelection(params)} draftLocale={NOAH_LOCALES.find(value => value === params.lang)} />;
+  const selection = noahEngineeringSelection(params);
+  const starter = !selection.step && params.starter === 'club-agenda' ? params.starter : undefined;
+  return <NoahEngineering manageListings={params.manage === 'listings'} manageSales={params.manage === 'sales'} {...selection} starter={starter} draftLocale={NOAH_LOCALES.find(value => value === params.lang)} />;
 }

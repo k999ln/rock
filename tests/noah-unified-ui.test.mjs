@@ -66,3 +66,75 @@ void test('saved task detail remains accessible even beyond the fifty-item list 
  const page=ui.mount('components/noah-task-detail.tsx',{id:base.id});await page.flush();
  assert.match(page.text(),/Older saved result/);assert.equal(ui.calls.length,1);
 });
+
+void test('management usage reads personal history on demand and displays separate measured counts', async () => {
+  const ui = screen({
+    fetch: async () => ({ body: { scope: 'personal', sources: [
+      { source: 'platform_agent', metrics: { runs: 7 } },
+      { source: 'model', metrics: { runs: 2 } },
+    ] } }),
+  });
+  const panel = ui.mount('components/noah-profile-usage.tsx', {});
+  assert.equal(ui.calls.length, 0);
+  panel.find('details')[0].props.onToggle({ currentTarget: { open: true } });
+  await panel.flush();
+  assert.deepEqual(ui.calls.map(call => [call.method, call.url]), [
+    ['GET', '/api/noah/usage?scope=personal&days=7'],
+  ]);
+  assert.deepEqual(panel.find('meter').map(meter => [meter.props.value, meter.props.max]), [[7, 7], [2, 7]]);
+  panel.find('details')[0].props.onToggle({ currentTarget: { open: false } });
+  await panel.flush();
+  assert.equal(panel.find('meter').length, 0);
+});
+
+void test('profile leads with the display name and keeps registration fields collapsed', () => {
+  const ui = screen({ modules: {
+    './use-noah-profile': { useNoahProfile: () => ({ profile: {
+      ownerScope: 'fixture', available: true, fields: { displayName: 'Noah User', name: 'Private Legal Name' },
+      documents: [], grants: [], consents: [],
+    } }) },
+    './noah-profile-readiness': { default: () => null },
+  } });
+  const page = ui.mount('components/noah-profile.tsx', {});
+  const [heading] = page.find('header');
+  assert.match(page.text(heading), /プロフィール/);
+  assert.match(page.text(heading), /Noah User/);
+  assert.doesNotMatch(page.text(heading), /Private Legal Name/);
+  const registration = page.find('details').find(node => node.props.id === 'profile-registration');
+  assert.ok(registration);
+  assert.equal(registration.props.open, undefined);
+  assert.ok(page.nodes(registration).some(node => node.type === 'form'));
+  assert.ok(page.find('nav').every(node => node.props['aria-labelledby'] !== 'profile-management'));
+  assert.doesNotMatch(page.text(), /プロフィールの管理メニュー|仕事・成果|Agent・ストア|利用状況・クラウド|端末・接続|過去7日の利用状況/);
+  assert.ok(page.find('a').some(node => node.props.href === '/virgo'));
+});
+
+
+void test('management categories render their selected content with navigation on the same path', () => {
+  const ui = screen({ modules: { './noah-revenue-pack': { NoahRevenuePackMenuItem: () => null } } });
+  /** @type {[string, string, string[]][]} */
+  const groups = [
+    ['work', 'saved', ['activity', 'saved']],
+    ['store', 'publish', ['agents', 'engineering', 'publish', 'outbox', 'sales', 'purchases']],
+    ['cloud', 'status', ['usage', 'settings', 'esim', 'status']],
+    ['connections', 'mac', ['devices', 'network', 'pair', 'mac', 'registration']],
+  ];
+  for (const [groupId, view, items] of groups) {
+    const page = ui.mount('components/noah-management-page.tsx', { groupId, view, children: 'Selected panel' });
+    assert.deepEqual(page.find('a').map(link => link.props.href), items.map(item => `/noah/manage/${groupId}?view=${item}`));
+    assert.deepEqual(page.find('a').filter(link => link.props['aria-current'] === 'page').map(link => link.props.href), [`/noah/manage/${groupId}?view=${view}`]);
+    assert.match(page.text(), /Selected panel/);
+  }
+});
+
+void test('checking the dedicated cloud is a read on demand and only offers the cloud form after success', async () => {
+  for (const status of [200, 401, 503]) {
+    const ui = screen({ fetch: () => ({ status }) });
+    const page = ui.mount('components/noah-cloud-connection-status.tsx', {});
+    assert.equal(ui.calls.length, 0);
+    await page.click('接続状況を確認');
+    await page.flush();
+    assert.deepEqual(ui.calls.map(call => [call.method, call.url]), [['GET', '/api/noah/cloud-work']]);
+    assert.equal(page.find('a').length, status === 200 ? 1 : 0);
+  }
+});

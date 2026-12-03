@@ -32,8 +32,10 @@ export function noahMyHref(
   saved: NoahMySavedView = 'results',
   params: NoahPageParams = {},
 ) {
-  if (view === 'theater') return '/noah/my';
-  const query = new URLSearchParams({ view });
+  if (view === 'theater') return '/noah';
+  if (view === 'agents') return '/leo';
+  if (view === 'activity') return '/noah/activity';
+  const query = new URLSearchParams();
   if (view === 'saved') {
     query.set('tab', saved);
     const key = saved === 'files' ? 'job' : saved === 'boards' ? 'board' : null;
@@ -41,5 +43,5 @@ export function noahMyHref(
     if (key && typeof value === 'string' && value.trim())
       query.set(key, value.trim().slice(0, 160));
   }
-  return '/noah/my?' + query;
+  return '/noah/saved?' + query;
 }

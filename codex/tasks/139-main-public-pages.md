@@ -54,3 +54,11 @@
 
 - YouTubeチャンネルのプロフィールが案内している `/noah/guides/cowagent-mac` は、公開画面整理後に404になっていた。task141でこの1画面だけを公開一覧とsitemapへ戻す。旧 `/noah/mac` は復活させない。
 - ガイドは現行の `/noah/devices#mac`、Runnerが発行したコードの `/noah/mac/connect`、実行対応Agent、`/noah/activity` と保存成果へ接続する。CowAgentは `connection=not_tested` の紹介情報であり、実行・成果受取済みとは表示しない。未知の `/noah/guides/*` は404のままにする。
+
+## 2026-11-29 入口の統合
+
+組み合わせの旧URLはタイムラインへ転送し、個別URLは対応するカードを開く。`/cancer` はAgentエンジニアリングの接続工程へ転送し、対象Agentからの外部アカウント登録は既存URLで受け付ける。`/sagittarius` はNoah共通レイアウトで端末・実行先を表示する。
+
+## 2026-11-29 追加の公開終了
+
+本人指定の15 URLは末尾スラッシュやクエリの有無を問わず410を返す。プロフィールにまとめた10画面は公開を継続する。

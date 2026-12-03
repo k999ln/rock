@@ -66,6 +66,12 @@ void test('the usage route serves cloud meter totals only for the unfiltered ope
     ['@/lib/fund-store', { database: () => db, requestUser: async () => owner }],
     ['@/lib/noah-agent-upload', { NoahAgentError }],
     ['@/lib/noah-usage', usage],
+    ['@/lib/noah-cloud-contract', { noahCloudDigest: async (value) => 'digest:' + value }],
+    ['@/lib/noah-cloud-api', { noahCloudRuntime: () => async (input) => {
+      assert.equal(input.action, 'owner-usage');
+      assert.equal(input.owner, 'digest:ordinary-fixture');
+      return Response.json({ used: 120, limit: 2400 });
+    } }],
   ]);
   const route = loadRouteFixture(new URL('../app/api/noah/usage/route.ts', import.meta.url), deps);
   const get = (query) => route.GET(new Request(`https://fixture.test/api/noah/usage?${query}`));
@@ -76,4 +82,10 @@ void test('the usage route serves cloud meter totals only for the unfiltered ope
   assert.equal((await (await get('scope=personal')).json()).cloud, undefined);
   owner = 'ordinary-fixture';
   assert.equal((await get('scope=operator')).status, 403);
+  assert.deepEqual(await (await get('view=profile-meter')).json(), { meter: null });
+  env.NOAH_CLOUD_MODE = 'free';
+  env.NOAH_CLOUD_URL = 'https://noah-free-cloud-agents.fixture.workers.dev';
+  const meter = await get('view=profile-meter&owner=untrusted');
+  assert.equal(meter.headers.get('cache-control'), 'private, no-store');
+  assert.deepEqual(await meter.json(), { meter: { used: 120, limit: 2400 } });
 });

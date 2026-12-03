@@ -1,0 +1,259 @@
+{
+  "schema": "eve.noah-role-design/1",
+  "version": "1.1",
+  "decidedAt": "2026-11-04",
+  "status": "role_design_with_existing_os_cloud_real_connection",
+  "scope": "historical_design_record; current roles follow the canonical architecture",
+  "source": "そのagent版でビルドをeveに任せてそれを自分の端末にaddするのがnoah",
+  "authority": "docs/structure/04-eve-noa-amc-sky.md",
+  "decisionLog": "docs/structure/07-decisions-from-minutes.md",
+  "usage": {
+    "document": "docs/structure/04-eve-noa-amc-sky.md#eve-noah-purpose",
+    "useExistingAgent": {
+      "responsibility": "Eve",
+      "input": "current request and permitted context or observations",
+      "output": "answer, next action candidate, or clarification",
+      "createsAgentRevision": false
+    },
+    "creatorParticipation": {
+      "document": "docs/structure/04-eve-noa-amc-sky.md#eve-noah-creators",
+      "authorPaths": [
+        "compose_existing_capabilities",
+        "extend_tools_using_existing_sdk"
+      ],
+      "distribution": "versioned agent and cleared materials with required capabilities, tested hardware and terms",
+      "consumer": "own account, device, permissions and budget",
+      "firstAcceptance": "Eve builds a text agent for A; Noah adds that pinned revision to A’s own device without public listing. If shared, B adds the same revision and runs own input with own grants; private A data stays inaccessible.",
+      "twoAccountAcceptance": "pending"
+    },
+    "createOrChangeAgent": {
+      "responsibility": "Eve",
+      "input": "delegated job, completion criteria, knowledge, memory scope, tools, hardware, permissions and budget limits",
+      "output": "author-tested versioned agent definition, dependencies, device requirements and digest, or a build issue",
+      "grantsExecutionPermission": false
+    },
+    "miiYogaExample": {
+      "status": "design_example_not_physical_acceptance",
+      "observation": "Tower sensors and Hub produce body and floor coordinates",
+      "reasoning": "agent uses Eve to compare observed foot position with the reference pose",
+      "output": "authorized mii display marks a target on the floor",
+      "missingObservation": "ask for a new observation; do not project a guessed correction"
+    },
+    "storeToWorkAndSharing": {
+      "source": "codex://threads/01a19abe-44cd-7022-a582-02029247e935",
+      "designFlow": [
+        "build_and_try_agent_in_eve_or_discover_existing_revision_in_noah",
+        "add_to_library_and_prepare_on_selected_host",
+        "open_original_draft_or_job_in_eve",
+        "execute_and_edit_artifact_revision",
+        "select_agent_or_artifact_revision_and_audience_in_noah"
+      ],
+      "handoff": [
+        "request_or_draft_ref",
+        "agent_and_model_pins",
+        "execution_host",
+        "preparation_receipt_or_missing_capabilities"
+      ],
+      "recipient": "source restrictions retained; recipient selects own device, grants and budget",
+      "acceptance": {
+        "deviceTextJob": "synthetic runtime in codex/noah-device-store at 0373cd2d8",
+        "osCloud": "real inference in data/noah-os-cloud-acceptance.json",
+        "combinedOwnerToRecipientFlow": "not verified on one build"
+      }
+    },
+    "addToOwnDevice": {
+      "responsibility": "Noah",
+      "document": "docs/structure/04-eve-noa-amc-sky.md#eve-build-noah-add",
+      "input": "built agent id, revision, digest, selected device and recipient scope",
+      "output": "device add record for the same revision and verified readiness or unmet requirements",
+      "requiresPublicListing": false,
+      "grantsExecutionPermission": false
+    }
+  },
+  "roles": {
+    "eve": {
+      "name": "Eve",
+      "type": "agent_builder_and_shared_intelligence",
+      "document": "docs/structure/04-eve-noa-amc-sky.md#eve-common-intelligence",
+      "responsibilities": [
+        "intent_and_context_understanding",
+        "grounded_reasoning",
+        "bounded_next_action_candidates",
+        "observed_result_explanation",
+        "clarification_and_repair_candidates",
+        "authorized_memory_use",
+        "work_and_artifact_editing_surface",
+        "role_knowledge_memory_model_tool_host_composition",
+        "build_test_revise_and_emit_pinned_agent_revision"
+      ],
+      "notResponsibilities": [
+        "authorization",
+        "budget_grants",
+        "independent_final_acceptance",
+        "device_installation"
+      ]
+    },
+    "noah": {
+      "name": "Noah",
+      "legacyNames": [
+        "Noa",
+        "Smith"
+      ],
+      "type": "agent_model_store_device_installation_and_sharing",
+      "document": "docs/structure/04-eve-noa-amc-sky.md#noah-agent-composition",
+      "responsibilities": [
+        "capability_discovery_and_matching",
+        "compatibility_cost_and_connection_review",
+        "owner_confirmed_agent_version_storage",
+        "catalog_and_community_discovery",
+        "device_readiness_update_rollback_removal",
+        "handoff_to_eve_preserving_draft_or_job",
+        "share_selected_agent_or_artifact_revision",
+        "add_selected_built_revision_to_recipient_device"
+      ],
+      "notResponsibilities": [
+        "shared_base_model_training",
+        "execution_authorization",
+        "final_quality_acceptance",
+        "independent_marketplace",
+        "agent_build_or_rebuild"
+      ]
+    },
+    "amc": {
+      "responsibility": "execution_planning_and_progress"
+    },
+    "broker": {
+      "responsibility": "identity_approval_permission_budget_enforcement"
+    },
+    "work": {
+      "responsibility": "job_execution_state_artifacts_receipts_and_recovery"
+    },
+    "jev": {
+      "responsibility": "independent_evaluation_without_execution_authority"
+    },
+    "wallet": {
+      "responsibility": "reservation_usage_ledger_reconciliation"
+    },
+    "spider": {
+      "responsibility": "read_only_inspection"
+    }
+  },
+  "sky": {
+    "existsInCurrentDesign": false,
+    "separateProduct": false,
+    "separateSystem": false,
+    "separateMarketplace": false,
+    "discoveryAndConnectionHandledBy": "noah",
+    "legacyCodeIdentifiersPreserved": true
+  },
+  "agentComposition": [
+    "role",
+    "eve_model_reference",
+    "authorized_knowledge_references",
+    "owner_scoped_memory",
+    "tools",
+    "execution_host",
+    "required_permission_references",
+    "cost_and_budget_constraints",
+    "acceptance_conditions"
+  ],
+  "contracts": {
+    "currentPlannerSchema": "zema-local-agent/1",
+    "currentProposalSchema": "rockstaros.eve-agent-proposal/1",
+    "legacyAgentSettingsType": "SkyAgentSettings",
+    "legacyAgentApi": "/api/sky/agents",
+    "legacyWorkStatuses": [
+      "active",
+      "review",
+      "completed",
+      "cancelled"
+    ],
+    "existingCreationOutcomes": [
+      "saved",
+      "rejected",
+      "unknown"
+    ],
+    "newApiSchemaImplemented": true,
+    "saveDoesNotGrantExecution": true,
+    "modelOutputIsUntrusted": true,
+    "ownerRevisionAndDigestBindingRequired": true,
+    "agentSettingsSchemaChanged": false
+  },
+  "acceptance": {
+    "designBoundary": "Eve builds the agent and supplies shared intelligence. Noah adds the selected built revision to the recipient device and manages distribution. Broker enforces runtime grants. Jev evaluates.",
+    "proposedRoleExamples": [
+      "research",
+      "development",
+      "daily_life"
+    ],
+    "mustReject": [
+      "invented_capability",
+      "cross_owner_memory_or_agent_use",
+      "duplicate_creation_after_unknown_save",
+      "stale_revision_or_connection_claim",
+      "model_generated_permission",
+      "execution_from_agent_save_alone"
+    ],
+    "newRoleIntegrationAccepted": false,
+    "trainedModelQualityAccepted": false,
+    "localFixtureIntegrationAccepted": true
+  },
+  "compatibility": {
+    "documentPathsPreserved": true,
+    "apiDatabaseAndTaskIdsRenamed": false,
+    "runtimeCodeRemoved": false,
+    "billingTermsChanged": false,
+    "domainsChanged": false,
+    "oldSkyEntriesMeaning": "historical policy or existing runtime compatibility inventory; superseded for current product/system role by this contract"
+  },
+  "delivery": {
+    "scope": "design_and_local_test_agent_creation_connection_usage",
+    "runtimeChanged": true,
+    "modelTrainingExecuted": false,
+    "newDeploymentExecuted": false,
+    "mainIntegrated": false
+  },
+  "next": "Verify Eve build to Noah Add using the same pinned agent revision on the author’s selected device, then test recipient use on a shared revision.",
+  "implementation": {
+    "entry": "/noah",
+    "api": "/api/noah/eve",
+    "runSchema": "noah.eve-run/1",
+    "status": "local_browser_contract_and_full_verify_pass_cloud_pending",
+    "cloudProvider": "undecided_by_owner",
+    "cloudExecutionEnabled": false,
+    "cloudBillingAccepted": false,
+    "runtimeMode": "local-test only, explicit loopback profile",
+    "design": "docs/structure/04-eve-noa-amc-sky.md#noah-eve-cloud",
+    "cloudArchitecture": {
+      "applicationAndInferenceSeparated": true,
+      "cloudHostUndecided": true,
+      "modelArtifactAndTokenizerMustBePinned": true,
+      "initialConcurrencyProposal": 1,
+      "initialTrialProposal": {
+        "hours": 1,
+        "requests": 8,
+        "maxOutputTokens": 256,
+        "moneyCap": "undecided_until_rates_and_owner_approval"
+      },
+      "usage": "input/output/total tokens and observed latency per owner/Agent/revision/run; CPU/GPU and hosting costs separately metered",
+      "productionGate": "trusted rates, owner limits, reservation and reconciliation via existing Broker/Wallet; no automatic enablement"
+    },
+    "existingOsCloud": {
+      "design": "docs/structure/04-eve-noa-amc-sky.md#eve-cloud-real-model",
+      "evidence": "data/noah-os-cloud-acceptance.json",
+      "runtime": "lib/sky-free-cloud.ts reused by lib/noah-eve.ts",
+      "productionAuthAccepted": false,
+      "ownEveAdapterLoaded": false
+    }
+  },
+  "cloudPlan": {
+    "source": "data/eve-cloud-plan.json",
+    "design": "docs/structure/04-eve-noa-amc-sky.md#eve-cloud-real-model",
+    "runbook": "toolkits/eve-model/CLOUD.md",
+    "status": "existing_os_cloud_live_connected",
+    "qualityAccepted": false,
+    "evidence": "data/noah-os-cloud-acceptance.json",
+    "newCloudProvisioned": false,
+    "ownEveAdapterDeployed": false
+  }
+}

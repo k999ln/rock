@@ -293,8 +293,8 @@ await test('自社MCPから匿名準備票を作り、共通Workへ保存・再�
     input.id = ui.visits[0].split('/').at(-1);
     for (let reload = 0; reload < 2; reload++) {
       const savedHref = myRoutes.noahMyHref('saved', 'results');
-      assert.equal(savedHref, '/noah/my?view=saved&tab=results');
-      const saved = ui.mount('components/noah-my.tsx', { params: Object.fromEntries(new URL(savedHref, 'https://noah.test').searchParams) });
+      assert.equal(savedHref, '/noah/saved?tab=results');
+      const saved = ui.mount('components/noah-my.tsx', { params: Object.fromEntries(new URL(savedHref, 'https://noah.test').searchParams), legacy: 'saved' });
       await saved.flush();
       assert.ok(saved.find('a').some(link => link.props.href === `/noah/tasks/${input.id}`));
       const result = ui.mount('components/noah-task-detail.tsx', { id: input.id });

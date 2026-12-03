@@ -4,19 +4,40 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { mainPageStatus } from '../services/sky-web/main-page-policy.mjs';
+import { withMiniSite } from '../services/sky-web/domain-router.mjs';
+import { noahManagementGroups } from '../components/noah-management-groups.ts';
+import { noahManagementHref } from '../lib/noah-management-routes.ts';
 
 const shell = readFileSync(new URL('../components/noah-shell.tsx', import.meta.url), 'utf8');
 
 void test('メニューの決まった行き先（/noah/…）は、全部、公開の場所で 200', () => {
   const fixed = [...shell.matchAll(/href: '(\/noah\/[^'?#]*)'/g)].map((match) => match[1]);
-  assert.ok(fixed.includes('/noah/goals/health'), '体調ノートの入口がメニューにある');
-  assert.ok(fixed.length >= 2);
+  assert.ok(!fixed.includes('/noah/goals/health'));
+  assert.ok(fixed.length >= 1);
   for (const path of fixed) assert.equal(mainPageStatus(path), 200, path);
 });
 
-void test('体調ノートの画面は公開の一覧にあり、下の知らない道は 404 のまま', () => {
-  assert.equal(mainPageStatus('/noah/goals/health'), 200);
-  assert.equal(mainPageStatus('/noah/goals/health/'), 200);
+void test('体調ノートの画面は公開終了し、下の知らない道は404を返す', () => {
+  assert.equal(mainPageStatus('/noah/goals/health'), 410);
+  assert.equal(mainPageStatus('/noah/goals/health/'), 410);
   assert.equal(mainPageStatus('/noah/goals'), 404, '目的型の一覧の画面はまだ無い');
   assert.equal(mainPageStatus('/noah/goals/unknown'), 404);
+});
+
+
+void test('every management menu destination reaches the app on the public hosts', async () => {
+  const app = withMiniSite({ fetch: request => new Response(new URL(request.url).pathname) }, () => assert.fail('unexpected proxy'));
+  for (const host of ['avoado.si', 'fixture.chatgpt.site']) {
+    for (const { id, items } of noahManagementGroups) {
+      const path = noahManagementHref(id);
+      for (const href of [path, ...items.map(([view]) => noahManagementHref(id, view))]) {
+        const response = await app.fetch(new Request(`https://${host}${href}`));
+        assert.equal(response.status, 200, href);
+        assert.equal(await response.text(), path);
+      }
+    }
+    for (const path of ['/noah/manage', '/noah/manage/unknown', '/noah/manage/work/unknown']) {
+      assert.equal((await app.fetch(new Request(`https://${host}${path}`))).status, 404, path);
+    }
+  }
 });

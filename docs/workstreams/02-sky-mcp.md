@@ -1,3 +1,19 @@
+## Noah → Eve 接続と使用量（2026-11-02・ROCK）
+
+本人の実装指示と「実行先は未定なので設計していく」を反映。`/noah`、本人別Agent保存、既存Workへの観測とusage、finiteなローカル試験adapterを実装。実クラウド/料金gateは閉じたまま。[詳細・状態・上限・復旧・受入](../structure/04-eve-noa-amc-sky.md#noah-eve-cloud)。検証: `node --experimental-strip-types --test tests/noah-eve*.test.mjs`、`npm run verify`。次は本人による実行先/予算の決定と、同一モデルartifactのCloud接続・計測・料金照合。
+
+# Noah / MCP — Eveのビルド成果の端末追加と接続
+
+2026-11-04の本人指示により、EveでビルドしたAgentの固定版をNoahで自分の端末へ追加する。[正本](../structure/04-eve-noa-amc-sky.md) / [役割契約](../../data/eve-noah-design.json)。主担当ROCK。既存AI02/EVE-01/EVE-08/EVE-09/SMITH-02/SKY系task IDとこのpathを維持し、以下の日付付きSky記録は当時の実装・受入として読む。次は既存Agent設定への項目対応と、Noah表示・構成・保存・再確認の実装差分の特定。新しい統合受入は未実施。
+
+## Eve LLMの具体設計（AI02 / EVE-08 / EVE-09・ROCK）
+
+[構造・教材・学習recipe・評価](../llm-evaluation-architecture.md#eve-llm-structure-training) と [数値仕様](../../data/eve-llm-design.json)。追加学習候補と自社300M基盤研究を分離する。既存上限を維持し、Adaptの同prompt教材・明示adapter keys・新版会計とCPU fixtureを実装。次は実host resource probeと新候補の学習/独立評価。手順は[adapt](../../toolkits/eve-model/adapt/README.md)。ROCKはモデルと検査、EXTERNALはruntime/データ許諾、JOINTは実資源と同artifactの端末受入、OWNERはデータ/費用条件。`design:check`、`baseline:check`、`llm:architecture:check`、`project:update`、`verify`で確認。設計保存を学習/実機合格にしない。
+
+## Eve仕事完遂の設計（AI02 / EVE-04 / EVE-08 / EVE-09・ROCK）
+
+[設計正本](../structure/04-eve-noa-amc-sky.md#eve-work-completion) と [文章サービス仕様](../services/eve-evidence-text.md)。最新mainのEve→Noah→AMC→Jevを維持し、内容品質/Tool実結果/保存を別判定する。EXTERNALはmodel/runtime、JOINTは同候補の実端末/Provider、OWNERはデータ利用・外部送信・費用の条件。次は同system教材と固定した内容検査/実験上限のmanifest。検証は `npm run design:check`、`npm run baseline:check`、`npm run project:update`、`npm run verify`。品質1/20・Pixel0/10の既存FAILは維持し、新しい実行/公開を記録しない。
+
 ## SMITH-02/SKY21 Local Agentの設定拒否応答（2026-10-28・ROCK）
 
 既存bindingが元から拒否するAgent不一致を、local-agentでもestimate/textと同じAGENT_SETTINGS_CHANGED/status/message/no-storeで返すexact3限定採用。主担当Smith02、統合Git10、Root別source/metadata検収。旧6failは拒否応答の差で、実行成功を修正したものではない。Root実8/中央関連28成功、元binding/認証/scope/runner順序と価格/schema/権限を保持。[11項目](../rockstaros-complete-design.md#smith-local-agent-settings-rejection)／[採用記録](../evidence/development-execution/smith-local-agent-settings-main-adoption.json)。検証: route/library/zema-local/add-envelope/owner-bindingの関連5file、`npm run verify`。実owner UI/Provider/端末/運転中race/wholeSMITH02は未受入。現在のOS（料金WalletGameeSIMを含む）/Eve/Smith/mii優先の有限仕事として、PR252のPro/Eve fixture/Pixelreadback完了を再実装せず次へ進む。
@@ -246,3 +262,7 @@ SKY07/SKY21・OS11連携: Pixelでの公開GGUFと宣言型local-text Agentの�
 ## SmithのPackage権限参照fixture（SMITH-02・SKY07・SKY21 / ROCK・O5）
 
 [詳細契約](../sky-tools-complete-design.md#work-tool-package-authority-fixture)と[証拠](../evidence/development-execution/smith-mcp-package-authority-contract.json)を入口にする。元32試験では契約借用を見逃したため、9項目の保存参照・owner・PackageをSQL自身でjob CASへ相関させ、修正後35fixtureと旧WorkJob互換を検査する。実行許可ではなく、本番root/発行者/現行sessionと原子的なBroker接続は未確定。本番migrationやgate変更はない。検証: `node --experimental-strip-types --test tests/work-tool-package-authority-contract.test.mjs tests/work-tool-observations-route.test.mjs`、`npm run design:check`、`npm run verify`と同一head/merge SHA CI。
+
+2026-11-02: SMITH-02 / EVE-01 / EVE-08 / AI02の実モデル接続・cloud構成を [正本04 §10](../structure/04-eve-noa-amc-sky.md#eve-cloud-real-model) と [runbook](../../toolkits/eve-model/CLOUD.md) に追加。実装検証: `node --experimental-strip-types --test tests/noah-eve.test.mjs tests/noah-eve-route.test.mjs tests/eve-gateway.test.mjs`。実モデルprobeはrunbookの有限枠で別実行。
+
+現行受入: OS既存Cloudへ実POST1、入力445/出力67tokens、無料推論US$0.00、再読込の追加POST0。`data/noah-os-cloud-acceptance.json`を参照。全verify成功（3623件中3619 pass / 0 fail / 4 skip、build/API pass）。本番認証・Eve専用adapter・品質は別gate。新規Mac cloud案は本人指示により不採用。

@@ -689,6 +689,8 @@
       "coverage": "BASIC_DESIGN_WITH_OPEN_ENGINEERING_DECISIONS",
       "documents": [
         "docs/avocado-mini-r5/README.md",
+        "docs/avocado-mini-r5/hardware-feasibility.md",
+        "docs/avocado-mini-r5/hardware-feasibility.json",
         "docs/service-design/03-product-profiles.md",
         "docs/rockstaros-product-system-map.md",
         "docs/avocado-mini-r5/package/integrated_design.md",

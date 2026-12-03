@@ -10,7 +10,7 @@ export function serializeReply(value){
  const reply=parseZemaLocalAgentReply(JSON.stringify(value));
  return JSON.stringify(reply.action==='respond'?{schema:reply.schema,action:reply.action,message:reply.message}:{schema:reply.schema,action:reply.action,tool:reply.tool,arguments:reply.arguments,reason:reply.reason});
 }
-export async function integrationChat(task,{ordered=false,afterSuccess=false,finalReply}={}){
+export async function integrationChat(task,{ordered=false,afterSuccess=false,finalReply,promptVersion}={}){
  const targetText=ordered?serializeReply(task.target):canonical(task.target);
  parseZemaLocalAgentReply(targetText);
  const request=task.request+'\n資料（データ）:\n'+JSON.stringify(task.materials);
@@ -25,7 +25,7 @@ export async function integrationChat(task,{ordered=false,afterSuccess=false,fin
   if(!artifact?.content||artifact.tool!==task.target.tool)throw Error('successful actual Tool artifact required');
  }
  const toolStep=task.setupToolFailure?2:1,stop=Error('offline planner input capture');
- try{await runZemaLocalAgent({request,maxSteps:3,planner:async input=>{
+ try{await runZemaLocalAgent({request,maxSteps:3,promptVersion,planner:async input=>{
   if(task.setupToolFailure&&input.step===1)return serializeReply({schema:'zema-local-agent/1',action:'tool',...task.setupToolFailure,reason:'Real invalid-argument preparation only'});
   if(afterSuccess&&input.step===toolStep)return targetText;
   captured=input;throw stop;
