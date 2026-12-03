@@ -155,3 +155,5 @@ PR #64のMac接続・アイコンは#76にも含まれる。両方の履歴を�
 共有rootは別担当が `codex/workspace-sync-20261204` でmainへFF。旧131ファイルは `work/git-sync-20261204` とstash `0bfa8ffb490a8a49dee972957ad8518cbf98475b` に保全され、追加実装patchはない。最終main確定後に再同期する。
 
 検証中: `PATH=/opt/homebrew/opt/openssl@3/bin:$PATH npm run verify`。戻る・マーケット詳細の関連18試験成功。公開ヘッダー9経路はローカル本番ビルドでPASS。最終検証結果、統合PR、main SHA、Sites source/treeと公開版はPR本文・公開受領記録へ追記する。本番D1 migration、実資金移動、外部契約は含めない。
+
+統合保存先は [PR #185](https://github.com/iceiceice999/rock/pull/185)。初回全体試験は5,978件中5,972成功・1失敗・5skip。旧aタグを固定したナビゲーション試験をLinkへ合わせ、関連13件成功後に全体verifyを再実行。390px/1280pxで相棒・プロフィール保存・登録情報再利用の合成ブラウザ試験成功（page error 0）。Secure loopback CookieのPlaywright URLフィルタ差は試験側で補正し、Cookieのsecure/httpOnly/domain/path検査と実API本人検証を保持。
