@@ -15,7 +15,7 @@ export default function NoahHome({ mode = 'local', tools }: { mode?: NoahSurface
   function closeMarketDetail() {
     if (noahCanGoBack(window as unknown as Parameters<typeof noahCanGoBack>[0])) { router.back(); return; }
     const url = new URL(window.location.href); url.searchParams.delete('package'); url.searchParams.delete('model');
-    router.replace(url.pathname + url.search, { scroll: false });
+    router.replace(url.pathname + url.search + '#timeline', { scroll: false });
   }
   const packageKey = params.get('package')?.slice(0, 256), model = packageKey ? null : params.get('model')?.slice(0, 200);
   if (packageKey || model) {

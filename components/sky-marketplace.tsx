@@ -239,7 +239,11 @@ export default function SkyMarketplace({ initialPackageKey = null, initialModel 
         </>);
 
   if (detailsOnly) {
-    const back = <Link className={detailStyles.back} href={returnHref}>タイムラインへ戻る</Link>;
+    const back = <Link className={detailStyles.back} href={returnHref} onClick={event => {
+      if (onClose && !event.metaKey && !event.ctrlKey && !event.shiftKey && !event.altKey && event.button === 0) {
+        event.preventDefault(); onClose();
+      }
+    }}>タイムラインへ戻る</Link>;
     if (initialPackageState === 'pending') return <NoahLoading label="利用条件を確認しています…" variant="page" />;
     if (activeSelection) {
       const { manifest, packageKey, manifestSha256 } = activeSelection;
