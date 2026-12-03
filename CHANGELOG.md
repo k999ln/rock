@@ -1,5 +1,6 @@
 ## 2026-12-04
 
+- 8ジャンル・32機能のシステム間の接続と進捗をまとめた[12月3日版の統合設計書](docs/assets/avokado-system-design-20261203.pdf)を収録（[PR #180](https://github.com/iceiceice999/rock/pull/180)）。
 - 別チャットの保存用ブランチからNoahの相棒と登録、Eveの既存Agent取り込み、Spiderの検査、miiの検証資料、Codexの担当設定を統合（task138、[PR #174](https://github.com/iceiceice999/rock/pull/174)）。
 
 ## 2026-12-03
