@@ -57,7 +57,7 @@ export default async function EveCombinationPage(p: Props) {
     <div className={styles.shell}>
       <article className={`${styles.page} ${columns.container}`} lang="ja" dir="ltr">
         <nav className={styles.trail} aria-label="現在の場所">
-          <Link href={links.consultation}>Agentエンジニアリング</Link>
+          <Link href={links.consultation}>Agent Engineering</Link>
           <span aria-hidden="true">/</span><Link href={links.catalog}>組み合わせ例</Link>
         </nav>
         <header className={styles.hero}>

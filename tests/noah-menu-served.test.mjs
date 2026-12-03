@@ -6,7 +6,7 @@ import { readFileSync } from 'node:fs';
 import { mainPageStatus } from '../services/sky-web/main-page-policy.mjs';
 import { withMiniSite } from '../services/sky-web/domain-router.mjs';
 import { noahManagementGroups } from '../components/noah-management-groups.ts';
-import { noahManagementHref } from '../lib/noah-management-routes.ts';
+import { legacyWorkManagementHref, noahManagementHref } from '../lib/noah-management-routes.ts';
 
 const shell = readFileSync(new URL('../components/noah-shell.tsx', import.meta.url), 'utf8');
 
@@ -40,4 +40,16 @@ void test('every management menu destination reaches the app on the public hosts
       assert.equal((await app.fetch(new Request(`https://${host}${path}`))).status, 404, path);
     }
   }
+});
+
+void test('old work links open their original view in Agent management with its filters', () => {
+  /** @type {[import('../lib/noah-page-routes.ts').NoahPageParams, string][]} */
+  const cases = [
+    [{}, '?view=activity'],
+    [{view: 'invalid'}, '?view=activity'],
+    [{view: 'revenue'}, '?view=revenue'],
+    [{view: 'saved', tab: 'boards', board: 'a&b', tag: ['1','2']}, '?view=saved&tab=boards&board=a%26b&tag=1&tag=2'],
+  ];
+  for (const [input, expected] of cases) assert.equal(legacyWorkManagementHref(input), '/noah/manage/store' + expected);
+  assert.equal(mainPageStatus('/noah/manage/work'), 200);
 });

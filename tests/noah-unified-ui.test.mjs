@@ -105,7 +105,7 @@ void test('profile leads with the display name and keeps registration fields col
   assert.equal(registration.props.open, undefined);
   assert.ok(page.nodes(registration).some(node => node.type === 'form'));
   assert.ok(page.find('nav').every(node => node.props['aria-labelledby'] !== 'profile-management'));
-  assert.doesNotMatch(page.text(), /プロフィールの管理メニュー|仕事・成果|Agent・ストア|利用状況・クラウド|端末・接続|過去7日の利用状況/);
+  assert.doesNotMatch(page.text(), /プロフィールの管理メニュー|仕事・成果|Agent・ストア|Agent管理|利用状況・クラウド|端末・接続|過去7日の利用状況/);
   assert.ok(page.find('a').some(node => node.props.href === '/virgo'));
 });
 
@@ -114,8 +114,7 @@ void test('management categories render their selected content with navigation o
   const ui = screen({ modules: { './noah-revenue-pack': { NoahRevenuePackMenuItem: () => null } } });
   /** @type {[string, string, string[]][]} */
   const groups = [
-    ['work', 'saved', ['activity', 'saved']],
-    ['store', 'publish', ['agents', 'engineering', 'publish', 'outbox', 'sales', 'purchases']],
+    ['store', 'saved', ['agents', 'engineering', 'activity', 'saved', 'publish', 'outbox', 'sales', 'purchases']],
     ['cloud', 'status', ['usage', 'settings', 'esim', 'status']],
     ['connections', 'mac', ['devices', 'network', 'pair', 'mac', 'registration']],
   ];

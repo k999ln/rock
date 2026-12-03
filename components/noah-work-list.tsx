@@ -1,4 +1,5 @@
 'use client';
+import { noahManagementHref } from '@/lib/noah-management-routes';
 import { noahSignInHref } from '@/lib/noah-navigation';
 import {noahOperationLabel} from '@/lib/noah-operation-labels';
 /**
@@ -55,6 +56,7 @@ export default function NoahWorkList({
   only,
   heading,
   showEmpty = false,
+  management = false,
 }: {
   /**
    * 系列の ID。その Agent への依頼を、切った接続の分も含めて出す（切っても、受け取った成果は、ここに残る）。
@@ -71,6 +73,7 @@ export default function NoahWorkList({
   heading?: string;
   /** Standalone pages show loading, sign-in, failure and empty states instead of a blank page. */
   showEmpty?: boolean;
+  management?: boolean;
 }) {
   const { t, locale } = useNoahLocale();
   const [asks, setAsks] = useState<NoahAskItem[]>([]),
@@ -245,6 +248,8 @@ export default function NoahWorkList({
       : asks;
   if (shown.length === 0) {
     if (!showEmpty) return null;
+    const activityHref = management ? noahManagementHref('store', 'activity') : '/noah/activity';
+    const resultsHref = management ? noahManagementHref('store', 'saved', { tab: 'results' }) : '/noah/saved?tab=results';
     const retry = () => {
       setListState('loading');
       setAttempt((n) => n + 1);
@@ -258,7 +263,7 @@ export default function NoahWorkList({
             <p>{t('接続を確認すると、あなたの仕事と成果が開きます。')}</p>
             <a
               className={styles.primary}
-              href={noahSignInHref(only === 'succeeded' ? '/noah/saved?tab=results' : '/noah/activity')}
+              href={noahSignInHref(only === 'succeeded' ? resultsHref : activityHref)}
             >
               {t('接続を確認して続ける')}
             </a>
@@ -282,7 +287,7 @@ export default function NoahWorkList({
             </p>
             <Link
               className={styles.primary}
-              href={only === 'succeeded' ? '/noah/activity' : '/noah/explore'}
+              href={only === 'succeeded' ? activityHref : '/noah/explore'}
             >
               {only === 'succeeded' ? t('実行中を見る') : t('Agentを探す')}
             </Link>
