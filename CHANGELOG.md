@@ -61,6 +61,8 @@
 
 - Noahの収益Agentをタイムラインに載せ、制作・掲載・端末画面を整理し、プロフィールに管理画面への入口を集約（PR #137）。
 
+- 「すべての人に、一人ひとりのAgentを」を全体・事業設計の目標に置き、Eveで作る人とNoahで選ぶ人の初成果・再依頼を画面、バックエンド、ER図の受入に反映（[PR #136](https://github.com/iceiceice999/rock/pull/136)）。
+
 - NoahのNotion/Linear本番OAuth登録、resource指定とissuer照合を追加（task144、PR #135）。
 
 ## 2026-11-29
