@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readNoahDirectory, noahCardIdentity, noahFamilyUrl, noahProjectUrl, selectNoahDirectory } from '../lib/noah-agent-directory.ts';
+import { noahAssignedPinVideos } from '../lib/noah-assigned-pin-videos.ts';
 import { createNoahDirectoryApi } from '../lib/noah-agent-directory-api.ts';
 import { createNoahFeedbackApi } from '../lib/noah-feedback.ts';
 import { ownerScopeFor } from '../lib/owner-intent.ts';
@@ -31,6 +32,28 @@ void test('identity never combines similar names or shared hosts; GitHub casing 
   assert.equal(noahProjectUrl('http://127.0.0.1/'),null);
   assert.equal(noahProjectUrl('https://example.com/?token=secret'),null);
   assert.equal(noahFamilyUrl({record_json:'broken',repository:PROJECT_URL,connect_json:null}),null);
+});
+void test('collector use cases remain searchable across sources and intake without changing the displayed description', async () => {
+  const records = {
+    github: [collected('github', PROJECT_URL, { useCases: ['listings', 'bids'] })],
+    npm: [collected('npm', PROJECT_URL, { sourceUrl: 'https://www.npmjs.com/package/agent', useCases: ['creative', 'listings'] })],
+    'noah-read': [collected('noah-read', PROJECT_URL, { summary: '運営が確認した説明' })],
+  };
+  for (const rows of [[], [family('mcp-registry:maker/a')]]) {
+    const entries = await readNoahDirectory({ db: db(rows), bucket: bucket(records), now: () => NOW, listed: true });
+    assert.equal(entries.length, 1);
+    const { card } = entries[0];
+    assert.equal(card.summary, rows.length ? 'Works with documents' : '運営が確認した説明');
+    assert.equal(card.run, undefined);
+    assert.equal(card.oneTap, false);
+    assert.equal(card.sources.filter(s => s.sourceUrl === PROJECT_URL).length, 1);
+    for (const query of ['エロ系', '案件応募', '商品出品']) {
+      for (const source of ['', 'discovered', 'github', 'npm']) {
+        assert.deepEqual(selectNoahDirectory(entries, source, query), entries, source + ' ' + query);
+      }
+      assert.deepEqual(selectNoahDirectory(entries, 'x', query), []);
+    }
+  }
 });
 void test('closed intake stays out, expired discoveries disappear, source and query filters combine',async()=>{
   const entries=await readNoahDirectory({db:db([family('private')]),bucket:bucket({github:[collected(),collected('github','https://github.com/b/old',{id:'old',observedAt:NOW-10000,expiresAt:NOW-1})]}),now:()=>NOW,listed:false});
@@ -81,15 +104,45 @@ void test('the same shared feedback ID has one owner vote, supports undo, and ne
   const undo=await post(false,1);assert.equal(undo.status,200);assert.equal((await undo.json()).summary.crowns,0);
 });
 
+void test('default home leads with the assigned video cards on a single paginated list', async t => {
+  const w = await world(t, []);
+  const entries = await readNoahDirectory({ db: db([]), bucket: bucket({
+    github: Array.from({ length: 25 }, (_, i) => collected('github', 'https://github.com/a/tool-' + i, { id: 'github-' + i })),
+  }), now: () => NOW, listed: true });
+  const [projectId, pinVideo] = noahAssignedPinVideos.entries().next().value;
+  entries.at(-1).card = { ...entries.at(-1).card, feedbackId: projectId, pinVideo };
+  entries[0].card.pinVideo = { ...pinVideo, url: '/different.mp4' };
+  const api = createNoahDirectoryApi({ db: w.f.db, authenticate: async () => { throw Error('UNAUTHORIZED'); }, directory: async () => entries });
+  const get = async query => {
+    const response = await api(new Request('https://noah.test/api/noah/discover?' + query));
+    assert.equal(response.status, 200);
+    return response.json();
+  };
+  const first = await get('homeVideos=1');
+  assert.equal(first.items[0].feedbackId, projectId);
+  assert.equal(first.items[0].homeVideo, true);
+  assert.equal(first.items.filter(card => card.homeVideo).length, 1);
+  const second = await get('homeVideos=1&cursor=' + first.nextCursor);
+  assert.equal(new Set([...first.items, ...second.items].map(card => card.feedbackId)).size, 25);
+  for (const query of ['', 'homeVideos=1&q=documents', 'homeVideos=1&order=new', 'homeVideos=1&source=github']) {
+    const page = await get(query);
+    assert.ok(page.items.every(card => card.homeVideo === undefined));
+  }
+});
+
 void test('unified discovery retains source ranking, run hints and malformed-source isolation', async () => {
   const records = {github:[
     collected('github','https://github.com/a/popular',{id:'popular',createdAt:NOW-1000,metrics:{stars:1000},run:'mac'}),
     collected('github','https://github.com/a/recent',{id:'recent',createdAt:NOW,metrics:{stars:0},run:'key'}),
-    collected('github','https://github.com/a/blocked',{id:'blocked',name:'NSFW generator',createdAt:NOW}),
+    collected('github','https://github.com/a/story',{id:'story',name:'NSFW story agent',createdAt:NOW-2000}),
+    collected('github','https://github.com/a/face-swap',{id:'swap',name:'Face Swap Studio',createdAt:NOW-3000}),
+    collected('github','https://github.com/a/photo',{id:'photo',name:'Photo Studio',summary:'Undress tool',createdAt:NOW}),
   ]};
   const valid=bucket(records);
   const entries=await readNoahDirectory({db:db([]),listed:true,now:()=>NOW,bucket:{get:async key=>key.endsWith('/huggingface.json')?{json:async()=>({schema:'broken'})}:valid.get(key)}});
-  assert.equal(entries.length,2);
+  assert.equal(entries.length,4);
+  assert.deepEqual(selectNoahDirectory(entries,'github','face swap').map(entry=>entry.card.name),['Face Swap Studio']);
+  assert.deepEqual(selectNoahDirectory(entries,'github','nsfw').map(entry=>entry.card.name),['NSFW story agent']);
   assert.match(selectNoahDirectory(entries,'github','')[0].card.href,/popular$/);
   assert.match(selectNoahDirectory(entries,'github','','new')[0].card.href,/recent$/);
   assert.equal(selectNoahDirectory(entries,'github','')[0].card.run,'mac');

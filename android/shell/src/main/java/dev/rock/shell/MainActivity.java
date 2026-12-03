@@ -3,7 +3,6 @@ package dev.rock.shell;
 import android.app.Activity;
 import android.app.AlertDialog;
 import android.content.Intent;
-import android.graphics.Color;
 import android.graphics.drawable.GradientDrawable;
 import android.net.ConnectivityManager;
 import android.net.Network;
@@ -81,6 +80,8 @@ public final class MainActivity extends Activity {
     private boolean modelImportBusy;
     private TextView homeRoleStatus;
     private String artifactExportWorkId;
+    private boolean artifactExportRaw;
+    private boolean artifactPickerReturned;
     private final Handler localTaskHandler = new Handler(Looper.getMainLooper());
     private JSONObject lastAccountPresentation = new JSONObject();
     private JSONObject lastLocalPresentation;
@@ -165,8 +166,8 @@ public final class MainActivity extends Activity {
         agentSubmission = localSubmission("sky_agent_submission_recovery");
         ui = new ShellUi(this);
         createShellFrame();
-        heading(pageContent[1], "Sky", "能力と実行先を選ぶ");
-        LinearLayout toolCard = ui.card(pageContent[1]);
+        heading(pageContent[1], "Sky", "やりたいことから、必要な担当へ。");
+        LinearLayout toolCard = ui.card(pageContent[1]); toolCard.setTag("sky-tools-card");
         heading(pageContent[2], "仕事", "いまの状態と、次にすること");
         workOverview = label(pageContent[2], "保存した仕事を確認しています…", 15);
         newWorkButton = button(pageContent[2], "＋ 新しい依頼", () -> { selectPage(0); homePrompt.requestFocus(); }); ui.primary(newWorkButton);
@@ -211,7 +212,7 @@ public final class MainActivity extends Activity {
         button(form, "Androidの設定を開く", () -> openSystemSettings(android.provider.Settings.ACTION_SETTINGS));
         button(form, "アプリを開く", this::showInstalledApps);
         label(form, "Rockstarアカウント", 18);
-        label(form, "連携するとクラウドの利用権・仕事を確認できます。端末内Toolの利用には不要です。", 14);
+        label(form, "連携するとクラウドの利用権・仕事を確認できます。端末内ツールの利用には不要です。", 14);
         accountLinkStatus = label(form, "アカウント状態を確認中…", 15);
         accountLinkCode = label(form, "", 26); accountLinkCode.setTextIsSelectable(true);
         button(form, "Rockstarアカウントを連携", this::beginDeviceLink);
@@ -237,8 +238,8 @@ public final class MainActivity extends Activity {
         entitlementClaimPackageInput.setSaveEnabled(false);
         entitlementClaimPackageInput.setAutofillHints((String[]) null);
         entitlementClaimPackageInput.setImportantForAutofill(View.IMPORTANT_FOR_AUTOFILL_NO_EXCLUDE_DESCENDANTS);
-        entitlementClaimPackageInput.setTextColor(Color.WHITE);
-        entitlementClaimPackageInput.setHintTextColor(Color.LTGRAY);
+        entitlementClaimPackageInput.setTextColor(ShellUi.INK);
+        entitlementClaimPackageInput.setHintTextColor(ShellUi.MUTED);
         entitlementClaimPanel.addView(entitlementClaimPackageInput, new LinearLayout.LayoutParams(-1, -2));
         button(entitlementClaimPanel, "このRockstar IDへ利用権を登録", this::confirmEntitlementClaim);
         entitlementClaimStatus = label(entitlementClaimPanel, "claimは端末に保存せず、登録後に入力欄から消去します。", 13);
@@ -248,53 +249,53 @@ public final class MainActivity extends Activity {
         cloudTaskDetailStatus.setTextIsSelectable(true);
         cloudTaskDetailActions = new LinearLayout(this); cloudTaskDetailActions.setOrientation(LinearLayout.VERTICAL);
         form.addView(cloudTaskDetailActions);
-        form = disclosure(pageContent[1], "クラウドAgentを選ぶ・見積を確認");
-        label(form, "Sky Agentを探して見積を確認", 20);
-        label(form, "接続済みAgentの自己申告情報を確認し、依頼文を見積のためProviderへ送る場合は明示同意します。ここでは見積だけを取得し、有料実行は開始しません。", 14);
-        cloudA2aPrompt = field(form, "Agentへ依頼する内容", "", true);
+        form = disclosure(pageContent[1], "クラウドエージェントを選ぶ・見積を確認");
+        label(form, "Sky エージェントを探して見積を確認", 20);
+        label(form, "接続済みエージェントの自己申告情報を確認し、依頼文を見積のため提供元へ送る場合は明示同意します。ここでは見積だけを取得し、有料実行は開始しません。", 14);
+        cloudA2aPrompt = field(form, "エージェントへ依頼する内容", "", true);
         cloudA2aCurrency = field(form, "見積通貨（ISO 4217）", "USD", false);
         cloudA2aBudget = field(form, "この依頼の最大額（通貨単位）", "1.00", false);
         cloudA2aQuoteDisclosureConsent = new CheckBox(this);
-        cloudA2aQuoteDisclosureConsent.setText("依頼文をRockstarOSの見積サービス経由で選択したAgentへ送信することに同意する");
+        cloudA2aQuoteDisclosureConsent.setText("依頼文をRockstarOSの見積サービス経由で選択したエージェントへ送信することに同意する");
         styleCheckBox(cloudA2aQuoteDisclosureConsent); form.addView(cloudA2aQuoteDisclosureConsent);
-        button(form, "接続済みAgentを表示", this::refreshCloudA2AAgents);
+        button(form, "接続済みエージェントを表示", this::refreshCloudA2AAgents);
         cloudA2aAgentList = new LinearLayout(this); cloudA2aAgentList.setOrientation(LinearLayout.VERTICAL);
         form.addView(cloudA2aAgentList);
-        cloudA2aQuoteStatus = label(form, "Agentを選ぶとProvider署名済み見積を確認します。見積は有料実行の承認ではありません。", 14);
+        cloudA2aQuoteStatus = label(form, "エージェントを選ぶと提供元署名済み見積を確認します。見積は有料実行の承認ではありません。", 14);
         cloudA2aQuoteStatus.setTextIsSelectable(true);
-        label(form, "委任先の親job", 16);
-        label(form, "実行中またはレビュー中のZema jobだけを選べます。委任案を保存してもAgentへは送信されません。", 13);
-        cloudA2aParentSelection = label(form, "親job未選択", 14);
+        label(form, "エージェントに頼む仕事", 16);
+        label(form, "作業中または成果の確認待ちのZema 仕事だけを選べます。エージェントへの依頼案を保存してもエージェントへは送信されません。", 13);
+        cloudA2aParentSelection = label(form, "この仕事全体未選択", 14);
         cloudA2aParentList = new LinearLayout(this); cloudA2aParentList.setOrientation(LinearLayout.VERTICAL);
         form.addView(cloudA2aParentList);
-        cloudA2aParentBudget = field(form, "親job全体で許可する最大額（見積通貨）", "2.00", false);
-        cloudA2aPrepareDraftButton = button(form, "見積条件で委任案を保存", this::prepareCloudA2ADelegation);
+        cloudA2aParentBudget = field(form, "この仕事全体で許可する最大額（見積通貨）", "2.00", false);
+        cloudA2aPrepareDraftButton = button(form, "見積条件でエージェントへの依頼案を保存", this::prepareCloudA2ADelegation);
         cloudA2aPrepareDraftButton.setVisibility(View.GONE);
-        cloudA2aRecoverDraftButton = button(form, "前回の委任案をIDで照合", this::recoverCloudA2ADelegation);
+        cloudA2aRecoverDraftButton = button(form, "前回のエージェントへの依頼案をIDで照合", this::recoverCloudA2ADelegation);
         cloudA2aRecoverDraftButton.setVisibility(View.GONE);
         cloudA2aPaidExecutionConsent = new CheckBox(this);
-        cloudA2aPaidExecutionConsent.setText("この委任案の見積上限を端末内Walletに予約する（Cloud実行の承認とは別です）");
+        cloudA2aPaidExecutionConsent.setText("このエージェントへの依頼案の見積上限を端末内予算管理に予約する（クラウド実行の承認とは別です）");
         styleCheckBox(cloudA2aPaidExecutionConsent); cloudA2aPaidExecutionConsent.setVisibility(View.GONE); form.addView(cloudA2aPaidExecutionConsent);
-        cloudA2aWalletApprovalButton = button(form, "Wallet予約の内容を確認して本人承認へ", this::requestCloudA2AWalletApproval);
+        cloudA2aWalletApprovalButton = button(form, "利用額の予約の内容を確認して本人承認へ", this::requestCloudA2AWalletApproval);
         cloudA2aWalletApprovalButton.setVisibility(View.GONE);
-        cloudA2aWalletReserveButton = button(form, "本人確認後にWallet上限を予約", this::confirmCloudA2AWalletReservation);
+        cloudA2aWalletReserveButton = button(form, "本人確認後に利用額の上限を予約", this::confirmCloudA2AWalletReservation);
         cloudA2aWalletReserveButton.setVisibility(View.GONE);
-        cloudA2aWalletReleaseButton = button(form, "Cloud実行前のWallet予約を解除", this::releaseCloudA2AWalletReservation);
+        cloudA2aWalletReleaseButton = button(form, "クラウド実行前の利用額の予約を解除", this::releaseCloudA2AWalletReservation);
         cloudA2aWalletReleaseButton.setVisibility(View.GONE);
         cloudA2aExecutionConsent = new CheckBox(this);
-        cloudA2aExecutionConsent.setText("この依頼をCloud Agentへ渡し、端末が圏外でも継続することに同意する（予約上限を超える追加実行は許可しない）");
+        cloudA2aExecutionConsent.setText("この依頼をクラウド エージェントへ渡し、端末が圏外でも継続することに同意する（予約上限を超える追加実行は許可しない）");
         styleCheckBox(cloudA2aExecutionConsent); cloudA2aExecutionConsent.setVisibility(View.GONE); form.addView(cloudA2aExecutionConsent);
-        cloudA2aBrokerProofButton = button(form, "同意した内容をBroker証明として登録", this::registerCloudA2ABrokerAuthorization);
+        cloudA2aBrokerProofButton = button(form, "同意した内容を実行管理サービス証明として登録", this::registerCloudA2ABrokerAuthorization);
         cloudA2aBrokerProofButton.setVisibility(View.GONE);
-        cloudA2aFinalApprovalButton = button(form, "Cloud作業を最終承認", this::confirmCloudA2AExecution);
+        cloudA2aFinalApprovalButton = button(form, "クラウド作業を最終承認", this::confirmCloudA2AExecution);
         cloudA2aFinalApprovalButton.setVisibility(View.GONE);
-        cloudA2aExecutionRecoveryButton = button(form, "同じCloud委任IDの状態を再確認", this::recoverCloudA2AExecution);
+        cloudA2aExecutionRecoveryButton = button(form, "同じクラウド依頼の番号の状態を再確認", this::recoverCloudA2AExecution);
         cloudA2aExecutionRecoveryButton.setVisibility(View.GONE);
-        cloudLlmPanel = disclosure(pageContent[2], "クラウドLLMへの依頼・見積");
+        cloudLlmPanel = disclosure(pageContent[2], "クラウドsiへの依頼・見積");
         form = cloudLlmPanel;
-        label(form, "クラウドLLMへの依頼", 20);
-        label(form, "見積依頼では入力をRockstarOSのサービスへ送ります。LLM Providerへの実行送信は行いません。上限は表示通貨の金額で入力してください。", 14);
-        cloudLlmPrompt = field(form, "クラウドLLMに依頼する内容", "", true);
+        label(form, "クラウドsiへの依頼", 20);
+        label(form, "見積依頼では入力をRockstarOSのサービスへ送ります。si 提供元への実行送信は行いません。上限は表示通貨の金額で入力してください。", 14);
+        cloudLlmPrompt = field(form, "クラウドsiに依頼する内容", "", true);
         cloudLlmCurrency = field(form, "見積通貨（ISO 4217）", "USD", false);
         cloudLlmBudget = field(form, "この依頼で許可する最大額（通貨単位）", "1.00", false);
         cloudLlmSaveResult = new CheckBox(this);
@@ -307,7 +308,7 @@ public final class MainActivity extends Activity {
         styleCheckBox(cloudLlmExecutionConsent); cloudLlmExecutionConsent.setVisibility(View.GONE); form.addView(cloudLlmExecutionConsent);
         cloudLlmExecuteButton = button(form, "上限を承認してクラウド実行", this::executeCloudLlmQuote);
         cloudLlmExecuteButton.setVisibility(View.GONE);
-        label(form, "このShellのToolは端末内で動作します。有料クラウド作業は見積・上限承認・利用明細の経路が接続するまで開始しません。", 15);
+        label(form, "このShellのツールは端末内で動作します。有料クラウド作業は見積・上限承認・利用明細の経路が接続するまで開始しません。", 15);
         form = ui.card(pageContent[3]);
         label(form, "この端末の対応状況", 18);
         deviceCapabilityStatus = label(form, "端末機能を確認中…", 14);
@@ -315,23 +316,23 @@ public final class MainActivity extends Activity {
         localAiStatus = label(form, "端末内siの準備状態は確認待ちです。", 14);
         button(form, "端末内siの接続を確認", this::checkLocalAi);
         form = toolCard;
-        label(form, "使うTool", 13);
+        label(form, "使うツール", 13);
         skyStatus = label(form, "Skyの選択を確認中…", 16);
         button(form, "出典整理 → 無料記事 　変更", () -> perform(connection -> {
             connection.selectSkyTool(ARTICLE_TOOL); return null;
         }));
         label(form, "出典整理と無料記事の準備。自動計画には対応する端末内モデルが必要です。", 14);
-        button(form, "このToolで依頼を準備", () -> { selectPage(0); homePrompt.requestFocus(); });
-        LinearLayout modelCard = ui.card(pageContent[1]);
+        button(form, "このツールで依頼を準備", () -> { selectPage(0); homePrompt.requestFocus(); });
+        LinearLayout modelCard = ui.card(pageContent[1]); modelCard.setTag("sky-models-card");
         label(modelCard, "端末内モデル", 18);
         label(modelCard, "対応するGGUFを選び、ライセンス・容量・署名・ハッシュを確認して導入します。検索で見つけた対応モデルは、同意後にWi-Fiで取得できます。", 14);
         localModelMessage = label(modelCard, "未確認。導入や再読込みは本人操作で開始します。", 14);
         button(modelCard, "モデルの導入状態を確認", this::refreshLocalModels);
         localModels = new LinearLayout(this); localModels.setOrientation(LinearLayout.VERTICAL); modelCard.addView(localModels);
-        LinearLayout discoveryCard = ui.card(pageContent[1]);
+        LinearLayout discoveryCard = ui.card(pageContent[1]); discoveryCard.setTag("sky-discovery-card");
         pageContent[1].removeView(discoveryCard); pageContent[1].addView(discoveryCard, 2);
-        label(discoveryCard, "公開LLMを探す", 18);
-        label(discoveryCard, "検索語だけをGitHub・Hugging Faceへ送ります。依頼や原稿は送りません。GitHubは更新順、Hugging Faceはダウンロード数順でモデルやAgentの関連候補を探します。", 14);
+        label(discoveryCard, "公開siを探す", 18);
+        label(discoveryCard, "検索語だけをGitHub・Hugging Faceへ送ります。依頼や原稿は送りません。GitHubは更新順、Hugging Faceはダウンロード数順でモデルやエージェントの関連候補を探します。", 14);
         discoveryQuery = field(discoveryCard, "モデル名・公開キーワード", "Qwen", false);
         discoverySearch = button(discoveryCard, "今の公開モデルを検索", this::searchPublicModels);
         discoveryStatus = label(discoveryCard, "未検索。公開情報は導入・動作・ライセンス適合の保証ではありません。", 14);
@@ -339,7 +340,7 @@ public final class MainActivity extends Activity {
             String q = discoveryQuery.getText().toString().trim();
             if (q.isEmpty() || q.length() > 80) { discoveryQuery.setError("1〜80文字で入力してください"); return; }
             new AlertDialog.Builder(this).setTitle("Xで検索")
-                .setMessage("検索語「" + q + " open LLM」をXへ渡し、外部ブラウザを開きます。X APIは未接続のため、投稿をSky内で取得・検証はしません。")
+                .setMessage("検索語「" + q + " open si」をXへ渡し、外部ブラウザを開きます。X APIは未接続のため、投稿をSky内で取得・検証はしません。")
                 .setPositiveButton("Xを開く", (d, w) -> openPublicModelUrl("https://x.com/search?q=" + android.net.Uri.encode(q + " open LLM") + "&f=live"))
                 .setNegativeButton("戻る", null).show();
         });
@@ -350,12 +351,12 @@ public final class MainActivity extends Activity {
         form = composer;
         label(form, "依頼を確認", 20);
         button(form, "依頼を閉じて仕事を見る", () -> { workComposer.setVisibility(View.GONE); scrollPageTop(2); });
-        label(form, "要約・翻訳・コードの下書き・計画・アイデア生成に対応します。記事は既存の2 Toolへ接続します。生成したコードは文章として保存します。", 14);
+        label(form, "要約・翻訳・コードの下書き・計画・アイデア生成に対応します。記事は既存の2 ツールへ接続します。生成したコードは文章として保存します。", 14);
         zemaPrompt = field(form, "何をしたいですか？", "", true);
         modelChoiceStatus = label(form, "モデルは実行前に確認します。", 14);
         button(form, "使うモデルを変更", this::showModelChooser);
         button(form, "Skyでモデルを導入・接続", () -> selectPage(1));
-        zemaConsent = new CheckBox(this); zemaConsent.setText("この依頼を端末内LLMで計画し、検査に通ったToolの実行と成果物保存を許可する"); styleCheckBox(zemaConsent); form.addView(zemaConsent);
+        zemaConsent = new CheckBox(this); zemaConsent.setText("この依頼を端末内siで計画し、検査に通ったツールの実行と成果物保存を許可する"); styleCheckBox(zemaConsent); form.addView(zemaConsent);
         message = label(form, "", 16);
         zemaSubmitButton = button(form, "Jenniferに計画と実行を依頼", this::submitZema); ui.primary(zemaSubmitButton);
         zemaSubmitButton.setEnabled(false);
@@ -382,23 +383,23 @@ public final class MainActivity extends Activity {
         recoveryPhraseInput = field(advancedPanel, "復元時だけ24単語を入力", "", true);
         button(advancedPanel, "バックアップから復元", this::chooseBackupSource);
         advancedPanel = disclosure(pageContent[3], "開発者向けの接続・端末鍵");
-        label(advancedPanel, "Sky Agent連携とWallet受取", 22);
-        label(advancedPanel, "端末鍵登録は認証済みRockstarアカウントとhardware-backed Keystoreを使います。強い保護が利用できない端末は登録できません。Cloud成果のWallet反映は、同じAgent依頼の端末内承認・予約が存在する場合だけ行い、未承認の依頼を実行しません。", 15);
-        a2aBrokerStatus = label(advancedPanel, "Agent用端末鍵は未確認です。", 14);
-        button(advancedPanel, "このBroker端末をattestation登録", this::enrollA2ABrokerDevice);
+        label(advancedPanel, "Sky エージェント連携と予算管理受取", 22);
+        label(advancedPanel, "端末鍵登録は認証済みRockstarアカウントと端末の機器で保護する本人確認情報を使います。強い保護が利用できない端末は登録できません。クラウド成果の予算管理反映は、同じエージェント依頼の端末内承認・予約が存在する場合だけ行い、未承認の依頼を実行しません。", 15);
+        a2aBrokerStatus = label(advancedPanel, "エージェント用端末鍵は未確認です。", 14);
+        button(advancedPanel, "この端末の本人確認情報を登録", this::enrollA2ABrokerDevice);
         a2aBrokerKeyIdInput = field(advancedPanel, "失効する登録鍵のkey ID", "", false);
         button(advancedPanel, "サーバーで鍵を失効し、この端末鍵を削除", this::confirmRevokeA2ABrokerDevice);
-        a2aSettlementDelegationIdInput = field(advancedPanel, "承認済みAgent依頼のdelegation ID", "", false);
-        button(advancedPanel, "既存のWallet受取を同期", this::syncA2AWalletSettlement);
+        a2aSettlementDelegationIdInput = field(advancedPanel, "承認済みエージェント依頼のdelegation ID", "", false);
+        button(advancedPanel, "既存の予算管理受取を同期", this::syncA2AWalletSettlement);
         label(advancedPanel, "eSIM端末認証（開発用）", 22);
-        label(advancedPanel, "サインイン済みの注文画面で発行したchallenge JSONを貼り付けると、Brokerがchallenge nonceに結び付いたAndroid Keystore鍵を準備します。証明書チェーンはサーバーへ戻すための公開情報です。これはeSIMの導入・利用権を確認せず、回線を有効化しません。", 15);
+        label(advancedPanel, "サインイン済みの注文画面で発行したchallenge JSONを貼り付けると、実行管理サービスがchallenge nonceに結び付いたAndroid Keystore鍵を準備します。証明書チェーンはサーバーへ戻すための公開情報です。これはeSIMの導入・利用権を確認せず、回線を有効化しません。", 15);
         esimChallengeInput = field(advancedPanel, "challenge JSON", "", true);
         esimGatewayResult = label(advancedPanel, "", 13); esimGatewayResult.setTextIsSelectable(true);
         button(advancedPanel, "端末認証鍵を準備", this::provisionEsimGatewayKey);
-        manualToolPanel = disclosure(pageContent[2], "LLMなしで記事を整える");
+        manualToolPanel = disclosure(pageContent[2], "siなしで記事を整える");
         advancedPanel = manualToolPanel;
-        label(advancedPanel, "原稿を確認して端末内Toolで処理", 18);
-        label(advancedPanel, "LLMは使いません。入力した原稿・要約・条件を、出典整理と無料記事の2工程で処理して保存します。", 14);
+        label(advancedPanel, "原稿を確認して端末内ツールで処理", 18);
+        label(advancedPanel, "siは使いません。入力した原稿・要約・条件を、出典整理と無料記事の2工程で処理して保存します。", 14);
         markdown = field(advancedPanel, "原稿（Markdown）", "", true);
         summary = field(advancedPanel, "まとめ（- で始まる3〜5項目）", "", true);
         cutoff = field(advancedPanel, "無料範囲の文字数", "40", false);
@@ -413,6 +414,7 @@ public final class MainActivity extends Activity {
         button(advancedPanel, "全停止（保存した仕事は残す）", () -> changeLocalPause(true));
         button(advancedPanel, "自動実行を再開", () -> changeLocalPause(false));
         button(advancedPanel, "進捗を更新", () -> perform(connection -> null));
+        organizeSkyPage();
         buildHomePage();
         Object retained = getLastNonConfigurationInstance();
         if (retained instanceof String[]) {
@@ -427,8 +429,8 @@ public final class MainActivity extends Activity {
     }
 
     private void createShellFrame() {
-        getWindow().setStatusBarColor(ShellUi.BACKGROUND);
-        getWindow().setNavigationBarColor(ShellUi.BACKGROUND);
+        getWindow().setStatusBarColor(ShellUi.SURFACE);
+        getWindow().setNavigationBarColor(ShellUi.SURFACE);
         getWindow().setSoftInputMode(android.view.WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE);
         LinearLayout root = ui.column(); root.setBackgroundColor(ShellUi.BACKGROUND);
         root.setFocusableInTouchMode(true);
@@ -465,7 +467,7 @@ public final class MainActivity extends Activity {
         root.addView(pages, new LinearLayout.LayoutParams(-1, 0, 1f));
         View line = new View(this); line.setBackgroundColor(ShellUi.LINE);
         root.addView(line, new LinearLayout.LayoutParams(-1, ui.dp(1)));
-        LinearLayout bar = new LinearLayout(this); bar.setBackgroundColor(ShellUi.BACKGROUND);
+        LinearLayout bar = new LinearLayout(this); bar.setBackgroundColor(ShellUi.SURFACE);
         bar.setPadding(ui.dp(8), ui.dp(6), ui.dp(8), ui.dp(6));
         String[] names = {"ホーム", "Sky", "仕事", "設定"};
         for (int index = 0; index < names.length; index++) {
@@ -473,21 +475,33 @@ public final class MainActivity extends Activity {
             navigation[index] = ui.navigation(bar, names[index], index, () -> selectPage(destination));
         }
         root.addView(bar); setContentView(root); root.requestFocus(); root.requestApplyInsets();
+        root.post(() -> {
+            android.view.WindowInsetsController controller = getWindow().getInsetsController();
+            if (controller != null) controller.setSystemBarsAppearance(
+                android.view.WindowInsetsController.APPEARANCE_LIGHT_STATUS_BARS
+                    | android.view.WindowInsetsController.APPEARANCE_LIGHT_NAVIGATION_BARS,
+                android.view.WindowInsetsController.APPEARANCE_LIGHT_STATUS_BARS
+                    | android.view.WindowInsetsController.APPEARANCE_LIGHT_NAVIGATION_BARS);
+        });
     }
 
     private void buildHomePage() {
         LinearLayout home = pageContent[0];
         heading(home, "Jennifer", "つくりたいことを、ここから。");
-        LinearLayout resume = ui.card(home);
-        homeWorkSummary = label(resume, "保存された仕事を確認中…", 16);
-        homeNextAction = button(resume, "仕事を見る", () -> selectPage(2)); ui.primary(homeNextAction);
+        LinearLayout categories = new LinearLayout(this);
+        categories.setOrientation(LinearLayout.HORIZONTAL);
+        categories.setPadding(0, ui.dp(8), 0, ui.dp(12));
+        home.addView(categories, new LinearLayout.LayoutParams(-1, -2));
+        homeCategory(categories, "探す", () -> selectPage(1));
+        homeCategory(categories, "つくる", () -> homePrompt.requestFocus());
+        homeCategory(categories, "仕事と成果", () -> selectPage(2));
         LinearLayout compose = ui.card(home);
-        label(compose, "何を進めますか？", 21);
+        label(compose, "やりたいこと", 21);
         homePrompt = field(compose, "例：部屋の片づけを始める記事をつくる", "", true);
         homePrompt.setTag("home-prompt"); homePrompt.setMinLines(3);
         label(compose, "実行する場所", 13);
         homeExecutionChoice = new RadioGroup(this);
-        String[] choices = {"自動 · 作業に合う導入済みモデル", "このPixelのToolで整える · モデル不要", "このPixelのsiに依頼する · モデルを指定", "クラウドに依頼する · まず見積"};
+        String[] choices = {"自動 · 作業に合う導入済みモデル", "このPixelのツールで整える · モデル不要", "このPixelのsiに依頼する · モデルを指定", "クラウドに依頼する · まず見積"};
         for (int index = 0; index < choices.length; index++) {
             RadioButton option = new RadioButton(this);
             option.setId(3100 + index); option.setText(choices[index]); option.setTextColor(ShellUi.INK); option.setTextSize(14);
@@ -504,9 +518,13 @@ public final class MainActivity extends Activity {
         });
         compose.addView(homeExecutionChoice);
         homeModelChoice = label(compose, "", 13); updateModelChoiceLabel();
-        button(compose, "LLMを自分で選ぶ", this::showModelChooser);
+        button(compose, "siを自分で選ぶ", this::showModelChooser);
         ui.primary(button(compose, "依頼の内容を確認", this::prepareHomeRequest));
+        button(compose,"いつも任せる担当を作る",()->{selectPage(1);showOwnedAgentCreator();});
         label(compose, "確認した後に開始します。入力だけでは実行しません。", 12);
+        LinearLayout resume = ui.card(home);
+        homeWorkSummary = label(resume, "保存された仕事を確認中…", 16);
+        homeNextAction = button(resume, "仕事を見る", () -> selectPage(2)); ui.primary(homeNextAction);
         LinearLayout voicePanel = disclosure(home, "音声で入力・読み上げ");
         TextView voiceStatus = label(voicePanel, "対応する端末内の音声サービスを使います。", 13);
         voiceStatus.setTag("voice-status"); voice = new TerminalVoice(this, homePrompt, voiceStatus);
@@ -520,6 +538,22 @@ public final class MainActivity extends Activity {
         button(home, "アプリ・電話・カメラを開く", this::showInstalledApps);
         zemaPrompt.setTag("work-prompt"); zemaConsent.setTag("work-consent");
         articleSubmitButton.setTag("manual-submit"); consent.setTag("manual-consent");
+    }
+
+    private void homeCategory(LinearLayout parent, String name, Runnable action) {
+        TextView category = new TextView(this);
+        category.setText(name);
+        category.setTextSize(13);
+        category.setTextColor(ShellUi.INK);
+        category.setGravity(Gravity.CENTER);
+        category.setMinHeight(ui.dp(48));
+        category.setClickable(true);
+        category.setFocusable(true);
+        category.setBackground(ui.surface(ShellUi.SURFACE, ShellUi.LINE, 24));
+        category.setOnClickListener(view -> action.run());
+        LinearLayout.LayoutParams params = new LinearLayout.LayoutParams(0, -2, 1f);
+        params.setMargins(ui.dp(3), 0, ui.dp(3), 0);
+        parent.addView(category, params);
     }
 
     private String selectedModelChoice() {
@@ -548,7 +582,7 @@ public final class MainActivity extends Activity {
                 }
                 runOnUiThread(() -> {
                     if (isDestroyed()) return;
-                    new AlertDialog.Builder(this).setTitle("使うLLMを選ぶ")
+                    new AlertDialog.Builder(this).setTitle("使うsiを選ぶ")
                         .setItems(names.toArray(new String[0]), (dialog, index) -> {
                             String choice = ids.get(index);
                             getSharedPreferences("terminal_preferences", MODE_PRIVATE).edit().putString("preferredLocalModel", choice).apply();
@@ -593,7 +627,7 @@ public final class MainActivity extends Activity {
                         });
                     }); dialog.show();
                 });
-            } catch (Exception failure) { runOnUiThread(() -> { if (!isDestroyed()) discoveryStatus.setText("導入条件を確認できません。対応モデルとBrokerの版を確認してください。"); }); }
+            } catch (Exception failure) { runOnUiThread(() -> { if (!isDestroyed()) discoveryStatus.setText("導入条件を確認できません。対応モデルと実行管理サービスの版を確認してください。"); }); }
         });
     }
     private interface ModelDownloadCall { String run(ShellConnection connection) throws Exception; }
@@ -614,12 +648,12 @@ public final class MainActivity extends Activity {
         modelDownloadPanel.removeAllViews(); String state = result.optString("status");
         if ("idle".equals(state)) return;
         String name = result.optString("name", "モデル");
-        String label = "downloaded".equals(state) ? "取得済み。出典・ハッシュ・実行runtimeの検証と導入が必要です。"
+        String label = "downloaded".equals(state) ? "取得済み。出典・ハッシュ・実行アプリの検証と導入が必要です。"
             : "installed".equals(state) ? "導入完了。作業に合わせて選択できます。"
             : "downloading".equals(state) ? "Wi-Fiで取得中 " + result.optLong("bytesDownloaded") + " / " + result.optLong("bytesTotal") + " bytes"
             : "paused".equals(state) ? ("waiting_to_retry".equals(result.optString("pauseReason")) ? "通信が途切れたため、Androidの再接続を待っています。取得済みの位置から再開します。" : "取得は待機中です。Wi-Fi・保存容量を確認してください。")
             : "profile_changed".equals(state) ? "モデルの導入条件が更新されています。以前の取得があれば中止し、現行の条件を確認してください。"
-            : "cancelled".equals(state) ? "取得を中止しました。" : "MODEL_PROFILE_SWITCH_HAS_PINNED_WORK".equals(result.optString("code")) ? "以前のモデルを使う仕事が残っています。その仕事を完了または中止してから、取得状況を更新してもう一度導入してください。" : "取得・導入を確認できません: " + result.optString("code", state);
+            : "cancelled".equals(state) ? "取得を中止しました。" : "MODEL_PROFILE_SWITCH_HAS_PINNED_WORK".equals(result.optString("code")) ? "以前のモデルを使う仕事が残っています。その仕事を完了または中止してから、取得状況を更新してもう一度導入してください。" : SkyLanguage.issue(result.optString("code"));
         label(modelDownloadPanel, name + "\n" + label, 14);
         String operation = result.optString("operationId");
         if ("failed".equals(state)) button(modelDownloadPanel, "取得状況を更新", this::refreshModelDownload);
@@ -628,20 +662,59 @@ public final class MainActivity extends Activity {
             button(modelDownloadPanel, "この取得を中止", () -> modelDownloadAction(c -> c.cancelPublicModelDownload(operation)));
     }
 
+    private AlertDialog skyAgentDialog;
     private EditText addonSource;
     private TextView addonStatus;
     private LinearLayout addonList;
     private LocalSubmission agentSubmission;
     private Button agentRecovery;
     private void buildAddonPanel(LinearLayout parent) {
-        LinearLayout panel=ui.card(parent);parent.removeView(panel);parent.addView(panel,Math.min(3,parent.getChildCount()));label(panel,"LLM・Agentを追加",19);
-        label(panel,"Hugging Faceの公開モデルURL、またはGitHubのAgent定義JSONのURLから追加できます。作者署名の有無・互換性・版・容量・権限を確認します。",13);
+        LinearLayout panel=ui.card(parent);panel.setTag("sky-agents-card");parent.removeView(panel);parent.addView(panel,Math.min(3,parent.getChildCount()));label(panel,"si社員・エージェント",19);
+        ui.primary(button(panel,"自分用の担当を作る",this::showOwnedAgentCreator));
+        label(panel,"名前と役割を決めて保存し、実際の依頼を渡せます。作成しただけでは作業を始めません。",13);
+        label(panel,"Hugging Faceの公開モデルURL、またはGitHubのエージェント定義JSONのURLから追加できます。作者署名の有無・互換性・版・容量・権限を確認します。",13);
         addonSource=field(panel,"公開元のURL","https://huggingface.co/作者/モデル",false);
         button(panel,"追加する内容を確認",()->inspectAddon(addonSource.getText().toString().trim()));
-        addonStatus=label(panel,"追加後、モデルは導入して手動・自動選択、Agentはここから依頼できます。",13);
+        addonStatus=label(panel,"追加後、モデルは導入して手動・自動選択、エージェントはここから依頼できます。",13);
         button(panel,"追加したものを確認",this::refreshAddons);
-        agentRecovery=button(panel,"未確認のAgent依頼を履歴で確認",()->reviewPendingSubmission(agentSubmission,agentRecovery));
+        agentRecovery=button(panel,"未確認のエージェント依頼を履歴で確認",()->reviewPendingSubmission(agentSubmission,agentRecovery));
         addonList=new LinearLayout(this);addonList.setOrientation(LinearLayout.VERTICAL);panel.addView(addonList);refreshAddons();
+    }
+    private void showOwnedAgentCreator() {
+        LinearLayout body=ui.column();body.setPadding(ui.dp(16),ui.dp(12),ui.dp(16),ui.dp(12));
+        label(body,"名前と、いつも任せたい役割を決めます。この端末の自分用として保存します。",15);
+        EditText name=field(body,"担当の名前","",false);name.setTag("owned-agent-name");
+        EditText instructions=field(body,"いつも任せたい役割・守ってほしいこと","",true);instructions.setTag("owned-agent-instructions");instructions.setMinLines(3);
+        label(body,"得意にしてほしい仕事",14);RadioGroup choices=new RadioGroup(this);choices.setTag("owned-agent-tasks");
+        String[] tasks={"planning","writing","summary","translation","code"},names={"段取りや確認","説明文や下書き","メモの整理","翻訳","コードの下書き"};
+        for(int i=0;i<tasks.length;i++){RadioButton choice=new RadioButton(this);choice.setId(View.generateViewId());choice.setTag("owned-task-"+tasks[i]);choice.setText(names[i]);choice.setTextColor(ShellUi.INK);choices.addView(choice);}choices.check(choices.getChildAt(0).getId());body.addView(choices);
+        TextView status=label(body,"端末内の文章作成から始めます。作った役割は後から何度でも使えます。",13);status.setTag("owned-agent-creation-status");
+        ScrollView scroll=new ScrollView(this);scroll.addView(body);
+        AlertDialog dialog=new AlertDialog.Builder(this).setTitle("自分用の担当を作る").setView(scroll).setPositiveButton("内容を確認",null).setNegativeButton("戻る",null).create();
+        dialog.setOnShowListener(v->dialog.getButton(-1).setOnClickListener(clicked->{
+            String person=name.getText().toString().trim(),role=instructions.getText().toString().trim();
+            if(person.isEmpty()||person.length()>80){name.setError("名前を1〜80文字で入力してください");return;}
+            if(role.isEmpty()||role.getBytes(java.nio.charset.StandardCharsets.UTF_8).length>1100){instructions.setError("役割を入力してください。長い場合は、まず大事なことに絞ってください");return;}
+            Button check=dialog.getButton(-1);check.setEnabled(false);status.setText("保存する内容を確認しています…");
+            String task=((String)choices.findViewById(choices.getCheckedRadioButtonId()).getTag()).substring("owned-task-".length());
+            worker.execute(()->{try{
+                JSONObject proposal=new JSONObject(new ShellConnection(this).prepareOwnedSkyAgent(person,role,task));
+                runOnUiThread(()->{if(isDestroyed())return;check.setEnabled(true);
+                    if("prepared".equals(proposal.optString("status"))){dialog.dismiss();confirmAddon(proposal);}
+                    else status.setText(SkyLanguage.issue(proposal.optString("code")));});
+            }catch(Exception unavailable){runOnUiThread(()->{if(!isDestroyed()){check.setEnabled(true);status.setText("内容を確認できません。入力は残っています。接続を確認して、もう一度確認してください。");}});}});
+        }));skyAgentDialog=dialog;dialog.show();
+    }
+    private void prepareOwnedAgain(JSONObject definition) {
+        worker.execute(()->{try{JSONObject recipe=definition.getJSONObject("recipe"),proposal=new JSONObject(new ShellConnection(this).prepareOwnedSkyAgent(definition.getString("name"),definition.getString("instructions"),recipe.getString("task")));
+            runOnUiThread(()->{if(isDestroyed())return;if("prepared".equals(proposal.optString("status")))confirmAddon(proposal);else addonStatus.setText(SkyLanguage.issue(proposal.optString("code")));});
+        }catch(Exception unavailable){runOnUiThread(()->{if(!isDestroyed())addonStatus.setText("役割を読み直せません。追加一覧を更新してください。");});}});
+    }
+    private static boolean ownedAgent(JSONObject definition) {
+        return "owner_created_private_definition_not_reviewed".equals(definition.optString("authorProof"));
+    }
+    private static String agentOrigin(String source) {
+        return source.startsWith("rockstaros://owner/")?"この端末で自分が作成":source;
     }
     private void inspectAddon(String source) {
         addonStatus.setText("公開元と固定版、対応形式を確認しています…");
@@ -654,38 +727,40 @@ public final class MainActivity extends Activity {
                         String[] names=new String[files.length()];for(int i=0;i<names.length;i++){JSONObject f=files.optJSONObject(i);names[i]=f.optString("name")+" · "+android.text.format.Formatter.formatFileSize(this,f.optLong("bytes"));}
                         new AlertDialog.Builder(this).setTitle("導入するGGUFを選ぶ").setItems(names,(d,i)->inspectAddon(files.optJSONObject(i).optString("source"))).setNegativeButton("戻る",null).show();
                     }else if("prepared".equals(p.optString("status")))confirmAddon(p);
-                    else addonStatus.setText("追加条件を満たしていません: "+p.optString("code","ADDON_UNAVAILABLE")+"\n対応外の形式は専用adapterが必要です。");
+                    else addonStatus.setText(SkyLanguage.issue(p.optString("code"))+"\nこの形式に対応する接続機能を確認してください。");
                 });
             }catch(Exception failure){runOnUiThread(()->{if(!isDestroyed())addonStatus.setText("公開元を確認できません。URLと通信を確認して再試行してください。");});}
         });
     }
     private void confirmAddon(JSONObject p) {
         JSONObject d=p.optJSONObject("definition");if(d==null)return;
-        boolean model="model".equals(d.optString("kind"));JSONObject entry=d.optJSONObject("entry"),profile=entry==null?null:entry.optJSONObject("profile");
+        boolean owned=ownedAgent(d);boolean model="model".equals(d.optString("kind"));JSONObject entry=d.optJSONObject("entry"),profile=entry==null?null:entry.optJSONObject("profile");
         String details=d.optString("name")+"\n"+d.optString("source")+"\n定義SHA-256: "+p.optString("digest")
             +"\n作者署名なし。公開リポジトリの版を利用者が選ぶ追加です。品質は未検証です。";
         if(model&&profile!=null)details+="\n"+profile.optString("licenseId")+" · "+android.text.format.Formatter.formatFileSize(this,profile.optLong("artifactBytes"))
             +"\n重みSHA-256: "+profile.optString("weightsSha256")+"\nまず手動で試せます。試験した作業を確認してから、自動選択への参加を別に設定できます。";
-        else details+="\n"+d.optJSONObject("recipe").optString("licenseId")+" · "+("local-tools/1".equals(d.optJSONObject("recipe").optString("runner"))?"端末内Tool: "+d.optJSONObject("recipe").optJSONArray("tools")+" · 文書の下書きを作成・価格/URLは仮設定":"端末内テキスト生成のみ")+"・追加権限なし・通信なし\n指示: "+d.optString("instructions");
+        else details+="\n"+d.optJSONObject("recipe").optString("licenseId")+" · "+("local-tools/1".equals(d.optJSONObject("recipe").optString("runner"))?"端末内ツール: "+d.optJSONObject("recipe").optJSONArray("tools")+" · 文書の下書きを作成・価格/URLは仮設定":"端末内テキスト生成のみ")+"・追加権限なし・通信なし\n指示: "+d.optString("instructions");
+        if(owned)details=d.optString("name")+"\n\n役割: "+d.optString("instructions")+"\n\n自分専用・この端末内に保存。公開・販売・外部送信は行いません。実行する依頼と使うモデルは、この後に別に確認します。";
         LinearLayout view=new LinearLayout(this);view.setOrientation(LinearLayout.VERTICAL);view.setPadding(28,16,28,16);label(view,details,13);
-        CheckBox agreed=new CheckBox(this);agreed.setText("配布元・版・ライセンス・未検証の範囲を確認し、この定義を追加する");styleCheckBox(agreed);view.addView(agreed);
+        CheckBox agreed=new CheckBox(this);agreed.setTag("agent-admission-consent");agreed.setText(owned?"名前と役割を確認し、自分用の担当として保存する":"配布元・版・ライセンス・未検証の範囲を確認し、この定義を追加する");styleCheckBox(agreed);view.addView(agreed);
         ScrollView scroll=new ScrollView(this);scroll.addView(view);
-        AlertDialog dialog=new AlertDialog.Builder(this).setTitle(model?"モデル定義を追加":"Agentを追加").setView(scroll).setPositiveButton("追加する",null).setNegativeButton("戻る",null).create();
+        AlertDialog dialog=new AlertDialog.Builder(this).setTitle(owned?"担当の内容を確認":model?"モデル定義を追加":"エージェントを追加").setView(scroll).setPositiveButton(owned?"作成する":"追加する",null).setNegativeButton("戻る",null).create();
         dialog.setOnShowListener(v->{dialog.getButton(-1).setEnabled(false);agreed.setOnCheckedChangeListener((b,c)->dialog.getButton(-1).setEnabled(c));
             dialog.getButton(-1).setOnClickListener(b->{if(!agreed.isChecked())return;dialog.dismiss();worker.execute(()->{
                 try{JSONObject result=new JSONObject(new ShellConnection(this).addSkyAddon(p.optString("proposalId"),p.optString("digest"),true));
-                    runOnUiThread(()->{if(isDestroyed())return;addonStatus.setText("added".equals(result.optString("status"))?"追加しました。モデルの導入、またはAgentへの依頼へ進めます。":"追加できません: "+result.optString("code"));refreshAddons();refreshLocalModels();});
+                    runOnUiThread(()->{if(isDestroyed())return;addonStatus.setText("added".equals(result.optString("status"))?(owned?"担当を作成しました。一覧の「この担当に依頼」から仕事を渡せます。":"追加しました。モデルの導入、またはエージェントへの依頼へ進めます。"):SkyLanguage.issue(result.optString("code")));refreshAddons();refreshLocalModels();});
                 }catch(Exception failure){runOnUiThread(()->addonStatus.setText("追加結果を確認できません。「追加したものを確認」で照合してください。"));}
-            });});});dialog.show();
+            });});});skyAgentDialog=dialog;dialog.show();
     }
     private void refreshAddons(){
         if(addonList==null)return;worker.execute(()->{
             try{JSONArray rows=new JSONObject(new ShellConnection(this).skyAddons()).getJSONArray("addons");
                 runOnUiThread(()->{if(isDestroyed())return;addonList.removeAllViews();updateSubmissionRecovery(agentSubmission,agentRecovery);
                     for(int i=0;i<rows.length();i++){JSONObject row=rows.optJSONObject(i),d=row.optJSONObject("definition");if(d==null)continue;
-                        LinearLayout card=ui.card(addonList);label(card,d.optString("name"),16);label(card,(row.optBoolean("revoked")?"無効":"追加済み")+" · "+d.optString("kind")+"\n"+d.optString("source"),12);
+                        LinearLayout card=ui.card(addonList);label(card,d.optString("name"),16);label(card,(row.optBoolean("revoked")?"無効":"利用できます")+" · "+(ownedAgent(d)?"自分用の担当":"model".equals(d.optString("kind"))?"モデル":"エージェント")+"\n"+agentOrigin(d.optString("source")),12);
+                        if(ownedAgent(d))label(card,"役割: "+d.optString("instructions"),13);
                         if(row.optBoolean("revoked")){
-                            if("agent".equals(d.optString("kind")))button(card,"内容を再確認して有効にする",()->inspectAddon(d.optString("source")));
+                            if("agent".equals(d.optString("kind")))button(card,"内容を再確認して有効にする",()->{if(ownedAgent(d))prepareOwnedAgain(d);else inspectAddon(d.optString("source"));});
                             else label(card,"このモデル版は無効です。必要なら別の版を追加してください。",12);
                             continue;
                         }String digest=row.optString("digest");
@@ -693,10 +768,10 @@ public final class MainActivity extends Activity {
                             button(card,"このモデルをPixelへ導入",()->preparePublicModelInstall(d.optString("id")));
                             button(card,"自動選択で使う作業を設定",()->configureAddonAutomatic(row));
                         }
-                        else button(card,"このAgentに依頼",()->openAddonAgent(digest,d.optString("name")));
+                        else button(card,ownedAgent(d)?"この担当に依頼":"このエージェントに依頼",()->openAddonAgent(digest,d.optString("name")));
                         button(card,"この追加を無効にする",()->new AlertDialog.Builder(this).setTitle("追加を無効にする")
-                            .setMessage("保存した仕事と成果は残ります。モデルのこの版は再導入できなくなり、未完了の仕事は以後の推論が停止します。Agent設定は新規依頼を停止し、内容の再確認後に有効化できます。")
-                            .setPositiveButton("無効にする",(x,y)->worker.execute(()->{try{JSONObject result=new JSONObject(new ShellConnection(this).revokeSkyAddon(digest,true));runOnUiThread(()->{addonStatus.setText(result.optString("status")+" "+result.optString("code"));refreshAddons();refreshLocalModels();});}catch(Exception failure){runOnUiThread(()->addonStatus.setText("無効化の結果を確認できません。再読込みしてください。"));}})).setNegativeButton("戻る",null).show());
+                            .setMessage("保存した仕事と成果は残ります。モデルのこの版は再導入できなくなり、未完了の仕事は以後の推論が停止します。エージェント設定は新規依頼を停止し、内容の再確認後に有効化できます。")
+                            .setPositiveButton("無効にする",(x,y)->worker.execute(()->{try{JSONObject result=new JSONObject(new ShellConnection(this).revokeSkyAddon(digest,true));runOnUiThread(()->{addonStatus.setText("revoked".equals(result.optString("status"))?"無効にしました。保存した仕事と成果は残ります。":SkyLanguage.issue(result.optString("code")));refreshAddons();refreshLocalModels();});}catch(Exception failure){runOnUiThread(()->addonStatus.setText("無効化の結果を確認できません。再読込みしてください。"));}})).setNegativeButton("戻る",null).show());
                     }
                 });
             }catch(Exception failure){runOnUiThread(()->{if(!isDestroyed())addonStatus.setText("追加一覧を取得できません。");});}
@@ -713,30 +788,32 @@ public final class MainActivity extends Activity {
             .setPositiveButton("生成結果を確認して候補にする",(dialog,which)->{
                 JSONArray tasks=new JSONArray();for(int i=0;i<checked.length;i++)if(checked[i])tasks.put(trials.optString(i));
                 worker.execute(()->{try{JSONObject result=new JSONObject(new ShellConnection(this).configureSkyModelAutomaticTasks(row.optString("digest"),row.optLong("automaticRevision",0),tasks.toString(),true));
-                    runOnUiThread(()->{if(isDestroyed())return;addonStatus.setText("configured".equals(result.optString("status"))?"自動選択の候補を更新しました。形式試験は一般的な内容品質の保証ではありません。":"設定できません: "+result.optString("code"));refreshAddons();invalidateModelChoice();});
+                    runOnUiThread(()->{if(isDestroyed())return;addonStatus.setText("configured".equals(result.optString("status"))?"自動選択の候補を更新しました。形式試験は一般的な内容品質の保証ではありません。":SkyLanguage.issue(result.optString("code")));refreshAddons();invalidateModelChoice();});
                 }catch(Exception failure){runOnUiThread(()->addonStatus.setText("設定結果を確認できません。再読込みしてください。"));}});
             }).setNegativeButton("戻る",null).show();
     }
     private void openAddonAgent(String digest,String name){
         LinearLayout content=new LinearLayout(this);content.setOrientation(LinearLayout.VERTICAL);content.setPadding(28,16,28,16);
-        EditText request=field(content,"このAgentへの依頼","",true);
-        button(content,"使うLLMを変更（標準は自動）",this::showModelChooser);
-        label(content,"対応モデルと宣言されたToolを確認して、成果物を端末内に保存します。Agent指示と依頼は合計2KBまでです。",13);
-        new AlertDialog.Builder(this).setTitle(name).setView(content).setPositiveButton("モデルと実行条件を確認",(d,w)->prepareAddonAgent(digest,request.getText().toString()))
-            .setNegativeButton("戻る",null).show();
+        EditText request=field(content,"今回、任せたい依頼","",true);request.setTag("agent-real-request");
+        button(content,"使うsiを変更（標準は自動）",this::showModelChooser);
+        label(content,"対応モデルと宣言されたツールを確認して、成果物を端末内に保存します。役割と依頼が長い場合は、大事なことに絞ってください。",13);
+        ScrollView scroll=new ScrollView(this);scroll.addView(content);
+        skyAgentDialog=new AlertDialog.Builder(this).setTitle(name).setView(scroll).setPositiveButton("モデルと実行条件を確認",(d,w)->prepareAddonAgent(digest,request.getText().toString()))
+            .setNegativeButton("戻る",null).create();skyAgentDialog.show();
     }
     private void prepareAddonAgent(String digest,String request){
         String choice=getSharedPreferences("terminal_preferences",MODE_PRIVATE).getString("preferredLocalModel","auto");
         worker.execute(()->{try{JSONObject p=new JSONObject(new ShellConnection(this).prepareSkyAgent(digest,choice,request));
-            runOnUiThread(()->{if(isDestroyed())return;if(!"prepared".equals(p.optString("status"))){addonStatus.setText("実行条件を確認してください: "+p.optString("code"));return;}
+            runOnUiThread(()->{if(isDestroyed())return;if(!"prepared".equals(p.optString("status"))){addonStatus.setText(SkyLanguage.issue(p.optString("code")));return;}
                 LinearLayout view=new LinearLayout(this);view.setOrientation(LinearLayout.VERTICAL);view.setPadding(28,16,28,16);
                 JSONArray operations=p.optJSONArray("tools");boolean usesTools=operations!=null&&operations.length()>0;
                 label(view,request+"\nモデル: "+p.optString("name")+"\n"+p.optString("reason")+"\n"+p.optString("warning")
-                    +(usesTools?"\n実行するTool（順番）: "+operations+"\n端末内の文書加工と成果保存。価格・URLは下書きの仮設定です。公開・販売・外部送信は行いません。":""),14);
-                CheckBox consent=new CheckBox(this);consent.setText(usesTools?"このAgent設定と依頼を、このPixelのモデルと表示したToolで処理して成果を保存する":"このAgent設定と依頼を、このPixelのモデルで処理して成果を保存する");styleCheckBox(consent);view.addView(consent);
-                AlertDialog dialog=new AlertDialog.Builder(this).setTitle("Agentへの依頼を確認").setView(view).setPositiveButton("開始する",null).setNegativeButton("戻る",null).create();
+                    +(usesTools?"\n実行するツール（順番）: "+toolNames(operations)+"\n端末内の文書加工と成果保存。価格・URLは下書きの仮設定です。公開・販売・外部送信は行いません。":""),14);
+                CheckBox consent=new CheckBox(this);consent.setTag("agent-run-consent");consent.setText(usesTools?"このエージェント設定と依頼を、このPixelのモデルと表示したツールで処理して成果を保存する":"このエージェント設定と依頼を、このPixelのモデルで処理して成果を保存する");styleCheckBox(consent);view.addView(consent);
+                ScrollView runScroll=new ScrollView(this);runScroll.addView(view);
+                AlertDialog dialog=new AlertDialog.Builder(this).setTitle("エージェントへの依頼を確認").setView(runScroll).setPositiveButton("開始する",null).setNegativeButton("戻る",null).create();
                 dialog.setOnShowListener(x->{Button start=dialog.getButton(-1);start.setEnabled(false);consent.setOnCheckedChangeListener((v,c)->start.setEnabled(c));
-                    start.setOnClickListener(v->{if(!consent.isChecked())return;submitAddonAgent(digest,request,p.optString("manifestDigest"),start,dialog);});});dialog.show();
+                    start.setOnClickListener(v->{if(!consent.isChecked())return;submitAddonAgent(digest,request,p.optString("manifestDigest"),start,dialog);});});skyAgentDialog=dialog;dialog.show();
             });
         }catch(Exception failure){runOnUiThread(()->addonStatus.setText("モデルの準備を確認できません。"));}});
     }
@@ -745,7 +822,7 @@ public final class MainActivity extends Activity {
         worker.execute(()->{try{JSONObject result=new JSONObject(new ShellConnection(this).submitSkyAgent(digest,attempt.requestId,request,modelDigest,true));
             String work=result.optString("workId");boolean queued="queued".equals(result.optString("status"))&&validLocalWorkId(work);
             runOnUiThread(()->{if(isDestroyed())return;finishSubmission(agentSubmission,attempt,queued,start,agentRecovery);
-                if(queued){dialog.dismiss();openWork(work);perform(c->null);}else addonStatus.setText("依頼結果: "+result.optString("code")+"。未確定の依頼は履歴で確認し、同じ入力で照合してください。");});
+                if(queued){dialog.dismiss();openWork(work);perform(c->null);}else addonStatus.setText(SkyLanguage.issue(result.optString("code"))+" 未確認の依頼は履歴から、同じ入力で確認してください。");});
         }catch(Exception failure){runOnUiThread(()->{finishSubmission(agentSubmission,attempt,false,start,agentRecovery);addonStatus.setText("結果が未確認です。同じ依頼を再試行すると同じIDで照合します。");});}});
     }
 
@@ -769,7 +846,7 @@ public final class MainActivity extends Activity {
                     JSONArray sources = result.optJSONArray("sources");
                     if (sources != null) for (int i = 0; i < sources.length(); i++) {
                         JSONObject source = sources.optJSONObject(i); if (source == null) continue;
-                        status.append("\n").append(source.optString("source")).append(": ").append("ok".equals(source.optString("status")) ? "取得済み" : "rate_limited".equals(source.optString("status")) ? "API利用制限中" : "取得失敗");
+                        status.append("\n").append(source.optString("source")).append(": ").append("ok".equals(source.optString("status")) ? "取得済み" : "rate_limited".equals(source.optString("status")) ? "接続先の利用制限中" : "取得失敗");
                         if (source.optBoolean("incompleteResults")) status.append("（検索結果は一部）");
                     }
                     status.append("\n対応確認済みの候補には導入ボタンを表示します。その他も追加用の条件を確認できます。"); discoveryStatus.setText(status.toString());
@@ -785,10 +862,10 @@ public final class MainActivity extends Activity {
                         String installId = candidate.optString("installProfileId");
                         if (!installId.isEmpty()) button(card, "条件を確認してPixelへ導入", () -> preparePublicModelInstall(installId));
                         if("huggingface".equals(candidate.optString("source")))button(card,"別のGGUFも選んで追加",()->inspectAddon(url));
-                        else button(card,"Agent定義を確認",()->inspectAddon(url+"/blob/HEAD/sky-addon.json"));
+                        else button(card,"エージェント定義を確認",()->inspectAddon(url+"/blob/HEAD/sky-addon.json"));
                     }
                 });
-            } catch (Exception unavailable) { runOnUiThread(() -> { if (!isDestroyed()) { discoverySearch.setEnabled(true); discoveryStatus.setText("検索できませんでした。通信とBrokerの接続を確認してください。"); } }); }
+            } catch (Exception unavailable) { runOnUiThread(() -> { if (!isDestroyed()) { discoverySearch.setEnabled(true); discoveryStatus.setText("検索できませんでした。通信と実行管理サービスの接続を確認してください。"); } }); }
         });
     }
 
@@ -819,7 +896,7 @@ public final class MainActivity extends Activity {
                         String code = result.optString("code");
                         modelChoiceStatus.setText("TASK_REQUIRES_OTHER_CAPABILITY".equals(code)
                             ? "この作業に必要な能力をSkyで選んでください。対応する実行先を確認してから進められます。実行はしていません。"
-                            : "モデルの導入・利用条件・端末の余裕を確認してください。Skyで準備してから再入力できます（" + code + "）。");
+                            : "モデルの導入・利用条件・端末の空き容量を確認してください。Skyで準備してから再入力できます。");
                     }
                 });
             } catch (Exception unavailable) { runOnUiThread(() -> { if (!isDestroyed() && revision == modelChoiceRevision) modelChoiceStatus.setText("モデルの選択結果を確認できません。自動で実行・送信はしません。"); }); }
@@ -845,8 +922,8 @@ public final class MainActivity extends Activity {
             destination.requestFocus();
             destination.post(() -> destination.requestRectangleOnScreen(
                 new android.graphics.Rect(0, 0, destination.getWidth(), destination.getHeight()), true));
-            message.setText(route == 3101 ? "LLMは使いません。原稿・条件・保存への同意を確認してください。"
-                : route == 3102 ? "Skyで選んだToolと端末内モデルを確認してください。まだ実行していません。"
+            message.setText(route == 3101 ? "siは使いません。原稿・条件・保存への同意を確認してください。"
+                : route == 3102 ? "Skyで選んだツールと端末内モデルを確認してください。まだ実行していません。"
                 : "見積の後に上限・送信先を確認します。まだクラウドへ送信していません。");
         };
         String current = destination.getText().toString().trim();
@@ -944,7 +1021,7 @@ public final class MainActivity extends Activity {
         localAiStatus.setText("端末内si：" + local);
         homeConnectionStatus.setText("端末内si：" + local
             + "\nクラウド：" + ("linked".equals(account.optString("state")) ? "本人連携済み。利用権・見積を別途確認。" : "本人連携が必要")
-            + "\nモデル未準備でも、入力を確認して端末内Toolを使えます。");
+            + "\nモデル未準備でも、入力を確認して端末内ツールを使えます。");
     }
 
     private void showUnlinkedCloudHome() {
@@ -981,10 +1058,32 @@ public final class MainActivity extends Activity {
         label(parent, title, 26); label(parent, subtitle, 14);
     }
 
+    private void organizeSkyPage() {
+        LinearLayout page = pageContent[1];
+        java.util.List<View> content = new java.util.ArrayList<>();
+        for (int i = 2; i < page.getChildCount(); i++) {
+            content.add(page.getChildAt(i));
+        }
+        while (page.getChildCount() > 2) page.removeViewAt(2);
+        LinearLayout entry = ui.column(); page.addView(entry);
+        Button requestEntry = button(entry, "仕事を依頼する", () -> { selectPage(0); homePrompt.requestFocus(); });
+        ui.primary(requestEntry);
+        LinearLayout tools = disclosure(page, "自分の担当と道具");
+        LinearLayout models = disclosure(page, "モデル・接続");
+        for (View view : content) {
+            view.setBackground(null); view.setPadding(0, ui.dp(6), 0, ui.dp(8));
+            Object tag = view.getTag();
+            LinearLayout destination = "sky-models-card".equals(tag) || "sky-discovery-card".equals(tag) ? models : tools;
+            destination.addView(view, new LinearLayout.LayoutParams(-1, -2));
+        }
+    }
+
     private LinearLayout disclosure(LinearLayout parent, String title) {
         LinearLayout card = ui.card(parent);
         LinearLayout contents = ui.column(); contents.setVisibility(View.GONE);
         Button toggle = button(card, title + "  ＋", () -> {});
+        ui.quiet(toggle); card.setPadding(ui.dp(16), 0, ui.dp(16), ui.dp(8));
+        toggle.setLayoutParams(new LinearLayout.LayoutParams(-1, ui.dp(52)));
         toggle.setOnClickListener(view -> {
             boolean expanded = contents.getVisibility() != View.VISIBLE;
             contents.setVisibility(expanded ? View.VISIBLE : View.GONE);
@@ -1067,7 +1166,7 @@ public final class MainActivity extends Activity {
                 });
             } catch (Exception failure) {
                 runOnUiThread(() -> { if (!isDestroyed()) a2aBrokerStatus.setText(
-                    "登録できません。サインイン、端末のロック状態、ネットワーク、対応Keystoreを確認してください。既存鍵やCloud作業は変更していません。"); });
+                    "登録できません。サインイン、端末のロック状態、ネットワーク、対応Keystoreを確認してください。既存鍵やクラウド作業は変更していません。"); });
             }
         });
     }
@@ -1078,8 +1177,8 @@ public final class MainActivity extends Activity {
             a2aBrokerStatus.setText("登録時に表示された64桁のkey IDを確認してください。"); return;
         }
         new android.app.AlertDialog.Builder(this)
-            .setTitle("Broker端末鍵を失効しますか？")
-            .setMessage("サーバー側で鍵を失効した後、この端末の対応する署名鍵を削除します。Cloud作業や回線は停止しません。")
+            .setTitle("実行管理サービス端末鍵を失効しますか？")
+            .setMessage("サーバー側で鍵を失効した後、この端末の対応する署名鍵を削除します。クラウド作業や回線は停止しません。")
             .setNegativeButton("戻る", null)
             .setPositiveButton("失効する", (dialog, which) -> revokeA2ABrokerDevice(keyId))
             .show();
@@ -1114,7 +1213,7 @@ public final class MainActivity extends Activity {
         if (!delegationId.matches("(?i)[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}")) {
             a2aBrokerStatus.setText("正しいdelegation IDを入力してください。新しい仕事の実行は始まりません。"); return;
         }
-        a2aBrokerStatus.setText("既存の端末内予算予約とCloud署名receiptを照合中…");
+        a2aBrokerStatus.setText("既存の端末内予算予約とクラウド署名確認記録を照合中…");
         worker.execute(() -> {
             try {
                 JSONObject result = new JSONObject(new ShellConnection(this)
@@ -1122,10 +1221,10 @@ public final class MainActivity extends Activity {
                 if (!"settled".equals(result.optString("state")))
                     throw new IllegalStateException(result.optString("error", "WALLET_HANDOFF_FAILED"));
                 runOnUiThread(() -> { if (!isDestroyed()) a2aBrokerStatus.setText(
-                    "端末内Walletへ照合済みの受取を反映しました。receipt ID: " + result.optString("receiptId")); });
+                    "端末内予算管理へ照合済みの受取を反映しました。確認記録 ID: " + result.optString("receiptId")); });
             } catch (Exception failure) {
                 runOnUiThread(() -> { if (!isDestroyed()) a2aBrokerStatus.setText(
-                    "受取を反映できません。本人・端末鍵・既存の有効な端末内予約とCloud receiptを確認してください。重複実行はせず、元の仕事は維持しています。"); });
+                    "受取を反映できません。本人・端末鍵・既存の有効な端末内予約とクラウド 確認記録を確認してください。重複実行はせず、元の仕事は維持しています。"); });
             }
         });
     }
@@ -1149,7 +1248,9 @@ public final class MainActivity extends Activity {
         activityResumed = true;
         restoreA2ARecovery();
         observeCloudReconnect();
-        perform(connection -> null);
+        boolean reportRefreshStatus = !artifactPickerReturned;
+        artifactPickerReturned = false;
+        perform(connection -> null, reportRefreshStatus);
     }
 
     @Override protected void onPause() {
@@ -1205,8 +1306,8 @@ public final class MainActivity extends Activity {
     private EditText field(String title, String initial, boolean multi) { return field(form, title, initial, multi); }
     private EditText field(LinearLayout container, String title, String initial, boolean multi) {
         label(container, title, 16); EditText input = new EditText(this); input.setText(initial); input.setTextSize(16);
-        input.setTextColor(Color.WHITE); input.setHintTextColor(Color.rgb(146, 161, 174));
-        input.setBackground(background(Color.rgb(25, 34, 43), Color.rgb(63, 80, 96), 12));
+        input.setTextColor(ShellUi.INK); input.setHintTextColor(ShellUi.MUTED);
+        input.setBackground(background(ShellUi.SURFACE, ShellUi.LINE, 24));
         input.setPadding(16, 14, 16, 14);
         input.setInputType(InputType.TYPE_CLASS_TEXT | (multi ? InputType.TYPE_TEXT_FLAG_MULTI_LINE : 0));
         input.setSingleLine(!multi); if (multi) input.setMinLines(3); ui.input(input); input.setSaveEnabled(false); container.addView(input); return input;
@@ -1240,6 +1341,10 @@ public final class MainActivity extends Activity {
     }
 
     private void perform(Action action) {
+        perform(action, true);
+    }
+
+    private void perform(Action action, boolean reportStatus) {
         worker.execute(() -> {
             try {
                 ShellConnection connection = new ShellConnection(this);
@@ -1261,7 +1366,7 @@ public final class MainActivity extends Activity {
                         applyDeviceLinkStatus(account);
                         if ("linked".equals(account.optString("state"))) refreshCloudServiceHome();
                         else showUnlinkedCloudHome();
-                        message.setText(paused ? "全停止中" : "予約済みの仕事は充電中に実行します。原稿・成果物はBroker側だけに保存します。");
+                        if (reportStatus) message.setText(paused ? "全停止中" : "予約済みの仕事は充電中に実行します。原稿・成果物は実行管理サービス側だけに保存します。");
                         localWorkPaused = paused;
                         render(workItems);
                         lastAccountPresentation = account;
@@ -1270,7 +1375,7 @@ public final class MainActivity extends Activity {
                     }
                 });
             } catch (Exception error) {
-                runOnUiThread(() -> { if (!isDestroyed()) message.setText("処理できませんでした。Broker、署名、保存同意、入力内容、工程状態を確認してください。"); });
+                runOnUiThread(() -> { if (!isDestroyed() && reportStatus) message.setText("処理できませんでした。実行管理サービス、署名、保存同意、入力内容、工程状態を確認してください。"); });
             }
         });
     }
@@ -1300,7 +1405,7 @@ public final class MainActivity extends Activity {
 
     private void refreshCloudA2AAgents() {
         cloudA2aAgentList.removeAllViews();
-        cloudA2aQuoteStatus.setText("所有者の接続済みAgent一覧を取得中…");
+        cloudA2aQuoteStatus.setText("所有者の接続済みエージェント一覧を取得中…");
         worker.execute(() -> {
             try {
                 JSONObject response = new JSONObject(new ShellConnection(this).cloudA2AAgents());
@@ -1309,31 +1414,31 @@ public final class MainActivity extends Activity {
                     if (isDestroyed()) return;
                     cloudA2aAgentList.removeAllViews();
                     if (agents == null) {
-                        cloudA2aQuoteStatus.setText("Agent一覧を確認できません。アカウント連携、Sky利用権、通信状態を確認してください。");
+                        cloudA2aQuoteStatus.setText("エージェント一覧を確認できません。アカウント連携、Sky利用権、通信状態を確認してください。");
                         return;
                     }
                     if (agents.length() == 0) {
-                        cloudA2aQuoteStatus.setText("接続済みAgentはありません。SkyでAgentを接続するとここに表示されます。");
+                        cloudA2aQuoteStatus.setText("接続済みエージェントはありません。Skyでエージェントを接続するとここに表示されます。");
                         return;
                     }
                     for (int i = 0; i < agents.length() && i < 30; i++) {
                         JSONObject agent = agents.optJSONObject(i);
                         if (agent == null) continue;
                         String id = agent.optString("id", "");
-                        String name = agent.optString("agentName", "未確認Agent");
+                        String name = agent.optString("agentName", "未確認エージェント");
                         String origin = agent.optString("origin", "");
                         String version = agent.optString("agentVersion", "");
                         if (id.isEmpty() || origin.isEmpty() || version.isEmpty()) continue;
                         button(cloudA2aAgentList, name + "  /  " + origin + "  /  v" + version + "  /  見積を確認",
                             () -> requestCloudA2APriceQuote(id));
-                        label(cloudA2aAgentList, "Agent Cardの機能・安全性は自己申告です。Provider署名済み見積を別途確認します。", 12);
+                        label(cloudA2aAgentList, "エージェント Cardの機能・安全性は自己申告です。提供元署名済み見積を別途確認します。", 12);
                     }
-                    cloudA2aQuoteStatus.setText("Agentを選択してください。見積取得は依頼文をProviderへ共有しますが、有料実行は行いません。");
+                    cloudA2aQuoteStatus.setText("エージェントを選択してください。見積取得は依頼文を提供元へ共有しますが、有料実行は行いません。");
                 });
             } catch (Exception failure) {
                 runOnUiThread(() -> {
                     if (!isDestroyed()) cloudA2aQuoteStatus.setText(
-                        "Agent一覧を取得できません。オンライン状態、アカウント連携、Sky利用権を確認してください。");
+                        "エージェント一覧を取得できません。オンライン状態、アカウント連携、Sky利用権を確認してください。");
                 });
             }
         });
@@ -1349,7 +1454,7 @@ public final class MainActivity extends Activity {
             return;
         }
         if (!cloudA2aQuoteDisclosureConsent.isChecked()) {
-            cloudA2aQuoteStatus.setText("見積取得では依頼文をProviderへ送ります。共有への同意を確認してから再度選んでください。");
+            cloudA2aQuoteStatus.setText("見積取得では依頼文を提供元へ送ります。共有への同意を確認してから再度選んでください。");
             return;
         }
         final String quoteRequestId = UUID.randomUUID().toString();
@@ -1358,7 +1463,7 @@ public final class MainActivity extends Activity {
         cloudA2aVerifiedQuote = null;
         cloudA2aQuotedPrompt = null;
         cloudA2aPrepareDraftButton.setVisibility(View.GONE);
-        cloudA2aQuoteStatus.setText("同意を記録して見積を取得し、Provider署名と依頼条件を端末内で検証しています…");
+        cloudA2aQuoteStatus.setText("同意を記録して見積を取得し、提供元署名と依頼条件を端末内で検証しています…");
         worker.execute(() -> {
             try {
                 JSONObject response = new JSONObject(new ShellConnection(this).requestCloudA2APriceQuote(
@@ -1370,7 +1475,7 @@ public final class MainActivity extends Activity {
                 StringBuilder display = new StringBuilder();
                 display.append("署名済み見積（端末内で署名・条件を検証済み）")
                     .append("\nProvider: ").append(response.optString("providerId"))
-                    .append(" / Agent: ").append(response.optString("agentName"))
+                    .append(" / エージェント: ").append(response.optString("agentName"))
                     .append(" v").append(response.optString("agentVersion"))
                     .append("\n見積額: ").append(UsageCurrencyFormatter.formatMinor(
                         response.optLong("estimateMinor", -1), currency, java.util.Locale.getDefault()))
@@ -1392,7 +1497,7 @@ public final class MainActivity extends Activity {
                         .append(" = ").append(UsageCurrencyFormatter.formatMinor(line.optLong("amountMinor", -1),
                             currency, java.util.Locale.getDefault()));
                 }
-                display.append("\n\nこの操作は見積のみです。Agent実行、Wallet予約、請求は行っていません。");
+                display.append("\n\nこの操作は見積のみです。エージェント実行、利用額の予約、請求は行っていません。");
                 final String result = display.toString();
                 runOnUiThread(() -> {
                     if (isDestroyed()) return;
@@ -1407,7 +1512,7 @@ public final class MainActivity extends Activity {
                 });
             } catch (Exception failure) {
                 runOnUiThread(() -> { if (!isDestroyed()) cloudA2aQuoteStatus.setText(
-                    "見積を確認できません。署名鍵、Agentの状態、通信を確認してください。依頼文を自動再送しません。見積要求ID: " + quoteRequestId); });
+                    "見積を確認できません。署名鍵、エージェントの状態、通信を確認してください。依頼文を自動再送しません。見積要求ID: " + quoteRequestId); });
             }
         });
     }
@@ -1438,15 +1543,15 @@ public final class MainActivity extends Activity {
             .append(" / Zema ").append(yes(access, "zema"))
             .append(" / Agents ").append(yes(access, "agents"));
         appendServiceEntitlements(text, home.optJSONArray("entitlements"));
-        text.append("\nクラウドLLM実行: ").append(home.optJSONObject("execution") != null &&
+        text.append("\nクラウドsi実行: ").append(home.optJSONObject("execution") != null &&
             home.optJSONObject("execution").optBoolean("invoiceVerified") ? "利用可能" : "準備中（課金未検証）");
-        text.append("\n最近のクラウドLLM: ");
+        text.append("\n最近のクラウドsi: ");
         int shown = 0;
         if (llm != null) for (int i = 0; i < llm.length() && shown < 5; i++) {
             JSONObject item = llm.optJSONObject(i); if (item == null) continue;
             if (isCloudWorkActive(item.optString("queueState", item.optString("state")))) activeCloudWork = true;
             JSONObject rates = item.optJSONObject("rateCard");
-            text.append("\n• ").append(item.optString("state"))
+            text.append("\n• ").append(SkyLanguage.executionState(item.optString("state")))
                 .append(" — ").append(item.optString("model"))
                 .append(" — 上限 ").append(UsageCurrencyFormatter.formatMinor(
                     item.optLong("maximumChargeMinor", 0), item.optString("currency"), java.util.Locale.getDefault()));
@@ -1457,8 +1562,8 @@ public final class MainActivity extends Activity {
                         spending.has("currentEstimateMinor") && !spending.isNull("currentEstimateMinor"))
                     text.append(" / 実行中の暫定見積 ").append(UsageCurrencyFormatter.formatMinor(
                         spending.optLong("currentEstimateMinor"), spending.optString("currency", item.optString("currency")),
-                        java.util.Locale.getDefault())).append("（Provider確定meterではありません）");
-                else text.append(" / 実行中のProvider使用額は未報告");
+                        java.util.Locale.getDefault())).append("（提供元確定利用量の記録ではありません）");
+                else text.append(" / 実行中の提供元使用額は未報告");
                 text.append("、予約上限 ").append(UsageCurrencyFormatter.formatMinor(
                     spending.optLong("reservedMaximumMinor", 0), spending.optString("currency", item.optString("currency")),
                     java.util.Locale.getDefault()));
@@ -1467,14 +1572,14 @@ public final class MainActivity extends Activity {
                 text.append(" / 最終使用額 ").append(UsageCurrencyFormatter.formatMinor(
                     spending.optLong("currentChargeMinor"), spending.optString("currency", item.optString("currency")),
                     java.util.Locale.getDefault())).append("（請求確定ではありません）");
-            if (rates != null) text.append(" / 価格版 ").append(rates.optString("pricingVersion"));
+            // Price version stays in the stored quote; user-facing prices and limits remain visible.
             JSONObject price = item.optJSONObject("itemizedPrice");
             if (price != null && "priced".equals(price.optString("status")))
                 text.append(" / 算定額 ").append(UsageCurrencyFormatter.formatMinor(
                     price.optLong("chargeMinor", 0), price.optString("currency"), java.util.Locale.getDefault()))
                     .append("（請求確定ではありません）");
             if (rates != null) {
-                text.append("\n  単価 / 100万 tokens: 入力 ").append(UsageCurrencyFormatter.formatRatePerMillionTokens(
+                text.append("\n  単価 / 100万トークン（文章を分けて数える単位）: 入力 ").append(UsageCurrencyFormatter.formatRatePerMillionTokens(
                     rates.optLong("inputMinorMicrosPerMillionTokens", -1), rates.optString("currency"), java.util.Locale.getDefault()))
                     .append("、出力 ").append(UsageCurrencyFormatter.formatRatePerMillionTokens(
                         rates.optLong("outputMinorMicrosPerMillionTokens", -1), rates.optString("currency"), java.util.Locale.getDefault()));
@@ -1492,16 +1597,16 @@ public final class MainActivity extends Activity {
             JSONObject item = llm.optJSONObject(i); if (item == null) continue;
             String id = item.optString("id", "");
             if (!id.isEmpty()) button(cloudTaskActions,
-                "LLM明細・保存成果を開く — " + item.optString("model"),
+                "si明細・保存成果を開く — " + item.optString("model"),
                 () -> fetchCloudTaskDetail("llm", id));
         }
-        text.append("\n最近のAgent作業: ");
+        text.append("\n最近のエージェント作業: ");
         shown = 0;
         if (agents != null) for (int i = 0; i < agents.length() && shown < 5; i++) {
             JSONObject item = agents.optJSONObject(i); if (item == null) continue;
             if (isCloudWorkActive(item.optString("remoteState", item.optString("state")))) activeCloudWork = true;
             text.append("\n• ").append(item.optString("agentName"))
-                .append(" — ").append(item.optString("remoteState", item.optString("state")));
+                .append(" — ").append(SkyLanguage.executionState(item.optString("remoteState", item.optString("state"))));
             if (!item.isNull("liveCumulativeAmountMinor"))
                 text.append(" — 実行中 ").append(UsageCurrencyFormatter.formatMinor(
                     item.optLong("liveCumulativeAmountMinor"), item.optString("liveUsageCurrency"), java.util.Locale.getDefault()))
@@ -1551,7 +1656,7 @@ public final class MainActivity extends Activity {
             }
             JSONObject profile = item.optJSONObject("serviceProfile");
             if (profile != null && "ready".equals(profile.optString("state"))) {
-                text.append(" / 初期Agent構成 ")
+                text.append(" / 初期エージェント構成 ")
                     .append(safeDisplayValue(profile.optString("label", profile.optString("profileId", "Agent")), 48))
                     .append(" ").append(safeDisplayValue(profile.optString("version", ""), 24));
                 JSONArray packages = profile.optJSONArray("packages");
@@ -1569,7 +1674,7 @@ public final class MainActivity extends Activity {
                 }
                 text.append("（端末への導入・実行は本人確認後）");
             } else if (profile != null && "review_required".equals(profile.optString("state"))) {
-                text.append(" / 初期Agent構成のPackage要確認");
+                text.append(" / 初期エージェント構成のPackage要確認");
             }
         }
         if (entitlements.length() > shown) text.append("; 他").append(entitlements.length() - shown).append("件");
@@ -1660,8 +1765,8 @@ public final class MainActivity extends Activity {
         if (parentJobs == null || parentJobs.length() == 0) {
             cloudA2aSelectedParentId = null;
             cloudA2aSelectedParentTitle = null;
-            cloudA2aParentSelection.setText("親job未選択");
-            label(cloudA2aParentList, "委任可能な実行中・レビュー中のZema jobがありません。", 13);
+            cloudA2aParentSelection.setText("この仕事全体未選択");
+            label(cloudA2aParentList, "エージェントに頼める作業中・成果の確認待ちのZema 仕事がありません。", 13);
             updateA2APrepareButton();
             return;
         }
@@ -1683,7 +1788,7 @@ public final class MainActivity extends Activity {
         if (!selectedStillAvailable) {
             cloudA2aSelectedParentId = null;
             cloudA2aSelectedParentTitle = null;
-            cloudA2aParentSelection.setText("親job未選択");
+            cloudA2aParentSelection.setText("この仕事全体未選択");
         }
         updateA2APrepareButton();
     }
@@ -1699,7 +1804,7 @@ public final class MainActivity extends Activity {
     private void prepareCloudA2ADelegation() {
         updateA2APrepareButton();
         if (cloudA2aPrepareDraftButton.getVisibility() != View.VISIBLE || cloudA2aVerifiedQuote == null) {
-            cloudA2aQuoteStatus.setText("有効な署名済み見積と親jobを選んでください。");
+            cloudA2aQuoteStatus.setText("有効な署名済み見積とこの仕事全体を選んでください。");
             return;
         }
         String prompt = cloudA2aPrompt.getText().toString();
@@ -1711,7 +1816,7 @@ public final class MainActivity extends Activity {
         long childCap = cloudA2aQuotedBudgetMinor;
         Long parentCap = UsageCurrencyFormatter.parseMajorToMinor(cloudA2aParentBudget.getText().toString(), currency);
         if (parentCap == null || parentCap < childCap) {
-            cloudA2aQuoteStatus.setText("親jobの上限は見積通貨で入力し、この依頼の上限以上にしてください。");
+            cloudA2aQuoteStatus.setText("この仕事全体の上限は見積通貨で入力し、この依頼の上限以上にしてください。");
             return;
         }
         try {
@@ -1733,7 +1838,7 @@ public final class MainActivity extends Activity {
             draft.put("parentBudgetLimitMinor", parentCap); draft.put("deadlineAt", deadlineAt);
             draft.put("priceQuote", quote);
             saveA2ARecovery(cloudA2aSelectedParentId, idempotencyKey, inputSha);
-            cloudA2aQuoteStatus.setText("条件をBrokerで再検証し、Cloudに未実行の委任案を保存中…");
+            cloudA2aQuoteStatus.setText("条件を実行管理サービスで再検証し、クラウドに未実行のエージェントへの依頼案を保存中…");
             cloudA2aPrepareDraftButton.setEnabled(false);
             worker.execute(() -> {
                 try {
@@ -1758,37 +1863,37 @@ public final class MainActivity extends Activity {
                             cloudA2aExecutionConsent.setChecked(false);
                             cloudA2aExecutionConsent.setVisibility(View.GONE);
                             cloudA2aBrokerProofButton.setVisibility(View.GONE);
-                            cloudA2aQuoteStatus.setText("委任案をCloudに保存しました（" + delegation.optString("id") + "）。状態: 承認待ち。Agent実行・Wallet予約・請求はまだ行っていません。Wallet予約を希望する場合は、チェック後に別途端末承認してください。");
+                            cloudA2aQuoteStatus.setText("エージェントへの依頼案をクラウドに保存しました（" + delegation.optString("id") + "）。状態: 承認待ち。エージェント実行・利用額の予約・請求はまだ行っていません。利用額の予約を希望する場合は、チェック後に別途端末承認してください。");
                             refreshCloudServiceHome();
                         } else if (response.optBoolean("recoveryRequired") || "unknown".equals(response.optString("state"))) {
                             cloudA2aQuoteStatus.setText("保存結果を確認できません。再送せず、同じ照合キーで保存状態を確認してください。");
                             cloudA2aRecoverDraftButton.setVisibility(View.VISIBLE);
                         } else {
                             clearA2ARecovery();
-                            cloudA2aQuoteStatus.setText("委任案を保存できませんでした。上限、利用権、親job状態、見積有効期限を確認してください。Agentへの送信は行っていません。");
+                            cloudA2aQuoteStatus.setText("エージェントへの依頼案を保存できませんでした。上限、利用権、元の仕事の状態、見積有効期限を確認してください。エージェントへの送信は行っていません。");
                         }
                     });
                 } catch (Exception failure) {
                     runOnUiThread(() -> {
                         if (isDestroyed()) return;
                         cloudA2aPrepareDraftButton.setEnabled(true);
-                        cloudA2aQuoteStatus.setText("応答を受け取れませんでした。委任案を再作成せず、同じ照合キーで保存状態を確認してください。");
+                        cloudA2aQuoteStatus.setText("応答を受け取れませんでした。エージェントへの依頼案を再作成せず、同じ照合キーで保存状態を確認してください。");
                         cloudA2aRecoverDraftButton.setVisibility(View.VISIBLE);
                     });
                 }
             });
         } catch (Exception invalid) {
-            cloudA2aQuoteStatus.setText("見積条件を読み取れません。Agentを選び直して見積を取得してください。");
+            cloudA2aQuoteStatus.setText("見積条件を読み取れません。エージェントを選び直して見積を取得してください。");
         }
     }
 
     private void requestCloudA2AWalletApproval() {
         if (cloudA2aCurrentDraft == null || !cloudA2aPaidExecutionConsent.isChecked()) {
-            cloudA2aQuoteStatus.setText("Wallet上限の予約を希望するチェックを入れてください。Cloud実行は承認されません。");
+            cloudA2aQuoteStatus.setText("利用額の上限の予約を希望するチェックを入れてください。クラウド実行は承認されません。");
             return;
         }
         cloudA2aWalletApprovalButton.setEnabled(false);
-        cloudA2aQuoteStatus.setText("Cloudの未実行委任案と署名済み見積を再照合し、端末内Wallet上限の本人承認を準備中…");
+        cloudA2aQuoteStatus.setText("クラウドの未実行エージェントへの依頼案と署名済み見積を再照合し、端末内利用額の上限の本人承認を準備中…");
         worker.execute(() -> {
             try {
                 JSONObject response = new JSONObject(new ShellConnection(this)
@@ -1802,16 +1907,16 @@ public final class MainActivity extends Activity {
                         cloudA2aWalletReserveButton.setVisibility(View.VISIBLE);
                         cloudA2aQuoteStatus.setText(("owner_confirmed".equals(state) ? "端末で本人承認済みです。" : "見積上限 " +
                             formatMoney(response.optLong("maximumMinor"), response.optString("currency")) +
-                            " のWallet予約を端末の本人確認画面で承認してください。") +
-                            "確認後に「Wallet上限を予約」を押します。Cloud実行・請求はまだありません。");
+                            " の利用額の予約を端末の本人確認画面で承認してください。") +
+                            "確認後に「利用額の上限を予約」を押します。クラウド実行・請求はまだありません。");
                     } else {
-                        cloudA2aQuoteStatus.setText("Wallet予約の本人承認を準備できませんでした（" + safeState(state) + "）。Cloud実行は行っていません。");
+                        cloudA2aQuoteStatus.setText("利用額の予約の本人承認を準備できませんでした（" + SkyLanguage.executionState(state) + "）。クラウド実行は行っていません。");
                     }
                 });
             } catch (Exception failure) {
                 runOnUiThread(() -> { if (!isDestroyed()) {
                     cloudA2aWalletApprovalButton.setEnabled(true);
-                    cloudA2aQuoteStatus.setText("本人承認の準備結果を確認できません。状態を照合してから再操作してください。Cloud実行は行っていません。");
+                    cloudA2aQuoteStatus.setText("本人承認の準備結果を確認できません。状態を照合してから再操作してください。クラウド実行は行っていません。");
                 }});
             }
         });
@@ -1820,7 +1925,7 @@ public final class MainActivity extends Activity {
     private void confirmCloudA2AWalletReservation() {
         if (cloudA2aCurrentDraft == null || cloudA2aWalletApprovalId == null ||
                 !cloudA2aPaidExecutionConsent.isChecked()) {
-            cloudA2aQuoteStatus.setText("Wallet予約には、保存済み委任案、本人承認、予約希望の確認が必要です。");
+            cloudA2aQuoteStatus.setText("利用額の予約には、保存済みエージェントへの依頼案、本人承認、予約希望の確認が必要です。");
             return;
         }
         cloudA2aWalletReserveButton.setEnabled(false);
@@ -1835,21 +1940,21 @@ public final class MainActivity extends Activity {
                     if ("reserved".equals(state) && !response.optBoolean("executionStarted")) {
                         cloudA2aHeldDelegationId = response.optString("delegationId", null);
                         cloudA2aWalletReleaseButton.setVisibility(View.VISIBLE);
-                        cloudA2aExecutionConsent.setText("この依頼をCloud Agentへ渡し、圏外でも継続することに同意する（上限 " +
-                            formatMoney(response.optLong("heldMinor"), response.optString("currency")) + "）。Cloud実行開始は次の別承認です。");
+                        cloudA2aExecutionConsent.setText("この依頼をクラウド エージェントへ渡し、圏外でも継続することに同意する（上限 " +
+                            formatMoney(response.optLong("heldMinor"), response.optString("currency")) + "）。クラウド実行開始は次の別承認です。");
                         cloudA2aExecutionConsent.setChecked(false);
                         cloudA2aExecutionConsent.setVisibility(View.VISIBLE);
                         cloudA2aBrokerProofButton.setVisibility(View.VISIBLE);
-                        cloudA2aQuoteStatus.setText("Walletに " + formatMoney(response.optLong("heldMinor"), response.optString("currency")) +
-                            " を予約しました。これは支払い確定でもCloud実行でもありません。実行開始にはCloud側の明示承認・Broker証明・実行接続が別途必要です。");
+                        cloudA2aQuoteStatus.setText("予算管理に " + formatMoney(response.optLong("heldMinor"), response.optString("currency")) +
+                            " を予約しました。これは支払い確定でもクラウド実行でもありません。実行開始にはクラウド側の明示承認・実行管理サービス証明・実行接続が別途必要です。");
                     } else {
-                        cloudA2aQuoteStatus.setText("Wallet予約は完了していません（" + safeState(state) + "）。Cloud実行は行っていません。");
+                        cloudA2aQuoteStatus.setText("利用額の予約は完了していません（" + SkyLanguage.executionState(state) + "）。クラウド実行は行っていません。");
                     }
                 });
             } catch (Exception failure) {
                 runOnUiThread(() -> { if (!isDestroyed()) {
                     cloudA2aWalletReserveButton.setEnabled(true);
-                    cloudA2aQuoteStatus.setText("Wallet予約の結果を確定できません。再予約せず、同じ委任案で状態を再照合してください。");
+                    cloudA2aQuoteStatus.setText("利用額の予約の結果を確定できません。再予約せず、同じエージェントへの依頼案で状態を再照合してください。");
                 }});
             }
         });
@@ -1871,13 +1976,13 @@ public final class MainActivity extends Activity {
                         cloudA2aExecutionConsent.setChecked(false);
                         cloudA2aExecutionConsent.setVisibility(View.GONE);
                         cloudA2aBrokerProofButton.setVisibility(View.GONE);
-                        cloudA2aQuoteStatus.setText("Cloud実行前のWallet予約を解除しました。Cloud実行・請求は行っていません。");
-                    } else cloudA2aQuoteStatus.setText("Wallet予約を解除できませんでした（" + safeState(response.optString("state")) + "）。");
+                        cloudA2aQuoteStatus.setText("クラウド実行前の利用額の予約を解除しました。クラウド実行・請求は行っていません。");
+                    } else cloudA2aQuoteStatus.setText("利用額の予約を解除できませんでした（" + SkyLanguage.executionState(response.optString("state")) + "）。");
                 });
             } catch (Exception failure) {
                 runOnUiThread(() -> { if (!isDestroyed()) {
                     cloudA2aWalletReleaseButton.setEnabled(true);
-                    cloudA2aQuoteStatus.setText("Wallet予約の解除結果を確認できません。状態を再照合してください。");
+                    cloudA2aQuoteStatus.setText("利用額の予約の解除結果を確認できません。状態を再照合してください。");
                 }});
             }
         });
@@ -1886,11 +1991,11 @@ public final class MainActivity extends Activity {
     private void registerCloudA2ABrokerAuthorization() {
         if (cloudA2aCurrentDraft == null || cloudA2aHeldDelegationId == null ||
                 !cloudA2aExecutionConsent.isChecked()) {
-            cloudA2aQuoteStatus.setText("Cloud Agent実行と圏外中の継続を許可する場合だけ、別途同意してください。");
+            cloudA2aQuoteStatus.setText("クラウド エージェント実行と圏外中の継続を許可する場合だけ、別途同意してください。");
             return;
         }
         cloudA2aBrokerProofButton.setEnabled(false);
-        cloudA2aQuoteStatus.setText("同じdelegation ID・見積・Wallet hold・端末鍵を照合し、Cloud Broker証明を登録しています。これはAgentへ送信せず、実行も開始しません…");
+        cloudA2aQuoteStatus.setText("同じ依頼・見積・利用額の予約・端末の本人確認情報を照合し、クラウド 実行管理サービス証明を登録しています。これはエージェントへ送信せず、実行も開始しません…");
         worker.execute(() -> {
             try {
                 JSONObject response = new JSONObject(new ShellConnection(this)
@@ -1902,15 +2007,15 @@ public final class MainActivity extends Activity {
                     if ("broker_proof_registered".equals(state) && !response.optBoolean("executionStarted")) {
                         cloudA2aBrokerProofButton.setVisibility(View.GONE);
                         cloudA2aFinalApprovalButton.setVisibility(View.VISIBLE);
-                        cloudA2aQuoteStatus.setText("端末署名Broker証明を同じ委任IDへ登録しました。まだAgentへの依頼送信・実行・利用料確定は行っていません。Cloudに渡す最終承認は別操作です。");
+                        cloudA2aQuoteStatus.setText("端末署名実行管理サービス証明を同じ依頼の番号へ登録しました。まだエージェントへの依頼送信・実行・利用料確定は行っていません。クラウドに渡す最終承認は別操作です。");
                     } else if (response.optBoolean("recoveryRequired")) {
-                        cloudA2aQuoteStatus.setText("Broker証明の登録結果が未確認です。同じ委任IDのCloud状態を読み取り照合してから再操作してください。再送・実行はしていません。");
-                    } else cloudA2aQuoteStatus.setText("Broker証明を登録できませんでした（" + safeState(state) + "）。Cloud実行は行っていません。");
+                        cloudA2aQuoteStatus.setText("実行管理サービス証明の登録結果が未確認です。同じ依頼の番号のクラウド状態を読み取り照合してから再操作してください。再送・実行はしていません。");
+                    } else cloudA2aQuoteStatus.setText("実行管理サービス証明を登録できませんでした（" + SkyLanguage.executionState(state) + "）。クラウド実行は行っていません。");
                 });
             } catch (Exception failure) {
                 runOnUiThread(() -> { if (!isDestroyed()) {
                     cloudA2aBrokerProofButton.setEnabled(true);
-                    cloudA2aQuoteStatus.setText("Broker証明の登録結果を確認できません。再送せず、同じ委任IDの登録状態を読み取り確認してください。");
+                    cloudA2aQuoteStatus.setText("実行管理サービス証明の登録結果を確認できません。再送せず、同じ依頼の番号の登録状態を読み取り確認してください。");
                 }});
             }
         });
@@ -1920,25 +2025,25 @@ public final class MainActivity extends Activity {
         if (cloudA2aCurrentDraft == null || cloudA2aHeldDelegationId == null ||
                 !cloudA2aHeldDelegationId.equals(cloudA2aCurrentDraft.optString("id")) ||
                 !cloudA2aExecutionConsent.isChecked()) {
-            cloudA2aQuoteStatus.setText("同じ委任案・Wallet予約・圏外継続への同意を確認できません。");
+            cloudA2aQuoteStatus.setText("同じエージェントへの依頼案・利用額の予約・圏外継続への同意を確認できません。");
             return;
         }
         long capMinor = cloudA2aCurrentDraft.optLong("budgetLimitMinor", -1);
         String currency = cloudA2aCurrentDraft.optString("currency", "");
         new AlertDialog.Builder(this)
-            .setTitle("Cloud作業を最終承認")
-            .setMessage("この依頼をCloud Agentへ送信します。端末が圏外でも作業は続き、再接続後に状態と結果を取得できます。\n\nWallet上限: " +
-                formatMoney(capMinor, currency) + "\n親job全体の上限: " +
+            .setTitle("クラウド作業を最終承認")
+            .setMessage("この依頼をクラウド エージェントへ送信します。端末が圏外でも作業は続き、再接続後に状態と結果を取得できます。\n\n利用額の上限: " +
+                formatMoney(capMinor, currency) + "\nこの仕事全体全体の上限: " +
                 formatMoney(cloudA2aCurrentDraft.optLong("parentBudgetLimitMinor", -1), currency) +
                 "\n上限超過には別の明示承認が必要です。")
             .setNegativeButton("戻る", null)
-            .setPositiveButton("この上限でCloud作業を承認", (dialog, which) -> submitCloudA2AExecutionApproval())
+            .setPositiveButton("この上限でクラウド作業を承認", (dialog, which) -> submitCloudA2AExecutionApproval())
             .show();
     }
 
     private void submitCloudA2AExecutionApproval() {
         cloudA2aFinalApprovalButton.setEnabled(false);
-        cloudA2aQuoteStatus.setText("同じ委任IDをCloudへ一度だけ承認要求しています。結果不明時も自動再送しません…");
+        cloudA2aQuoteStatus.setText("同じ依頼の番号をクラウドへ一度だけ承認要求しています。結果不明時も自動再送しません…");
         worker.execute(() -> {
             try {
                 JSONObject response = new JSONObject(new ShellConnection(this)
@@ -1949,7 +2054,7 @@ public final class MainActivity extends Activity {
                     if (isDestroyed()) return;
                     cloudA2aFinalApprovalButton.setEnabled(false);
                     cloudA2aExecutionRecoveryButton.setVisibility(View.VISIBLE);
-                    cloudA2aQuoteStatus.setText("Cloud承認の結果を確認できません。二重実行を防ぐため再送せず、同じ委任IDの状態を読み取り確認してください。");
+                    cloudA2aQuoteStatus.setText("クラウド承認の結果を確認できません。二重実行を防ぐため再送せず、同じ依頼の番号の状態を読み取り確認してください。");
                 });
             }
         });
@@ -1957,7 +2062,7 @@ public final class MainActivity extends Activity {
 
     private void recoverCloudA2AExecution() {
         if (cloudA2aCurrentDraft == null || cloudA2aHeldDelegationId == null) {
-            cloudA2aQuoteStatus.setText("状態照合に必要な委任IDがありません。");
+            cloudA2aQuoteStatus.setText("状態照合に必要な依頼の番号がありません。");
             return;
         }
         cloudA2aExecutionRecoveryButton.setEnabled(false);
@@ -1973,7 +2078,7 @@ public final class MainActivity extends Activity {
                 runOnUiThread(() -> {
                     if (isDestroyed()) return;
                     cloudA2aExecutionRecoveryButton.setEnabled(true);
-                    cloudA2aQuoteStatus.setText("照合できませんでした。再送せず、通信復旧後に同じ委任IDを再照合してください。");
+                    cloudA2aQuoteStatus.setText("照合できませんでした。再送せず、通信復旧後に同じ依頼の番号を再照合してください。");
                 });
             }
         });
@@ -1991,26 +2096,26 @@ public final class MainActivity extends Activity {
             cloudA2aFinalApprovalButton.setVisibility(View.GONE);
             cloudA2aExecutionRecoveryButton.setVisibility(View.VISIBLE);
             cloudA2aWalletReleaseButton.setVisibility(View.GONE);
-            cloudA2aQuoteStatus.setText("Cloudが承認を受理しました（" + safeState(response.optString("cloudState")) + "）。端末側Wallet上限を「" +
-                safeState(response.optString("walletState")) + "」として保護しています。これはProvider請求の実証ではありません。状態・明細は再接続後も同じ委任IDで照合できます。");
+            cloudA2aQuoteStatus.setText("クラウドが承認を受理しました（" + SkyLanguage.executionState(response.optString("cloudState")) + "）。端末側利用額の上限を「" +
+                SkyLanguage.executionState(response.optString("walletState")) + "」として保護しています。これは提供元請求の実証ではありません。状態・明細は再接続後も同じ依頼の番号で照合できます。");
         } else if ("awaiting_cloud_approval".equals(state)) {
             cloudA2aExecutionRecoveryButton.setVisibility(View.GONE);
             cloudA2aFinalApprovalButton.setVisibility(View.VISIBLE);
             cloudA2aFinalApprovalButton.setEnabled(true);
-            cloudA2aQuoteStatus.setText("Cloudはまだ承認を受理していません。読み取り照合のみで、実行・請求は確認されていません。実行する場合はボタンから明示的に承認してください。");
+            cloudA2aQuoteStatus.setText("クラウドはまだ承認を受理していません。読み取り照合のみで、実行・請求は確認されていません。実行する場合はボタンから明示的に承認してください。");
         } else if ("cloud_not_dispatched".equals(state)) {
             cloudA2aExecutionRecoveryButton.setVisibility(View.GONE);
             cloudA2aFinalApprovalButton.setVisibility(View.GONE);
             cloudA2aWalletReleaseButton.setVisibility(View.VISIBLE);
-            cloudA2aQuoteStatus.setText("Cloud状態は " + safeState(response.optString("cloudState")) + " で、実行開始前に終了しています。Wallet予約の解除が可能です。");
+            cloudA2aQuoteStatus.setText("クラウド状態は " + SkyLanguage.executionState(response.optString("cloudState")) + " で、実行開始前に終了しています。利用額の予約の解除が可能です。");
         } else if ("unknown".equals(state)) {
             cloudA2aFinalApprovalButton.setVisibility(View.GONE);
             cloudA2aExecutionRecoveryButton.setVisibility(View.VISIBLE);
             cloudA2aWalletReleaseButton.setVisibility(View.GONE);
-            cloudA2aQuoteStatus.setText("Cloudと端末Walletの状態を確定できません。保存済みのWallet状態を変更せず、同じ委任IDの状態を照合してください。");
+            cloudA2aQuoteStatus.setText("クラウドと端末の利用額管理の状態を確定できません。保存済みの予算管理状態を変更せず、同じ依頼の番号の状態を照合してください。");
         } else {
             cloudA2aFinalApprovalButton.setEnabled(true);
-            cloudA2aQuoteStatus.setText("Cloud承認状態を確認できません（" + safeState(state) + "）。実行の有無は未確認です。");
+            cloudA2aQuoteStatus.setText("クラウド承認状態を確認できません（" + SkyLanguage.executionState(state) + "）。実行の有無は未確認です。");
         }
     }
 
@@ -2031,10 +2136,10 @@ public final class MainActivity extends Activity {
 
     private void recoverCloudA2ADelegation() {
         if (cloudA2aRecoveryParentId == null || cloudA2aRecoveryIdempotencyKey == null || cloudA2aRecoveryInputSha256 == null) {
-            cloudA2aQuoteStatus.setText("照合用情報がありません。未確認の作業を再送せず、親jobの状態を更新してください。");
+            cloudA2aQuoteStatus.setText("照合用情報がありません。未確認の作業を再送せず、この仕事全体の状態を更新してください。");
             return;
         }
-        cloudA2aQuoteStatus.setText("同じ親job・冪等キー・入力hashで保存状態を照合中（読み取りのみ）…");
+        cloudA2aQuoteStatus.setText("前回と同じ仕事と入力内容で保存状態を照合中（読み取りのみ）…");
         worker.execute(() -> {
             try {
                 JSONObject response = new JSONObject(new ShellConnection(this).recoverCloudA2ADelegation(
@@ -2043,12 +2148,12 @@ public final class MainActivity extends Activity {
                 runOnUiThread(() -> {
                     if (isDestroyed()) return;
                     if (delegation == null) {
-                        cloudA2aQuoteStatus.setText("Cloudに一致する委任案は見つかりませんでした。自動再送はしません。必要なら新しい見積から作成してください。");
+                        cloudA2aQuoteStatus.setText("クラウドに一致するエージェントへの依頼案は見つかりませんでした。自動再送はしません。必要なら新しい見積から作成してください。");
                         return;
                     }
                     String state = delegation.optString("state", "unknown");
-                    cloudA2aQuoteStatus.setText("委任案を照合しました: " + delegation.optString("id") + " / " + state +
-                        ("awaiting_approval".equals(state) ? "。まだ実行されていません。" : "。Cloud側で状態が進んでいるため、再承認・再送は行いません。"));
+                    cloudA2aQuoteStatus.setText("エージェントへの依頼案を照合しました: " + delegation.optString("id") + " / " + SkyLanguage.executionState(state) +
+                        ("awaiting_approval".equals(state) ? "。まだ実行されていません。" : "。クラウド側で状態が進んでいるため、再承認・再送は行いません。"));
                     clearA2ARecovery();
                     refreshCloudServiceHome();
                 });
@@ -2067,7 +2172,7 @@ public final class MainActivity extends Activity {
         boolean pending = cloudA2aRecoveryParentId != null && cloudA2aRecoveryIdempotencyKey != null && cloudA2aRecoveryInputSha256 != null;
         cloudA2aRecoverDraftButton.setVisibility(pending ? View.VISIBLE : View.GONE);
         if (pending && cloudA2aQuoteStatus != null)
-            cloudA2aQuoteStatus.setText("前回の委任案の結果が未確認です。再送せず、保存状態を照合してください。");
+            cloudA2aQuoteStatus.setText("前回のエージェントへの依頼案の結果が未確認です。再送せず、保存状態を照合してください。");
     }
 
     private void saveA2ARecovery(String parentId, String idempotency, String inputSha) {
@@ -2123,15 +2228,15 @@ public final class MainActivity extends Activity {
                 "indeterminate", "submitted", "working", "awaiting_remote_input", "cancel_requested",
                 "cancel_submitting", "cancel_unconfirmed", "remote_completed", "remote_cancelled",
                 "remote_failed", "remote_rejected").contains(state))
-            button(cloudTaskDetailActions, "同じ委任IDのCloud・端末Wallet状態を照合",
+            button(cloudTaskDetailActions, "同じ依頼の番号のクラウド・端末の利用額管理状態を照合",
                 () -> recoverCloudA2AFromTaskDetail(id));
         if (!java.util.Set.of("awaiting_approval", "prepared", "dispatching", "dispatch_submitting",
                 "indeterminate", "submitted", "working", "awaiting_remote_input").contains(state)) return;
-        button(cloudTaskDetailActions, "Cloud作業の停止を依頼", () -> confirmCloudA2ACancellation(id));
+        button(cloudTaskDetailActions, "クラウド作業の停止を依頼", () -> confirmCloudA2ACancellation(id));
     }
 
     private void recoverCloudA2AFromTaskDetail(String delegationId) {
-        cloudTaskDetailStatus.setText("同じ委任IDのCloud状態と端末に保存されたWallet予約を照合中（読み取りのみ）…");
+        cloudTaskDetailStatus.setText("同じ依頼の番号のクラウド状態と端末に保存された利用額の予約を照合中（読み取りのみ）…");
         cloudTaskDetailActions.removeAllViews();
         worker.execute(() -> {
             try {
@@ -2141,33 +2246,33 @@ public final class MainActivity extends Activity {
                 String state = response.optString("state", "unknown");
                 runOnUiThread(() -> {
                     if (isDestroyed()) return;
-                    String detail = "同じ委任ID " + delegationId + " / Cloud " +
-                        safeState(response.optString("cloudState")) + " / 端末Wallet " +
-                        safeState(response.optString("walletState"));
+                    String detail = "同じ依頼の番号 " + delegationId + " / Cloud " +
+                        SkyLanguage.executionState(response.optString("cloudState")) + " / 端末の利用額管理 " +
+                        SkyLanguage.executionState(response.optString("walletState"));
                     if ("wallet_settled".equals(state)) {
                         cloudTaskDetailStatus.setText(detail + "。" + settledA2AReadbackText(response));
                     } else if ("awaiting_cloud_approval".equals(state)) {
-                        cloudTaskDetailStatus.setText(detail + "。Cloud実行開始前です。元の予算予約は確認済みで、再送・再承認はしていません。");
+                        cloudTaskDetailStatus.setText(detail + "。クラウド実行開始前です。元の予算予約は確認済みで、再送・再承認はしていません。");
                     } else if ("cloud_accepted".equals(state)) {
-                        cloudTaskDetailStatus.setText(detail + "。同じCloud作業を照合しました。Wallet予約の状態を同期し、再送はしていません。");
+                        cloudTaskDetailStatus.setText(detail + "。同じクラウド作業を照合しました。利用額の予約の状態を同期し、再送はしていません。");
                     } else if ("cloud_not_dispatched".equals(state)) {
-                        cloudTaskDetailStatus.setText(detail + "。Cloud側では実行開始前に終了しています。Wallet予約はまだ解除していません。");
-                        button(cloudTaskDetailActions, "実行前のWallet予約を解除",
+                        cloudTaskDetailStatus.setText(detail + "。クラウド側では実行開始前に終了しています。利用額の予約はまだ解除していません。");
+                        button(cloudTaskDetailActions, "実行前の利用額の予約を解除",
                             () -> releaseRecoveredA2ABudget(delegationId));
                     } else {
-                        cloudTaskDetailStatus.setText(detail + "。条件または状態を照合できないため、保存済みのWallet状態を変更しません。後で同じIDを再確認してください。");
+                        cloudTaskDetailStatus.setText(detail + "。条件または状態を照合できないため、保存済みの予算管理状態を変更しません。後で同じIDを再確認してください。");
                     }
                     button(cloudTaskDetailActions, "状態・利用量を読み直す", () -> fetchCloudTaskDetail("agent-status", delegationId));
                 });
             } catch (Exception unavailable) {
                 runOnUiThread(() -> { if (!isDestroyed()) cloudTaskDetailStatus.setText(
-                    "同じ委任IDを照合できませんでした。端末Wallet予約を変更せず、通信復旧後に再試行してください。"); });
+                    "同じ依頼の番号を照合できませんでした。端末利用額の予約を変更せず、通信復旧後に再試行してください。"); });
             }
         });
     }
 
     private void releaseRecoveredA2ABudget(String delegationId) {
-        cloudTaskDetailStatus.setText("Cloudが未dispatchであることと同じ委任IDのWallet予約を再照合し、予約解除を要求しています…");
+        cloudTaskDetailStatus.setText("クラウドでまだ送信していないことと同じ依頼の番号の利用額の予約を再照合し、予約解除を要求しています…");
         cloudTaskDetailActions.removeAllViews();
         worker.execute(() -> {
             try {
@@ -2176,27 +2281,27 @@ public final class MainActivity extends Activity {
                 runOnUiThread(() -> {
                     if (isDestroyed()) return;
                     if ("released".equals(response.optString("state"))) {
-                        cloudTaskDetailStatus.setText("実行前のWallet予約を解除しました。Cloud作業の送信・請求は行っていません。");
-                        button(cloudTaskDetailActions, "Cloud状態を読み直す",
+                        cloudTaskDetailStatus.setText("実行前の利用額の予約を解除しました。クラウド作業の送信・請求は行っていません。");
+                        button(cloudTaskDetailActions, "クラウド状態を読み直す",
                             () -> fetchCloudTaskDetail("agent-status", delegationId));
                     } else {
-                        cloudTaskDetailStatus.setText("Wallet予約を解除できませんでした（" +
-                            safeState(response.optString("state")) + "）。Cloud状態を変更せず予約を保持しています。");
+                        cloudTaskDetailStatus.setText("利用額の予約を解除できませんでした（" +
+                            SkyLanguage.executionState(response.optString("state")) + "）。クラウド状態を変更せず予約を保持しています。");
                         button(cloudTaskDetailActions, "状態・利用量を読み直す",
                             () -> fetchCloudTaskDetail("agent-status", delegationId));
                     }
                 });
             } catch (Exception unavailable) {
                 runOnUiThread(() -> { if (!isDestroyed()) cloudTaskDetailStatus.setText(
-                    "解除結果を確認できません。自動再送せず、CloudとWalletを同じ委任IDで再照合してください。"); });
+                    "解除結果を確認できません。自動再送せず、クラウドと予算管理を同じ依頼の番号で再照合してください。"); });
             }
         });
     }
 
     private void confirmCloudA2ACancellation(String delegationId) {
         new AlertDialog.Builder(this)
-            .setTitle("Cloud作業の停止を依頼")
-            .setMessage("停止要求をCloudへ一度送ります。要求を受け付けた状態と、相手Agentで停止を確認した状態は別です。結果不明時は自動再送せず、状態を読み直します。利用済み料金が残る場合があります。")
+            .setTitle("クラウド作業の停止を依頼")
+            .setMessage("停止要求をクラウドへ一度送ります。要求を受け付けた状態と、相手エージェントで停止を確認した状態は別です。結果不明時は自動再送せず、状態を読み直します。利用済み料金が残る場合があります。")
             .setNegativeButton("戻る", null)
             .setPositiveButton("停止を依頼", (dialog, which) -> sendCloudA2ACancellation(delegationId))
             .show();
@@ -2204,7 +2309,7 @@ public final class MainActivity extends Activity {
 
     private void sendCloudA2ACancellation(String delegationId) {
         cloudTaskDetailActions.removeAllViews();
-        cloudTaskDetailStatus.setText("停止要求をCloudへ一度送っています。remote停止は読戻しまで未確認です…");
+        cloudTaskDetailStatus.setText("停止要求をクラウドへ一度送っています。相手側停止は読戻しまで未確認です…");
         worker.execute(() -> {
             try {
                 JSONObject response = new JSONObject(new ShellConnection(this)
@@ -2215,26 +2320,26 @@ public final class MainActivity extends Activity {
                     if (isDestroyed()) return;
                     if ("stop_confirmed".equals(state)) {
                         cloudTaskDetailStatus.setText("cancelled_before_dispatch".equals(cloudState)
-                            ? "Cloudは送信前に仕事を取り消しました（" + cloudState + "）。Agent実行は始まっていません。"
-                            : "相手Agentから停止済み状態「" + cloudState + "」を読み取り確認しました。");
+                            ? "クラウドは送信前に仕事を取り消しました（" + SkyLanguage.executionState(cloudState) + "）。エージェント実行は始まっていません。"
+                            : "相手エージェントから停止済み状態「" + SkyLanguage.executionState(cloudState) + "」を読み取り確認しました。");
                         button(cloudTaskDetailActions, "最終状態・利用明細を読む", () -> fetchCloudTaskDetail("agent-status", delegationId));
                     } else if ("cancellation_requested".equals(state)) {
-                        cloudTaskDetailStatus.setText("Cloudに停止要求を記録しました（" + cloudState + "）。相手Agentの停止はまだ確認できていません。利用量・結果は状態を再取得して確認してください。");
+                        cloudTaskDetailStatus.setText("クラウドに停止要求を記録しました（" + SkyLanguage.executionState(cloudState) + "）。相手エージェントの停止はまだ確認できていません。利用量・結果は状態を再取得して確認してください。");
                         button(cloudTaskDetailActions, "停止結果を読み直す", () -> fetchCloudTaskDetail("agent-status", delegationId));
                     } else if ("cancellation_unconfirmed".equals(state) || response.optBoolean("recoveryRequired")) {
-                        cloudTaskDetailStatus.setText("停止要求のremote結果は未確認です（" + cloudState + "）。二重操作を避けるため再送しません。読み取りで状態を再確認してください。");
+                        cloudTaskDetailStatus.setText("停止要求の相手側結果は未確認です（" + SkyLanguage.executionState(cloudState) + "）。二重操作を避けるため再送しません。読み取りで状態を再確認してください。");
                         button(cloudTaskDetailActions, "状態だけを読み直す", () -> fetchCloudTaskDetail("agent-status", delegationId));
                     } else if ("cancel_not_accepted".equals(state)) {
-                        cloudTaskDetailStatus.setText("Cloudで停止要求を確認できませんでした。作業状態「" + cloudState + "」を維持しています。明示的にもう一度依頼するか、状態を読み直してください。");
+                        cloudTaskDetailStatus.setText("クラウドで停止要求を確認できませんでした。作業状態「" + SkyLanguage.executionState(cloudState) + "」を維持しています。明示的にもう一度依頼するか、状態を読み直してください。");
                         button(cloudTaskDetailActions, "状態を読み直す", () -> fetchCloudTaskDetail("agent-status", delegationId));
                         if (java.util.Set.of("awaiting_approval", "prepared", "dispatching", "dispatch_submitting",
                                 "indeterminate", "submitted", "working", "awaiting_remote_input").contains(cloudState))
                             button(cloudTaskDetailActions, "停止を明示的にもう一度依頼", () -> confirmCloudA2ACancellation(delegationId));
                     } else if ("already_terminal".equals(state)) {
-                        cloudTaskDetailStatus.setText("作業はすでに終了状態です（" + cloudState + "）。停止要求は追加していません。");
+                        cloudTaskDetailStatus.setText("作業はすでに終了状態です（" + SkyLanguage.executionState(cloudState) + "）。停止要求は追加していません。");
                         button(cloudTaskDetailActions, "最終状態・利用明細を読む", () -> fetchCloudTaskDetail("agent-status", delegationId));
                     } else {
-                        cloudTaskDetailStatus.setText("停止結果が不明です。状態「" + cloudState + "」を読み直してください。停止要求は自動再送していません。");
+                        cloudTaskDetailStatus.setText("停止結果が不明です。状態「" + SkyLanguage.executionState(cloudState) + "」を読み直してください。停止要求は自動再送していません。");
                         button(cloudTaskDetailActions, "状態だけを読み直す", () -> fetchCloudTaskDetail("agent-status", delegationId));
                     }
                 });
@@ -2252,8 +2357,8 @@ public final class MainActivity extends Activity {
         StringBuilder text = new StringBuilder();
         if ("llm".equals(kind)) {
             JSONObject execution = root.optJSONObject("execution");
-            if (execution == null) return root.toString(2);
-            text.append("クラウドLLMの依頼\n状態: ")
+            if (execution == null) return "作業の状態や成果を確認できません。同じ操作を重ねず、最新の状態を読み直してください。";
+            text.append("クラウドsiの依頼\n状態: ")
                 .append(llmQueueLabel(root.optString("queueState", execution.optString("state", "unknown"))))
                 .append("\nモデル: ").append(execution.optJSONObject("quote") == null ? "不明"
                     : execution.optJSONObject("quote").optJSONObject("ceiling") == null ? "不明"
@@ -2272,8 +2377,8 @@ public final class MainActivity extends Activity {
                             spending.has("currentEstimateMinor") && !spending.isNull("currentEstimateMinor"))
                         text.append("\n実行中の暫定見積: ").append(UsageCurrencyFormatter.formatMinor(
                             spending.optLong("currentEstimateMinor"), currency, java.util.Locale.getDefault()))
-                            .append("（依頼入力上限＋受信済み出力UTF-8 byte÷3の概算。Provider確定meterではありません）");
-                    else text.append("\n実行中のProvider使用額: 未報告");
+                            .append("（依頼入力上限＋受信済み出力UTF-8 byte÷3の概算。提供元確定利用量の記録ではありません）");
+                    else text.append("\n実行中の提供元使用額: 未報告");
                     text.append("\n予約上限: ").append(UsageCurrencyFormatter.formatMinor(
                         spending.optLong("reservedMaximumMinor", -1), currency, java.util.Locale.getDefault()));
                 }
@@ -2281,7 +2386,7 @@ public final class MainActivity extends Activity {
             }
             JSONObject price = execution.optJSONObject("price");
             if (price != null && "priced".equals(price.optString("status"))) {
-                text.append("\n確定したProvider利用量の算定額: ").append(UsageCurrencyFormatter.formatMinor(
+                text.append("\n確定した提供元利用量の算定額: ").append(UsageCurrencyFormatter.formatMinor(
                     price.optLong("chargeMinor", -1), price.optString("currency", ""), java.util.Locale.getDefault()))
                     .append("（請求確定とは別）");
                 appendRemoteAiUsageLines(text, price, price.optString("currency", ""));
@@ -2293,13 +2398,13 @@ public final class MainActivity extends Activity {
         }
         if ("agent-status".equals(kind)) {
             JSONObject delegation = root.optJSONObject("delegation");
-            if (delegation == null) return root.toString(2);
-            text.append("Agentのクラウド作業\nAgent: ").append(delegation.optString("targetAgentName", "不明"))
-                .append("\n状態: ").append(delegation.optString("remoteState", delegation.optString("state", "不明")));
+            if (delegation == null) return "作業の状態や成果を確認できません。同じ操作を重ねず、最新の状態を読み直してください。";
+            text.append("エージェントのクラウド作業\nエージェント: ").append(delegation.optString("targetAgentName", "不明"))
+                .append("\n状態: ").append(SkyLanguage.executionState(delegation.optString("remoteState", delegation.optString("state", "unknown"))));
             String taskCurrency = delegation.optString("budgetCurrency", "");
-            text.append("\nこのAgent依頼の上限: ").append(UsageCurrencyFormatter.formatMinor(
+            text.append("\nこのエージェント依頼の上限: ").append(UsageCurrencyFormatter.formatMinor(
                 delegation.optLong("budgetLimitMinor", -1), taskCurrency, java.util.Locale.getDefault()))
-                .append("\n親job全体の上限: ").append(UsageCurrencyFormatter.formatMinor(
+                .append("\nこの仕事全体全体の上限: ").append(UsageCurrencyFormatter.formatMinor(
                     delegation.optLong("parentBudgetLimitMinor", -1), taskCurrency, java.util.Locale.getDefault()));
             JSONObject live = root.optJSONObject("liveUsageSnapshot");
             if (live != null) {
@@ -2307,14 +2412,14 @@ public final class MainActivity extends Activity {
                 long amount = live.optLong("cumulativeAmountMinor", -1);
                 text.append("\n実行中の暫定使用額: ").append(UsageCurrencyFormatter.formatMinor(
                     amount, currency, java.util.Locale.getDefault()))
-                    .append("（署名済みProvider報告、請求・最終確定前）")
+                    .append("（署名済み提供元報告、請求・最終確定前）")
                     .append("\n計測版: ").append(safeUsageLabel(live.optString("pricingVersion", "")))
                     .append(" / 連番: ").append(live.optLong("sequence", -1));
                 appendProviderUsageLines(text, live.optJSONObject("snapshot"), currency, amount);
             } else if (!terminalA2AState(delegation.optString("state"))) {
                 String currency = delegation.optString("budgetCurrency", "");
                 long cap = delegation.optLong("budgetLimitMinor", -1);
-                text.append("\n現在のProvider使用額: まだ報告されていません")
+                text.append("\n現在の提供元使用額: まだ報告されていません")
                     .append("\n許可上限: ").append(UsageCurrencyFormatter.formatMinor(
                         cap, currency, java.util.Locale.getDefault()))
                     .append("（現在額の報告ではありません）");
@@ -2323,7 +2428,7 @@ public final class MainActivity extends Activity {
             if (receipt != null) {
                 String currency = receipt.optString("currency", "");
                 long amount = receipt.optLong("amountMinor", -1);
-                text.append("\nProvider署名済み最終利用額: ").append(UsageCurrencyFormatter.formatMinor(
+                text.append("\n提供元署名済み最終利用額: ").append(UsageCurrencyFormatter.formatMinor(
                     amount, currency, java.util.Locale.getDefault()))
                     .append("（プラットフォーム請求・支払確定とは別）")
                     .append("\n利用明細ID: ").append(safeUsageLabel(receipt.optString("providerReference", "")));
@@ -2335,8 +2440,8 @@ public final class MainActivity extends Activity {
                 for (int i = 0; i < events.length() && i < 5; i++) {
                     JSONObject event = events.optJSONObject(i);
                     if (event == null) continue;
-                    text.append("\n・").append(safeUsageLabel(event.optString("eventType", "update")))
-                        .append(" — ").append(safeUsageLabel(event.optString("toState", "状態更新")));
+                    text.append("\n・").append("進み具合の更新")
+                        .append(" — ").append(SkyLanguage.executionState(event.optString("toState", "unknown")));
                 }
             }
             return text.toString();
@@ -2344,17 +2449,17 @@ public final class MainActivity extends Activity {
         if ("agent-result".equals(kind)) {
             JSONArray artifacts = root.optJSONArray("artifacts");
             if (artifacts == null || artifacts.length() == 0) return "保存された成果はまだありません。";
-            text.append("保存されたAgent成果");
+            text.append("保存されたエージェント成果");
             for (int i = 0; i < artifacts.length() && i < 5; i++) {
                 JSONObject artifact = artifacts.optJSONObject(i);
                 if (artifact == null) continue;
                 JSONObject document = artifact.optJSONObject("document");
                 text.append("\n\n成果 ").append(i + 1).append("\n").append(
-                    document == null ? artifact.toString(2) : document.toString(2));
+                    document == null ? "成果の形式を確認できません。" : SkyResultText.read(document.toString()));
             }
             return text.length() > 8_000 ? text.substring(0, 8_000) + "…" : text.toString();
         }
-        return root.toString(2);
+        return "作業の状態や成果を確認できません。同じ操作を重ねず、最新の状態を読み直してください。";
     }
 
     private static boolean terminalA2AState(String state) {
@@ -2373,7 +2478,7 @@ public final class MainActivity extends Activity {
             text.append("\n利用量内訳: 取得できません");
             return;
         }
-        text.append("\nProvider利用量内訳:");
+        text.append("\n提供元利用量内訳:");
         for (int i = 0; i < items.length(); i++) {
             JSONObject item = items.optJSONObject(i);
             if (item == null || !item.optString("category", "").matches("[A-Za-z-]{1,32}")) {
@@ -2389,7 +2494,7 @@ public final class MainActivity extends Activity {
             text.append("\n・").append(item.optString("category"))
                 .append(" — ").append(tokens).append(" tokens — ")
                 .append(UsageCurrencyFormatter.formatRatePerMillionTokens(rate, currency, java.util.Locale.getDefault()))
-                .append(" / 100万 tokens");
+                .append(" / 100万トークン（文章を分けて数える単位）");
         }
     }
 
@@ -2461,13 +2566,13 @@ public final class MainActivity extends Activity {
                     .append("\n価格版: ").append(ceiling.optString("pricingVersion", "不明"))
                     .append("\nモデル: ").append(ceiling.optString("modelId", "不明"))
                     .append("\n入力上限: ").append(ceiling.optLong("inputTokenUpperBound", 0))
-                    .append(" tokens / 出力上限: ").append(ceiling.optLong("outputTokenLimit", 0))
-                    .append(" tokens\nこの依頼に許可する支出上限: ").append(UsageCurrencyFormatter.formatMinor(
+                    .append(" 文字量の単位 / 出力上限: ").append(ceiling.optLong("outputTokenLimit", 0))
+                    .append(" 文字量の単位\nこの依頼に許可する支出上限: ").append(UsageCurrencyFormatter.formatMinor(
                         quote.optLong("approvedCapMinor", capMinor), currency, java.util.Locale.getDefault()))
                     .append("\n見積の有効期限: ").append(quote.optLong("expiresAt", 0));
                 JSONObject rateCard = execution.optJSONObject("rateCard");
                 if (rateCard != null) {
-                    summary.append("\n単価（各100万token当たり）:")
+                    summary.append("\n単価（各100万トークン（文章を分けて数える単位）当たり）:")
                         .append("\n入力 ").append(UsageCurrencyFormatter.formatRatePerMillionTokens(
                             rateCard.optLong("inputMinorMicrosPerMillionTokens", -1), currency, java.util.Locale.getDefault()))
                         .append(" / 出力 ").append(UsageCurrencyFormatter.formatRatePerMillionTokens(
@@ -2481,7 +2586,7 @@ public final class MainActivity extends Activity {
                     summary.append("\n出典: ").append(rateCard.optString("sourceUrl", "不明"));
                 }
                 if (!root.optBoolean("executionAvailable"))
-                    summary.append("\n実行状態: provider料金・請求受入前のため実行停止中。依頼本文はProviderへ送信されていません。");
+                    summary.append("\n実行状態: provider料金・請求受入前のため実行停止中。依頼本文は提供元へ送信されていません。");
                 else
                     summary.append("\n見積を確認しました。実行には別途、上限額を明示して承認してください。");
                 final String display = summary.toString();
@@ -2539,11 +2644,11 @@ public final class MainActivity extends Activity {
                 String response = new ShellConnection(this).executeCloudLlmQuote(prompt, cloudLlmQuoteId,
                     cloudLlmApprovalDigest, cloudLlmQuotedModel, cloudLlmQuotedOutputLimit);
                 JSONObject result = new JSONObject(response);
-                String rendered = result.toString(2);
+                String rendered = "依頼を受け付けました。まだ完了ではありません。仕事の一覧から進み具合を確認してください。";
                 runOnUiThread(() -> {
                     if (!isDestroyed()) {
                         cloudTaskDetailStatus.setText(rendered);
-                        cloudLlmQuoteSummary.setText("クラウドが依頼を永続受付しました（実行期限は受付票に表示）。端末がオフラインでも期限内は処理を続け、再接続後は同じクラウド作業一覧から進捗・成果を確認できます。Provider利用量と実請求は別途照合が必要です。");
+                        cloudLlmQuoteSummary.setText("クラウドが依頼を永続受付しました（実行期限は受付票に表示）。端末がオフラインでも期限内は処理を続け、再接続後は同じクラウド作業一覧から進捗・成果を確認できます。提供元利用量と実請求は別途照合が必要です。");
                         cloudLlmExecutionConsent.setChecked(false);
                         cloudLlmExecuteButton.setVisibility(View.GONE);
                         refreshCloudServiceHome();
@@ -2566,15 +2671,7 @@ public final class MainActivity extends Activity {
     }
 
     private static String llmQueueLabel(String state) {
-        switch (state) {
-            case "awaiting_approval": return "承認待ち";
-            case "approved_waiting_for_submission": return "送信待ち";
-            case "queued": return "クラウドqueue受付済み";
-            case "running_or_reconciling": return "クラウド実行または照合中";
-            case "completed": return "完了";
-            case "usage_or_result_reconciliation_required": return "利用額・成果の照合が必要";
-            default: return "状態確認中";
-        }
+        return SkyLanguage.executionState(state);
     }
 
     private void beginDeviceLink() {
@@ -2585,7 +2682,7 @@ public final class MainActivity extends Activity {
                 runOnUiThread(() -> { if (!isDestroyed()) applyDeviceLinkStatus(status); });
             } catch (Exception failure) {
                 runOnUiThread(() -> { if (!isDestroyed()) accountLinkStatus.setText(
-                    "連携を開始できません。Brokerとサービス接続設定を確認してください。"); });
+                    "連携を開始できません。実行管理サービスとサービス接続設定を確認してください。"); });
             }
         });
     }
@@ -2657,7 +2754,7 @@ public final class MainActivity extends Activity {
             clearCloudAccountPresentation();
             accountLinkStatus.setText("Rockstarアカウント未連携です。もう一度連携を開始してください。");
         }
-        else accountLinkStatus.setText("連携状態を確認できません。" + status.optString("code", ""));
+        else accountLinkStatus.setText("連携状態を確認できません。接続を確認し、もう一度状態を読み直してください。");
     }
 
     private void clearCloudAccountPresentation() {
@@ -2706,7 +2803,7 @@ public final class MainActivity extends Activity {
             !validLocalInferenceObservation(localInference) ||
             !CapabilitySnapshotFreshness.isFresh(now, observedAt, expiresAt)) {
             clearDeviceCapabilityExpiry();
-            deviceCapabilityStatus.setText("端末能力: Brokerから新しい情報を取得できません。\n"
+            deviceCapabilityStatus.setText("端末能力: 実行管理サービスから新しい情報を取得できません。\n"
                 + "eSIMプロファイル・プラン適合: 未確認。\nRockstarOS全体の端末適合: 未評価。");
             return;
         }
@@ -2724,13 +2821,13 @@ public final class MainActivity extends Activity {
             default: management = "eSIM管理状態は不明";
         }
         boolean mep = "supported".equals(capabilities.optString("multipleEnabledProfiles"));
-        String multipleProfiles = mep ? "複数profile同時有効: Androidが対応を報告"
-            : "複数profile同時有効: 未確認または非対応";
+        String multipleProfiles = mep ? "複数設定同時有効: Androidが対応を報告"
+            : "複数設定同時有効: 未確認または非対応";
         String managedEsim = "eligible".equals(capabilities.optString("managedSubscriptionManagement"))
-            ? "Android 15管理eSIM: このBrokerは管理者登録済み"
-            : "Android 15管理eSIM: このBrokerの管理権限は未確認または対象外";
+            ? "Android 15管理eSIM: この実行管理サービスは管理者登録済み"
+            : "Android 15管理eSIM: この実行管理サービスの管理権限は未確認または対象外";
         String automaticEsim = "eligible".equals(capabilities.optString("automaticProfileEnablement"))
-            ? "eSIM自動有効化API: 組織所有の管理端末条件を満たす（profile/plan適合は未確認）"
+            ? "eSIM自動有効化API: 組織所有の管理端末条件を満たす（設定/plan適合は未確認）"
             : "eSIM自動有効化API: 条件未確認または対象外（OS確認が必要な場合があります）";
         JSONObject identity = profile.optJSONObject("reportedIdentity");
         JSONObject resources = profile.optJSONObject("resources");
@@ -2755,7 +2852,7 @@ public final class MainActivity extends Activity {
             + "\n" + feature + "\n" + management + "\n" + multipleProfiles
             + "\n" + managedEsim + "\n" + automaticEsim
             + "\neSIMプロファイル・通信プラン適合: 未確認（回線識別子は読み取りません）。"
-            + "\n端末内LLMとRockstarOS全体の適合: 未評価。"
+            + "\n端末内siとRockstarOS全体の適合: 未評価。"
             + "表示・ハードウェアfeatureはAndroid公開API/OSの申告で、機種受入や実機認証ではありません。");
         clearDeviceCapabilityExpiry();
         deviceCapabilityExpiresAt = expiresAt;
@@ -2811,13 +2908,13 @@ public final class MainActivity extends Activity {
 
     private static String localInferenceSummary(JSONObject observation) {
         if (!validLocalInferenceObservation(observation)) return "未確認";
-        if ("unavailable".equals(observation.optString("trustBasis"))) return "runtime未接続";
+        if ("unavailable".equals(observation.optString("trustBasis"))) return "実行アプリ未接続";
         switch (observation.optString("state")) {
-            case "ready": return "署名確認済みruntimeがモデルを読込済み（profile適合は未評価）";
-            case "no_model": return "runtime接続済み、モデル未読込";
+            case "ready": return "署名確認済み実行アプリがモデルを読込済み（設定適合は未評価）";
+            case "no_model": return "実行アプリ接続済み、モデル未読込";
             case "loading": return "モデル読込中";
-            case "busy": return "runtime実行中";
-            case "error": return "runtime error";
+            case "busy": return "実行アプリ実行中";
+            case "error": return "文章を作るアプリで問題が起きました。接続とモデルを確認してください。";
             default: return "未確認";
         }
     }
@@ -2842,7 +2939,7 @@ public final class MainActivity extends Activity {
                 runOnUiThread(() -> {
                     if (isDestroyed()) return;
                     recoverySetupToken = token;
-                    recoveryPhraseView.setText("この24単語を紙など別々の2か所へ保存してください。Walletには入力しないでください。\n\n" + phrase);
+                    recoveryPhraseView.setText("この24単語を紙など別々の2か所へ保存してください。予算管理には入力しないでください。\n\n" + phrase);
                     recoveryChallenge.removeAllViews(); recoveryConfirmationInputs.clear();
                     for (int index = 0; index < numbers.length(); index++) {
                         int number = numbers.optInt(index);
@@ -2853,7 +2950,7 @@ public final class MainActivity extends Activity {
                     message.setText("保存後、指定された4単語を入力して有効化してください。");
                 });
             } catch (Exception failure) {
-                runOnUiThread(() -> message.setText("復元用24単語を準備できませんでした。端末ロックとBrokerを確認してください。"));
+                runOnUiThread(() -> message.setText("復元用24単語を準備できませんでした。端末ロックと実行管理サービスを確認してください。"));
             }
         });
     }
@@ -2921,12 +3018,16 @@ public final class MainActivity extends Activity {
             return;
         }
         if (requestCode == CREATE_ARTIFACT_DOCUMENT) {
+            // The resume refresh must not replace the outcome from this user-initiated export.
+            artifactPickerReturned = true;
             String workId = artifactExportWorkId; artifactExportWorkId = null;
+            boolean originalFormat = artifactExportRaw; artifactExportRaw = false;
             if (resultCode != RESULT_OK || data == null || data.getData() == null || workId == null) return;
             Uri destination = data.getData();
             worker.execute(() -> {
                 try {
-                    byte[] artifact = new ShellConnection(this).result(workId).getBytes(java.nio.charset.StandardCharsets.UTF_8);
+                    String original = new ShellConnection(this).result(workId);
+                    byte[] artifact = (originalFormat ? original : SkyResultText.export(original)).getBytes(java.nio.charset.StandardCharsets.UTF_8);
                     try (ParcelFileDescriptor output = getContentResolver().openFileDescriptor(destination, "wt")) {
                         if (output == null) throw new java.io.IOException("DESTINATION_UNAVAILABLE");
                         try (java.io.FileOutputStream stream = new ParcelFileDescriptor.AutoCloseOutputStream(output)) {
@@ -2982,8 +3083,8 @@ public final class MainActivity extends Activity {
             String status;
             try {
                 String state = new ShellConnection(this).localAiStatus();
-                status = "ready".equals(state) ? "端末内モデルは読込済みです。実行時に選択したprofileを照合します。"
-                    : "no_model".equals(state) ? "端末内サービスは接続済みですが、モデルは未読込です。LLMなしのTool処理は使えます。"
+                status = "ready".equals(state) ? "端末内モデルは読込済みです。実行時に選択した設定を照合します。"
+                    : "no_model".equals(state) ? "端末内サービスは接続済みですが、モデルは未読込です。siなしのツール処理は使えます。"
                     : "端末内siは準備中または利用できません。少し待って再確認してください。";
             }
             catch (Exception error) { status = "ローカルsi: 未接続（アプリ、モデル、署名、APIを確認）"; }
@@ -3021,7 +3122,7 @@ public final class MainActivity extends Activity {
                     localModelMessage.setText("モデル導入と仕事の実行承認は別です。起動時の自動読込みは行いません。");
                 });
             } catch (Exception failure) {
-                runOnUiThread(() -> { if (!isDestroyed()) localModelMessage.setText("モデル情報を確認できません。ShellとBrokerの版・署名を確認してください。"); });
+                runOnUiThread(() -> { if (!isDestroyed()) localModelMessage.setText("モデル情報を確認できません。Shellと実行管理サービスの版・署名を確認してください。"); });
             }
         });
     }
@@ -3055,9 +3156,8 @@ public final class MainActivity extends Activity {
                 JSONObject response = new JSONObject(uri == null ? connection.reloadLocalModel(profileId, true)
                     : connection.importLocalModel(profileId, descriptor, true));
                 result = "ready".equals(response.optString("status"))
-                    ? "端末内モデルを読み込みました。ホームで「端末内LLM」を選び、依頼を準備できます。"
-                    : "導入できませんでした（" + response.optString("code", "MODEL_IMPORT_FAILED")
-                        + "）。対応GGUF・空き容量・端末のロック状態を確認してください。保存済みの仕事は残っています。";
+                    ? "端末内モデルを読み込みました。ホームで「端末内si」を選び、依頼を準備できます。"
+                    : "導入できませんでした。対応するモデルファイル・空き容量・端末のロック状態を確認してください。保存済みの仕事は残っています。";
             } catch (Exception failure) {
                 result = "導入結果を確認できません。モデル状態を確認し、同じモデルを明示して再読込みしてください。保存済みの仕事は残っています。";
             }
@@ -3082,7 +3182,7 @@ public final class MainActivity extends Activity {
         final LocalSubmission.Attempt attempt = beginSubmission(zemaSubmission, zemaSubmitButton,
             LocalSubmission.fingerprint("zema", selectionToken == null ? "local-draft" : selectionToken, prompt, "[]", modelDigest, Boolean.toString(allowed)));
         if (attempt == null) return;
-        message.setText("JenniferがこのPixelで計画しています。まだToolは実行していません…");
+        message.setText("JenniferがこのPixelで計画しています。まだツールは実行していません…");
         zemaStopButton.setVisibility(View.VISIBLE);
         worker.execute(() -> {
             try {
@@ -3171,7 +3271,7 @@ public final class MainActivity extends Activity {
             if (attempt != null) button.setEnabled(false);
             return attempt;
         } catch (IllegalStateException changedInput) {
-            message.setText("前回の結果が未確認です。同じ入力とToolで照合するか、「未確認の依頼を履歴で確認」から照合を終了してください。");
+            message.setText("前回の結果が未確認です。同じ入力とツールで照合するか、「未確認の依頼を履歴で確認」から照合を終了してください。");
         } catch (Exception unavailable) {
             message.setText("本人または依頼の照合情報を保存できないため、送信していません。再起動後に確認してください。");
         }
@@ -3215,7 +3315,7 @@ public final class MainActivity extends Activity {
                         render(history);
                         new AlertDialog.Builder(this).setTitle("未確認の依頼の照合を終了しますか？")
                             .setMessage("保存履歴を更新しました。依頼ID: " + pending.requestId +
-                                "\n\n終了してもBrokerの処理中・保存済みの仕事は取消されません。端末内の照合情報だけを削除します。次の送信は新しい依頼になり、同じ内容なら仕事が重複する可能性があります。履歴を確認してから選んでください。")
+                                "\n\n終了しても実行管理サービスの処理中・保存済みの仕事は取消されません。端末内の照合情報だけを削除します。次の送信は新しい依頼になり、同じ内容なら仕事が重複する可能性があります。履歴を確認してから選んでください。")
                             .setNegativeButton("照合を続ける", null)
                             .setPositiveButton("照合を終了し、新しい依頼へ", (dialog, which) -> {
                                 try {
@@ -3237,20 +3337,20 @@ public final class MainActivity extends Activity {
         return id != null && id.matches("[a-f0-9]{8}(-[a-f0-9]{4}){3}-[a-f0-9]{12}");
     }
     private static String uncertainSubmissionMessage() {
-        return "保存結果を確認できません。同じ入力とToolで再試行すると同じ依頼IDで照合します。入力を変更する前に、未確認の依頼を履歴で確認してください。";
+        return "保存結果を確認できません。同じ入力とツールで再試行すると同じ依頼IDで照合します。入力を変更する前に、未確認の依頼を履歴で確認してください。";
     }
 
     private static String zemaBlockedMessage(String code) {
         if ("MODEL_SELECTION_REQUIRED".equals(code) || "MODEL_SELECTION_CHANGED".equals(code)) return "開始していません。使うモデルをもう一度確認し、同意して実行してください。";
         if ("MODEL_SELECTION_SETUP_REQUIRED".equals(code)) return "開始していません。Skyで選んだモデルを導入してください。";
         if ("MODEL_PROFILE_SWITCH_HAS_PINNED_WORK".equals(code)) return "開始していません。進行中の仕事や計画の保持が解除されてからモデルを切り替えられます。";
-        if ("LOCAL_EXECUTION_PAUSED".equals(code)) return "停止しました。この計画からToolを開始していません。再開後に新しく依頼してください。";
+        if ("LOCAL_EXECUTION_PAUSED".equals(code)) return "停止しました。この計画からツールを開始していません。再開後に新しく依頼してください。";
         if ("DENIED".equals(code)) return "開始していません。保存への同意を確認してください。";
-        if ("SKY_SELECTION_REQUIRED".equals(code)) return "開始していません。SkyのTool選択を更新してください。";
+        if ("SKY_SELECTION_REQUIRED".equals(code)) return "開始していません。Skyのツール選択を更新してください。";
         if ("INVALID_PLAN".equals(code)) return "開始していません。端末内siの計画が安全確認を通りませんでした。";
-        if ("LOCAL_AI_NOT_READY".equals(code)) return "開始していません。署名確認済みruntimeに利用可能なモデルを読み込んでください。";
-        if ("MODEL_PROFILE_NOT_ACTIVE".equals(code)) return "開始していません。このモデルの検証済み配布profileが有効になっていません。";
-        if ("MODEL_PROFILE_RUNTIME_MISMATCH".equals(code)) return "開始していません。モデルprofileと端末内runtimeの版または署名が一致しません。";
+        if ("LOCAL_AI_NOT_READY".equals(code)) return "開始していません。署名確認済み実行アプリに利用可能なモデルを読み込んでください。";
+        if ("MODEL_PROFILE_NOT_ACTIVE".equals(code)) return "開始していません。このモデルの検証済み配布設定が有効になっていません。";
+        if ("MODEL_PROFILE_RUNTIME_MISMATCH".equals(code)) return "開始していません。モデル設定と端末内実行アプリの版または署名が一致しません。";
         return "開始していません。Local siのアプリ、モデル、署名、APIを確認してください。";
     }
 
@@ -3258,10 +3358,10 @@ public final class MainActivity extends Activity {
         if ("selected".equals(selection.optString("status"))
                 && ARTICLE_TOOL.equals(selection.optString("toolId"))) {
             skySelectionToken = selection.optString("selectionToken", null);
-            skyStatus.setText("選択済み: 出典整理→無料記事 · revision " + selection.optInt("revision"));
+            skyStatus.setText("選択済み: 出典を整理して、無料の紹介記事を作ります。");
         } else {
             skySelectionToken = null;
-            skyStatus.setText("未選択です。使用するToolを選んでください。");
+            skyStatus.setText("未選択です。使用するツールを選んでください。");
         }
     }
 
@@ -3374,9 +3474,9 @@ public final class MainActivity extends Activity {
             if (!WorkPresentation.validId(id)) continue;
             boolean failed = failedRuns(work);
             LinearLayout card = ui.card(jobs); card.setTag("work-card-" + id);
-            ui.badge(card, WorkPresentation.state(state, failed, localWorkPaused), failed ? ShellUi.WARNING : "review".equals(state) ? ShellUi.ACCENT : ShellUi.SUCCESS);
+            ui.badge(card, work.optBoolean("stopping")?"停止の確認中":work.optBoolean("stopUnconfirmed")?"停止できたか未確認":WorkPresentation.state(state, failed, localWorkPaused), failed ? ShellUi.WARNING : "review".equals(state) ? ShellUi.ACCENT : ShellUi.SUCCESS);
             label(card, work.optString("title", "端末内siの仕事") + (work.optBoolean("sample") ? " · サンプル" : ""), 21);
-            label(card, "仕事 " + id.substring(0, 8), 12);
+
             workProgress(card, work);
             String action = failed ? "止まっている工程を確認" : "review".equals(state) ? "成果を確認する"
                 : "completed".equals(state) ? "保存した成果を開く" : "cancelled".equals(state) ? "中止した記録を見る" : "進み具合を見る";
@@ -3404,19 +3504,23 @@ public final class MainActivity extends Activity {
     private void renderWorkDetail(JSONObject work) {
         String id = work.optString("id"), state = work.optString("state"); boolean failed = failedRuns(work);
         LinearLayout card = ui.card(jobs); card.setTag("work-detail-" + id);
-        ui.badge(card, WorkPresentation.state(state, failed, localWorkPaused), failed ? ShellUi.WARNING : ShellUi.ACCENT);
+        ui.badge(card, work.optBoolean("stopping")?"停止の確認中":work.optBoolean("stopUnconfirmed")?"停止できたか未確認":WorkPresentation.state(state, failed, localWorkPaused), failed ? ShellUi.WARNING : ShellUi.ACCENT);
         label(card, work.optString("title", "端末内siの仕事"), 24);
-        JSONObject agent=work.optJSONObject("agent");if(agent!=null)label(card,"Agent: "+agent.optString("name")+"\n"+agent.optString("source")+(agent.optJSONArray("tools")!=null&&agent.optJSONArray("tools").length()>0?"\n使用Tool: "+agent.optJSONArray("tools"):""),12);
+        JSONObject agent=work.optJSONObject("agent");if(agent!=null)label(card,"エージェント: "+agent.optString("name")+"\n"+agentOrigin(agent.optString("source"))+(agent.optJSONArray("tools")!=null&&agent.optJSONArray("tools").length()>0?"\n使用ツール: "+toolNames(agent.optJSONArray("tools")):""),12);
         int succeeded = workProgress(card, work);
         JSONArray runs = work.optJSONArray("runs"); int total = runs == null ? 0 : runs.length();
         boolean hasArtifact = ("review".equals(state) || "completed".equals(state)) && !failed && total > 0 && succeeded == total;
-        String hint = failed ? "途中で進められない工程があります。成功した工程はやり直しません。"
+        String hint = work.optBoolean("stopping") ? "依頼は取り消しました。AIの処理が終わるまで待っています。保存した成果は残っています。"
+            : work.optBoolean("stopUnconfirmed") ? "依頼は取り消しました。AIの停止は未確認です。端末内AIの接続状態を確認してください。保存した成果は残っています。"
+            : failed ? "途中で進められない工程があります。成功した工程はやり直しません。"
             : "review".equals(state) ? "成果ができました。内容を読んでから、確認メモを残してください。"
             : "completed".equals(state) ? "確認した成果は保存されています。いつでも表示・持出しできます。"
             : "cancelled".equals(state) ? "この仕事は中止しています。これまでの記録は残っています。"
             : localWorkPaused ? "端末の実行は一時停止中です。再開は一覧のボタンから行えます。"
-            : "端末内で進めています。待機中の工程は充電中に実行します。画面を離れても保存した仕事は残ります。";
+            : "active".equals(state) ? "実行条件が整うと端末内で進めます。待機が続く場合は充電状態を確認してください。画面を離れても保存した仕事は残ります。"
+            : "状態を確認できません。同じ操作を重ねず、最新の状態を読み直してください。";
         label(card, hint, 15);
+        label(card, "次にすること: " + (work.optBoolean("stopping")?"AIの停止が確認できるまで、このまま待ってください。画面を離れても確認を続けます。":work.optBoolean("stopUnconfirmed")?"端末内AIの接続状態を確認し、同じ操作を重ねずに状態を読み直してください。":SkyLanguage.nextAction(state)), 15);
         if (failed && runs != null) for (int i=0;i<runs.length();i++) {
             JSONObject run = runs.optJSONObject(i);
             if (java.util.Set.of("failed", "needs_review").contains(run.optString("state"))) {
@@ -3425,11 +3529,14 @@ public final class MainActivity extends Activity {
         }
         if (hasArtifact) {
             label(card, "成果物", 18);
+            LinearLayout originalPanel = disclosure(card, "元のデータと詳しい記録");
+            TextView originalText = label(originalPanel, "読み込んでいます…", 13); originalText.setTextIsSelectable(true);
+            button(originalPanel, "元のデータを保存", () -> chooseArtifactExport(id, true));
             TextView artifact = label(card, "読み込んでいます…", 16); artifact.setTextIsSelectable(true); artifact.setMaxLines(12);
             Runnable load = () -> worker.execute(() -> {
                 try {
                     String output = new ShellConnection(this).result(id);
-                    runOnUiThread(() -> { if (!isDestroyed() && id.equals(focusedWorkId)) artifact.setText(output); });
+                    runOnUiThread(() -> { if (!isDestroyed() && id.equals(focusedWorkId)) { artifact.setText(SkyResultText.read(output)); originalText.setText(output); } });
                 } catch (Exception unavailable) { runOnUiThread(() -> artifact.setText("成果物を読み込めません。もう一度表示してください。元の記録は残っています。")); }
             });
             load.run();
@@ -3438,12 +3545,7 @@ public final class MainActivity extends Activity {
                 boolean collapsed = artifact.getMaxLines() == 12;
                 artifact.setMaxLines(collapsed ? Integer.MAX_VALUE : 12); expand.setText(collapsed ? "短く表示" : "全文を表示");
             });
-            button(card, "ファイルに保存", () -> {
-                artifactExportWorkId = id;
-                try { startActivityForResult(new Intent(Intent.ACTION_CREATE_DOCUMENT).setType("text/markdown")
-                    .addCategory(Intent.CATEGORY_OPENABLE).putExtra(Intent.EXTRA_TITLE, "rockstaros-" + id.substring(0, 8) + ".md"), CREATE_ARTIFACT_DOCUMENT); }
-                catch (android.content.ActivityNotFoundException unavailable) { artifactExportWorkId = null; message.setText("保存先を選ぶアプリを利用できません。"); }
-            });
+            button(card, "ファイルに保存", () -> chooseArtifactExport(id, false));
             if ("review".equals(state)) {
                 EditText note = field(card, "確認メモ（必須）", reviewDrafts.getOrDefault(id, ""), false);
                 note.setSaveEnabled(false);
@@ -3458,6 +3560,9 @@ public final class MainActivity extends Activity {
                     perform(connection -> { connection.complete(id, value); return null; });
                 }); ui.primary(complete);
             }
+            // Read the result before the optional source-data controls.
+            View sourceCard = (View) originalPanel.getParent();
+            card.removeView(sourceCard); card.addView(sourceCard);
         }
         if ("active".equals(state) || "review".equals(state)) button(card, "この仕事を中止", () ->
             new AlertDialog.Builder(this).setTitle("この仕事を中止しますか？")
@@ -3475,26 +3580,43 @@ public final class MainActivity extends Activity {
         LinearLayout technical = disclosure(card, "工程と詳細");
         label(technical, "仕事ID: " + id, 12);
         JSONObject planner = work.optJSONObject("planner");
-        label(technical, planner == null ? "端末内Tool · モデル不使用" : "Jennifer · " + planner.optString("profileId"), 12);
+        label(technical, planner == null ? "端末内ツール · モデル不使用" : "Jennifer · " + planner.optString("profileId"), 12);
         if (runs != null) for (int i = 0; i < runs.length(); i++) {
             JSONObject run = runs.optJSONObject(i); String step = run.optString("state");
             String label = "succeeded".equals(step) ? "完了" : "running".equals(step) ? "実行中"
-                : "failed".equals(step) || "needs_review".equals(step) ? "対応が必要" : "cancelled".equals(step) ? "中止" : "待機中";
+                : "failed".equals(step) || "needs_review".equals(step) ? "対応が必要" : "cancelled".equals(step) ? "中止" : "queued".equals(step) || "pending".equals(step) ? "待機中" : "結果を確認できません";
             label(technical, (i + 1) + ". " + WorkPresentation.stageLabel(run.optString("tool")) + " · " + label, 14);
         }
     }
 
+    private void chooseArtifactExport(String id, boolean originalFormat) {
+        artifactExportWorkId = id; artifactExportRaw = originalFormat;
+        try {
+            startActivityForResult(new Intent(Intent.ACTION_CREATE_DOCUMENT).setType("text/plain")
+                .addCategory(Intent.CATEGORY_OPENABLE).putExtra(Intent.EXTRA_TITLE,
+                    originalFormat ? "Skyの元データ.txt" : "Skyの成果.txt"), CREATE_ARTIFACT_DOCUMENT);
+        } catch (android.content.ActivityNotFoundException unavailable) {
+            artifactExportWorkId = null; artifactExportRaw = false;
+            message.setText("保存先を選ぶアプリを利用できません。");
+        }
+    }
+
+    private static String toolNames(JSONArray tools) {
+        if (tools == null) return "使用なし";
+        StringBuilder names = new StringBuilder();
+        for (int i=0;i<tools.length();i++) {
+            if (i>0) names.append(" → ");
+            names.append(WorkPresentation.stageLabel(tools.optString(i)));
+        }
+        return names.toString();
+    }
+
     private static String friendlyState(String state) {
-        if ("review".equals(state)) return "確認待ち";
-        if ("completed".equals(state)) return "完了";
-        if ("active".equals(state)) return "実行中";
-        if ("queued".equals(state)) return "待機中";
-        if ("cancelled".equals(state)) return "中止";
-        if ("failed".equals(state)) return "失敗";
-        return "処理中";
+        return SkyLanguage.executionState(state);
     }
 
     @Override public void onDestroy() {
+        if(skyAgentDialog!=null){skyAgentDialog.dismiss();skyAgentDialog=null;}
         activityResumed = false;
         mainHandler.removeCallbacks(refreshModelChoice);
         localTaskHandler.removeCallbacks(localTaskRefresh);

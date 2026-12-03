@@ -1,10 +1,9 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import Link from 'next/link';
 import { ChartNoAxesColumnIncreasing } from 'lucide-react';
 import type { NoahUsageReport, NoahUsageSource } from '@/lib/noah-usage';
-import styles from './noah-profile.module.css';
+import styles from './noah-management.module.css';
 import { useNoahLocale } from './noah-locale';
 
 const labels: Record<NoahUsageSource, string> = {
@@ -43,7 +42,7 @@ export default function NoahProfileUsage() {
 
   const max = Math.max(1, ...(sources ?? []).map(row => row.metrics.runs));
   const formatted = new Intl.NumberFormat(locale);
-  return <details className={styles.profileUsage} onToggle={event => {
+  return <details className={styles.usage} onToggle={event => {
     const next = event.currentTarget.open;
     if (next === open) return;
     setSources(null);
@@ -63,7 +62,6 @@ export default function NoahProfileUsage() {
           </li>
         ))}</ul> : <p>{t('この範囲の利用記録はまだありません。')}</p>
       ) : <output>{t('記録を読み込んでいます…')}</output>}
-      <Link href="/noah/usage">{t('利用状況とクラウド明細')}</Link>
     </div>
   </details>;
 }

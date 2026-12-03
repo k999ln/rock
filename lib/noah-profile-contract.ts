@@ -49,6 +49,7 @@ export const NOAH_PROFILE_SIGNED_IN_GROUPS: readonly string[] = ['受取口座',
 export const NOAH_PROFILE_SIGNED_IN_ONLY = 'お金の受取口座と本人確認の書類は、サインインした本人だけが保存できます。このブラウザだけの保存先は、同じ端末を使う人が開けるためです。';
 export const profileFieldSignedInOnly = (field: ProfileField): boolean => NOAH_PROFILE_SIGNED_IN_GROUPS.includes(NOAH_PROFILE_FIELDS[field].group);
 
+
 /** Saving one nickname must not enable reuse of other, previously unapproved details. */
 export function companionNameReuseEnabled(profile: NoahProfile): boolean {
   if (profile.consents.length === 0) return !Object.keys(profile.fields).length && !profile.documents.length;

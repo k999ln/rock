@@ -53,6 +53,15 @@ public class EngineTest {
         assertThrows(IllegalStateException.class, () -> engine.submit("request-1", "原稿🔒", true, true));
         assertThrows(IllegalArgumentException.class, () -> engine.existingWorkId("../request"));
     }
+    @Test public void retainedHistoryCanPassOneHundredButStillHasAFiniteLimit() {
+        String first=engine.submit("capacity-0","保存する原稿",false,true);
+        for(int i=1;i<Engine.MAX_WORKS;i++)engine.submit("capacity-"+i,"保存する原稿",false,true);
+        assertEquals(256,engine.list().size());
+        assertEquals(first,engine.submit("capacity-0","保存する原稿",false,true));
+        IllegalStateException full=assertThrows(IllegalStateException.class,()->engine.submit("capacity-over","追加",false,true));
+        assertEquals("WORK_LIMIT_REACHED",full.getMessage());
+        assertEquals(256,engine.list().size());assertEquals("active",engine.work(first).get("state"));
+    }
     @Test public void duplicateResultDoesNotAdvanceTwice() {
         String id = submit(); Engine.Ticket t = claim(1);
         assertTrue(engine.finish(t, "passed", "output", "boot-1", 2));

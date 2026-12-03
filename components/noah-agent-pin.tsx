@@ -4,7 +4,7 @@ import { ArrowRight, X } from 'lucide-react';
 import Link from 'next/link';
 import { noahPinShape, noahPinTopic, type NoahPinTopic } from '@/lib/noah-pins';
 import { NoahPinMotion, type NoahCoverView, type NoahPinDiagramView } from './noah-art-motion';
-import type { NoahPinVideo } from '@/lib/noah-pin-video';
+import { isNoahWidePinVideo, type NoahPinVideo } from '@/lib/noah-pin-video';
 import pins from './noah-pins.module.css';
 import styles from './noah-agent-pin.module.css';
 import { NOAH_DETAIL_PREVIEW_KEY, noahDetailPreviewRecord, noahDetailTarget } from '@/lib/noah-detail-preview';
@@ -106,20 +106,26 @@ export function NoahAgentPinFace({ id, name, href, prefetch, topic, shape, summa
   }
 
   const category = topic ?? noahPinTopic(name, summary ?? '');
-  const attributes = { className: `${styles.face} ${pins.tone}`, 'data-shape': shape ?? noahPinShape(id), 'data-topic': category };
-  const videoTitle = Boolean(video || cover?.type.startsWith('video/'));
+  const wideVideo = !cover && !!video && isNoahWidePinVideo(video);
+  const attributes = { className: `${styles.face} ${pins.tone}`, 'data-shape': shape ?? noahPinShape(id), 'data-topic': category,
+    'data-noah-wide-cover': wideVideo ? '' : undefined };
+  const videoTitle = !wideVideo && Boolean(video || cover?.type.startsWith('video/'));
   const shown = caption || summary;
   const contents = <>
-    <span className={`${pins.panel} ${videoTitle ? styles.videoPanel : ''}`} style={onSwipeDismiss ? { '--swipe-offset': `${Math.max(-34, Math.min(drag / 2, 34))}px` } as CSSProperties : undefined}>
+    <span className={`${pins.panel} ${(videoTitle || wideVideo) ? styles.videoPanel : ''}`} style={onSwipeDismiss ? { '--swipe-offset': `${Math.max(-34, Math.min(drag / 2, 34))}px` } as CSSProperties : undefined}>
       {drag !== 0 && <span aria-hidden="true" className={styles.swipeCue} data-swipe-direction={drag < 0 ? 'left' : 'right'}>
         {drag < 0 ? <X size={16} /> : <ArrowRight size={16} />}
         {t(drag < 0 ? '見送る' : '接続を確認')}
       </span>}
       <NoahPinMotion id={id} name={name} summary={summary} caption={caption} cover={cover} diagram={diagram} video={video} />
-      {videoTitle && <span className={styles.videoTitle}><strong>{name}</strong>{shown && <span>{shown}</span>}</span>}
+      {videoTitle && <span className={styles.videoTitle}>
+        <strong>{name}</strong>
+        {shown && <span className={video ? pins.srOnly : undefined}>{shown}</span>}
+      </span>}
     </span>
-    {!videoTitle && <strong className={styles.name}>{name}</strong>}
-    {shown && !plain && !videoTitle && <span className={styles.summary}>{shown}</span>}
+    {!videoTitle && <strong className={wideVideo ? styles.wideCoverName : styles.name}>{name}</strong>}
+    {shown && wideVideo && <span className={pins.srOnly}>{shown}</span>}
+    {shown && !plain && !videoTitle && !wideVideo && <span className={styles.summary}>{shown}</span>}
   </>;
   if (href) return <Link {...attributes} href={href} data-noah-swipe={onSwipeDismiss ? '' : undefined}
     onPointerDown={onSwipeDismiss ? start : undefined} onPointerMove={onSwipeDismiss ? move : undefined}

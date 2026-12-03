@@ -4,6 +4,10 @@ export const NOAH_ACCESS_MESSAGES: Record<string, readonly [string, string, stri
   '画像を削除': ['Remove image', '移除图片', '이미지 삭제', 'Quitar imagen', 'إزالة الصورة'],
   '10 MB以下のJPEG・PNG・WebPを選んでください。': ['Choose a JPEG, PNG, or WebP image up to 10 MB.', '请选择不超过 10 MB 的 JPEG、PNG 或 WebP 图片。', '10 MB 이하의 JPEG, PNG 또는 WebP 이미지를 선택하세요.', 'Elige una imagen JPEG, PNG o WebP de hasta 10 MB.', 'اختر صورة JPEG أو PNG أو WebP بحجم لا يتجاوز 10 ميغابايت.'],
 
+  '仕事・成果': ['Work and results', '工作与成果', '작업 및 결과', 'Trabajo y resultados', 'العمل والنتائج'],
+  'Agent・ストア': ['Agents and store', 'Agent 与商店', 'Agent 및 스토어', 'Agentes y tienda', 'الوكلاء والمتجر'],
+  '利用状況・クラウド': ['Usage and cloud', '用量与云服务', '사용량 및 클라우드', 'Uso y nube', 'الاستخدام والسحابة'],
+  '端末・接続': ['Devices and connections', '设备与连接', '기기 및 연결', 'Dispositivos y conexiones', 'الأجهزة والاتصالات'],
   'プロフィール': ['Profile', '个人资料', '프로필', 'Perfil', 'الملف الشخصي'],
   '登録情報と任せる範囲': ['Registration details and permissions', '注册资料与授权范围', '등록 정보와 권한 범위', 'Datos de registro y permisos', 'بيانات التسجيل ونطاق التفويض'],
 
@@ -14,7 +18,7 @@ export const NOAH_ACCESS_MESSAGES: Record<string, readonly [string, string, stri
   '初回の売上': ['First sale', '首笔收入', '첫 매출', 'Primera venta', 'أول عملية بيع'],
   '保存一覧': ['All saved items', '收藏列表', '저장 목록', 'Todos los guardados', 'كل العناصر المحفوظة'],
   '端末と接続': ['Devices and connections', '设备与连接', '기기 및 연결', 'Dispositivos y conexiones', 'الأجهزة والاتصالات'],
-  'プロフィールの管理メニュー': ['Profile settings', '个人资料管理', '프로필 관리 메뉴', 'Gestión del perfil', 'إدارة الملف الشخصي'],
+  '管理項目': ['Management sections', '管理项目', '관리 항목', 'Secciones de gestión', 'أقسام الإدارة'],
   'Agent・端末・接続': ['Agents, devices and connections', 'Agent、设备与连接', 'Agent, 기기 및 연결', 'Agents, dispositivos y conexiones', 'الوكلاء والأجهزة والاتصالات'],
   '過去7日の利用状況': ['Usage over the past 7 days','过去7天的用量','최근 7일 사용 현황','Uso de los últimos 7 días','الاستخدام خلال آخر 7 أيام'],
   '利用状況とクラウド': ['Usage and cloud', '用量与云服务', '사용 현황 및 클라우드', 'Uso y nube', 'الاستخدام والسحابة'],

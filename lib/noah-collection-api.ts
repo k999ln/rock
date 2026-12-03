@@ -21,7 +21,7 @@ export function createCollectionApi({ bucket, key, now = Date.now }: { bucket?: 
           // A malformed or older-schema snapshot of one source must not hide the others.
           try { return parseCollectionSnapshot(await value.json(), now()); } catch { return null; }
         }));
-        // 公開する側でも、成人向けの語に当たる紹介は出さない（古い収集機の掲載や、Codex の受け取りの漏れに備える）。
+        // 古いスナップショットにも現在の掲載条件を適用する。
         const records = snapshots.flatMap(snapshot => snapshot?.items ?? []).filter(item => item.expiresAt > now() && !noahCollectionBlocked(item) && (!q || `${item.name} ${item.summary} ${item.author}`.toLowerCase().includes(q)));
         // Several sources may point at the same project; show one card with all its provenance. New and easy first (lib/noah-collection.ts).
         let all = noahCollectionCards(records, order as 'hot' | 'new').map(({ pin: _pin, ...card }) => ({ ...card, status: 'discovered' }));

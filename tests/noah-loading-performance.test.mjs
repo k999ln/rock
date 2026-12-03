@@ -103,3 +103,17 @@ void test('video card keeps its accessible name and description once inside the 
   assert.match(page.text(), /Moving title/); assert.match(page.text(), /Short description/);
   assert.equal(page.find('a')[0].props.href, '/noah');
 });
+
+
+void test('a wide assigned cover presents the full Agent name as a separate caption', () => {
+  const ui = screen({ modules: { './noah-art-motion': { NoahPinMotion: () => null } } });
+  const page = ui.mount('components/noah-agent-pin.tsx#NoahAgentPinFace', {
+    id: 'wide-video', name: 'Distinct Agent name', summary: 'Short description', href: '/noah',
+    video: { url: '/wide.mp4', poster: '/wide.jpg', width: 576, height: 324 }, plain: true,
+  });
+  assert.equal(page.find('a')[0].props['data-noah-wide-cover'], '');
+  assert.equal(page.find('strong').length, 1);
+  assert.match(page.find('strong')[0].props.className, /wideCoverName/);
+  assert.match(page.text(), /Distinct Agent name/);
+  assert.match(page.text(), /Short description/);
+});

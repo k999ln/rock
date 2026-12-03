@@ -192,7 +192,8 @@
   padding: 6px 10px;
   border-radius: 8px;
 }
-.gridMenuPanel a:hover { background: var(--noah-theme-panel, #fff8f1); }
+.gridMenuPanel a:hover { background: var(--noah-theme-raised, #fff8f1); }
+.gridMenuPanel a[aria-current="page"] { background: var(--noah-theme-raised, #fff8f1); }
 .gridBody { padding: 0 16px 48px; min-width: 0; }
 @media (max-width: 520px) {
   .gridTopbar { gap: 5px; min-height: 58px; padding: 6px 8px; }

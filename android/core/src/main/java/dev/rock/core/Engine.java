@@ -13,7 +13,7 @@ import java.util.UUID;
 public final class Engine {
     public static final int SCHEMA_VERSION = 4;
     public static final int MAX_BYTES = 32 * 1024;
-    public static final int MAX_WORKS = 100;
+    public static final int MAX_WORKS = 256;
     public static final long LEASE_MS = 60_000;
     public static final String RECIPE = "article-preparation@1";
     private static final String[] TOOLS = {"citations@1", "free-article@1"};

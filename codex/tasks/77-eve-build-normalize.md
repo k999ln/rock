@@ -22,3 +22,26 @@
 - 壊れる変更の例が拒否され、原本の download が入力 bytes と一致する。
 - 別の本人が、掲載された版を task 74 の 1 クリックでつなげる。
 - tests/noah-build-*.test.mjs、`npm run typecheck`、`npm run lint:product`。
+
+## 2026-11-28 登録時のSpider接続
+
+- 登録APIに `lib/noah-registration-refactor.ts` と読み取り専用の `lib/noah-source-inspection.ts` を接続。既存構文整理とローカル固定テスト付き担当の前後を検査。秘密・個人情報候補と検査不足はモデル送信を止め、新しい問題のある候補を破棄。
+- 原本/保存版のhash、変更前後の検知、検査不足を既存processing_jsonで保存し、登録詳細と工程内に表示。掲載用コピーの作成も保存版から再検査する。DB migrationなし。
+- 対象試験52件成功、typecheck・対象lint成功。`npm run verify` はOpenSSL 3のPATHを使用し、今回の対象外 `tests/noah-agent-fund-trial.test.mjs` の既存lint違反9件で停止。標準PATHのOpenSSLとサンドボックス内の待受制限による停止も確認した。
+- 全体 `npm test`: 5,618成功・2失敗・5skip。SDKの2件はlocalhost接続ETIMEDOUTで、同じ2ファイルを単独再実行すると2件とも成功。全体の一括成功とは扱わない。対象の掲載試験で判明した24時間境界の1ms余裕による揺れは、fixtureの期限を48時間へ変更して解消。
+- 画面: ローカル開発版の登録フォームと保存版のSpider詳細を390px/1280pxのChromeで確認（APIは合成データ）。横はみ出しなし、未解決事項の展開を確認。
+- 未完了: 公開Webから固定テスト付き担当への認証済み実行接続、実モデルでの今回の通し受入、接続証明と機械審査全項目、自動掲載。これらを今回の静的検査成功に含めない。PR未作成・未公開。
+- 再開: `node --experimental-strip-types --test tests/noah-registration-spider.test.mjs tests/noah-agent-upload.test.mjs tests/noah-upload-processing.test.mjs tests/noah-project-refactor.test.mjs tests/noah-release-source.test.mjs tests/noah-upload-refactor.test.mjs`、`npm run typecheck`、`npm run lint:product`、`PATH="/opt/homebrew/opt/openssl@3/bin:$PATH" npm run verify`。
+
+## 2026-11-29 モデル取込の攻撃検知
+
+- `model-inspector.mjs`でPickle系形式・偽装した実行形式・未検査のモデル重み/圧縮形式、設定のremote-code指定を読み取り専用で検知。Pythonの危険なload・別名import・安全化解除も検知し、登録の自動整理、固定テスト担当への送信、掲載用コピーを止める。悪意の断定や自動修復は行わない。
+- `worker.py`のbounded GGUF parserを、`prepare-pixel.py`の取得後/キャッシュ再利用と推論直前に接続。既存SHA/容量照合を維持し、構造の不正と未対応形式は停止する。固定済み既存Qwen GGUF（986,048,512 bytes、338 tensors）の構造検査成功。新規モデル取得・マルウェア実行・実推論・端末配備なし。
+- 回帰: Spider/Sky Linux/Pixel/登録リファクタのNode試験310成功・2skip（`/tmp/spider-model-regression.log`）。新規Pythonモデル検査9件もNode試験内で成功。既存worker診断Python試験27成功・1skip（以前のworker artifact未指定）。最後のlexical lint修正後もSpider検査18件成功。型チェック、対象lint、`sky:check`成功。
+- 全体`verify`はOpenSSL 3で実行し、対象外の既存`tests/noah-agent-fund-trial.test.mjs`のno-floating-promises 9件で停止（`/tmp/spider-model-verify.log`）。全体成功とはしない。`git diff --check`の対象外`docs/structure/05-business.md`末尾空行も残した。
+- 再開: `node --experimental-strip-types --test tests/spider-*.test.mjs tests/sky-linux-*.test.mjs tests/pixel-*.test.mjs tests/noah-registration-spider.test.mjs tests/noah-agent-upload.test.mjs tests/noah-upload-processing.test.mjs tests/noah-project-refactor.test.mjs tests/noah-release-source.test.mjs tests/noah-upload-refactor.test.mjs`、`python3 tests/test_pixel_worker_diagnostics.py`、`npm run typecheck`、`PATH="/opt/homebrew/opt/openssl@3/bin:$PATH" npm run verify`。
+- 限界: 静的な形式/パターン検査と構造検査。未知のマルウェア、難読化、依存先コード、推論器の未知脆弱性、学習されたバックドア/データ汚染の検出保証はない。GGUFの未知量子化形式は正当でも拒否。source-only importで除外した重みと別経路のOllama管理を今回の検査済みに含めない。PR未作成・未公開。
+
+- Git保存先: [PR #134](https://github.com/iceiceice999/rock/pull/134)（draft）。`codex/spider-agent-model-inspection-20261129`へpush済み。mainへのマージ・本番配備は行っていない。
+
+- PR保存時の全体verify: 最新main上で5,798成功・2失敗・5skip。共有node_modulesでvendor/bracesの絶対パスが元の作業場所を指す試験と、Mini専用node_modules未配置によるunifont/undici解決の試験が失敗。元の作業場所で該当2ファイルを再実行し9件+4件成功。テストの削除/緩和なし。全体verify成功とは扱わず、残りのパッケージ/ビルド工程は未到達。型・製品lint・sky:checkは成功（`/tmp/spider-pr-verify.log`）。

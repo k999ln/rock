@@ -34,6 +34,9 @@ final class LocalAiConnection {
     static final int API_VERSION = 4;
     private static final Set<String> TERMINAL_EVENTS = Set.of("proposal", "completed", "failed");
     private final Context context;
+    private final java.util.Set<String> cancelledRequests=java.util.concurrent.ConcurrentHashMap.newKeySet();
+    private volatile boolean runtimeStopObserved;
+    boolean runtimeStopObserved(){return runtimeStopObserved;}
     private volatile ILocalAiService service;
     private volatile CountDownLatch exchangeLatch;
     private final java.util.concurrent.atomic.AtomicBoolean connectionLost = new java.util.concurrent.atomic.AtomicBoolean();
@@ -231,8 +234,11 @@ final class LocalAiConnection {
     }
 
     void cancel(String requestToken) {
-        try { validToken(requestToken); if (service != null) service.cancel(requestToken); }
+        // A stop forwarded from the Shell must cross the runtime boundary as the Broker.
+        long identity=Binder.clearCallingIdentity();
+        try { validToken(requestToken); cancelledRequests.add(requestToken); android.util.Log.i("SkyStop","runtimeBound="+(service!=null));if (service != null) service.cancel(requestToken); }
         catch (IllegalArgumentException | RemoteException ignored) { }
+        finally { CountDownLatch pending=exchangeLatch;if(pending!=null)pending.countDown();Binder.restoreCallingIdentity(identity); }
     }
 
     private Result exchange(String requestToken, Request request) throws Exception {
@@ -271,14 +277,29 @@ final class LocalAiConnection {
                     }
                 }
             };
+            if(cancelledRequests.contains(requestToken))throw new InterruptedException("LOCAL_AI_CANCELLED");
             request.start(remote, callback);
-            if (!finished.await(timeoutSeconds, TimeUnit.SECONDS) || result.get() == null) {
+            if(cancelledRequests.contains(requestToken)){remote.cancel(requestToken);awaitRuntimeStop(remote);throw new InterruptedException("LOCAL_AI_CANCELLED");}
+            boolean ended=finished.await(timeoutSeconds, TimeUnit.SECONDS);
+            // Keep the HeadlessJsTaskService bound until its native stop task can run.
+            // The CANCELLED callback only acknowledges the callback registry, not stopped inference.
+            if(cancelledRequests.contains(requestToken)){awaitRuntimeStop(remote);throw new InterruptedException("LOCAL_AI_CANCELLED");}
+            if (!ended || result.get() == null) {
                 if (connectionLost.get()) throw new IllegalStateException("LOCAL_AI_DISCONNECTED");
                 if (cancelOnTimeout) remote.cancel(requestToken);
                 throw new IllegalStateException("LOCAL_AI_INTERRUPTED");
             }
             return result.get();
         });
+    }
+
+    private void awaitRuntimeStop(ILocalAiService remote) throws Exception {
+        long until=android.os.SystemClock.elapsedRealtime()+180_000;
+        while(android.os.SystemClock.elapsedRealtime()<until){
+            if(!"busy".equals(validatedStatus(remote).getString("state"))){runtimeStopObserved=true;return;}
+            Thread.sleep(100);
+        }
+        throw new IllegalStateException("LOCAL_AI_STOP_UNCONFIRMED");
     }
 
     private synchronized <T> T withService(BoundCall<T> call) throws Exception {

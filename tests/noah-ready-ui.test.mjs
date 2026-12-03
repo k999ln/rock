@@ -606,7 +606,7 @@ void test('the entry on the explore screen appears only for people who may see t
   assert.deepEqual([links(retried).length, probes(broken.ui)], [1, 1]);
 });
 
-void test('the public store and detail pages keep work and saved results in the menu without a bottom tab bar', () => {
+void test('the public store and detail pages keep management categories in the menu without a bottom tab bar', () => {
   for (const pathname of ['/noah', '/noah/explore', '/noah/discover/agent', '/noah/ready', '/noah/my', '/noah/saved', '/noah/activity']) {
     const ui = screen({ modules: { ...MODULES, 'next/navigation': { usePathname: () => pathname } } });
     const shell = ui.mount('components/noah-shell.tsx', { mode: 'public', children: null });
@@ -616,11 +616,10 @@ void test('the public store and detail pages keep work and saved results in the 
     const panel = shell.find('div').find(node => node.props.id === trigger.props.popoverTarget && node.props.popover === 'auto');
     assert.ok(panel);
     const links = shell.nodes(panel).filter(node => node.type === 'a').map(link => link.props.href);
-    assert.ok(links.includes('/noah/engineering'));
     assert.ok(!links.includes('/noah/registration'));
     assert.ok(!links.includes('/noah/profile') && !links.includes('/noah/profile#permissions') && !links.includes('/noah/coconala'));
     assert.ok(shell.find('a').some(link => link.props.href === '/aries'));
-    for (const href of ['/noah', '/leo', '/noah/activity', '/noah/saved?tab=results']) assert.ok(links.includes(href), pathname + ' → ' + href);
+    for (const href of ['/noah', '/noah/manage/work', '/noah/manage/store', '/noah/manage/cloud', '/noah/manage/connections']) assert.ok(links.includes(href), pathname + ' → ' + href);
     assert.equal(shell.find('aside').length, 0);
     assert.equal(ui.calls.length, 0);
   }

@@ -81,13 +81,22 @@ void test('public menu has one home entry and no separate discovery or timeline 
   assert.equal(links.filter(node=>shell.text(node)==='ホーム').length,1);
   assert.ok(links.every(node=>!['Agentを探す','タイムライン','登録情報','任せる範囲','ココナラの仕事'].includes(shell.text(node))));
   assert.ok(links.every(node=>!node.props.href.includes('/explore') && !node.props.href.includes('#timeline')));
+  assert.deepEqual(links.map(node=>[shell.text(node),node.props.href]), [
+    ['ホーム','/noah'],
+    ['仕事・成果','/noah/manage/work'],
+    ['Agent・ストア','/noah/manage/store'],
+    ['利用状況・クラウド','/noah/manage/cloud'],
+    ['端末・接続','/noah/manage/connections'],
+    ['操作の設定','/noah/preferences'],
+  ]);
+  assert.equal(new Set(links.map(link=>link.props.href)).size, links.length);
   assert.equal(shell.find('a').filter(node=>node.props.href === '/aries').length, 1);
   assert.ok(shell.find('form').every(node=>node.props.action==='/noah'));
   assert.ok(shell.find('input').every(node=>node.props.defaultValue==='資料'));
 });
 
 void test('all Noah pages keep every primary destination in one top menu without a sidebar or bottom tabs', () => {
-  for (const mode of ['public', 'local']) for (const pathname of ['/noah', '/noah/my', '/noah/activity', '/noah/saved', '/noah/profile', '/noah/preferences', '/noah/engineering', '/noah/discover/agent', '/noah/public/my', ...NOAH_SHORT_PAGES.map(([short])=>short)]) {
+  for (const mode of ['public', 'local']) for (const pathname of ['/noah', '/noah/my', '/noah/activity', '/noah/saved', '/noah/profile', '/noah/preferences', '/noah/engineering', '/noah/manage/work', '/noah/manage/cloud', '/noah/discover/agent', '/noah/public/my', ...NOAH_SHORT_PAGES.map(([short])=>short)]) {
     const ui = screen({modules:{'next/navigation':{usePathname:()=>pathname},'@/lib/noah-surface':surface}});
     const shell = ui.mount('components/noah-shell.tsx',{mode,children:'PAGE CONTENT'});
     assert.equal(shell.find('aside').length, 0, pathname);
@@ -100,7 +109,11 @@ void test('all Noah pages keep every primary destination in one top menu without
     const base = pathname.startsWith('/noah/public') ? '/noah/public' : '/noah';
     const menuLinks = shell.nodes(panel).filter(node=>node.type==='a');
     const urls = menuLinks.map(node=>node.props.href);
-    const destinations = mode==='public'||base==='/noah/public' ? [base,'/noah/engineering','/leo',`${base}/activity`,`${base}/saved?tab=results`,`${base}/preferences`] : [base,`${base}/activity`,`${base}/saved`,`${base}/engineering`,`${base}/preferences`];
+    const destinations = base === '/noah/public'
+      ? [base, '/noah/engineering', '/leo', `${base}/activity`, `${base}/saved?tab=results`, `${base}/preferences`]
+      : mode === 'public'
+        ? [base, '/noah/manage/work', '/noah/manage/store', '/noah/manage/cloud', '/noah/manage/connections', `${base}/preferences`]
+        : [base, `${base}/activity`, `${base}/saved`, `${base}/engineering`, `${base}/preferences`];
     for (const href of destinations) assert.equal(urls.filter(url=>url===href).length,1,`${pathname} → ${href}`);
     assert.equal(shell.find('nav').length,1,pathname);
     const profileHref = mode === 'public' && base === '/noah' ? '/aries' : `${base}/profile`;

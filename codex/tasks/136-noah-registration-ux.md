@@ -11,6 +11,13 @@
 - 再現用は `NOAH_TEST_URL=http://127.0.0.1:5279 NOAH_TEST_OUTPUT=<出力先> node scripts/test-noah-companion-browser.mjs`。合成の利用者・登録先で検証した。
 - ガチャ初版の `npm run verify` は終了コード0。主要試験5,848件成功、5件スキップ、失敗0件。本番用ビルドとAPI試験を含む。[PR #155](https://github.com/iceiceice999/rock/pull/155) はレビュー用、本番未公開。
 
+## 2026-11-30 登録Agentの自動入力
+
+本人指示: 保存した登録情報のうち、登録先から求められた内容だけを検出して自動入力する。登録ブラウザの実フォームを固定レシピと照合し、一致した欄だけ入力する。未対応必須欄・画面変更・入力失敗では自動送信を止めて本人へ引き継ぐ。既存の本人同意、暗号化保存、提供先の許可と料金表示を使う。
+
+ローカル検証: 登録・プロフィール・画面の関連試験51件、専用Workerの隔離試験4件、typecheck、対象lint、design:checkが成功。専用Workerの実パッケージはnpmレジストリへ接続できず導入できなかったため、隔離試験はPuppeteerの差し替えで実行。`npm run verify` は `release:check` の既存Web security response hash不一致で停止。単独の全体 `npm test` はsandboxのloopback `listen EPERM` で多数失敗。390px/1280pxの今回の画面・実在登録先は未検証。PR未作成・本番未受入。
+
+
 本人指示（2026-11-24）: 情報登録で他のAgentを使いやすくなること、データの保存・送信、料金をフロントで分かるようにし、気付いたら準備が済んでいるような自然な登録UXにする。
 
 正本: docs/structure/04-eve-noa-amc-sky.md、docs/services/noah-registration-agent.md。

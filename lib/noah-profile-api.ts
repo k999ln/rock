@@ -58,7 +58,7 @@ export function createNoahProfileApi(deps:{store:NoahProfileStore;authenticate:(
       if(request.headers.get('content-type')?.split(';')[0]!=='application/json')throw new NoahAgentError('入力の形式を確認してください。',415);
       const input=JSON.parse(new TextDecoder().decode(await profileBody(request,30000))) as Record<string,unknown>;
       if(!input || typeof input!=='object' || Array.isArray(input) || !Number.isSafeInteger(input.revision))throw new NoahAgentError('情報を読み直してください。');
-      const allowed:Record<string,string[]>={appearance:['displayName','avatar'],fields:['fields','consentVersion','reuse'],displayName:['value','consentVersion'],reuse:['enabled','consentVersion'],grant:['grant'],pause:['paused'],deleteDocument:['id'],clear:[]};
+      const allowed:Record<string,string[]>={appearance:['displayName','avatar'],displayName:['value','consentVersion'],fields:['fields','consentVersion','reuse'],reuse:['enabled','consentVersion'],grant:['grant'],pause:['paused'],deleteDocument:['id'],clear:[]};
       const keys=Object.hasOwn(allowed,String(input.action))?allowed[String(input.action)]:undefined;
       if(!keys || Object.keys(input).some(k=>!['action','revision',...keys].includes(k)))throw new NoahAgentError('操作を確認してください。');
       let profile;
@@ -74,11 +74,11 @@ export function createNoahProfileApi(deps:{store:NoahProfileStore;authenticate:(
           return { ...p, fields, avatar: avatarImage(input.avatar) };
         }
         if (input.action === 'displayName') {
-          if (!p.companion || p.fields.displayName) throw new NoahAgentError('情報を読み直してください。',409);
+          if (!p.companion || p.fields.displayName) throw new NoahAgentError('情報を読み直してください。', 409);
           const { displayName } = validateProfileFields({ displayName: input.value });
           if (!displayName) throw new NoahAgentError('保存する情報を確認してください。');
-          const reuse = companionNameReuseEnabled(p);
-          return deps.store.consent({ ...p, fields: { ...p.fields, displayName } }, input.consentVersion, reuse, ['displayName'], []);
+          return deps.store.consent({ ...p, fields: { ...p.fields, displayName } }, input.consentVersion,
+            companionNameReuseEnabled(p), ['displayName'], []);
         }
         if(input.action==='fields'){if(typeof input.reuse!=='boolean')throw new NoahAgentError('再利用の設定を確認してください。');const fields=validateProfileFields(input.fields);if(browserOnly(user)&&Object.entries(fields).some(([key,value])=>profileField(key)&&profileFieldSignedInOnly(key)&&value!==p.fields[key]))throw new NoahAgentError(NOAH_PROFILE_SIGNED_IN_ONLY,403);return deps.store.consent({...p,fields},input.consentVersion,input.reuse,Object.keys(fields) as (keyof typeof fields)[],[]);}
         if(input.action==='reuse' && typeof input.enabled==='boolean')return deps.store.consent(p,input.consentVersion,input.enabled,Object.keys(p.fields) as (keyof typeof p.fields)[],p.documents.map(d=>d.id),input.enabled?'reuse-resume':'reuse-stop');

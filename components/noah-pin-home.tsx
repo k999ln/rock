@@ -48,7 +48,8 @@ export default function NoahPinHome({fallback,searchQuery='',initialSource='',on
   const [topic,setTopic]=useState(params.get('collectionTopic')??'');
   const [order,setOrder]=useState<'hot'|'new'>('hot');
   const [state,setState]=useState<{key:string;page?:Page;error?:string;more?:boolean;restart?:boolean}>();
-  const key=new URLSearchParams({q:searchQuery,source,order,cursor:'0',...(topic?{topic}:{}),...(showFirstJobs?{firstJobs:'1'}:{})}).toString(),current=state?.key===key?state:undefined;
+  const prioritizeVideos = showFirstJobs && !searchQuery && !source && !topic && order === 'hot';
+  const key=new URLSearchParams({q:searchQuery,source,order,cursor:'0',...(topic?{topic}:{}),...(showFirstJobs?{firstJobs:'1'}:{}),...(prioritizeVideos?{homeVideos:'1'}:{})}).toString(),current=state?.key===key?state:undefined;
   const generation=useRef(0), inFlight=useRef<string|null>(null);
   function chooseSource(value:string){
     setSource(value);
@@ -141,7 +142,7 @@ export default function NoahPinHome({fallback,searchQuery='',initialSource='',on
     next.set('revenueAgent', item.id);
     return { item, href: `/noah?${next}` };
   }) : [];
-  const timelineEntries = featured && !mobile
+  const timelineEntries = featured && !mobile && (!prioritizeVideos || current)
     ? [
         ...timelineTools.map(tool => <NoahAgentPin key={tool.id} id={tool.id} name={tool.name}
           summary={tool.description} href={`/noah/tools/${tool.id}`} />),
@@ -161,8 +162,8 @@ export default function NoahPinHome({fallback,searchQuery='',initialSource='',on
   const featuredIds = new Set(mobileFeatured.map(item => item.id));
   const remaining = mobile && current?.page ? items.filter(item => !passedIds.has(item.id)
     && !(item.marketplace?.kind === 'tool' && featuredIds.has(item.marketplace.key))) : [];
-  const active = remaining.find(noahHasInlineConnection)
-    ?? mobileFeatured.find(item => !passedIds.has(item.id)) ?? remaining[0];
+  const active = (prioritizeVideos ? remaining.find(item => item.homeVideo) : undefined) ?? remaining.find(noahHasInlineConnection)
+    ?? mobileFeatured.find(item => (!prioritizeVideos || current) && !passedIds.has(item.id)) ?? remaining[0];
   const activeHref = active ? noahCardHref(active, Object.fromEntries(params)) ?? noahReadyDetailHref(active.id) : null;
   // A short swipe deck reaches the pagination marker only after the current batch is exhausted.
   const canLoadMore = Boolean(current?.page && !current.more && !current.error && (!mobile || !active));
@@ -203,12 +204,12 @@ export default function NoahPinHome({fallback,searchQuery='',initialSource='',on
       <p className={styles.swipeHint}>{t('← 見送る / 接続 →')}</p>
       <NoahSwipeCard key={`${current?.page?.ownerScope ?? ''}:${active.id}`} card={active} href={activeHref} ownerScope={current?.page?.ownerScope ?? null}
         onNext={skipped => setPassed(previous => previous.some(item => item.id === active.id)
-          ? previous : [...previous, { id: active.id, name: active.pin?.title ?? active.name, skipped }])} />
+          ? previous : [...previous, { id: active.id, name: active.pinVideo ? active.name : active.pin?.title ?? active.name, skipped }])} />
     </>}
     {mobile && current?.page && !active && !current.page.nextCursor && <p className={styles.status}>{t('表示できるAgentはここまでです。')}</p>}
     {mobile && lastPassed && <div className={styles.swipeUndo}><output>{lastPassed.skipped ? t('{agent}を見送りました', { agent: lastPassed.name }) : lastPassed.name}</output>
       <button type="button" onClick={() => setPassed(previous => previous.slice(0, -1))}>{t('元に戻す')}</button></div>}
-    {!mobile && (current?.page || timelineEntries.length > 0) && <div className={styles.desktopGrid}><NoahPinGrid entries={timelineEntries} jobs={availableJobs} items={items} signedIn={Boolean(current?.page?.ownerScope)} ownerScope={current?.page?.ownerScope ?? null} onChange={(id,savedIn)=>setState(old=>old?.key===key && old.page?{...old,page:{...old.page,items:old.page.items.map(i=>i.id===id?{...i,savedIn}:i)}}:old)} onHide={id=>void hide(id)}/></div>}
+    {!mobile && (current?.page || timelineEntries.length > 0) && <div className={styles.desktopGrid}><NoahPinGrid entries={timelineEntries} entriesAfter={prioritizeVideos ? items.filter(item => item.homeVideo).length : 0} jobs={availableJobs} items={items} signedIn={Boolean(current?.page?.ownerScope)} ownerScope={current?.page?.ownerScope ?? null} onChange={(id,savedIn)=>setState(old=>old?.key===key && old.page?{...old,page:{...old.page,items:old.page.items.map(i=>i.id===id?{...i,savedIn}:i)}}:old)} onHide={id=>void hide(id)}/></div>}
     {current?.page?.nextCursor && <output ref={end} className={styles.moreRow} data-noah-feed-end aria-live="polite">{current.more || (mobile && !active && !current.error) ? '読み込み中…' : ''}</output>}
     {current?.error && !current.page && fallback}
   </section></>;

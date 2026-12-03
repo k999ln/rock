@@ -34,7 +34,7 @@ async function fixture(t) {
   const request=async(value,owner='alice')=>new Request(origin+'/api/noah/publisher',{method:'POST',headers:{Origin:origin,'Content-Type':'application/json','test-owner':owner,'X-Rock-Owner-Scope':await ownerScopeFor(owner)},body:JSON.stringify(value)});
   const save=async(value=body,owner='alice')=>api.create(await request(value,owner));
   const download=(p,owner='bob',target=release)=>target.download(new Request(origin+'/source?manifest='+p.manifestSha256,{headers:{'test-owner':owner}}),p.packageKey);
-  const review=(p,patch={})=>skyToolReviewStore(db).review('independent-test-reviewer',parseSkyToolReview({packageKey:p.packageKey,manifestSha256:p.manifestSha256,decision:'verified',sourceRevision:hash,sourceSha256:hash,checks:Object.fromEntries(SKY_REVIEW_CHECKS.map(k=>[k,true])),evidenceUrls:['https://example.com/synthetic-evidence'],notes:'Synthetic fixture only, not a real market review.',expiresAt:Date.now()+86400001,...patch}));
+  const review=(p,patch={})=>skyToolReviewStore(db).review('independent-test-reviewer',parseSkyToolReview({packageKey:p.packageKey,manifestSha256:p.manifestSha256,decision:'verified',sourceRevision:hash,sourceSha256:hash,checks:Object.fromEntries(SKY_REVIEW_CHECKS.map(k=>[k,true])),evidenceUrls:['https://example.com/synthetic-evidence'],notes:'Synthetic fixture only, not a real market review.',expiresAt:Date.now()+2*86400000,...patch}));
   return{db,sqlite,blobs,bucket,body,save,download,review,release,bytes,id,hash,uploadStore,authenticate,onGet(fn){afterGet=fn;}};
 }
 await test('publication pins owned bytes and source provenance; no implicit disclosure, no forged binding',async t=>{
@@ -115,4 +115,18 @@ await test('an existing service grant permits only its exact reviewed source and
   f.onGet(()=>f.sqlite.prepare("UPDATE rockstar_service_entitlements SET status='revoked',revoked_at=? WHERE claim_id='test-claim'").run(Date.now()));
   assert.equal((await f.download(p,'bob',release(p.manifestSha256))).status,403);
   assert.equal(f.sqlite.prepare('SELECT COUNT(*) AS n FROM sky_commerce_orders').get().n,0);
+});
+
+await test('publication rechecks legacy bytes and rejects sensitive, model or incomplete input before copying', async t => {
+  const f = await fixture(t);
+  for (const text of ["const key='ghp_" + 'x'.repeat(36) + "';", 'x'.repeat(65537), 'MZ inert executable signature']) {
+    const bytes = new TextEncoder().encode(text), hash = await noahSha256(bytes);
+    f.blobs.set('private-test-source', bytes);
+    f.sqlite.prepare('UPDATE noah_agent_uploads SET source_sha256=?, source_bytes=? WHERE id=?').run(hash, bytes.length, f.id);
+    const before = f.blobs.size;
+    const response = await f.save({ ...f.body, upload: { ...f.body.upload, sourceSha256: hash } });
+    assert.equal(response.status, 422);
+    assert.match((await response.json()).error, /Spider/);
+    assert.equal(f.blobs.size, before);
+  }
 });

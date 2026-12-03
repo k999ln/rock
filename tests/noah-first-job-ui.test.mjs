@@ -89,7 +89,7 @@ void test('catalog cards appear once with or without an available featured job',
       assert.ok(home.nodes(card).some(node => node.type === 'a' && node.props.href === `/noah/tools/${toolId}`));
     }
     assert.equal(home.find('ul').filter(node=>node.props['data-agent-pin-grid']).length,1);
-    assert.ok(ui.calls.every(call=>(call.url.startsWith('/api/noah/discover?') || call.url === '/api/noah/combinations' || call.url === '/api/noah/profile/companion')));
+    assert.ok(ui.calls.every(call=>(call.url.startsWith('/api/noah/discover?') || ['/api/noah/combinations', '/api/noah/profile/companion'].includes(call.url))));
   }
 });
 
@@ -133,7 +133,8 @@ void test('only available matching tasks are passed to the shared grid without a
 
 void test('all unavailable and a failed lookup both preserve exploration and saved results; the local home does not request choices', async () => {
   for (const state of ['unavailable', 'error', 'local']) {
-    const ui = feedScreen({ modules, fetch: async () => state === 'error' ? { status: 503, body: { error: 'offline' } } : { body: pageReply(choices.map(job => ({ ...job, href: null }))) } });
+    const visibleModules = { ...modules }; delete visibleModules['./noah-pin-grid'];
+    const ui = feedScreen({ modules: visibleModules, fetch: async () => state === 'error' ? { status: 503, body: { error: 'offline' } } : { body: pageReply(choices.map(job => ({ ...job, href: null }))) } });
     const home = ui.mount('components/noah-home.tsx', { mode: state === 'local' ? 'local' : 'public' });
     await home.flush();
     const catalog = ui.calls.find(call => call.url.startsWith('/api/noah/discover?'));
@@ -143,7 +144,8 @@ void test('all unavailable and a failed lookup both preserve exploration and sav
     assert.equal(home.find('section').length,1);
     assert.equal(home.find('h1','Agentを見つける').length,1);
     if(state==='error') { assert.match(home.text(),/offline/); assert.equal(home.find('button','再試行').length,1); }
-    else assert.match(home.text(),/この条件のAgentはまだありません/);
+    else if (state === 'local') assert.match(home.text(), /この条件のAgentはまだありません/);
+    else assert.ok(home.find('a').some(link => link.props.href === '/noah?pack=revenue'));
   }
 });
 
@@ -528,4 +530,53 @@ void test('mobile shows one Agent, advances across pages when skipped, and resto
   await home.click('元に戻す');
   assert.deepEqual(visible(), ['second']);
   assert.ok(ui.calls.every(call => call.method === 'GET'));
+});
+
+
+void test('homepage puts an assigned video above editorial pins and inline agents on both layouts', async () => {
+  const cover = { id: 'video-first', name: 'Video first', topic: 'media', shape: 0, summary: 'Video Agent',
+    provider: 'Example', host: null, external: true, savedIn: [], homeVideo: true,
+    pinVideo: { url: '/cover.mp4', poster: '/cover.jpg' } };
+  const regular = { ...cover, id: 'regular', name: 'Regular Agent', homeVideo: undefined,
+    pinVideo: undefined, host: 'agent.example', external: false };
+  for (const mobile of [false, true]) {
+    const ui = feedScreen({ matchMedia: () => ({ matches: mobile }), fetch: async ({ url }) =>
+      url === '/api/noah/combinations' ? { body: [] } : { body: { ...pageReply([]), items: [cover, regular], total: 2 } } });
+    const home = ui.mount('components/noah-pin-home.tsx', { showFirstJobs: true });
+    await home.flush();
+    assert.ok(ui.calls.some(call => call.url.includes('homeVideos=1')));
+    const articles = home.find('article');
+    assert.equal(articles[0].props['aria-label'], 'Video first');
+    if (mobile) {
+      await home.click('見送る');
+      assert.equal(home.find('article')[0].props['aria-label'], 'Regular Agent');
+    } else {
+      assert.ok(articles.some(article => article.props['aria-label'] === 'Regular Agent'));
+    }
+  }
+});
+
+void test('assigned Agent details show the full video with controls for both setup and ready Agents', async () => {
+  const familyId = 'mcp-registry:test.provider/character';
+  const assigned = { url: '/character.mp4', gif: '/character.gif', poster: '/character.jpg', width: 576, height: 324 };
+  const card = { id: project, feedbackId: project, name: 'Character Agent', topic: 'media', summary: 'Video Agent', pinVideo: assigned };
+  for (const connection of [{ kind: 'setup' }, { kind: 'ready', familyId }]) {
+    const ui = feedScreen({ modules: { ...sharedModules, '@/lib/noah-bot-notice': botNotice, './noah-ask': quiet }, fetch: async ({ url }) => {
+      if (url.startsWith('/api/noah/intake?')) return { body: {
+        ...card, id: familyId, listed: true, ownerScope: null, connection: null, tools: 1, users: 0,
+        connect: { badge: 'unverified', level: 1, placeLabel: 'Noah', price: { model: 'free' } },
+      } };
+      return { body: { items: [], providers: [] } };
+    } });
+    const page = ui.mount(projectDetail, { id: project, initialDetail: { card, connection } });
+    await page.flush();
+    assert.equal(page.find('h1', card.name).length, 1);
+    const [video] = page.find('video');
+    assert.equal(video.props.src, assigned.url);
+    assert.equal(video.props.poster, assigned.poster);
+    assert.equal(video.props.controls, true);
+    assert.equal(video.props.muted, true);
+    assert.equal(video.props.playsInline, true);
+    assert.equal(video.props.autoPlay, undefined);
+  }
 });

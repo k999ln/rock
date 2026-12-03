@@ -90,7 +90,7 @@ export default function NoahProjectDetail({ id, firstJob, initialDetail }: { id:
     <summary>{t('使い方を読む')}</summary><ol>{noahTrainingFilm.scenes.map(scene => <li key={scene.caption}>{t(scene.detail)}</li>)}</ol>
   </details> : null;
   if (detail?.connection.kind === 'ready') {
-    return <NoahReadyDetail id={detail.connection.familyId} preview={detail.card} feedbackId={detail.card.feedbackId ?? id} internalOnly sourceNotes={sourceNotes} trailer={trailer} mediaId={id} />;
+    return <NoahReadyDetail id={detail.connection.familyId} preview={detail.card} feedbackId={detail.card.feedbackId ?? id} internalOnly sourceNotes={sourceNotes} trailer={trailer} mediaId={id} assignedVideo={detail.card.pinVideo?.gif ? detail.card.pinVideo : undefined} />;
   }
   if (!detail) return !error ? <NoahDetailPending href={`/noah/discover/agent?${new URLSearchParams({ id })}`} /> : <main className={styles.page}><div role="alert" className={styles.error}><p>{error}</p><button onClick={() => { setError(''); setAttempt(n => n + 1); }}>読み直す</button></div></main>;
   const training = id === noahTrainingFilm.projectId;
@@ -98,7 +98,8 @@ export default function NoahProjectDetail({ id, firstJob, initialDetail }: { id:
   // 絵の場面は、カードと同じく元の説明で選び、絵の中の字だけを日本語にする（一覧と詳細で同じ絵）。
   const translated = locale === 'ja' && detail.card.summaryJa && detail.card.summaryJa !== detail.card.summary ? detail.card.summaryJa : null;
   const card = detail.card;
-  return <NoahGuidedDetail id={id} name={detail.card.pin?.title ?? detail.card.name} provider={detail.card.provider} summary={translated ?? detail.card.summary} pin={detail.card.pin}
+  return <NoahGuidedDetail id={id} name={card.pinVideo?.gif ? card.name : card.pin?.title ?? card.name} provider={card.provider} summary={translated ?? card.summary} pin={card.pin}
+    assignedVideo={card.pinVideo?.gif ? card.pinVideo : undefined}
     artSummary={translated ? detail.card.summary : undefined} original={translated ? detail.card.summary : undefined}
     intro={!training && detail.connection.kind === 'setup' ? <NoahRegistrationStatus key={id} id={id} /> : undefined}
     feedbackId={id} category={detail.card.topic ? `${t('カテゴリ')} · ${t(NOAH_PIN_TOPIC_LABELS[detail.card.topic])}` : undefined}

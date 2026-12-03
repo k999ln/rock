@@ -5,3 +5,6 @@
 .connected{margin:20px 0;color:var(--noah-theme-muted, #4c6654)}.panel label{display:block;font-weight:600;margin:20px 0 10px}.panel textarea{width:100%;box-sizing:border-box;resize:vertical;border:1px solid var(--noah-theme-line, #d8d1df);border-radius:12px;padding:14px;font:inherit;font-size:16px;line-height:1.6;min-height:140px;margin-bottom:12px;color:var(--noah-theme-text, #242329);background:var(--noah-theme-panel, #fff)}.preparing{text-align:center;padding:24px 0}.error{color:var(--noah-theme-danger, #8b4138);background:var(--noah-theme-panel, #fff6f4);padding:12px;border-radius:12px}
 .history{margin-top:28px}.history h3{font-size:17px}.history article{padding:20px 0;border-top:1px solid var(--noah-theme-line, #eee9f2)}.prompt{color:var(--noah-theme-muted, #645d6c);font-size:14px;white-space:pre-wrap}.history pre{white-space:pre-wrap;overflow-wrap:anywhere;word-break:break-word;font:inherit;line-height:1.7;background:var(--noah-theme-panel, #faf8fc);padding:16px;border-radius:12px}.files{display:flex;gap:8px;flex-wrap:wrap}
 @media(max-width:520px){.panel{padding:18px 14px}.panel button.primary{width:100%}.places{flex-direction:column}.heading h2{font-size:19px}}
+
+.panel .attachment { margin: 0; max-width: 100%; font-size: 14px; }
+.attachment input { display: block; max-width: 100%; margin-block: 8px; }

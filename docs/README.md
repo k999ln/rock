@@ -1,6 +1,6 @@
 # docs/ — 現行設計の読み方
 
-> **2026-11-02**: 設計の正本は [structure/](structure/00-overview.md)（00 全体像 / 01 mii / 02 RockstarOS / 03 eSIM / 04 Eve·Noa·AMC·Sky / 05 事業 / 06 名前 / 07 決定表 / 08 PDF指摘 / 09 リポ地図）。以下の既存文書と矛盾したら structure/ が勝つ。mii の設計書 V1 は [mii/design/](mii/design/00-README.md)。eSIM は「通信＋si利用権bundle」から「RockstarOS の鍵付き回線（GBを売らない）」へ再定義（structure/03）。Jennifer は AMC へ統合、Smith は Noa、avocadoMini は mii（structure/06）。
+> **2026-11-02**: 設計の正本は [structure/](structure/00-overview.md)（00 全体像 / 01 mii / 02 RockstarOS / 03 eSIM / 04 Eve・Noah（共通知能とAgent構成） / 05 事業 / 06 名前 / 07 決定表 / 08 PDF指摘 / 09 リポ地図）。以下の既存文書と矛盾したら structure/ が勝つ。mii の設計書 V1 は [mii/design/](mii/design/00-README.md)。eSIM は「通信＋si利用権bundle」から「RockstarOS の鍵付き回線（GBを売らない）」へ再定義（structure/03）。Jennifer は AMC へ統合、Smith / Noa は Noah、avocadoMini は mii（structure/06）。
 
 更新: 2026-10-13。最初に[サービス統合設計](service-design/README.md)を読む。旧仕様と現行仕様を並べて選ばせず、一つの製品体験と各契約の責任から説明する。
 
@@ -20,9 +20,11 @@ Word本文が参照する全件CSVと検証集計JSONは、共有作業フォル
 
 ## サービスの中心
 
-通信＋si利用権bundleを商品入口とし、無料avokadoアカウントで本人・仕事を管理する。Jenniferに目的を伝え、SkyでAgent/Toolを選び、裏側のZema/AMCで仕事・承認・停止・成果・費用を管理する。RockstarOS/Brokerが本人・権限・保存・復旧を強制し、modelの応答を実行許可にしない。
+通信＋si利用権bundleを商品入口とし、無料avokadoアカウントで本人・仕事を管理する。Eveに目的を伝えてAgentをビルドし、Noahで完成した版を選んだ端末に追加し、AMC/Workで仕事・承認・停止・成果・費用を管理する。現行設計にSkyという独立構成はない。RockstarOS/Brokerが本人・権限・保存・復旧を強制し、modelの応答を実行許可にしない。
 
-MiniはR5の1本自律・200mm以内・別Hub不要の空間端末、Proは独立したNVIDIA高性能si PC。rocketstarは独立工学programで、一般Agentの実行経路と飛行管制を分ける。各機器の完成をSkyの利用条件にしない。
+MiniはR5の1本自律・200mm以内・別Hub不要の空間端末、Proは独立したNVIDIA高性能si PC。rocketstarは独立工学programで、一般Agentの実行経路と飛行管制を分ける。各機器の完成をEveの利用条件にしない。
+
+以下の旧サービス設計は実装詳細・履歴の参照。最新の役割は [Eve・Noah設計](structure/04-eve-noa-amc-sky.md)、機械可読版は [役割契約](../data/eve-noah-design.json) を優先する。
 
 ## 入口＋7章の8冊
 

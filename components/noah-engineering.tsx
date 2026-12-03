@@ -3,6 +3,7 @@
 import dynamic from 'next/dynamic';
 import { useEffect, useState } from 'react';
 import { ArrowRight, BookOpen, ChevronDown, Code2, Monitor, Plug, Play, Store } from 'lucide-react';
+import { prepareEveExistingAgent, type EveExistingAgent } from '@/lib/eve-existing-agent';
 import type { NoahUpload } from '@/lib/noah-agent-store';
 import { noahSignInHref } from '@/lib/noah-navigation';
 import { eveEngineeringNavigation } from '@/lib/eve-engineering-navigation';
@@ -30,11 +31,11 @@ type OwnerAgents =
   | { status: 'loading' | 'signedOut' | 'error' }
   | { status: 'ready'; agents: NoahUpload[] };
 
-function RegisteredAgent({ step, agent }: { step: 'test' | 'publish'; agent: string | null }) {
+function RegisteredAgent({ step, agent, management }: { management: boolean; step: 'test' | 'publish'; agent: string | null }) {
   const { t } = useNoahLocale();
   const [result, setResult] = useState<OwnerAgents>({ status: 'loading' });
   const [attempt, setAttempt] = useState(0);
-  const returnTo = noahEngineeringHref(step, agent);
+  const returnTo = noahEngineeringHref(step, agent, { management });
   useEffect(() => {
     const controller = new AbortController();
     const options = { cache: 'no-store' as const, signal: AbortSignal.any([controller.signal, AbortSignal.timeout(15000)]) };
@@ -71,47 +72,62 @@ function RegisteredAgent({ step, agent }: { step: 'test' | 'publish'; agent: str
     {agent && !selected && <output>{t('この登録版を開けません。本人の一覧から選び直してください。')}</output>}
     {result.agents.length ? <label className={styles.select}>{t('登録済みのAgentを選ぶ')}
       <select value={selected?.id ?? ''} onChange={event => {
-        if (event.target.value) window.location.assign(noahEngineeringHref(step, event.target.value) + '#engineering-work');
+        if (event.target.value) window.location.assign(noahEngineeringHref(step, event.target.value, { management }) + '#engineering-work');
       }}>
         <option value="">{t('Agentを選択')}</option>
         {result.agents.map(item => <option key={item.id} value={item.id}>{item.manifest.name} · v{item.manifest.version}</option>)}
       </select>
     </label> : <div className={styles.empty}>
       <p>{t('最初にAgentを作るか、外部Agentをつないでください。')}</p>
-      <a href={noahEngineeringHref('create')}>{t(actions.create.label)} <ArrowRight size={16} /></a>
-      <a href={noahEngineeringHref('connect')}>{t(actions.connect.label)} <ArrowRight size={16} /></a>
+      <a href={noahEngineeringHref('create', null, { management })}>{t(actions.create.label)} <ArrowRight size={16} /></a>
+      <a href={noahEngineeringHref('connect', null, { management })}>{t(actions.connect.label)} <ArrowRight size={16} /></a>
     </div>}
     {selected && (step === 'publish'
       ? <NoahPublisher key={selected.id} engineeringAgentId={selected.id} />
       : <>
         <NoahAgentDetail key={selected.id} id={selected.id} remote engineering />
-        <a className={styles.next} href={noahEngineeringHref('publish', selected.id) + '#engineering-work'}>{t('このAgentをストアに載せる')} <ArrowRight size={17} /></a>
+        <a className={styles.next} href={noahEngineeringHref('publish', selected.id, { management }) + '#engineering-work'}>{t('このAgentをストアに載せる')} <ArrowRight size={17} /></a>
       </>)}
   </>;
 }
 
-export default function NoahEngineering({ step, agent, draftLocale, starter, manageListings = false, manageSales = false }: { step: NoahEngineeringStep | null; agent: string | null; draftLocale?: NoahLocale; starter?: EngineeringStarter; manageListings?: boolean; manageSales?: boolean }) {
+export default function NoahEngineering({ step, agent, draftLocale, starter, manageListings = false, manageSales = false, management = false }: { management?: boolean; step: NoahEngineeringStep | null; agent: string | null; draftLocale?: NoahLocale; starter?: EngineeringStarter; manageListings?: boolean; manageSales?: boolean }) {
   const { t, locale } = useNoahLocale();
   const links = eveEngineeringNavigation(step, draftLocale ?? locale);
+  const [existingAgent, setExistingAgent] = useState<EveExistingAgent | null>(null);
   const [actionsOpen, setActionsOpen] = useState(false);
+  function receiveExisting(input: string, file?: File) {
+    if ((step === 'create' || step === 'connect' || new URLSearchParams(window.location.search).has('draft')) &&
+      !window.confirm(t('入力中の登録フォームを閉じて、このAgentの掲載準備を始めます。保存していない入力は失われます。続けますか？'))) return;
+    setExistingAgent(prepareEveExistingAgent(input, file));
+  }
+  useEffect(() => {
+    if (existingAgent) document.getElementById('eve-existing-title')?.focus();
+  }, [existingAgent]);
   return <div className={`${styles.page} ${columns.container}`}>
     <header className={styles.heading}>
       <h1>{t('EveとAgentを作る')}</h1>
     </header>
     <div className={columns.columns} data-engineering-columns>
       <div className={columns.primary} data-engineering-primary>
-        <NoahEngineeringEve key={starter ?? 'default'} stage={step ?? 'create'} emptyDraft={!step} draftLocale={draftLocale} starter={starter} />
-        {step && <section id="engineering-work" aria-labelledby="engineering-work-title" className={styles.work}>
+        <NoahEngineeringEve key={starter ?? 'default'} stage={step ?? 'create'} emptyDraft={!step} draftLocale={draftLocale} starter={starter} onExistingAgent={existingAgent ? undefined : receiveExisting} />
+        {existingAgent && <section id="eve-existing-agent" aria-labelledby="eve-existing-title" className={styles.work}>
+          <h2 id="eve-existing-title" tabIndex={-1}>{t('既存Agentを整えて掲載する')}</h2>
+          <p>{t('原本を保存 → 検査・リファクタ → 差分を確認 → 掲載申請')}</p>
+          <NoahAgentUploadForm engineeringMode={existingAgent.manifest.adapter === 'web' ? 'connect' : 'create'} existingAgent={existingAgent}
+            onRegistered={id => window.location.assign(noahEngineeringHref('test', id, { management }) + '#engineering-work')} />
+        </section>}
+        {!existingAgent && step && <section id="engineering-work" aria-labelledby="engineering-work-title" className={styles.work}>
           <h2 id="engineering-work-title">{t(actions[step].label)}</h2>
           {step === 'create' || step === 'connect'
-            ? <NoahAgentUploadForm key={step} engineeringMode={step} onRegistered={id => window.location.assign(noahEngineeringHref('test', id) + '#engineering-work')} />
+            ? <NoahAgentUploadForm key={step} engineeringMode={step} onRegistered={id => window.location.assign(noahEngineeringHref('test', id, { management }) + '#engineering-work')} />
             : step === 'publish' && manageSales
               ? <NoahSales embedded />
               : step === 'publish' && manageListings
                 ? <NoahPublisher embedded />
-                : <RegisteredAgent key={step + (agent ?? '')} step={step} agent={agent} />}
-          {step === 'publish' && !manageSales && <a className={styles.textLink} href="/noah/engineering?step=publish&manage=sales#engineering-work">{t('価格と販売を管理')} <ArrowRight size={16} /></a>}
-          {step === 'publish' && !manageListings && <a className={styles.textLink} href="/noah/engineering?step=publish&manage=listings#engineering-work">{t('掲載・公開を管理')} <ArrowRight size={16} /></a>}
+                : <RegisteredAgent key={step + (agent ?? '')} step={step} agent={agent} management={management} />}
+          {step === 'publish' && !manageSales && <a className={styles.textLink} href={noahEngineeringHref('publish', null, { management, manage: 'sales' }) + '#engineering-work'}>{t('価格と販売を管理')} <ArrowRight size={16} /></a>}
+          {step === 'publish' && !manageListings && <a className={styles.textLink} href={noahEngineeringHref('publish', null, { management, manage: 'listings' }) + '#engineering-work'}>{t('掲載・公開を管理')} <ArrowRight size={16} /></a>}
         </section>}
       </div>
       <div className={`${styles.chooser} ${columns.secondary}`} data-engineering-secondary data-actions-open={actionsOpen}>
@@ -122,7 +138,7 @@ export default function NoahEngineering({ step, agent, draftLocale, starter, man
           <nav className={styles.actions} aria-label={t('Agentの作業を選ぶ')}>
             {noahEngineeringSteps.map(key => {
               const { label, Icon } = actions[key];
-              return <a key={key} href={noahEngineeringHref(key, agent) + '#engineering-work'} aria-current={step === key ? 'step' : undefined}>
+              return <a key={key} href={noahEngineeringHref(key, agent, { management }) + '#engineering-work'} aria-current={step === key ? 'step' : undefined}>
                 <Icon className={styles.icon} size={22} strokeWidth={1.7} aria-hidden="true" />
                 <span>{t(label)}</span><ArrowRight className={styles.arrow} size={16} aria-hidden="true" />
               </a>;
