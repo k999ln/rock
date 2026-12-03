@@ -13,6 +13,10 @@ const SHAPE = /^[a-z0-9][a-z0-9-]{0,39}$/u;
 export default function NoahTrialEntry({ via }: { via: string | null }) {
   useEffect(() => {
     let stopped = false;
+    // 札を持っていない人は、送る物が無い。入口を読まない（切り替えが閉の間、開くたびに 404 が 1 件出るのを止める）。
+    let known: string | null = via && SHAPE.test(via) ? via : null;
+    try { known ??= window.sessionStorage.getItem(KEY); } catch { /* 読めない時は、リンクの札だけで決める。 */ }
+    if (!known) return;
     void fetch('/api/noah/trial?me=1', { cache: 'no-store' }).then(async (response) => {
       if (response.status !== 200 || stopped) return;
       const me = await response.json() as { ownerScope?: string | null; entered?: boolean };

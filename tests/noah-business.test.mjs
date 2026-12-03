@@ -15,7 +15,7 @@ const DAY = 86_400_000;
 void test('blueprints: hundreds of ways to earn, from the taxonomy, the same every time, each from sign-up to payout', () => {
   const all = noahBlueprints();
   assert.ok(all.length >= 400, `${all.length}`);
-  assert.deepEqual(new Set(all.map((b) => b.model)), new Set(['affiliate', 'gig', 'digital', 'ads', 'commerce', 'app', 'oshi']));
+  assert.deepEqual(new Set(all.map((b) => b.model)), new Set(['affiliate', 'gig', 'digital', 'ads', 'commerce', 'app', 'oshi', 'tool']));
   assert.equal(new Set(all.map((b) => b.id)).size, all.length, 'ids are unique');
   assert.deepEqual(noahBlueprints(), all, 'deterministic');
   const accounts = new Set(NOAH_ACCOUNTS.map((a) => a.id));

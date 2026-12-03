@@ -1,9 +1,32 @@
 ## 2026-12-04
 
+- Noah・Eveの未反映PRと文書を重複なく統合。戻る履歴・管理メニュー・相棒案内を両立し、旧保存差分の再適用を避けた（task138、[PR #185](https://github.com/iceiceice999/rock/pull/185)、公開前検証中）。
+
+- Noahの画面を閉じてMacで依頼を続ける条件と、本人用Pixelでオフラインの文章生成・保存ができる範囲をサービス文書に記載（task84、[PR #176](https://github.com/iceiceice999/rock/pull/176)）。
+- Spider実装のPR #174によるmain統合を照合し、PR #134を最新mainへ同期。README・設計決定・検証記録を更新（[PR #134](https://github.com/iceiceice999/rock/pull/134)、本番有効化は未確認）。
+
 - Noahの定期収集が同日2回起動し、成人向け創作・案件応募・商品出品を含む掲載内容を公開したことを運用記録に追記（[PR #178](https://github.com/iceiceice999/rock/pull/178)）。
+- Agent別の開発費と配当の試算（[PR #174](https://github.com/iceiceice999/rock/pull/174)）への案内と、平均受取額・継続率・eSIM導入条件を事業設計とREADMEに反映（[PR #179](https://github.com/iceiceice999/rock/pull/179)）。
+
+- 8ジャンル・32機能のシステム間の接続と進捗をまとめた[12月3日版の統合設計書](docs/assets/avokado-system-design-20261203.pdf)を収録（[PR #180](https://github.com/iceiceice999/rock/pull/180)）。
+- NoahのSORACOM問い合わせ受付 #40809 の送信記録を申請資料とtask11に復元し、未送信の旧文案と区別（[PR #182](https://github.com/iceiceice999/rock/pull/182)）。
+- Spiderの個人用巡回にPaperQAとCheck Point Researchを追加し、Tor提供と地下での利用の根拠を個別に記録・通知するようにした（[PR #183](https://github.com/iceiceice999/rock/pull/183)）。
+
 - 別チャットの保存用ブランチからNoahの相棒と登録、Eveの既存Agent取り込み、Spiderの検査、miiの検証資料、Codexの担当設定を統合（task138、[PR #174](https://github.com/iceiceice999/rock/pull/174)）。
 
+- Noahの監査で見つけた不具合を修正。Agent詳細の「接続」が公開終了の `/noah/account`（410）で行き止まりになっていたため、スマホのカードと同じく、ブラウザだけの本人がその場で接続できるようにした。404・410をロゴ・検索・ホームへのボタンがある画面に変更。札を持たない人は試行の入口を読まない（ホームの毎回の404を解消）。表紙の映像を30日保存。
+- Noahの見た目の統一。購入履歴・利用状況・使い方・回線などの画面を、暗い表示ではNoahと同じ色の組に変更し、二重に出ていた白い見出しの帯を読み上げ用だけにした。紫と青緑の差し色をオレンジにそろえた（操作の設定・Macをつなぐ・機能を追加）。クラウドの設定の、黒地に暗い緑で読めなかった文字を修正。PCのホームのカードの説明文の濃さを基準（4.5）以上にした。
+- スマホの検索結果を一覧（2列）に変更（ホームの1枚ずつの表示はそのまま）。「自分が登録したAgent」の検索欄の折り返しを直し、空の時に「Agentを追加」を表示。新しく見つかったAgentの詳細に、Agentごとの題・説明・正規URLを付けた。
+
 ## 2026-12-03
+
+- Noahに、1 つの仕事だけをする小さな道具（拡張機能・Web の道具）を作って売る稼ぎ方を足した。考える役 `lib/noah-small-tools.ts`（道具の案 204）、作る役 `lib/eve-part-extension.ts`、中身 `toolkits/small-tools/`（今作れる 6 本を Chromium で 51 項目確かめた）、設計図の型「tool」96 本（470 → 566）。保存の道具は作らない。公開・売上はまだ無い（PR #169）。
+
+- Noah の「お金を会社で受けてから配る形」の設計案を `docs/noah/drafts/company-receives-then-shares-20261204.md` に追加（下書き。決定ではない。3 通目の音声メモと今の設計のつき合わせ、本人への問い 21 件）（PR #170）。
+
+## 2026-12-03
+
+- Noah の Agent の家系図・エージェントエンジニアへの支援・計算量からの取り分・プロフィールカードの設計案を `docs/noah/drafts/agent-lineage-support-share-20261203.md` に追加（下書き。決定ではない。本人への問い 27 件）（PR #170）。
 
 - Noahの「仕事・成果」と「Agent・ストア」を「Agent管理」に統合し、旧URLからも同じ仕事・保存内容を開けるようにした（[PR #168](https://github.com/iceiceice999/rock/pull/168)）。
 - EveのAgent Engineeringに設計雛形・既存LLMの例題比較・Noah用ZIPの生成を追加（[PR #168](https://github.com/iceiceice999/rock/pull/168)）。
@@ -13,6 +36,7 @@
 
 ## 2026-12-01
 
+- Noahのスマホホームで、短い横スワイプでも左で次のAgentへ進み、右で接続操作に進めるようタッチ判定を修正（[PR #163](https://github.com/iceiceice999/rock/pull/163)）。
 - Noahに成人向け創作4件・案件応募2件・商品出品5件を追加。GitHubとnpmで同分野の多言語巡回を開始する実装を追加した（[PR #162](https://github.com/iceiceice999/rock/pull/162)）。
 - Noahホームの17件を上下余白なしの16:9のGIFにし、映像の下にAgent名、詳細画面に動画を表示（[PR #161](https://github.com/iceiceice999/rock/pull/161)）。
 - 本人提供の動画を割り当てた17件を、Noahホームの初期表示の先頭に移動（[PR #160](https://github.com/iceiceice999/rock/pull/160)）。
@@ -46,6 +70,8 @@
 
 ## 2026-11-29
 
+- モデル取込のSpider検査に危険な保存形式・外部コード読込の停止と、GGUF取得後/再利用/推論前の構造検査を追加（toolkits/spider-guard、toolkits/sky-linux-local、task77、[PR #134](https://github.com/iceiceice999/rock/pull/134)・本番未公開）。
+
 - Noahの待機ロゴを反時計回りに着色し、状態文を読み上げ用に変更（PR #145）。
 
 - Noahの読み込みをオレンジに着色する花形ロゴに変更し、一覧下の4つの入口と利用状況をプロフィールに集約（PR #144）。
@@ -74,6 +100,8 @@
 - Noahの継続利用4機能を既存のブラウザ本人確認へ接続し、管理API・予定起動APIへの権限分離を回帰検証。本番設定と公開はtask144の受入記録で管理（[PR #123](https://github.com/iceiceice999/rock/pull/123)）。
 
 ## 2026-11-28
+
+- Agent登録の前後にSpider検査を接続し、自動整理・固定テスト付き修正の採否、原本保持、検知表示と掲載用コピーの再検査を追加（lib/noah-registration-refactor.tsほか、task77、[PR #134](https://github.com/iceiceice999/rock/pull/134)・本番未公開）。
 
 - Noahの無料クラウド予定実行・画面外通知・OAuth更新と再認証・環境別候補選定を既存Work/実行/接続へ追加（task144、[PR #123](https://github.com/iceiceice999/rock/pull/123)。本番有効化・外部アカウントの実接続は未実施）。
 - PR #125のeSIM両案とPR #133の採否・見本帳・切替検収を事業設計、画面、API、ER図へ統合し、比較試験の集計を追加（[PR #124](https://github.com/iceiceice999/rock/pull/124)）。
@@ -110,6 +138,11 @@
 - 4枚のメモからEveのAgentの構成、Noahの専用クラウドと参加端末の責任分担、成果と還元の対応を[事業設計](docs/noah/shared-compute-business.md)・事業全体のWord版・フロント／バックエンド仕様・ER図に反映（task130、[PR #124](https://github.com/iceiceice999/rock/pull/124)）。
 
 - Eve・Noahの開発・受注・参加型計算・還元を、[フロント仕様](docs/noah/business-frontend-spec.md)・[バックエンド仕様](docs/noah/business-backend-spec.md)・[ER図](docs/noah/business-er.md)に記録（task130、[PR #124](https://github.com/iceiceice999/rock/pull/124)）。
+
+## 2026-11-28
+
+- NoahにPCのキーボードの近道を追加（Cmd/Ctrl+K と「/」で検索、「?」で近道の一覧、g→h・e・a・s で移動。入力中と日本語の変換中は効かない。5か国語）。ボードへの保存は押した直後に印を変え、失敗したら戻す。詳細の先読みは 2026-11-26 の即時表示の決定どおり入れない（spec-128 の第2段、PR #129）。
+- Noahの戻る操作を直した。Eveの会話ごとにURL（`?eveChat=`）を持たせ、戻ると前の会話、次にEveの前の画面へ戻る。パッケージ詳細を閉じると1段戻る。共通メニューとロゴは読み直さずに移り、一覧ではロゴで先頭へ戻る。iPhoneのホーム画面版に左端からの戻るスワイプを追加。新しい画面だけ160msで出す。設計は `docs/noah/spec-128-back-and-feel.md`（有名なWebアプリ7つとAppleの指針から優先順位を決めた。PR #128）。
 
 ## 2026-11-27
 

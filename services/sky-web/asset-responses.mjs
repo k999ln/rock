@@ -69,7 +69,9 @@ export function withAssetResponses(worker, entries, upstreamFetch = fetch) {
       const headers = new Headers(response.headers);
       if ([200, 206, 304].includes(response.status)) {
         headers.set('cache-control', url.pathname === '/sw.js' ? 'no-cache, no-store, must-revalidate' :
-          url.pathname.startsWith('/_next/static/') ? 'public, max-age=31536000, immutable' : 'no-cache, must-revalidate');
+          url.pathname.startsWith('/_next/static/') ? 'public, max-age=31536000, immutable' :
+          // 表紙の映像は、中身の hash がファイル名。差し替える時は名前が変わるので、30 日持たせる。
+          url.pathname.startsWith('/noah/assigned-clips/') ? 'public, max-age=2592000' : 'no-cache, must-revalidate');
         if (url.pathname === '/sw.js') headers.set('Service-Worker-Allowed', '/');
       } else headers.set('cache-control', 'no-store');
       return secureResponse(new Response(response.body, { status: response.status, statusText: response.statusText, headers }));

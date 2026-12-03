@@ -45,7 +45,7 @@ export default function NoahLibrary({ embedded = false, createHref = '/noah/agen
       <label className={styles.search}>検索<input aria-label="登録したAgentを検索" value={query} onChange={e => setQuery(e.target.value)} placeholder="名前・任せたい仕事" /></label>
       {loading && <output>登録を読み込み中…</output>}
       {error && <p className={styles.error} role="alert">{error} <button onClick={() => { setLoading(true); setAttempt(n => n + 1); }}>再試行</button></p>}
-      {!loading && !error && !matches.length && <p className={styles.empty}>{query ? '条件に合う登録はありません。' : '自作Agentはまだ登録していません。コード・ZIP・公開リポジトリから追加できます。'}</p>}
+      {!loading && !error && !matches.length && <div className={styles.empty}><p>{query ? '条件に合う登録はありません。' : '自作Agentはまだ登録していません。コード・ZIP・公開リポジトリから追加できます。'}</p>{!query && <Link className={styles.emptyAction} href="/noah/agents/new">Agentを追加</Link>}</div>}
       <NoahAgentPinGrid>{matches.map(agent => <NoahAgentPin key={agent.id} id={agent.id} name={agent.manifest.name}
         cover={agent.manifest.cover && { type:agent.manifest.cover.type, url:noahPrivateCoverUrl(agent.id) }} href={`/noah/agents/${agent.id}`} summary={agent.manifest.summary}
         meta={<>自分だけに表示 · v{agent.manifest.version} · {agent.uploadState !== 'ready' ? 'ファイルの保存待ち' : adapterLabels[agent.manifest.adapter]} · 詳細・接続・削除</>} />)}</NoahAgentPinGrid>

@@ -2,13 +2,14 @@
 
 ## 公開TorのAIエージェントを追う
 
-個人用の定期実行はMacのTorクライアントと、このチャットのCodexオートメーションを使用する。Tor Project、Tor Project Forum、Proton、Planet Debianの公開RSSをTor経由で取得し、Spiderのテキスト検査後に記事をローカルのSQLiteへ保存する。調査担当が新着を読み、公開フィードに出た言及と、調査機関が観測した地下活動を区別して本人に知らせる。掲載だけで動作場所や自律性は確定しない。
+個人用の定期実行はMacのTorクライアントとCodexオートメーションを使用する。Tor Project、Tor Project Forum、Proton、Planet Debianの4配信をTor経由で読む。[PaperQAの公式リリース](https://github.com/Future-House/paper-qa/releases)と[Check Point Researchの調査報告](https://research.checkpoint.com/feed/)はHTTPSで読む。Spiderのテキスト検査後、記事と配信元をローカルのSQLiteに保存する。
 
 - `node toolkits/spider-guard/agent-watch.mjs collect` で定期実行と同じ取込を開始する。Python 3、Node 22.13以上、curl、localhostの9050番で受けるTorクライアントを使用する。取得失敗時は配信元別の結果と終了値2を返す。成功した配信は保存される。
 - `inbox` は未確認の記事を20件ずつ表示する。確認担当は名称・具体的な仕事・根拠を照合し、`record` に標準入力でJSON配列を渡す。各項目は `name`、`role`、`evidence`、公開出典の `reference` または取得済み記事の `articleId` を持つ。取得記事に補強資料があれば両方を指定できる。確認を終えた記事だけを `reviewed ID…` に渡す。
-- `scope` は掲載だけなら `onion-mention`、地下での提供・利用の根拠があれば `underground`、当該サービスがTorで提供される根拠があれば `tor-service`。記事内の言及だけなら候補として記録する。地下での提供・利用の初出、Tor提供の判明、裏付けの更新を通知待ちに入れる。
+- 公開記事の言及は候補として保存する。Tor配信には `onion-mention`、HTTPS配信には `public-mention` を使う。発信者が具体的な仕事と提供場所を示す場合は、その根拠を記録する。地下での提供・利用は `underground`、Agent自体のTor提供は `tor-service` とし、それぞれを初めて観測したとき、または同じ項目の根拠が強まったときに通知する。
 - `mention` は発信者の主張、`documented` は第三者による資料・画面・投稿の確認、`tested` は独立した動作検証。`baseline` は既報を初期登録する。
-- `pending` で未配信の発見を取得し、実際に本人に届けた後に `delivered ID…` で受領を記録する。中断時は通知待ちから再開する。保存先は `work/spider-agent-watch/state.sqlite`。配信を止める場合は「Spider｜公開TorのAIエージェント発見」を一時停止する。
+- 調査報告の公表日が分かれば `record` に `published`（YYYY-MM-DD）を渡す。取得した記事自体を出典とする場合は記事の公表日を引き継ぐ。Atomが更新日だけを配信する場合や別出典の公表日が不明な場合は空欄になる。巡回日時は `checked` に記録する。
+- `pending` の `delta` が前回からの変化を示す。出典・日付・具体的な仕事と一緒に本人に届けてから `delivered ID…` で配信済みにする。中断時は通知待ちから再開する。保存先は `work/spider-agent-watch/state.sqlite`。配信を止める場合は「Spider｜公開TorのAIエージェント発見」を一時停止する。
 
 テストは `node --test tests/spider-agent-watch.test.mjs` で実行する。
 

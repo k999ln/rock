@@ -1,0 +1,10 @@
+{
+  "id": "page-outline",
+  "permissions": ["activeTab", "scripting"],
+  "web": false,
+  "files": ["core.js", "engine.js"],
+  "permissionReasons": {
+    "ja": { "activeTab": "アイコンを押した時だけ、開いているページの題・説明・見出しを読むため。", "scripting": "題・説明・見出しを読む短い処理を、そのページで動かすため。" },
+    "en": { "activeTab": "To read the title, description and headings of the open page, only when you click the icon.", "scripting": "To run a short function on that page that reads them." }
+  }
+}

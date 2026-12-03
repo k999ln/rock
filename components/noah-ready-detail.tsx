@@ -114,7 +114,8 @@ export default function NoahReadyDetail({ id, tool = null, from = null, internal
   </main>;
 
   const { detail } = loaded, hasWorkspace = detail.ownerScope !== null;
-  const signedIn = detail.accountSignedIn ?? hasWorkspace;
+  // スマホのカード（noah-swipe-card）と同じ決まり: ブラウザだけの本人でも、その場で接続できる。押せるかどうかを決めるのは API の側。
+  const signedIn = hasWorkspace;
   const live = connection && connection.state !== 'disconnected' ? connection : null;
   const checked = noahCheckedText(detail.checkedAt);
   const guide = noahDetailGuide(detail.id, locale);

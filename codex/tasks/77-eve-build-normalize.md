@@ -42,6 +42,16 @@
 - 再開: `node --experimental-strip-types --test tests/spider-*.test.mjs tests/sky-linux-*.test.mjs tests/pixel-*.test.mjs tests/noah-registration-spider.test.mjs tests/noah-agent-upload.test.mjs tests/noah-upload-processing.test.mjs tests/noah-project-refactor.test.mjs tests/noah-release-source.test.mjs tests/noah-upload-refactor.test.mjs`、`python3 tests/test_pixel_worker_diagnostics.py`、`npm run typecheck`、`PATH="/opt/homebrew/opt/openssl@3/bin:$PATH" npm run verify`。
 - 限界: 静的な形式/パターン検査と構造検査。未知のマルウェア、難読化、依存先コード、推論器の未知脆弱性、学習されたバックドア/データ汚染の検出保証はない。GGUFの未知量子化形式は正当でも拒否。source-only importで除外した重みと別経路のOllama管理を今回の検査済みに含めない。PR未作成・未公開。
 
+## 2026-11-29 Git保存用の統合
+
+- 最新`origin/main` `c69bcea411932963cb4dcbfacec2fe2e1fa6a7d0`から専用ブランチ`codex/spider-agent-model-inspection-20261129`を作成し、今回の35ファイルだけを移植。元の作業場所の他タスクの変更は保持。
+- 最新main上の関連試験は303成功・2skip、生成モジュール未作成によるSpider試験の読み込み失敗1ファイルを生成後に再実行し、7件成功。製品全体lint成功。全体verifyの結果はPR本文へ記録する。
+
+
 - Git保存先: [PR #134](https://github.com/iceiceice999/rock/pull/134)（draft）。`codex/spider-agent-model-inspection-20261129`へpush済み。mainへのマージ・本番配備は行っていない。
 
 - PR保存時の全体verify: 最新main上で5,798成功・2失敗・5skip。共有node_modulesでvendor/bracesの絶対パスが元の作業場所を指す試験と、Mini専用node_modules未配置によるunifont/undici解決の試験が失敗。元の作業場所で該当2ファイルを再実行し9件+4件成功。テストの削除/緩和なし。全体verify成功とは扱わず、残りのパッケージ/ビルド工程は未到達。型・製品lint・sky:checkは成功（`/tmp/spider-pr-verify.log`）。
+
+## 2026-12-04 Git更新
+
+- PR #174のmain `a0cb77d6d0c5eec7fb93563c8efc3a0584ed1dc5`にSpiderの実装と試験が統合済みであることを確認。PR #134へ最新mainをmergeし、両側の追記を保持して競合5件を解消。残差は文書6ファイルのみ。元の作業場所の他タスク変更は更新対象に含めない。本番有効化は未確認。

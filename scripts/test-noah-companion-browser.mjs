@@ -126,7 +126,9 @@ try {
 
     await page.goto(base + '/noah');
     await draw.waitFor();
-    const cookie = (await context.cookies(base)).find(item => item.name === NOAH_BROWSER_COOKIE);
+    // Secure loopback cookies are stored and sent by Chrome, but Playwright's
+    // URL filter can omit them for an http URL. Inspect this isolated context.
+    const cookie = (await context.cookies()).find(item => item.name === NOAH_BROWSER_COOKIE && item.domain === new URL(base).hostname && item.path === '/');
     assert.ok(cookie?.secure && cookie.httpOnly, 'Chrome accepted the issued session cookie');
     const owner = await sessions.authenticate(new Request(base + '/api/noah/profile', {
       headers: { Cookie: cookie.name + '=' + cookie.value },

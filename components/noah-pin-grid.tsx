@@ -91,16 +91,22 @@ export function NoahSaveSheet({ pin, signedIn, ownerScope, onClose, onChange }: 
     if (!response.ok) throw Error(result.error ?? '保存できません。');
     return result;
   }
+  // 押したら先に印と件数を変え、返事を待たない（Linear と同じ。spec-128 の 5 章の 8）。失敗したら元へ戻して伝える。
+  // 1つの切り替えが終わるまでは次の切り替えを受けない（ボタンは灰色にしない）。
+  const toggling = useRef(false);
   async function toggle(board: BoardView) {
-    if (pending) return;
-    setPending(true); setError('');
-    const on = !savedIn.includes(board.id);
+    if (pending || toggling.current) return;
+    toggling.current = true; setError('');
+    const on = !savedIn.includes(board.id), previous = savedIn, step = on ? 1 : -1;
+    const next = on ? [...savedIn, board.id] : savedIn.filter((id) => id !== board.id);
+    const count = (change: number) => setBoards((old) => old?.map((row) => (row.id === board.id ? { ...row, pins: row.pins + change } : row)) ?? old);
+    setSavedIn(next); onChange(next); count(step);
     try {
       await send({ action: on ? 'save' : 'unsave', boardId: board.id, familyId: pin.id });
-      const next = on ? [...savedIn, board.id] : savedIn.filter((id) => id !== board.id);
-      setSavedIn(next); onChange(next);
-      setBoards((old) => old?.map((row) => (row.id === board.id ? { ...row, pins: row.pins + (on ? 1 : -1) } : row)) ?? old);
-    } catch (e) { setError(e instanceof Error ? e.message : '保存できません。'); } finally { setPending(false); }
+    } catch (e) {
+      setSavedIn(previous); onChange(previous); count(-step);
+      setError(e instanceof Error ? e.message : '保存できません。');
+    } finally { toggling.current = false; }
   }
   async function create(event: { preventDefault: () => void }) {
     event.preventDefault();

@@ -28,9 +28,9 @@
 .plan li { border-top: 1px solid var(--noah-theme-line, #e1d8ce); padding-block: 12px; }
 .plan li p { margin: 4px 0; }
 .plan a, .privacy a { color: var(--noah-theme-link, #a44208); text-decoration: underline; }
-.composer { display: grid; gap: 10px; padding: 14px; border: 1px solid var(--noah-theme-line, #e1d8ce); border-radius: 18px; background: var(--noah-theme-panel, #fff); }
+.composer { display: grid; grid-template-columns: minmax(0, 1fr); min-width: 0; gap: 10px; padding: 14px; border: 1px solid var(--noah-theme-line, #e1d8ce); border-radius: 18px; background: var(--noah-theme-panel, #fff); }
 .composer label { font-weight: 650; }
-.composer textarea { font: inherit; width: 100%; box-sizing: border-box; resize: vertical; min-height: 96px; max-height: 360px; color: inherit; background: transparent; border: 0; padding: 8px 0; line-height: 1.7; }
+.composer textarea { font: inherit; width: 100%; min-width: 0; box-sizing: border-box; resize: vertical; min-height: 96px; max-height: 360px; color: inherit; background: transparent; border: 0; padding: 8px 0; line-height: 1.7; }
 .consultation .primary { background: #a44208; color: white; border-color: #a44208; }
 .composer > button { justify-self: end; }
 .note, .privacy { font-size: .85rem; line-height: 1.65; color: var(--noah-theme-muted, #6b625a); }
@@ -49,3 +49,7 @@
 .participant pre { padding: 12px; white-space: pre-wrap; overflow-wrap: anywhere; background: var(--noah-theme-panel, #f5f1ec); border-radius: 8px; max-height: 25rem; overflow-y: auto; }
 .dispatch dd { white-space: pre-wrap; }
 .dispatchConsent { display: flex; align-items: baseline; gap: 8px; }
+
+.composer > div { display: flex; flex-wrap: wrap; gap: 10px; min-width: 0; }
+.composer label:has(input[type="file"]) { display: grid; gap: 6px; min-width: 0; max-width: 100%; }
+.composer input[type="file"] { width: 100%; min-width: 0; max-width: 100%; font: inherit; }

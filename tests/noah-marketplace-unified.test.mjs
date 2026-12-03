@@ -110,3 +110,22 @@ void test('every listed model uses the full detail, preserves its connection lin
     assert.ok(ui.calls.every(call => call.method === 'GET'));
   }
 });
+
+void test('timeline return uses history while modified clicks retain the filtered link', async () => {
+  let closed = 0;
+  const ui = detailScreen([item()]);
+  const page = ui.mount('components/sky-marketplace.tsx', {
+    initialPackageKey: item().packageKey, detailsOnly: true,
+    returnHref: '/noah?q=memo#timeline', onClose: () => { closed++; },
+  });
+  await page.flush();
+  const link = page.find('a', 'タイムラインへ戻る')[0];
+  assert.equal(link.props.href, '/noah?q=memo#timeline');
+  let prevented = 0;
+  link.props.onClick({ button: 0, preventDefault: () => { prevented++; } });
+  assert.equal(closed, 1); assert.equal(prevented, 1);
+  for (const modifier of ['metaKey', 'ctrlKey', 'shiftKey', 'altKey']) {
+    link.props.onClick({ button: 0, [modifier]: true, preventDefault: () => { prevented++; } });
+  }
+  assert.equal(closed, 1); assert.equal(prevented, 1);
+});
