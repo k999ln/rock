@@ -7,6 +7,8 @@ miiは、声でEveに頼み、部屋に映った成果を手で操作するた�
 
 **[NoahでAgentを試す](https://avoado.si/noah)**　·　[18秒で操作を見る](#catalog)
 
+「すべての人に、一人ひとりのAgentを」が事業の目標です。Eveにいつもの困りごとを伝えて作るか、NoahにあるAgentを選び、自分の用事を頼んで成果を受け取り、次も使えることを目指します。[事業設計書](docs/noah/shared-compute-business.md#すべての人に一人ひとりのagentを)
+
 公開サイト `avoado.si` はNoahのストア・検索・実行・保存・Agent制作を入口に、必要なEve・接続・設定へ進む構成です。別企画・課金テストの画面は公開終了し、旧URLは対応する現行画面へ転送します。審査画面は審査担当だけが開けます。対象は[task139](codex/tasks/139-main-public-pages.md)、公開URLの正本は[ページ定義](services/sky-web/main-page-policy.mjs)です。
 
 <a href="https://avocadomini.si/#technology">
