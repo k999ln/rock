@@ -121,6 +121,8 @@ Noahのホームでは相棒を迎え、プロフィールで呼び名を保存�
 
 Agentエンジニアリングの相談欄では、既存AgentのURLやコード、手元のファイルを登録フォームへ渡せます。原本を保存してSpiderで検査し、変更点を確認してから動作確認・掲載申請に進みます。[Agentビルド](docs/services/eve-agent-build.md)
 
+個人用のSpider巡回では、公開Torフィード、PaperQAのリリース、Check Point Researchの報告を読み、AgentのTor提供や地下での利用について新しい根拠が出たときに本人へ知らせます。[巡回の設定と通知](toolkits/spider-guard/README.md#公開torのaiエージェントを追う)
+
 Agent登録と掲載申請では、自分の画像・動画を表紙に指定できます。迷ったときは「おまかせ生成」で、名前と説明から4秒の動画を作り、プレビューを見て選べます。CallMCPの詳細では、予約確認の依頼例と通話メモ、KaiCallsの利用条件を読んでから接続できます。購入・作者の掲載管理はストアから開けます。「法人のsi導入準備」の詳細では、業務の整理票ができるまでを15秒の短編で見られます。
 
 専用eSIMの案内画面では利用条件と準備状況を確認できます。外部Agentに依頼するときは、提供元と送信先を確認します。[保存した成果](https://avoado.si/noah/my?view=saved&tab=results)・[eSIMの導入](https://avoado.si/connect)
