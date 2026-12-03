@@ -15,7 +15,7 @@ import java.util.concurrent.TimeUnit;
 final class ShellConnection {
     static final String BROKER_PACKAGE = "dev.rock.automation";
     static final String BROKER_SERVICE = BROKER_PACKAGE + ".RockShellService";
-    static final int API_VERSION = 25;
+    static final int API_VERSION = 26;
     private final Context context;
 
     ShellConnection(Context context) { this.context = context; }
@@ -135,6 +135,7 @@ final class ShellConnection {
         return withService(api -> api.cancelCloudA2ADelegation(delegationId));
     }
 
+    String prepareOwnedSkyAgent(String name,String instructions,String task) throws Exception {return withService(a->a.prepareOwnedSkyAgent(name,instructions,task));}
     String inspectSkyAddon(String source) throws Exception { return withService(a->a.inspectSkyAddon(source)); }
     String addSkyAddon(String proposal,String digest,boolean consent) throws Exception {return withService(a->a.addSkyAddon(proposal,digest,consent));}
     String skyAddons() throws Exception {return withService(a->a.skyAddons());}

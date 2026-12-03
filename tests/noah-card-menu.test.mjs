@@ -88,3 +88,78 @@ void test('カードは menu か題名だけの時に data-menu を持ち、CSS 
   assert.match(phone, /\.card\[data-menu\]:not\(\[data-plain\]\) \.meta \{ padding-inline-end: 24px; word-break: keep-all; \}/, '説明付きのカードの下の行は、「…」の点の分だけ空け、語の途中で折り返さない');
   assert.doesNotMatch(css, /\.card\[data-plain\] \.actions/, '保存と「…」の決まりを、題名だけのカードに限らない');
 });
+
+void test('phone swipes reuse the card link or dismiss it and a scroll never selects it', () => {
+  const face = (width = 390) => {
+    const calls = { open: 0, dismiss: 0, capture: 0 };
+    const ui = screen({ width, modules: { './noah-art-motion': { NoahPinMotion: () => null } } });
+    const page = ui.mount('components/noah-agent-pin.tsx#NoahAgentPinFace', {
+      id: 'agent', name: 'Agent', href: '/noah/tools/coconala', onSwipeDismiss: () => { calls.dismiss++; },
+    });
+    const link = page.find('a')[0].props;
+    const target = { click: () => { calls.open++; }, setPointerCapture: () => { calls.capture++; } };
+    const pointer = (type, x, y, pointerType = 'touch') => ({
+      type, isPrimary: true, pointerType, pointerId: 1, clientX: x, clientY: y, currentTarget: target,
+    });
+    const swipe = (x, y, end = 'pointerup', pointerType) => {
+      link.onPointerDown(pointer('pointerdown', 140, 180, pointerType));
+      link.onPointerMove(pointer('pointermove', x, y, pointerType));
+      link.onLostPointerCapture({ ...pointer('lostpointercapture', x, y, pointerType), target: {} });
+      (end === 'pointerup' ? link.onPointerUp : link.onPointerCancel)(pointer(end, x, y, pointerType));
+    };
+    return { calls, link, swipe };
+  };
+
+  const right = face();
+  right.swipe(222, 184);
+  assert.deepEqual(right.calls, { open: 1, dismiss: 0, capture: 1 });
+  const left = face();
+  left.swipe(60, 181);
+  assert.deepEqual(left.calls, { open: 0, dismiss: 1, capture: 1 });
+  let suppressed = false;
+  left.link.onClickCapture({ detail: 1, preventDefault: () => { suppressed = true; }, stopPropagation: () => {} });
+  assert.equal(suppressed, true);
+
+  for (const [x, y, end, type, width] of [
+    [162, 268, 'pointerup', 'touch', 390],
+    [170, 181, 'pointerup', 'touch', 390],
+    [215, 184, 'pointercancel', 'touch', 390],
+    [215, 184, 'pointerup', 'mouse', 390],
+    [215, 184, 'pointerup', 'touch', 1280],
+  ]) {
+    const noop = face(width);
+    noop.swipe(x, y, end, type);
+    assert.equal(noop.calls.open + noop.calls.dismiss, 0);
+  }
+});
+
+void test('the inline connect button starts the existing handshake only for the same owner and free reviewed destination', async () => {
+  const host = 'provider.example.org';
+  const scope = 'owner-scope';
+  const valid = { agentId: 'family-app', ownerScope: scope, planSha256: '1'.repeat(64),
+    badge: 'one_click', cost: { taps: 0, typed: 0 }, price: { model: 'free' }, place: 'provider', sendsTo: { host } };
+  for (const override of [
+    {}, { ownerScope: 'different-scope' }, { agentId: 'different-agent' }, { sendsTo: { host: 'changed.example.org' } },
+    { price: { model: 'one_time' } }, { badge: 'taps', cost: { taps: 1, typed: 0 } }, { badge: 'unverified' },
+  ]) {
+    const states = [];
+    let review = false;
+    const ui = screen({ fetch: async request => request.method === 'GET' ? { body: { ...valid, ...override } }
+      : { body: { id: 'connection-id', state: 'connected', revision: 3 } } });
+    const page = ui.mount('components/noah-connect-button.tsx', {
+      agentId: valid.agentId, listed: true, signedIn: true, ownerScope: scope, connection: null,
+      inline: { button: { current: null }, host, onBusy: () => {}, onReview: () => { review = true; } },
+      onChange: value => states.push(value.state),
+    });
+    await page.click('接続');
+    const eligible = Object.keys(override).length === 0;
+    assert.equal(review, !eligible);
+    assert.deepEqual(states, eligible ? ['connected'] : []);
+    assert.equal(ui.calls.filter(call => call.method === 'POST').length, eligible ? 1 : 0);
+    if (eligible) {
+      assert.equal(ui.calls[1].url, '/api/noah/connect');
+      assert.equal(ui.calls[1].body.planSha256, valid.planSha256);
+      assert.equal(ui.calls[1].headers['X-Rock-Owner-Scope'], scope);
+    }
+  }
+});

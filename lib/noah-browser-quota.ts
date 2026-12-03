@@ -21,6 +21,8 @@ type Db = Pick<D1Database, 'prepare'>;
 export const NOAH_BROWSER_DAILY = {
   /** 依頼（noah_asks と work_jobs の行）。 */
   asks: 10_000,
+  /** 仕事の資料・条件・検品をWorkに保存するバイト数（同じ操作の再送は除外）。 */
+  workMaterialBytes: 64 * 1024 ** 2,
   /** 新しい接続（noah_connections の行と、相手への握手）。 */
   connections: 5_000,
   /** 自分の Agent の登録（noah_agent_uploads の行）。 */

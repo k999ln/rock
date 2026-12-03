@@ -712,6 +712,8 @@ export const catalog: Automation[] = catalogEntries.map(
 );
 
 /** Derived admission lists share catalog identity, never its readiness as execution authority. */
+export const noahTimelineToolIds = ['coconala', 'mr-citations', 'mr-free-article'] as const;
+
 export const catalogConnectionTools = catalogEntries.map(({ id }) => id);
 export const catalogJobTools = catalog.filter(({ status, runner }) =>
   status === 'candidate' ||

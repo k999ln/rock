@@ -23,6 +23,7 @@ function harness(fetcher) {
         useEffect(fn, deps) { const i = cursor++, old = slots[i]; if (!old || deps.some((v, n) => v !== old.deps[n])) { slots[i] = { deps }; effects.push(() => { old?.cleanup?.(); slots[i].cleanup = fn(); }); } },
       };
       if (id === 'next/link') return { default: 'a' };
+      if (id === './noah-workspace-panel') return {default:'workspace-panel'};
       if (id === './noah-work-usage-receipt') return { default: 'receipt-panel' };
       if (id === '@/lib/noah-result-data-contract') return { NOAH_DATA_POLICY: 'noah-quality-v1' };
       if (id === '@/lib/owner-intent') return { readOwnerScope, OWNER_SCOPE_HEADER };

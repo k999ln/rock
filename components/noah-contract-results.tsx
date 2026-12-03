@@ -15,7 +15,8 @@ const noAccessText: Record<Exclude<ReadState, 'ready'>, string> = {
   changed: 'アカウントまたは契約が変わりました。元のアカウントを確認してください。',
 };
 
-export default function NoahContractResults({ state, workspace, supported, refresh }: {
+export default function NoahContractResults({ state, workspace, supported, refresh, embedded = false }: {
+  embedded?: boolean;
   state: ReadState;
   workspace?: LinuxWorkspace;
   supported: boolean;
@@ -25,9 +26,11 @@ export default function NoahContractResults({ state, workspace, supported, refre
   const price = new Intl.NumberFormat(locale, { style: 'currency', currency: 'USD', currencyDisplay: 'code' });
   const money = (minor: number) => price.format(minor / 100);
   const number = new Intl.NumberFormat(locale);
-  return <main className={styles.page}>
-    <Link href="/noah/my?view=saved&tab=results">‹ {t('成果')}</Link>
-    <h1>{t('専用クラウドの成果と利用明細')}</h1>
+  const Container = embedded ? 'section' : 'main';
+  const Heading = embedded ? 'h2' : 'h1';
+  return <Container className={styles.page}>
+    {!embedded && <Link href="/noah/saved?tab=results">‹ {t('成果')}</Link>}
+    <Heading>{t('専用クラウドの成果と利用明細')}</Heading>
     {state !== 'ready' ? <output>{t(noAccessText[state])}</output>
       : !workspace ? <p>{t('このアカウントで読める契約の仕事はありません。')}</p>
       : !supported ? <p>{t('この形式の利用明細は契約画面で確認してください。')}</p>
@@ -64,5 +67,5 @@ export default function NoahContractResults({ state, workspace, supported, refre
       <button type="button" onClick={refresh} disabled={state === 'loading'}>{t('状態を更新')}</button>
       <Link href="/noah/linux#monthly-statement">{t('クラウドの使用額・請求明細')}</Link>
     </footer>
-  </main>;
+  </Container>;
 }

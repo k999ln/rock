@@ -141,3 +141,11 @@ void test('Eve displays a returned chain with exact handoffs and proposed roles 
   assert.doesNotMatch(view.text(articles[1]), /設計相談用モデル/);
   assert.equal(ui.calls.filter(call => call.method === 'POST').length, 0);
 });
+
+void test('the former registration landing opens the author connection step', async () => {
+  const { noahPageRedirect, noahRedirectURL } = await import('../services/sky-web/noah-page-routes.mjs');
+  const legacy = new URL('https://avoado.si/cancer?lang=ja');
+  assert.equal(noahRedirectURL(legacy, noahPageRedirect(legacy.pathname)).href,
+    'https://avoado.si/noah/engineering?lang=ja&step=connect#engineering-work');
+  assert.equal(noahPageRedirect('/noah/registration'), null);
+});

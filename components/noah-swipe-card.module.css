@@ -1,0 +1,58 @@
+.card {
+  width: min(100%, 420px);
+  margin: 6px auto 18px;
+  padding: 12px;
+  border: 1px solid var(--noah-theme-line, #e8e5ee);
+  border-radius: 24px;
+  background: var(--noah-theme-panel, #fff);
+}
+
+.card > a > span:first-child {
+  aspect-ratio: 4 / 3;
+  max-height: clamp(158px, 42svh, 330px);
+  border-radius: 14px;
+}
+
+.card > a > strong { font-size: 22px; }
+.card > a > span:last-child { -webkit-line-clamp: 3; }
+
+.provider {
+  margin: 9px 4px 14px;
+  color: var(--noah-theme-muted, #62626a);
+  font-size: 13px;
+  overflow-wrap: anywhere;
+}
+
+.actions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  align-items: start;
+  gap: 8px;
+}
+
+.actions > :is(button, a) {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 46px;
+  padding: 8px;
+  border: 1px solid var(--noah-theme-line, #e8e5ee);
+  border-radius: 12px;
+  background: var(--os-bg, #fff);
+  color: inherit;
+  font-weight: 650;
+}
+
+.actions > :is(a, button:last-child) {
+  border-color: var(--os-accent, #a14206);
+  background: var(--os-accent, #a14206);
+  color: var(--os-accent-ink, #fff);
+}
+
+.actions > button:disabled { opacity: .62; }
+.requirements { margin-block-start: 8px; font-size: 13px; }
+.requirements p { margin: 0; }
+.requirements a { display: inline-flex; align-items: center; min-height: 44px; text-decoration: underline; }
+.actions > [data-noah-inline-connect] { margin: 0; padding: 0; border: 0; }
+.actions > [data-noah-inline-connect] > button { width: 100%; min-height: 46px; }

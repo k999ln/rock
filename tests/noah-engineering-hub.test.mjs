@@ -1,5 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import * as existing from '../lib/eve-existing-agent.ts';
 import * as engineering from '../lib/noah-engineering.ts';
 import * as eveNavigation from '../lib/eve-engineering-navigation.ts';
 import * as navigation from '../lib/noah-navigation.ts';
@@ -8,15 +9,16 @@ import { screen } from './fixtures/noah/screen.mjs';
 const id = 'df212ad4-2048-41b7-b203-86b4d6727c21';
 const agent = { id, manifest: { name: '研修の準備', version: '1.0.0' }, uploadState: 'ready' };
 const scope = 'engineering-test-owner';
-function browse(stage, selected, fetch) {
+function browse(stage, selected, fetch, management = false) {
   const ui = screen({ fetch, modules: {
+    '@/lib/eve-existing-agent': existing,
     '@/lib/eve-engineering-navigation': eveNavigation, '@/lib/noah-engineering': engineering, '@/lib/noah-navigation': navigation,
     './noah-engineering-eve': { default: ({stage}) => 'Eve-' + stage },
     './noah-agent-upload-form': { default: ({ engineeringMode }) => 'upload-' + engineeringMode },
     './noah-agent-detail': { default: ({ id, remote, engineering }) => remote && engineering ? 'trial-' + id : 'wrong' },
     './noah-publisher': { default: ({ engineeringAgentId }) => 'publish-' + engineeringAgentId },
   }});
-  return { ui, page: ui.mount('components/noah-engineering.tsx', { step: stage, agent: selected }) };
+  return { ui, page: ui.mount('components/noah-engineering.tsx', { step: stage, agent: selected, management }) };
 }
 
 void test('the single entrance presents four actions and Eve without loading or running any private agent', async () => {
@@ -71,4 +73,18 @@ void test('unavailable and changed-owner selections cannot open the runner or a 
   const login = new URL(page.find('a', 'サインインして続ける')[0].props.href, 'https://avoado.si');
   assert.equal(login.pathname, '/signin-with-chatgpt');
   assert.equal(login.searchParams.get('return_to'), engineering.noahEngineeringHref('test', id));
+});
+
+
+void test('management engineering keeps stage and listing links inside the store page', async () => {
+  const { page } = browse('publish', id, () => ({ body: { agents: [agent], ownerScope: scope } }), true);
+  await page.flush();
+  const links = page.find('a').map(link => new URL(link.props.href, 'https://avoado.si'));
+  const stages = links.filter(url => url.searchParams.has('step'));
+  assert.ok(stages.length >= 6);
+  for (const url of stages) {
+    assert.equal(url.pathname, '/noah/manage/store');
+    assert.equal(url.searchParams.get('view'), url.searchParams.get('step') === 'publish' ? 'publish' : 'engineering');
+  }
+  assert.match(page.text(), new RegExp('publish-' + id));
 });

@@ -188,7 +188,7 @@ await test('成果→承認→支払→銀行を分離し、重複・差額・�
     referralIssued: true,
   };
   s = command(s, 'import_conversions', { rows: [conversion()] });
-  assert.equal(businessReport(s, config).totals.approvedYen, 0);
+  assert.equal(businessReport(s, config).totals.approvedYen, null);
   const payout = {
     id: 'pay1',
     conversionIds: ['order1'],
@@ -202,12 +202,12 @@ await test('成果→承認→支払→銀行を分離し、重複・差額・�
   s = command(s, 'import_conversions', {
     rows: [conversion({ status: 'approved', decisionOn: today })],
   });
-  assert.equal(businessReport(s, config).totals.bankMatchedYen, 0);
+  assert.equal(businessReport(s, config).totals.bankMatchedYen, null);
   assert.throws(() =>
     command(s, 'import_payouts', { rows: [{ ...payout, amountYen: 12001 }] }),
   );
   s = command(s, 'import_payouts', { rows: [payout] });
-  assert.equal(businessReport(s, config).totals.bankMatchedYen, 0);
+  assert.equal(businessReport(s, config).totals.bankMatchedYen, null);
   assert.throws(() =>
     command(s, 'import_payouts', { rows: [{ ...payout, id: 'pay2' }] }),
   );
@@ -369,7 +369,7 @@ await test('継続実行: 自社記事を公開し、接続待ちを隠さず、
   });
   assert.equal(next.agent.runCount, 2);
   assert.equal(Object.keys(next.agent.articles).length, 2);
-  assert.equal(businessReport(next.ledger, config).totals.bankMatchedYen, 0);
+  assert.equal(businessReport(next.ledger, config).totals.bankMatchedYen, null);
   assert.equal(
     runBusinessAgent({ ...next.agent, enabled: false }, next.ledger, config, {
       now: now + 1e8,
@@ -529,6 +529,24 @@ await test(
         await req('/operations/api', { action: 'export' }, owner)
       ).json();
       assert.equal(Object.keys(restored.leads).length, 2);
+      const report = await (
+        await req('/operations/api', { action: 'report' }, owner)
+      ).json();
+      assert.equal(report.stages.preparation.generated, 2);
+      assert.equal(report.stages.advertising.linksIssued, 1);
+      assert.equal(report.totals.pendingYen, null);
+      assert.equal(report.totals.approvedYen, null);
+      assert.equal(
+        report.totals.payoutReportedYen,
+        0,
+        'persisted empty ASP observation is known zero',
+      );
+      assert.equal(
+        report.totals.bankMatchedYen,
+        null,
+        'ASP zero does not observe the bank',
+      );
+
       const unauthorized = await (
         await req('/consult/mcp', {
           jsonrpc: '2.0',

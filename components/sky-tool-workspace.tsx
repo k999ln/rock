@@ -18,6 +18,8 @@ import { MrToolRunner } from '@/components/mr-tool-runner';
 import { SkyCandidateRunner } from '@/components/sky-candidate-runner';
 import { FashionBrandOpsRunner } from '@/components/fashion-brand-ops-runner';
 import WorkspaceShell from '@/components/workspace-shell';
+import NoahGuidedDetail from './noah-guided-detail';
+import detailStyles from './noah-project-detail.module.css';
 import { skyToolUiState } from '@/lib/sky-tool-ui';
 import { skyToolExecutionScope } from '@/lib/sky-tool-execution-scope';
 import { useSkyToolContext } from '@/lib/use-sky-tool-context';
@@ -44,11 +46,13 @@ const serverHost = (): null => null;
 export default function SkyToolWorkspace({
   toolId,
   workspace = false,
+  noah = false,
   language = 'ja',
   entry,
 }: {
   toolId: string;
   workspace?: boolean;
+  noah?: boolean;
   language?: 'ja' | 'en';
   entry?: string;
 }) {
@@ -59,12 +63,12 @@ export default function SkyToolWorkspace({
   const host = useSyncExternalStore(subscribeHost, browserHost, serverHost);
 
   if (language === 'en') {
-    if (toolId === 'rockstar-amc') return <AmcWorkspace language="en" cardEntry={entry === 'columbia-card'} />;
-    if (toolId === 'mr-citations') return <MrToolRunner tool="citations" language="en" entry={entry} />;
-    if (toolId === 'rockstar-patent-assistant') return <MrToolRunner tool="patent-assistant" language="en" entry={entry} />;
+    if (!noah && toolId === 'rockstar-amc') return <AmcWorkspace language="en" cardEntry={entry === 'columbia-card'} />;
+    if (!noah && toolId === 'mr-citations') return <MrToolRunner tool="citations" language="en" entry={entry} />;
+    if (!noah && toolId === 'rockstar-patent-assistant') return <MrToolRunner tool="patent-assistant" language="en" entry={entry} />;
   }
   if (workspace && toolId === 'rockstar-amc') return <AmcWorkspace />;
-  if (workspace && toolId === 'coconala') return <CoconalaTeamWorkspace workspace={workspace} />;
+  if (workspace && toolId === 'coconala') return <CoconalaTeamWorkspace workspace={workspace} noah={noah} />;
   if (workspace && toolId === 'rockstar-csv-cleanup') return <CsvBusinessWorkspace workspace={workspace} />;
 
   if (!tool) {
@@ -97,6 +101,32 @@ export default function SkyToolWorkspace({
   const needsConnection = executionScope.startsWith('pc-') ||
     executionScope === 'connection-required' || executionScope === 'connection-plan';
 
+  if (noah) {
+    const id = encodeURIComponent(tool.id);
+    const launchQuery = new URLSearchParams();
+    if (language === 'en') launchQuery.set('lang', language);
+    if (entry) launchQuery.set('entry', entry);
+    const launchHref = `/zema/tools/${id}${launchQuery.size ? `?${launchQuery}` : ''}`;
+    return <NoahGuidedDetail
+      id={tool.id}
+      name={tool.name}
+      category={tool.category}
+      summary={tool.description}
+      action={<Link className={detailStyles.primary} href={launchHref}>Zemaで開く</Link>}
+      actionNote={state.detail}
+      facts={[state.label, tool.environment]}
+      uses={[{ name: tool.category, description: tool.description }]}
+      steps={tool.steps}
+      safety={[tool.note, tool.cost]}
+    >
+      {hostMismatch && <p>{hostMismatch}</p>}
+      {needsConnection && <p><Link href="/noah/network">接続条件を確認する</Link></p>}
+      {capabilityFor(tool.id)?.available && <p><Link href={`/zema/compose?tool=${id}`}>このToolで仕事を組む</Link></p>}
+      <p><a href={tool.source} target="_blank" rel="noopener noreferrer">提供元・出典</a> · <a href={tool.licenseUrl}>{tool.license}</a></p>
+      <SkyLibrarySave key={tool.id} toolId={tool.id} returnTo={`/noah/tools/${id}`} />
+    </NoahGuidedDetail>;
+  }
+
   return (
     <WorkspaceShell
       title={tool.name}
@@ -105,15 +135,15 @@ export default function SkyToolWorkspace({
       hideTopActions
     >
       <section className={styles.page} aria-labelledby="sky-tool-title">
-        {workspace && <ZemaNavigation active="library" />}
+        {workspace && !noah && <ZemaNavigation active="library" />}
         <header className={styles.header}>
           <div className={styles.headerTop}>
-            <Link className={styles.back} href={workspace ? '/zema/library' : '/sky/marketplace'}>
-              <ArrowLeft size={16} /> {workspace ? 'ライブラリへ戻る' : 'マーケットへ戻る'}
+            <Link className={styles.back} href={noah ? '/noah#timeline' : workspace ? '/zema/library' : '/sky/marketplace'}>
+              <ArrowLeft size={16} /> {noah ? 'タイムラインへ戻る' : workspace ? 'ライブラリへ戻る' : 'マーケットへ戻る'}
             </Link>
-            <Link className={styles.skyLink} href="/sky">
+            {!noah && <Link className={styles.skyLink} href="/sky">
               smisアプリ一覧 <ArrowUpRight size={15} />
-            </Link>
+            </Link>}
           </div>
           <div className={styles.heading}>
             <button

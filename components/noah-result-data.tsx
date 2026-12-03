@@ -2,6 +2,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import NoahWorkUsageReceiptPanel from './noah-work-usage-receipt';
+import NoahWorkspacePanel from './noah-workspace-panel';
 import { NOAH_DATA_POLICY, type NoahDataResponse, type NoahDataDetail } from '@/lib/noah-result-data-contract';
 import { readOwnerScope, OWNER_SCOPE_HEADER } from '@/lib/owner-intent';
 import type { ReactNode } from 'react';
@@ -113,6 +114,7 @@ export default function NoahResultData({ phoneResults, embedded=false }: { phone
   return <main className={styles.page}>
     <header><p>NOAH</p><Heading>Agentの成果データ</Heading><p>受け取った成果を探して、手元へ保存できます。選んだ成果だけをNoahの改善に提供することもできます。</p></header>
     {phoneResults}
+    {page && detail && view === 'personal' && <NoahWorkspacePanel key={page.ownerScope} ownerScope={page.ownerScope} source={detail ? {id:detail.id,revision:detail.revision!,files:detail.result.files} : undefined} />}
     <p>ここにはWebに保存されたNoahのAgent成果を表示します。<Link href="/noah/saved?tab=files">ほかの保存した成果</Link> · <Link href="/noah/add/data">手元のファイルをまとめる</Link></p>
     {error && <p role="alert">{error}</p>}
     <div className={styles.actions}>

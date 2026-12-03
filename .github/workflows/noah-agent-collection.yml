@@ -3,7 +3,14 @@ name: Noah cloud Agent collection
 on:
   workflow_dispatch:
   schedule:
-    - cron: '3-58/5 * * * *'
+    - cron: '2-57/5 * * * *'
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/noah-agent-collection.yml'
+      - 'data/noah-scout/**'
+      - 'scripts/noah-collector-*.mjs'
+      - 'scripts/noah-cloud-collector.mjs'
 
 permissions:
   contents: read

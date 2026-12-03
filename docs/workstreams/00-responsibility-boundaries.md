@@ -17,8 +17,8 @@
 
 | 分野                 | RockstarOS側で行う                                                     | 外部へ任せる                                                         | 本人が行う／決める                             | 統合完了の証拠                                           |
 | -------------------- | ---------------------------------------------------------------------- | -------------------------------------------------------------------- | ---------------------------------------------- | -------------------------------------------------------- |
-| Product / UX         | Home、Sky、Chat、Wallet、設定、状態表示、accessibility、復旧導線       | ToB商品の説明、品質、保守情報                                        | 対象利用者、優先課題、最終的な製品判断         | 初見操作、失敗復旧、再利用の実測                         |
-| Sky / MCP            | registry、Connection Passport、権限差分、一回承認、実行、停止、receipt | MCP server、OAuth、Tool schema、稼働率、商品固有処理                 | 接続先選択、scope同意、変更系Toolの実行承認    | sandboxでinitializeから結果照合・失効まで完走            |
+| Product / UX         | Home、Eve/Noah、Chat、Wallet、設定、状態表示、accessibility、復旧導線       | ToB商品の説明、品質、保守情報                                        | 対象利用者、優先課題、最終的な製品判断         | 初見操作、失敗復旧、再利用の実測                         |
+| Noah / MCP（旧Sky系列） | registry、Connection Passport、権限差分、一回承認、実行、停止、receipt | MCP server、OAuth、Tool schema、稼働率、商品固有処理                 | 接続先選択、scope同意、変更系Toolの実行承認    | sandboxでinitializeから結果照合・失効まで完走            |
 | 自動化商品           | 共通package、審査、隔離、resource制限、状態遷移                        | ToBが商品ロジック、価格、license、supportを提供                      | 導入、入力、費用上限、実行の承認               | 作者・版・権限・成果物をreceiptで追跡可能                |
 | Wallet / Billing     | 本人別台帳、予約、確定、取消、重複防止、Earning Receipt、fee policy    | 決済、custody、KYC、払出し、返金、chargeback、為替、税務処理         | 受取Wallet署名、最初の実transfer、Provider契約 | Provider入金から台帳・fee・払出しまでexact照合           |
 | Security / Identity  | least privilege、秘密非保管、auth境界、監査、SBOM、fail-closed検査     | IdP、OAuth issuer、HSM／custody、第三者監査、法務意見                | 製品license、鍵管理方式、個人情報機能の有効化  | 独立したsecurity／legal gateと同一候補の証拠             |

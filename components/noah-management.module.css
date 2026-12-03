@@ -1,0 +1,81 @@
+.page {
+  max-width: 1200px;
+  margin-inline: auto;
+  padding: 28px clamp(12px, 3vw, 36px) 56px;
+  min-width: 0;
+}
+
+.heading {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-block-end: 18px;
+}
+
+.heading svg { flex: none; }
+.heading h1 { margin: 0; font-size: clamp(24px, 4vw, 34px); }
+
+.tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  border-bottom: 1px solid var(--noah-theme-line, #e7e4eb);
+  margin-block-end: 24px;
+}
+
+.tabs a {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
+  padding-inline: 12px;
+  border-bottom: 2px solid transparent;
+  color: var(--noah-theme-muted, #65616a);
+  font-size: 0.9375rem;
+  text-decoration: none;
+}
+
+.tabs a:hover { color: var(--noah-theme-text, #232129); }
+.tabs a[aria-current='page'] {
+  border-color: var(--noah-theme-accent, #b14e12);
+  color: var(--noah-theme-text, #232129);
+  font-weight: 650;
+}
+
+.panel { min-width: 0; }
+
+.usage {
+  margin: 0 auto 16px;
+  max-width: 1050px;
+  padding-inline: 16px;
+  border: 1px solid var(--noah-theme-line, #e7e4eb);
+  border-radius: 12px;
+  background: var(--noah-theme-panel, #fff);
+}
+.usage summary { display: flex; align-items: center; gap: 8px; min-height: 44px; cursor: pointer; }
+.usage summary::-webkit-details-marker { display: none; }
+.usage summary::after {
+  content: '';
+  width: 7px;
+  height: 7px;
+  margin-inline: auto 4px;
+  border: solid currentColor;
+  border-width: 0 1px 1px 0;
+  transform: rotate(45deg);
+}
+.usage[open] summary::after { transform: rotate(225deg); }
+.usagePanel { padding-block-end: 12px; font-size: 0.875rem; }
+.usagePanel ul { display: grid; gap: 8px; padding: 0; margin: 0; list-style: none; }
+.usagePanel label { display: flex; justify-content: space-between; gap: 10px; }
+.usagePanel meter { width: 100%; accent-color: var(--noah-theme-accent, #b14e12); }
+
+.status { max-width: 44rem; }
+.status h2 { margin-block-start: 0; }
+.status output { display: block; margin-block: 12px; }
+.status button, .status a { display: inline-flex; align-items: center; min-height: 44px; }
+
+@media (max-width: 520px) {
+  .page { padding-block-start: 20px; }
+  .tabs { gap: 0 6px; }
+  .tabs a { padding-inline: 8px; }
+}

@@ -4,7 +4,7 @@ import android.os.ParcelFileDescriptor;
 
 /** Private UI-to-broker API. Payload content never crosses this API except explicit owner input/output. */
 interface IShellApi {
-    const int API_VERSION = 25;
+    const int API_VERSION = 26;
 
     int getApiVersion() = 0;
     String snapshot() = 1;
@@ -99,4 +99,6 @@ interface IShellApi {
     String prepareSkyAgent(String digest, String modelChoice, String request) = 56;
     String submitSkyAgent(String digest, String requestId, String request, String expectedModelDigest, boolean consent) = 57;
     String configureSkyModelAutomaticTasks(String digest, long expectedRevision, String tasksJson, boolean consent) = 58;
+    /** Private owner-authored text Agent proposal; no execution until separate admission and consent. */
+    String prepareOwnedSkyAgent(String name, String instructions, String task) = 59;
 }

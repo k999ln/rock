@@ -1,14 +1,14 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { MAIN_PAGE_PATHS, MAIN_DISCOVERY_PATHS, RETIRED_MAIN_PAGE_ROOTS, mainPageStatus } from '../services/sky-web/main-page-policy.mjs';
+import { MAIN_PAGE_PATHS, MAIN_DISCOVERY_PATHS, RETIRED_MAIN_PAGE_ROOTS, RETIRED_MAIN_EXACT_PATHS, mainPageStatus } from '../services/sky-web/main-page-policy.mjs';
 import { withMiniSite } from '../services/sky-web/domain-router.mjs';
 
 void test('retired documents and aliases cannot dispatch to either application, for any document method', async () => {
   const app = withMiniSite({ fetch() { assert.fail('retired page reached native worker'); } }, () => assert.fail('retired page reached Mini'));
   const aliases = ['/sky/billing', '/os/sky/billing/provider-test', '/sky/compute-grid', '/os/sky/agents/citations', '/sky/visual-scribe'];
   for (const host of ['avoado.si', 'fixture.chatgpt.site']) {
-    for (const path of [...RETIRED_MAIN_PAGE_ROOTS, ...aliases, '/%66itness', '/noah/%62illing']) {
+    for (const path of [...RETIRED_MAIN_PAGE_ROOTS, ...RETIRED_MAIN_EXACT_PATHS, ...aliases, '/%66itness', '/noah/%62illing']) {
       for (const method of ['GET', 'HEAD', 'POST']) {
         const response = await app.fetch(new Request(`https://${host}${path}/?preview=1`, { method }));
         assert.equal(response.status, 410, `${host} ${method} ${path}`);
@@ -42,6 +42,15 @@ void test('current workflows, retained detail records, API writes and shared ass
   const response = await app.fetch(new Request('https://avoado.si/_next/static/fixture.js'), { ASSETS: { fetch(request) { assetPath = new URL(request.url).pathname; return new Response('asset'); } } });
   assert.equal(await response.text(), 'asset');
   assert.equal(assetPath, '/_next/static/fixture.js');
+});
+
+void test('the Princeton guide dispatches to Noah on the public host and is discoverable', async () => {
+  const app = withMiniSite({ fetch: () => new Response('Noah') }, () => assert.fail('guide reached Mini'));
+  for (const path of ['/princeton', '/princeton/']) {
+    assert.equal(await (await app.fetch(new Request('https://avoado.si' + path))).text(), 'Noah');
+  }
+  assert.ok(MAIN_DISCOVERY_PATHS.includes('/princeton'));
+  assert.equal(mainPageStatus('/princeton/unknown'), 404);
 });
 
 void test('unknown documents are not silently proxied; other product and campus hosts keep their routing', async () => {
@@ -93,17 +102,18 @@ void test('Noah Runner approval handoff preserves its one-time code through the 
   assert.equal(mainPageStatus('/noah/mac/activity'), 404);
 });
 
-void test('the CowAgent campaign guide is public without exposing unknown guide routes', async () => {
-  assert.equal(mainPageStatus('/noah/guides/cowagent-mac'), 200);
-  assert.equal(mainPageStatus('/noah/guides/cowagent-mac/captions.vtt'), null, 'caption assets pass through to the application');
+void test('retiring exact documents preserves child workflows and redirects do not reopen the retired page', async () => {
+  const app = withMiniSite({ fetch() { return new Response('native'); } }, () => assert.fail('unexpected proxy'));
+  for (const path of ['/aries','/sagittarius','/aquarius','/leo','/noah/usage','/noah/my/cloud-results','/noah/registration/browser','/noah/purchases','/noah/sell','/noah/free-cloud','/connect/device','/noah/mac/connect']) {
+    assert.equal((await app.fetch(new Request('https://avoado.si' + path))).status, 200, path);
+  }
+  for (const path of ['/guide', '/chat', '/noah/public/my']) {
+    assert.equal((await app.fetch(new Request('https://avoado.si' + path))).status, 410, path);
+  }
+  assert.equal(mainPageStatus('/noah/guides/cowagent-mac/captions.vtt'), null);
   assert.equal(mainPageStatus('/noah/guides/cowagent-mac/unknown'), 404);
-  assert.ok(MAIN_DISCOVERY_PATHS.includes('/noah/guides/cowagent-mac'));
-  let forwarded;
-  const app = withMiniSite({ fetch(request) { forwarded = request; return new Response('guide'); } }, () => assert.fail('guide reached Mini'));
-  for (const method of ['GET', 'HEAD']) {
-    const request = new Request('https://avoado.si/noah/guides/cowagent-mac?utm_source=youtube', { method });
-    assert.equal((await app.fetch(request)).status, 200);
-    assert.equal(forwarded, request);
-    assert.equal(new URL(forwarded.url).searchParams.get('utm_source'), 'youtube');
+  for (const path of RETIRED_MAIN_EXACT_PATHS) {
+    assert.ok(!MAIN_DISCOVERY_PATHS.includes(path));
+    assert.ok(!MAIN_DISCOVERY_PATHS.includes(path + '/'));
   }
 });

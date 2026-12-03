@@ -13,6 +13,254 @@
         "run": "mac",
         "summary": "Slack・Discord・Telegram・Mattermost のチャンネルを「部屋」にして、人と複数の AI（Claude Code・Codex・Cursor・OpenCode など）が同じ会話と文脈で一緒に働けるようにする、無料公開のソフト（Teams は外から届くサーバーが要る）。案内役の Switch Buddy に話しかけるだけで、Agent と部屋を作り、チャットアプリをつなぐ所まで進む。動かすには Mac・Windows・Linux に画面アプリ（Switch Console）を入れ、自分のパソコンかサーバーで Switch を動かす。スマホのチャットアプリから話しかけられるが、スマホだけでは動かない（Switch Cloud は準備中）。Switch は無料で、AI は自分の Claude や ChatGPT の契約を使う。使用許諾は Apache 2.0 に Commons Clause が付き、Switch を動かす事自体を有料のサービスとして売る事はできない。画面アプリは匿名の利用統計を送る設定が最初から入っている（切れる）。"
       }
+    },
+    {
+      "project": "https://github.com/s-JoL/Uncensia",
+      "foundAt": "2026-11-30T16:47:50Z",
+      "readBy": "Codex（2026-12-01 JST。公式リポジトリの説明、README、LICENSEを確認）",
+      "understanding": {
+        "name": "Uncensia",
+        "maker": "s-JoL",
+        "page": "https://github.com/s-JoL/Uncensia",
+        "run": "key",
+        "summary": "成人向け（NSFW）の創作に対応するAgent。登場人物のカードを読み込んで会話したり、小説のあらすじや設定を記録しながら続きを書いたりできる。自分のサーバーで動かし、標準設定ではOpenRouterのAPIキーを使う。本体はMITライセンスで、モデルの利用料金は提供元の条件に従う。"
+      }
+    },
+    {
+      "project": "https://github.com/KaletoAI/anima-verse",
+      "foundAt": "2026-11-30T17:52:31Z",
+      "readBy": "Codex（2026-12-01 JST。公式配布元の用途と利用条件を確認）",
+      "understanding": {
+        "name": "Anima Verse",
+        "maker": "KaletoAI",
+        "page": "https://github.com/KaletoAI/anima-verse",
+        "summary": "成人向け（NSFW）の架空キャラクターを使える物語シミュレーション。登場人物が会話し、行動や居場所をツールで更新する。ローカルのOllamaや外部のモデルを接続して使う。アルファ版で、ライセンスは非商用。"
+      }
+    },
+    {
+      "project": "https://github.com/BetaDoctor/forbidden-echo",
+      "foundAt": "2026-11-30T17:52:31Z",
+      "readBy": "Codex（2026-12-01 JST。公式配布元の用途と利用条件を確認）",
+      "understanding": {
+        "name": "Forbidden Echo",
+        "maker": "BetaDoctor",
+        "page": "https://github.com/BetaDoctor/forbidden-echo",
+        "summary": "成人向け（NSFW）モードを選べるWindows用の会話コンパニオン。架空の登場人物が過去の会話を要約して覚え、その場面に合わせた画像を生成する。言語モデルとStable Diffusionを手元に用意して使う。"
+      }
+    },
+    {
+      "project": "https://github.com/Daelso/scriptr",
+      "foundAt": "2026-11-30T17:52:31Z",
+      "readBy": "Codex（2026-12-01 JST。公式配布元の用途と利用条件を確認）",
+      "understanding": {
+        "name": "scriptr",
+        "maker": "Daelso",
+        "page": "https://github.com/Daelso/scriptr",
+        "run": "key",
+        "summary": "成人向け（NSFW）の表現設定に対応した小説の執筆ツール。登場人物や章の設定を引き継いで原稿を作り、EPUB形式の電子書籍に書き出せる。本文の生成には自分のxAI APIキーを使い、送信した原稿にはxAIの利用条件が適用される。"
+      }
+    },
+    {
+      "project": "https://github.com/Tlahey/meme-swap",
+      "foundAt": "2026-11-30T17:52:31Z",
+      "readBy": "Codex（2026-12-01 JST。公式配布元の用途と利用条件を確認）",
+      "understanding": {
+        "name": "Meme Swap",
+        "maker": "Tlahey",
+        "page": "https://github.com/Tlahey/meme-swap",
+        "run": "mac",
+        "summary": "MacでGIFや動画の顔の差し替えを行うMCP。自分の顔や使用に同意を得た人の顔写真を素材に、Agentから合成を依頼できる。顔の処理は端末内で行う。GIPHYの素材検索を使う場合は自分のキーを設定できる。"
+      }
+    },
+    {
+      "project": "https://github.com/magichourhq/magic-hour-mcp",
+      "foundAt": "2026-11-30T17:52:31Z",
+      "readBy": "Codex（2026-12-01 JST。公式配布元の用途と利用条件を確認）",
+      "understanding": {
+        "name": "Magic Hour MCP",
+        "maker": "Magic Hour",
+        "page": "https://github.com/magichourhq/magic-hour-mcp",
+        "run": "key",
+        "summary": "一般向けの写真・動画を編集する公式MCP。使用許可を得た素材をアップロードし、顔の差し替えを依頼して結果を受け取る。Magic Hourの認証と生成クレジットが必要。商用利用は提供元のプラン条件に従う。"
+      }
+    },
+    {
+      "project": "https://github.com/microsoft/agent-for-rfp-response-solution-accelerator",
+      "foundAt": "2026-11-30T17:52:31Z",
+      "readBy": "Codex（2026-12-01 JST。公式配布元の用途と利用条件を確認）",
+      "understanding": {
+        "name": "Microsoft RFP Response Agent",
+        "maker": "Microsoft",
+        "page": "https://github.com/microsoft/agent-for-rfp-response-solution-accelerator",
+        "run": "key",
+        "summary": "受託・営業の収益化を支援する提案書作成Agent。顧客の提案依頼書と自社の製品資料、過去の回答から提案書や実施計画の草案を作り、Teamsで担当者が確認できる。自社のCopilot Studio、Power Platform、SharePoint、Teamsの環境と該当ライセンスが必要。"
+      }
+    },
+    {
+      "project": "https://github.com/exa-labs/company-researcher",
+      "foundAt": "2026-11-30T17:52:31Z",
+      "readBy": "Codex（2026-12-01 JST。公式配布元の用途と利用条件を確認）",
+      "understanding": {
+        "name": "Exa Company Researcher",
+        "maker": "Exa Labs",
+        "page": "https://github.com/exa-labs/company-researcher",
+        "run": "key",
+        "summary": "営業先の調査で収益化を支援するワークフロー。企業のURLから製品、競合、資金調達、最近のニュースを集め、初回商談や提案の準備に使える。自分で動かすにはNode.jsとExa・AnthropicのAPIキーが必要。料金は各APIの利用条件による。"
+      }
+    },
+    {
+      "project": "https://github.com/square/square-mcp-server",
+      "foundAt": "2026-11-30T17:52:31Z",
+      "readBy": "Codex（2026-12-01 JST。公式配布元の用途と利用条件を確認）",
+      "understanding": {
+        "name": "Square MCP Server",
+        "maker": "Square",
+        "page": "https://github.com/square/square-mcp-server",
+        "run": "key",
+        "summary": "店舗の収益化に向けて、Squareの注文・在庫・商品カタログを調べる公式MCP。売れた商品の確認や、補充を検討する商品の洗い出しに使える。ホスト版は自分のSquareアカウントで認証し、ローカル版はアクセストークンを使う。"
+      }
+    },
+    {
+      "project": "https://github.com/googleanalytics/google-analytics-mcp",
+      "foundAt": "2026-11-30T17:52:31Z",
+      "readBy": "Codex（2026-12-01 JST。公式配布元の用途と利用条件を確認）",
+      "understanding": {
+        "name": "Google Analytics MCP Server",
+        "maker": "Google Analytics",
+        "page": "https://github.com/googleanalytics/google-analytics-mcp",
+        "run": "key",
+        "summary": "自社サイトの収益化を分析する公式MCP。GA4に記録した購入や広告経由の成果を流入元ごとに比較できる。対象プロパティの閲覧権限、Google Cloudの認証、Analytics Admin APIとData APIの有効化が必要。"
+      }
+    },
+    {
+      "project": "https://github.com/ruijayfeng/velvet-ascent-skill",
+      "foundAt": "2026-12-01T02:27:06Z",
+      "readBy": "Codex（2026-12-01 JST。配布元のREADMEで機能と利用条件を確認）",
+      "understanding": {
+        "name": "Velvet Ascent Skill",
+        "maker": "ruijayfeng",
+        "page": "https://github.com/ruijayfeng/velvet-ascent-skill",
+        "summary": "架空の成人同士の恋愛を題材に、中国語の対話小説を進める成人向けゲームマスター。物語の舞台、人物関係、伏線、時間軸を記録し、遊んだ内容を小説の草稿に書き出せる。スキル対応のAgentに追加して使い、モデルの利用条件は接続先による。スキル本体はMITライセンス。"
+      }
+    },
+    {
+      "project": "https://github.com/shinkiyuusei/ai-tools-platform",
+      "foundAt": "2026-12-01T02:27:06Z",
+      "readBy": "Codex（2026-12-01 JST。配布元のREADMEで機能と利用条件を確認）",
+      "understanding": {
+        "name": "AI 互动叙事聊天平台",
+        "maker": "shinkiyuusei",
+        "page": "https://github.com/shinkiyuusei/ai-tools-platform",
+        "run": "key",
+        "summary": "成人向けの対話小説を作るツール。架空の世界と登場人物を設定すると、選択に合わせて物語が分岐し、人物の視点を切り替えて読み進められる。日本語・簡体字中国語・英語・韓国語に対応。自分のサーバーで動かし、DeepSeekまたはGeminiのAPIキーと利用枠を使う。"
+      }
+    },
+    {
+      "project": "https://github.com/JakeJamesDev/formamorph",
+      "foundAt": "2026-12-01T02:27:06Z",
+      "readBy": "Codex（2026-12-01 JST。配布元のREADMEで機能と利用条件を確認）",
+      "understanding": {
+        "name": "Formamorph",
+        "maker": "JakeJamesDev",
+        "page": "https://github.com/JakeJamesDev/formamorph",
+        "run": "mac",
+        "summary": "18歳以上の成人向けテキストRPG制作ツール。架空の人物・場所・世界のルールを編集して物語を進め、複数の場面を保存できる。ブラウザ版は自分のモデルに接続し、Mac・Windows・Linuxのデスクトップ版はローカルモデルで動く。この派生版のコードを商用利用するには別ライセンスが必要。"
+      }
+    },
+    {
+      "project": "https://github.com/MiyazakiSora1234/MangaCraft",
+      "foundAt": "2026-12-01T02:27:06Z",
+      "readBy": "Codex（2026-12-01 JST。配布元のREADMEで機能と利用条件を確認）",
+      "understanding": {
+        "name": "MangaCraft",
+        "maker": "MiyazakiSora1234",
+        "page": "https://github.com/MiyazakiSora1234/MangaCraft",
+        "summary": "概要から登場人物、コマ割り、セリフ、作画を生成する日本語の漫画制作ツール。成人向け（R18）モードの登場人物は全員20歳以上。1コマずつ修正でき、B5のPDFに保存できる。Ollamaと画像生成モデルを手元のPCで動かす。配布元はNVIDIA製GPUを推奨し、VRAMの目安を16GBとしている。"
+      }
+    },
+    {
+      "project": "https://github.com/upwork/upwork-agent-plugin",
+      "foundAt": "2026-12-01T02:27:06Z",
+      "readBy": "Codex（2026-12-01 JST。配布元のREADMEで機能と利用条件を確認）",
+      "understanding": {
+        "name": "Upwork Agent Plugin",
+        "maker": "Upwork",
+        "page": "https://github.com/upwork/upwork-agent-plugin",
+        "run": "key",
+        "summary": "Upwork公式の案件応募用プラグイン。受注側のアカウントで認証し、案件を検索して自分の実績に基づく提案書を作成する。応募に使うConnectsと添付を確かめ、本人が最終確認すると送信する。採用は発注者が決める。"
+      }
+    },
+    {
+      "project": "https://github.com/godesigntech/freelancer-mcp-server",
+      "foundAt": "2026-12-01T02:27:06Z",
+      "readBy": "Codex（2026-12-01 JST。配布元のREADMEで機能と利用条件を確認）",
+      "understanding": {
+        "name": "Freelancer MCP Server",
+        "maker": "godesigntech",
+        "page": "https://github.com/godesigntech/freelancer-mcp-server",
+        "run": "key",
+        "summary": "Freelancer.comの案件応募に使う第三者製MCP。スキルに合う案件を探し、金額・納期・提案文を指定して入札を送れる。受注履歴の比較や発注者とのメッセージにも対応。本人のFreelancerアクセストークンが必要で、採択後は契約の種類に応じた手数料がかかる。"
+      }
+    },
+    {
+      "project": "https://github.com/pepabo/colormeshop-mcp",
+      "foundAt": "2026-12-01T02:27:06Z",
+      "readBy": "Codex（2026-12-01 JST。配布元のREADMEで機能と利用条件を確認）",
+      "understanding": {
+        "name": "カラーミーショップ MCP",
+        "maker": "GMOペパボ",
+        "page": "https://github.com/pepabo/colormeshop-mcp",
+        "run": "key",
+        "summary": "日本のカラーミーショップ公式MCP。自分の店への商品出品、価格・在庫・カテゴリの更新、注文の確認に使える。店舗アカウントでログインし、操作に必要な権限を許可する。MCPは全プランで追加料金なし。ショップ自体の利用料金は契約プランに従う。"
+      }
+    },
+    {
+      "project": "https://github.com/gustavossouza/mcp_mercadolivre",
+      "foundAt": "2026-12-01T02:27:06Z",
+      "readBy": "Codex（2026-12-01 JST。配布元のREADMEで機能と利用条件を確認）",
+      "understanding": {
+        "name": "Mercado Livre MCP",
+        "maker": "gustavossouza",
+        "page": "https://github.com/gustavossouza/mcp_mercadolivre",
+        "run": "key",
+        "summary": "ブラジルのMercado Livreで商品出品と注文管理を行う第三者製MCP。販売手数料を試算し、価格・在庫・写真など必要な情報をそろえて商品を公開できる。自分の販売者アカウントでアプリを認証する。手数料は商品や出品形式など販売条件による。"
+      }
+    },
+    {
+      "project": "https://github.com/Zziembie/allegro-mcp-server",
+      "foundAt": "2026-12-01T02:27:06Z",
+      "readBy": "Codex（2026-12-01 JST。配布元のREADMEで機能と利用条件を確認）",
+      "understanding": {
+        "name": "Allegro MCP Server",
+        "maker": "Zziembie",
+        "page": "https://github.com/Zziembie/allegro-mcp-server",
+        "run": "key",
+        "summary": "ポーランドのAllegroで商品出品を手伝う第三者製MCP。自店の既存出品をひな型に、新しい商品の価格・画像・在庫を入れて下書きを作る。販売者アカウントで認証し、書き込みを有効にすると公開できる。販売手数料はカテゴリによって変わる。"
+      }
+    },
+    {
+      "project": "https://github.com/Minagera/Etsy-Store-MCP",
+      "foundAt": "2026-12-01T02:27:06Z",
+      "readBy": "Codex（2026-12-01 JST。配布元のREADMEで機能と利用条件を確認）",
+      "understanding": {
+        "name": "Etsy Store MCP",
+        "maker": "Minagera",
+        "page": "https://github.com/Minagera/Etsy-Store-MCP",
+        "run": "key",
+        "summary": "自分のEtsyショップで物品やダウンロード商品を出品する第三者製MCP。商品出品の下書きを作り、画像や納品ファイルを添付して公開できる。Etsyのアプリ用APIキーとショップの書き込み権限が必要。Etsyの掲載料や成約時の手数料が適用される。"
+      }
+    },
+    {
+      "project": "https://github.com/YosefHayim/ebay-mcp",
+      "foundAt": "2026-12-01T02:27:06Z",
+      "readBy": "Codex（2026-12-01 JST。配布元のREADMEで機能と利用条件を確認）",
+      "understanding": {
+        "name": "eBay MCP",
+        "maker": "YosefHayim",
+        "page": "https://github.com/YosefHayim/ebay-mcp",
+        "run": "key",
+        "summary": "eBayの商品出品、受注の照会、発送処理に使う第三者製MCP。出品条件を設定して公開でき、テスト環境で試してから本番に切り替えられる。eBayの開発者用キー、販売者アカウントの認証と販売ポリシーが必要。出品・成約手数料は市場・商品カテゴリ・契約条件による。"
+      }
     }
   ]
 }

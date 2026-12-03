@@ -14,11 +14,11 @@ const root = fileURLToPath(new URL('..', import.meta.url));
 void test('画面の一覧: app/noah の全部の画面と、星座名の URL。値の要る画面は入れない', () => {
   const paths = noahPagePaths();
   assert.equal(new Set(paths).size, paths.length, '同じ画面を 2 回入れない');
-  for (const path of ['/noah', '/noah/help', '/noah/registration', '/noah/first-earning', '/noah/shared-compute', '/noah/account']) assert.ok(paths.includes(path), path);
+  for (const path of ['/noah', '/noah/help', '/noah/registration', '/noah/first-earning', '/noah/shared-compute']) assert.ok(paths.includes(path), path);
   for (const [short] of NOAH_SHORT_PAGES) assert.ok(paths.includes(short), short);
   assert.ok(paths.includes('/aries'));
   assert.equal(paths.some((path) => path.includes('[')), false, '値の要る画面（[id] など）は、例の値を入れた物だけ');
-  assert.ok(paths.includes('/noah/account'), '利用開始の画面（パスキー・ログイン）も測る');
+  assert.ok(!paths.includes('/noah/account'), '公開終了したページは除外する');
   assert.equal(paths.some((path) => path.startsWith('/noah/review')), false, '審査者の画面は、ほかの人には 404（決めた通り）なので測らない');
   for (const path of paths.filter((one) => one.startsWith('/noah/') && !one.startsWith('/noah/tools/'))) {
     assert.ok(existsSync(`${root}app${path}/page.tsx`), `${path} の page がある`);

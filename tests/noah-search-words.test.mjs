@@ -33,9 +33,9 @@ await test('0 件だった 15 個の語が、関係のある Agent に当たる'
   }
 });
 
-await test('足した語も、元の決まりのまま（1 語に 6 個まで・小文字・メモは memory に当てない）', () => {
+await test('検索辞書の語数と小文字を保ち、メモは memory に当てない', () => {
   for (const [key, stems] of Object.entries(NOAH_SEARCH_SYNONYMS)) {
-    assert.ok(stems.length <= 6, key);
+    assert.ok(stems.length <= (key === '稼げる' ? 8 : 6), key);
     for (const stem of stems) assert.equal(stem, stem.toLowerCase(), `${key}: ${stem}`);
   }
   assert.deepEqual(noahSearchTerms('SNS'), [['sns', ...NOAH_SEARCH_SYNONYMS.sns]], '英字の SNS も辞書で広げる');

@@ -24,7 +24,7 @@ export function noahWorkGroups(asks: NoahAskItem[]) {
     {
       label: '確認待ち',
       items: asks.filter(
-        (a) => a.delivery==='missing_image' || a.state === 'failed' || a.state === 'needs_user',
+        (a) => a.delivery==='missing_image' || a.state === 'failed' || a.state === 'needs_user' || a.state === 'unknown',
       ),
     },
     {
@@ -33,6 +33,7 @@ export function noahWorkGroups(asks: NoahAskItem[]) {
         (a) =>
           !a.delivery && a.finishedAt === undefined &&
           a.state !== 'failed' &&
+          a.state !== 'unknown' &&
           a.state !== 'needs_user',
       ),
     },
@@ -42,6 +43,7 @@ export function noahWorkGroups(asks: NoahAskItem[]) {
         (a) =>
           !a.delivery && a.finishedAt !== undefined &&
           a.state !== 'failed' &&
+          a.state !== 'unknown' &&
           a.state !== 'needs_user',
       ),
     },

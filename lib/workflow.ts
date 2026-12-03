@@ -1,3 +1,4 @@
+import type { NoahEveRun } from './noah-eve-contract.ts';
 import type {SkyUsageObservation} from './sky-usage-observation.ts';
 import {
   parseCompositionPlan, reviseComposition, capabilityFor, runnableCompositionNodes,
@@ -23,6 +24,7 @@ import {
 import { parseSkyAppRequest, parseSkyAppResult, type SkyAppBinding, type SkyAppResult } from './sky-app-contract.ts';
 
 export const workflowTemplates = [
+  {id:'noah-eve-text',name:'Eveで文章を作る',description:'Noahの担当でEveを使い、応答と使用量を保存します。',steps:[{id:'generate',title:'Eveの応答と使用量を確認',tool:'noah-eve-text',runner:'noah-eve'}]},
   {id:'free-cloud-text',name:'無料Cloudの文章生成',description:'無料Cloudで生成し、応答と使用量を記録して本人が確認します。',steps:[{id:'generate',title:'応答と使用量を取得',tool:'sky-free-cloud-text',runner:'free-cloud-text'}]},
   {
     id: 'material-invention', name: '物質候補の机上比較',
@@ -325,6 +327,8 @@ export type WorkToolObservation = {
   recordedAt: string;
 };
 export type WorkJob = {
+  noahAutomation?: {schema: 'noah-automation/1'; kind: string; value: unknown};
+  noahWorkspace?: { schema: 'noah-workspace/1' };
   noahRegistration?: import('./noah-registration-contract.ts').RegistrationRecord;
   resale?: import('./noah-resale.ts').ResaleState;
   noahOutbox?: import('./noah-outbox.ts').NoahOutbox;
@@ -349,7 +353,8 @@ export type WorkJob = {
     verification?: { outputSha256: string; checkedAt: string; checks: { name: string; passed: boolean; detail: string }[] };
   };
 
-  freeCloud?: {metering?:SkyUsageObservation;agentBinding?:{id:string;revision:number};requestDigest:string; model:string; state:'prepared'|'sending'|'completed'|'unconfirmed'|'waiting'|'queued'|'cancelled'; source:string; backgroundPrompt?:string; backgroundConsent?:boolean; retryAt?:number; retryDeadline?:number; attempts?:number; autoContinue?:boolean; text?:string; providerResponseId?:string; reportedModel?:string; inputTokens?:number; outputTokens?:number; chargeMinor?:0; error?:string};
+  noahEve?: NoahEveRun;
+  freeCloud?: {finishReason?: 'stop' | 'length';metering?:SkyUsageObservation;agentBinding?:{id:string;revision:number};requestDigest:string; model:string; state:'prepared'|'sending'|'completed'|'unconfirmed'|'waiting'|'queued'|'cancelled'; source:string; backgroundPrompt?:string; backgroundConsent?:boolean; retryAt?:number; retryDeadline?:number; attempts?:number; autoContinue?:boolean; text?:string; providerResponseId?:string; reportedModel?:string; inputTokens?:number; outputTokens?:number; chargeMinor?:0; error?:string};
   composition?: CompositionState;
   id: string;
   title: string;
@@ -412,6 +417,14 @@ function defaultWorkPlan(templateId: string, objective: string): WorkPlan {
   };
 }
 export function normalizeWorkJob(job: WorkJob): WorkJob {
+  if (job.templateId === 'noah-automation') {
+    if (job.noahAutomation?.schema !== 'noah-automation/1' || job.steps.length || job.status !== 'active') throw new WorkError('予定と接続の記録を確認してください。');
+    return job;
+  }
+  if (job.templateId === 'noah-workspace') {
+    if (job.noahWorkspace?.schema !== 'noah-workspace/1' || job.steps.length || job.status !== 'active') throw new WorkError('仕事の資料を確認してください。');
+    return job;
+  }
   if (job.templateId === 'noah-registration') {
     if (job.noahRegistration?.schema !== 'noah-registration/1' || job.noahRegistration.verification !== 'registration_agent_reported' || job.steps.length !== 0 || job.status === 'completed') throw new WorkError('登録Agentの記録を確認してください。');
     return job;
@@ -788,7 +801,7 @@ export function applyWorkCommand(
   if (job.templateId === 'noah-resale') throw new WorkError('Noahのリセール画面から操作してください。', 409);
   if (job.eveNews && command.action !== 'cancel') throw new WorkError('ニュース草稿は専用の参照検査を使ってください。掲載・真偽確認の完了にはできません。',409);
   if (job.eveTool?.planning?.commands.some(c => c.id === command.id)) throw new WorkError('同じ操作IDを別の操作へ使えません。', 409);
-  if (['noah-agent-local', 'noah-agent-remote', 'noah-operation', 'noah-revenue-operation', 'noah-outbox'].includes(job.templateId)) throw new WorkError('Noahの専用実行画面から操作してください。', 409);
+  if (['noah-agent-local', 'noah-agent-remote', 'noah-operation', 'noah-revenue-operation', 'noah-outbox', 'noah-workspace', 'noah-automation'].includes(job.templateId)) throw new WorkError('Noahの専用実行画面から操作してください。', 409);
   if (job.templateId === 'composition' && !['complete', 'cancel'].includes(command.action))
     throw new WorkError('組み合わせの計画・実行は専用画面から行ってください。', 409);
   const duplicate = job.events.find((event) => event.command.id === command.id);

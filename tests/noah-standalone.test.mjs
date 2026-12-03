@@ -32,7 +32,7 @@ void test('OS runtime stays unmounted throughout Noah navigation and remains ava
     'next/dynamic': { default: () => () => { mounts++; return 'OS runtime'; } },
   } });
   const page = ui.mount('components/application-runtime.tsx');
-  for (const route of ['/noah', '/noah/explore', '/noah/account', '/noah/ready/agent', '/noah/data']) {
+  for (const route of ['/princeton', '/princeton/', '/noah', '/noah/explore', '/noah/account', '/noah/ready/agent', '/noah/data']) {
     pathname = route; page.render(); await page.flush();
     assert.equal(page.text(), ''); assert.equal(mounts, 0);
   }

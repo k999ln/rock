@@ -5,9 +5,10 @@
 // X・Reddit・Bluesky は、運営の Codex が読んだリンクを scripts/noah-collector-social.mjs で受け取る（ここでは読まない）。
 // task 125（2026-11-22）: Switch（sandbox-quantum/switch）を拾えなかった事への直し。GitHub は MCP だけでなく Agent の道具（複数の Agent の連携・Claude Code・Codex）も読み、
 // 作られたのが前でも急に伸びた物（github-rising）を拾う。Product Hunt の公開フィードも読む。
-import { NOAH_COLLECTION_LIMITS, collectionUrl, collectionMaxAge } from '../lib/noah-collection.ts';
+import { NOAH_COLLECTION_LIMITS, collectionUrl, collectionMaxAge, noahCollectionBlocked } from '../lib/noah-collection.ts';
 import { looksLikeNoahSecret } from '../lib/noah-connect-requirements.ts';
 import { xAgentProject } from './noah-collector-x.mjs';
+import { matchesUseCase, NOAH_USE_CASES } from './noah-collector-use-cases.mjs';
 
 const HOUR = 3_600_000, DAY = 24 * HOUR;
 /** 出所ごとの間隔と、1 回に読む量。相手の制限（GitHub の未認証の検索は 1 分 10 回など）より十分少なく。 */
@@ -15,10 +16,12 @@ export const NOAH_FEEDS = {
   hackernews: { source: 'hackernews', everyMs: 30 * 60_000 },
   'github-mcp': { source: 'github', everyMs: 2 * HOUR },
   'github-rising': { source: 'github', everyMs: 6 * HOUR },
+  'github-use-cases': { source: 'github', everyMs: HOUR },
   producthunt: { source: 'producthunt', everyMs: 6 * HOUR },
   'github-releases': { source: 'github', everyMs: 2 * HOUR },
   'huggingface-mcp': { source: 'huggingface', everyMs: 2 * HOUR },
   npm: { source: 'npm', everyMs: 6 * HOUR },
+  'npm-use-cases': { source: 'npm', everyMs: HOUR },
   docker: { source: 'docker', everyMs: 6 * HOUR },
   awesome: { source: 'awesome', everyMs: 6 * HOUR },
   smithery: { source: 'smithery', everyMs: 6 * HOUR, key: true },
@@ -116,6 +119,15 @@ export const GITHUB_AGENT_TOPICS = ['topic:mcp-server', 'topic:model-context-pro
 export const GITHUB_MCP_QUERIES = [...GITHUB_AGENT_TOPICS, '"mcp server" in:name,description'];
 // GitHub の定期実行の鍵（読むだけ）が有れば使う（未認証の検索は、共有の IP で混みやすい）。api.github.com だけへ送り、転送は追わない。
 const githubHeaders = keys => ({ Accept: 'application/vnd.github+json', 'X-GitHub-Api-Version': '2022-11-28', ...(keys.github ? { Authorization: `Bearer ${keys.github}` } : {}) });
+function githubItem(repo, now) {
+  const project = typeof repo?.full_name === 'string' && xAgentProject('https://github.com/' + repo.full_name);
+  if (!project || repo.private || repo.fork || repo.archived) return null;
+  const key = project.slice('https://github.com/'.length);
+  return lead('github', {
+    id: 'github-mcp:' + key, name: safe(text(repo.name, 200)) || key, summary: safe(text(repo.description, 500)), author: text(repo.owner?.login, 200) || key.split('/')[0],
+    url: project, sourceUrl: project, createdAt: iso(repo.created_at), metrics: metricsOf([['stars', repo.stargazers_count]]),
+  }, now);
+}
 async function githubMcp({ fetcher, now, keys = {} }) {
   const since = new Date(now - 14 * DAY).toISOString().slice(0, 10), items = new Map();
   for (const query of GITHUB_MCP_QUERIES) {
@@ -124,14 +136,8 @@ async function githubMcp({ fetcher, now, keys = {} }) {
     const page = json((await get(fetcher, url, { now, headers: githubHeaders(keys) })).body);
     if (!Array.isArray(page?.items)) throw new FeedFailure('invalid_response');
     for (const repo of page.items) {
-      const full = typeof repo?.full_name === 'string' ? repo.full_name : '';
-      const project = xAgentProject(`https://github.com/${full}`);
-      if (!project || repo.private || repo.fork) continue;
-      const key = project.slice('https://github.com/'.length);
-      items.set(key, lead('github', {
-        id: `github-mcp:${key}`, name: safe(text(repo.name, 200)) || key, summary: safe(text(repo.description, 500)), author: text(repo.owner?.login, 200) || key.split('/')[0],
-        url: project, sourceUrl: project, createdAt: iso(repo.created_at), metrics: metricsOf([['stars', repo.stargazers_count]]),
-      }, now));
+      const item = githubItem(repo, now);
+      if (item) items.set(item.id, item);
     }
   }
   return [...items.values()];
@@ -218,8 +224,7 @@ async function huggingfaceMcp({ fetcher, now }) {
     if (!Array.isArray(page)) throw new FeedFailure('invalid_response');
     for (const space of page) {
       const project = typeof space?.id === 'string' ? xAgentProject(`https://huggingface.co/spaces/${space.id}`) : null;
-      // 提供元が「全年齢向けではない」と付けた Space は読まない。
-      if (!project || space.private || (Array.isArray(space.tags) && space.tags.includes('not-for-all-audiences'))) continue;
+      if (!project || space.private || space.gated) continue;
       const card = space.cardData && typeof space.cardData === 'object' ? space.cardData : {};
       items.set(space.id, lead('huggingface', {
         id: `huggingface-mcp:${space.id}`, name: safe(text(card.title, 200)) || space.id.split('/')[1], summary: safe(text(card.short_description, 500)), author: text(space.author ?? space.id.split('/')[0], 200),
@@ -232,6 +237,17 @@ async function huggingfaceMcp({ fetcher, now }) {
 
 // ---- npm（公開の検索）。MCP の鍵語の包み。手元の計算機で動かす配布。
 export const NPM_QUERIES = ['keywords:mcp-server', 'keywords:modelcontextprotocol', 'keywords:mcp'];
+function npmItem(object, now, seeding) {
+  const pkg = object?.package, name = typeof pkg?.name === 'string' ? pkg.name : '';
+  if (!/^(?:@[a-z0-9][a-z0-9._~-]{0,213}\/)?[a-z0-9][a-z0-9._~-]{0,213}$/u.test(name)) return null;
+  let sourceUrl;
+  try { sourceUrl = collectionUrl('https://www.npmjs.com/package/' + name); } catch { return null; }
+  const repository = typeof pkg.links?.repository === 'string' ? projectUrl(pkg.links.repository.replace(/^git\+/u, '').replace(/\.git$/u, '')) : null;
+  return lead('npm', {
+    id: 'npm:' + name, name: text(name, 200), summary: safe(text(pkg.description, 500)), author: text(pkg.publisher?.username ?? name.split('/')[0], 200),
+    url: repository ?? sourceUrl, sourceUrl, createdAt: iso(pkg.date), run: 'mac', metrics: metricsOf([['downloads', object.downloads?.weekly]]), seeding,
+  }, now);
+}
 async function npm({ fetcher, now, state }) {
   // npm の検索の日付は「最後に公開した日」なので、初めて読んだ回の包みは、前からある物とする（その後に初めて見えた包みが新着）。
   const items = new Map(), seeding = !state.seeded;
@@ -241,18 +257,45 @@ async function npm({ fetcher, now, state }) {
     const page = json((await get(fetcher, url, { now })).body);
     if (!Array.isArray(page?.objects)) throw new FeedFailure('invalid_response');
     for (const object of page.objects) {
-      const pkg = object?.package, name = typeof pkg?.name === 'string' ? pkg.name : '';
-      if (!/^(?:@[a-z0-9][a-z0-9._~-]{0,213}\/)?[a-z0-9][a-z0-9._~-]{0,213}$/u.test(name) || items.has(name)) continue;
-      let sourceUrl;
-      try { sourceUrl = collectionUrl(`https://www.npmjs.com/package/${name}`); } catch { continue; }
-      const repository = typeof pkg.links?.repository === 'string' ? projectUrl(pkg.links.repository.replace(/^git\+/u, '').replace(/\.git$/u, '')) : null;
-      items.set(name, lead('npm', {
-        id: `npm:${name}`, name: text(name, 200), summary: safe(text(pkg.description, 500)), author: text(pkg.publisher?.username ?? name.split('/')[0], 200),
-        url: repository ?? sourceUrl, sourceUrl, createdAt: iso(pkg.date), run: 'mac', metrics: metricsOf([['downloads', object.downloads?.weekly]]), seeding,
-      }, now));
+      const item = npmItem(object, now, seeding);
+      if (item && !items.has(item.id)) items.set(item.id, item);
     }
   }
   state.seeded = true;
+  return [...items.values()];
+}
+
+async function readUseCaseFeed(source, { fetcher, now, keys, state }) {
+  const cases = Object.keys(NOAH_USE_CASES);
+  const turn = state.turn ?? 0;
+  const github = source === 'github';
+  const categories = github ? cases : [cases[turn % cases.length]];
+  const round = github ? turn : Math.floor(turn / cases.length);
+  const items = new Map(), coverage = [];
+  for (const category of categories) {
+    const queries = NOAH_USE_CASES[category][source], query = queries[round % queries.length];
+    const url = new URL(github ? 'https://api.github.com/search/repositories' : 'https://registry.npmjs.org/-/v1/search');
+    const params = github
+      ? { q: query + ' in:name,description,topics fork:false archived:false', sort: 'updated', order: 'desc', per_page: '50' }
+      : { text: query, size: '80' };
+    url.search = new URLSearchParams(params).toString();
+    const page = json((await get(fetcher, url, { now, headers: github ? githubHeaders(keys) : {} })).body);
+    const rows = github ? page?.items : page?.objects;
+    if (!Array.isArray(rows)) throw new FeedFailure('invalid_response');
+    const urls = new Set();
+    for (const row of rows) {
+      const item = github ? githubItem(row, now) : npmItem(row, now, round < queries.length);
+      const tags = github ? row?.topics : row?.package?.keywords;
+      if (!item || noahCollectionBlocked(item) || !matchesUseCase(category, item.name, item.summary, tags)) continue;
+      item.id = source + '-focus:' + category + ':' + item.id.slice(item.id.indexOf(':') + 1);
+      items.set(item.id, item);
+      urls.add(item.url);
+    }
+    coverage.push({ category, query, returned: rows.length, matched: urls.size, examples: [...urls].slice(0, 3) });
+  }
+  // The checkpoint advances only when every lookup for this feed succeeded.
+  state.turn = turn + 1;
+  state.coverage = coverage;
   return [...items.values()];
 }
 
@@ -396,7 +439,8 @@ async function smithery({ fetcher, now, state, keys }) {
 }
 
 const READERS = { hackernews, 'github-mcp': githubMcp, 'github-rising': githubRising, 'github-releases': githubReleases,
-  producthunt, 'huggingface-mcp': huggingfaceMcp, npm, docker, awesome, smithery };
+  producthunt, 'huggingface-mcp': huggingfaceMcp, npm, docker, awesome, smithery,
+  'github-use-cases': args => readUseCaseFeed('github', args), 'npm-use-cases': args => readUseCaseFeed('npm', args) };
 
 /** 収集機の SQLite の、出所の状態と、集めた紹介の表（手元だけ。本番の表ではない）。 */
 export function feedTables(sql) {
@@ -437,7 +481,7 @@ export async function collectFeeds({ local, fetcher, now = Date.now, keys = {}, 
           ON CONFLICT(id) DO UPDATE SET next_at=excluded.next_at,failures=0,error=NULL,last_success_at=excluded.last_success_at,state_json=excluded.state_json`).run(id, at + feed.everyMs, at, JSON.stringify(state));
         local.sql.exec('COMMIT');
       } catch (error) { local.sql.exec('ROLLBACK'); throw error; }
-      results[id] = { status: 'updated', collected: items.length };
+      results[id] = { status: 'updated', collected: items.length, ...(state.coverage ? { coverage: state.coverage } : {}) };
     } catch (error) {
       if (error?.message === 'collector_lease_lost') throw error;
       const code = error instanceof FeedFailure ? error.code : 'unavailable', failures = row.failures + 1;

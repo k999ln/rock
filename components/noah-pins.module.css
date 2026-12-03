@@ -173,3 +173,33 @@
 .timelineMenu label { display:grid; gap:6px; font-size:13px; }
 .timelineMenu select { width:100%; min-height:44px; padding:8px; border:1px solid var(--noah-theme-line, #e7e1ef); border-radius:8px; color:var(--noah-theme-text, #202026); background:var(--noah-theme-panel, white); }
 .timelineMenu>span { font-size:12px; color:var(--noah-theme-muted, #76717f); }
+
+.swipeHint, .swipeUndo { display: none; }
+@media (max-width: 600px) {
+  .desktopGrid { display: none; }
+  .swipeHint { display: block; margin: 0 0 10px; font-size: 12px; color: var(--noah-theme-muted, #606067); }
+  .swipeUndo {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    position: fixed;
+    z-index: 45;
+    inset: auto 16px calc(12px + env(safe-area-inset-bottom));
+    padding: 4px 12px;
+    border: 1px solid var(--noah-theme-line, #e8e5ee);
+    border-radius: 14px;
+    background: var(--noah-theme-panel, #fff);
+    color: var(--noah-theme-text, #202024);
+    font-size: 13px;
+  }
+  .swipeUndo output { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+  .swipeUndo button {
+    min-height: 44px;
+    padding: 0 4px;
+    border: 0;
+    background: transparent;
+    color: var(--noah-theme-link, #913c04);
+    white-space: nowrap;
+    cursor: pointer;
+  }
+}

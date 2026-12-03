@@ -1,3 +1,4 @@
+import { NoahOAuthRequired } from './noah-oauth-error.ts';
 /**
  * Noah の口: 相手のサーバー（MCP の Streamable HTTP）との握手・道具の一覧・道具の呼び出しと、接続先の検査。
  *
@@ -220,7 +221,7 @@ async function rpc(session: NoahMcpSession, ctx: NoahMouthContext, method: strin
       body: JSON.stringify({ jsonrpc: '2.0', ...(id === null ? {} : { id }), method, ...(params === undefined ? {} : { params }) }),
     });
   } catch (error) {
-    if (error instanceof NoahMouthError) throw error;
+    if (error instanceof NoahMouthError || error instanceof NoahOAuthRequired) throw error;
     throw new NoahMouthError('unreachable', '接続先が応答しません。');
   }
   if (response.status === 401) {

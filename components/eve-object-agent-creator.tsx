@@ -124,7 +124,7 @@ export default function EveObjectAgentCreator({ replies = [], threadId = 'new' }
     {saved ? <section aria-label="担当の保存結果"><p>{saved.name}を保存しました。保存だけでは仕事やToolは実行されません。</p>
       {saved.origin && <p>下書きの由来: 回答 {saved.origin.replyId}{saved.origin.source ? ` · ${saved.origin.source.key} · 保存元の版 ${saved.origin.source.revision}` : ' · 出典の記録なし'}。権限や検収の証明ではありません。</p>}
       <SkyAgentCapabilityReview agent={saved} onSaved={setSaved} />
-      <Link href="/sky/agents">担当の設定を開く</Link></section>
+      <Link href="/noah">担当の設定を開く</Link></section>
       : uncertain && pending && !draft ? <section aria-label="担当の保存結果を照合"><p>保存途中だった担当があります。先に同じ担当の結果を確認してください。</p><button type="button" disabled={busy} onClick={() => void reconcile()}>同じ担当の保存結果を照合</button></section>
       : draft ? <section aria-label="担当の確認"><p>内容を確認して保存します。Toolや実行先は別に確認します。</p>
         {importedSource && <p>選んだ回答から作った下書きです。内容を編集し、保存前に確認してください。由来は本人が確認した履歴で、モデル応答や安全性の証明ではありません。</p>}

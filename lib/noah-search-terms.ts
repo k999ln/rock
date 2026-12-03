@@ -11,10 +11,15 @@
  * 4. 英語の語は、簡単な語尾を落とした語幹で当てる（translation・translator・translate は同じ物に当たる）。
  */
 
-/** 日本語の語 → 当てる英語の語幹（小文字）。1 語に最大 6 個まで。 */
+const FREELANCE_APPLICATION_TERMS = ['案件応募', '案件に応募', 'submit a proposal', 'submit proposals', 'place a bid', 'place_bid'];
+const PRODUCT_LISTING_TERMS = ['商品出品', '商品を出品', 'publish listings', 'publish_offer', 'create listings', 'list products'];
+
+/** 日本語の語 → 当てる英語の語幹（小文字）。1 語に最大 6 個。「稼げる」は案件応募と商品出品を含めて 8 個。 */
 export const NOAH_SEARCH_SYNONYMS: Readonly<Record<string, readonly string[]>> = {
   画像: ['image', 'photo', 'picture'],
   写真: ['photo', 'image', 'picture'],
+  顔の差し替え: ['顔差し替え', '顔交換', 'face swap', 'face-swap', 'faceswap', 'deepfake'],
+  エロ系: ['成人向け', 'nsfw', 'adult', 'erotic', 'r18', '18+'],
   イラスト: ['illustrat', 'image', 'draw'],
   絵: ['draw', 'paint', 'image', 'art'],
   ロゴ: ['logo'],
@@ -71,6 +76,7 @@ export const NOAH_SEARCH_SYNONYMS: Readonly<Record<string, readonly string[]>> =
   健康: ['health', 'fitness', 'medical'],
   医療: ['medical', 'health', 'clinic'],
   お金: ['money', 'financ', 'payment'],
+  稼げる: ['収益化', 'monetiz', 'monetis', 'revenue', '営業支援', '販売支援', '案件応募', '商品出品'],
   家計: ['budget', 'expense', 'financ'],
   税: ['tax'],
   税金: ['tax'],
@@ -83,6 +89,9 @@ export const NOAH_SEARCH_SYNONYMS: Readonly<Record<string, readonly string[]>> =
   法律: ['legal', 'law'],
   契約: ['contract', 'agreement'],
   不動産: ['real estate', 'property', 'realty'],
+  案件応募: FREELANCE_APPLICATION_TERMS,
+  仕事を取: FREELANCE_APPLICATION_TERMS,
+  仕事取: FREELANCE_APPLICATION_TERMS,
   仕事: ['job', 'career', 'freelanc', 'gig'],
   求人: ['job', 'hiring', 'recruit'],
   履歴書: ['resume', 'curriculum vitae'],
@@ -103,6 +112,10 @@ export const NOAH_SEARCH_SYNONYMS: Readonly<Record<string, readonly string[]>> =
   チャット: ['chat'],
   ショッピング: ['shop', 'ecommerce', 'product'],
   買い物: ['shop', 'buy', 'product'],
+  商品出品: PRODUCT_LISTING_TERMS,
+  商品を売: PRODUCT_LISTING_TERMS,
+  商品売: PRODUCT_LISTING_TERMS,
+  商品販売: PRODUCT_LISTING_TERMS,
   商品: ['product', 'shop'],
   車: ['car', 'vehicle', 'auto'],
   スポーツ: ['sport'],

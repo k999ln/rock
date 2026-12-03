@@ -47,12 +47,12 @@ public final class CloudSessionPresentationTest {
                             .put("delegation", new JSONObject().put("state", state)));
                         LinearLayout buttons = (LinearLayout) get(activity, "cloudTaskDetailActions");
                         assertEquals(2, buttons.getChildCount());
-                        assertTrue(((Button) buttons.getChildAt(1)).getText().toString().contains("同じ委任ID"));
+                        assertTrue(((Button) buttons.getChildAt(1)).getText().toString().contains("同じ依頼の番号"));
                     }
                     render.invoke(activity, new JSONObject().put("state", "unknown").put("walletState", "SETTLED"));
                     text = ((TextView) get(activity, "cloudA2aQuoteStatus")).getText().toString();
                     assertFalse(text.contains("保持しています"));
-                    assertTrue(text.contains("保存済みのWallet状態を変更せず"));
+                    assertTrue(text.contains("保存済みの予算管理状態を変更せず"));
                 } catch (ReflectiveOperationException | org.json.JSONException failure) {
                     throw new AssertionError(failure);
                 }

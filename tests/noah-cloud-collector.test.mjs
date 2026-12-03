@@ -119,6 +119,9 @@ void test('missing or unavailable cloud state aborts before collection or public
 void test('cloud workflow uses hosted runners, only the canonical branch, read-only Git and one publisher', () => {
   const workflow = readFileSync(new URL('../.github/workflows/noah-agent-collection.yml', import.meta.url), 'utf8');
   assert.match(workflow, /if: github\.repository == 'iceiceice999\/rock' && github\.ref == 'refs\/heads\/main' && vars\.NOAH_COLLECTION_ACTIVE == 'true'/);
+  assert.match(workflow, /schedule:\s+- cron: '[^']+\/5 \* \* \* \*'/);
+  assert.match(workflow, /push:\s+branches: \[main\]\s+paths:/);
+  assert.ok(workflow.includes("'data/noah-scout/**'"));
   assert.match(workflow, /runs-on: ubuntu-latest/);
   assert.match(workflow, /contents: read/); assert.match(workflow, /persist-credentials: false/);
   assert.match(workflow, /group: noah-agent-collection-production/); assert.match(workflow, /cancel-in-progress: false/);

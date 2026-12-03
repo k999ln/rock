@@ -2,7 +2,7 @@
 /* oxlint-disable next/no-html-link-for-pages -- Draft navigation keeps the editor's native lifecycle. */
 import { useEffect, useRef, useState } from 'react';
 import { ArrowUp, Plus, Download } from 'lucide-react';
-import { engineeringEveDraft } from '@/lib/noah-engineering-eve';
+import { engineeringEveDraft, engineeringStarters, type EngineeringStarter } from '@/lib/noah-engineering-eve';
 import type { NoahEngineeringStep } from '@/lib/noah-engineering';
 import type { NoahLocale } from '@/lib/noah-i18n';
 import { OWNER_SCOPE_HEADER, readOwnerScope } from '@/lib/owner-intent';
@@ -13,15 +13,17 @@ import EveParticipantRun from './eve-participant-run';
 import styles from './noah-engineering-eve.module.css';
 
 const examples = ['会議メモから担当者別のタスクを作りたい', '毎朝ニュースを集めて短くまとめたい', '原稿の出典を整理して、記事の無料版を作りたい'];
-export default function NoahEngineeringEve({ stage = 'create', draftLocale, emptyDraft = false }: {
-  stage?: NoahEngineeringStep; draftLocale?: NoahLocale; emptyDraft?: boolean;
+export default function NoahEngineeringEve({ stage = 'create', draftLocale, emptyDraft = false, starter, onExistingAgent }: {
+  stage?: NoahEngineeringStep; draftLocale?: NoahLocale; emptyDraft?: boolean; starter?: EngineeringStarter;
+  onExistingAgent?: (input: string, file?: File) => void;
 }) {
   const { locale, t } = useNoahLocale();
   const [chat, setChat] = useState<EveLocalChat | null>(null);
   const [chats, setChats] = useState<EveLocalSummary[]>([]);
-  const [draft, setDraft] = useState(emptyDraft ? '' : engineeringEveDraft(stage, draftLocale ?? locale));
+  const [draft, setDraft] = useState(starter ? engineeringStarters[starter] : emptyDraft ? '' : engineeringEveDraft(stage, draftLocale ?? locale));
   const [busy, setBusy] = useState(false), [error, setError] = useState(''), [storageError, setStorageError] = useState('');
   const [ready, setReady] = useState(false), [confirmation, setConfirmation] = useState(false);
+  const editedWhileOpening = useRef(false);
   const current = useRef<EveLocalChat | null>(null), sending = useRef(false);
   const store = useRef<ReturnType<typeof eveLocalStore> | null>(null);
   const queue = useRef<Promise<void>>(Promise.resolve());
@@ -41,16 +43,23 @@ export default function NoahEngineeringEve({ stage = 'create', draftLocale, empt
       try { saved = await store.current.list(status.ownerScope); }
       catch { setStorageError('このブラウザーでは会話を保存できません。保存を許可してから画面を読み直してください。'); }
       if (controller.signal.aborted) return;
-      const initial = (saved[0] ? await store.current.get(status.ownerScope, saved[0].id) : null) ?? newEveChat(status.ownerScope);
+      const recent = saved[0] ? await store.current.get(status.ownerScope, saved[0].id) : null;
       if (controller.signal.aborted) return;
+      // An explicit starter opens a separate conversation, or resumes its own local edits.
+      const resume = recent && !editedWhileOpening.current && (!starter || recent.starter === starter) ? recent : null;
+      const initial = resume ?? { ...newEveChat(status.ownerScope), starter };
       current.current = initial; setChat(initial); setChats(saved);
       revisions.current.set(initial.id, initial.revision);
-      if (saved.length) setDraft(initial.draft);
+      if (resume) setDraft(resume.draft);
       setReady(status.available === true);
       if (!status.available) setError('Eveのクラウドは準備中です。');
     })().catch(() => { if (!controller.signal.aborted) setError('Eveに接続できません。接続を確認して画面を読み直してください。'); });
     return () => { mounted.current = false; controller.abort(); };
-  }, []);
+  }, [starter]);
+  function editDraft(value: string) {
+    if (!current.current) editedWhileOpening.current = true;
+    setDraft(value);
+  }
   async function persist(value: EveLocalChat) {
     current.current = value; setChat(value);
     const task = queue.current.then(async () => {
@@ -65,6 +74,11 @@ export default function NoahEngineeringEve({ stage = 'create', draftLocale, empt
     try { await task; return true; }
     catch (err) { setStorageError(err instanceof Error ? err.message : '会話を端末へ保存できません。書き出して保管してください。'); return false; }
   }
+  function openExisting(file?: File) {
+    try { onExistingAgent?.(draft, file); }
+    catch (error) { setError(error instanceof Error ? error.message : '既存Agentを読み込めませんでした。'); }
+  }
+
   async function send(confirmed = false) {
     if (sending.current || !current.current || !ready || storageError) return;
     if (!confirmed && (!draft.trim() || draft.length > 3000 || current.current.messages.length >= 100)) return;
@@ -165,10 +179,18 @@ export default function NoahEngineeringEve({ stage = 'create', draftLocale, empt
     {confirmation ? <div className={styles.confirm}><p>{t('この相談をクラウドへ送信してよいですか？')}</p><button type="button" disabled={busy} onClick={() => void send(true)}>{t('確認して送信')}</button><button type="button" disabled={busy} onClick={() => { setDraft(pending.current?.messages.at(-1)?.content ?? ''); pending.current = null; setConfirmation(false); }}>{t('編集に戻る')}</button></div> :
     <form className={styles.composer} onSubmit={event => { event.preventDefault(); void send(); }}>
       <label htmlFor="eve-question">{t('Eveに相談する')}</label>
-      <textarea id="eve-question" rows={3} maxLength={3000} value={draft} disabled={busy} placeholder={t('やりたいこと、変えたいところを書いてください')} onChange={event => setDraft(event.target.value)} onBlur={() => { if (current.current && !busy && !storageError) void persist({ ...current.current, draft }); }} />
+      <textarea id="eve-question" rows={3} maxLength={3000} value={draft} disabled={busy} placeholder={t('やりたいこと、変えたいところを書いてください')} onChange={event => editDraft(event.target.value)} onBlur={() => { if (current.current && !busy && !storageError) void persist({ ...current.current, draft }); }} />
       <button className={styles.primary} type="submit" disabled={!ready || !draft.trim() || busy || !!storageError || (chat?.messages.length ?? 0) >= 100}><ArrowUp size={18} />{t('送信')}</button>
+      {onExistingAgent && <div>
+        <button type="button" disabled={busy || !draft.trim()} onClick={() => openExisting()}>{t('既存Agentを整えて掲載する')}</button>
+        <label>{t('ファイルを選ぶ')}<input type="file" disabled={busy} onChange={event => {
+          const file = event.currentTarget.files?.[0];
+          if (file) openExisting(file);
+          event.currentTarget.value = '';
+        }}/></label>
+      </div>}
     </form>}
-    {!chat?.messages.length && <div className={styles.examples}>{examples.map(example => <button key={example} type="button" disabled={busy} onClick={() => setDraft(t(example))}>{t(example)}</button>)}</div>}
+    {!chat?.messages.length && <div className={styles.examples}>{examples.map(example => <button key={example} type="button" disabled={busy} onClick={() => editDraft(t(example))}>{t(example)}</button>)}</div>}
     {(chat?.messages.length ?? 0) >= 100 && <output>{t('この会話は長くなりました。書き出して、新しい相談を始めてください。')}</output>}
     <details className={styles.privacy}><summary>{t('履歴はこの端末に保存・返答はクラウドで生成')}</summary>
       <p>{t('直近の会話を必要な範囲で送信します（最大10発言）。古い条件を引き継ぎたいときは、もう一度伝えてください。')}</p>

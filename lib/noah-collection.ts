@@ -10,15 +10,16 @@ import { parseNoahPinForStorage } from './noah-pin-storage.ts';
  */
 export const NOAH_COLLECTION_SOURCES = ['mcp-registry', 'github', 'huggingface', 'hackernews', 'npm', 'docker', 'smithery', 'awesome', 'producthunt', 'noah-read', 'x', 'reddit', 'bluesky'] as const;
 export type NoahCollectionSource = typeof NOAH_COLLECTION_SOURCES[number];
+export const NOAH_USE_CASE_LABELS = {
+  creative: '成人向け創作・会話', bids: '案件応募・受注', listings: '商品出品・販売',
+} as const;
+export type NoahCollectionUseCase = keyof typeof NOAH_USE_CASE_LABELS;
 export const NOAH_COLLECTION_LABELS: Record<NoahCollectionSource, string> = {
   'mcp-registry': 'MCP Registry', github: 'GitHub', huggingface: 'Hugging Face', hackernews: 'Hacker News', npm: 'npm', docker: 'Docker',
   smithery: 'Smithery', awesome: 'awesome一覧', producthunt: 'Product Hunt', 'noah-read': 'Noahが読んだ', x: 'X', reddit: 'Reddit', bluesky: 'Bluesky',
 };
-/**
- * 公開の紹介に出さない語（成人向け・顔の差し替え・脱衣など）。Noah は利用規約上、成人向けの道具を紹介しない。名前・説明・配布元の URL のどれかに当たれば、載せない。
- * 決まった語の照合だけ（ML なし）。外した数は収集機の状態に残す。
- */
-export const NOAH_COLLECTION_BLOCKED = /\b(?:nsfw|uncensored|nude|nudity|naked|porn\w*|hentai|erotic\w*|sexy|undress\w*|deepfakes?|face[ -]?swap\w*|lewd|onlyfans|r18|18\+)(?![\w])/iu;
+/** 脱衣専用ツールを示す語。名前・説明・配布元URLを照合する。 */
+export const NOAH_COLLECTION_BLOCKED = /\bundress\w*/iu;
 /**
  * 利用規約やライセンスをすり抜ける道具（試用のリセット・機械 ID の書き換え・クラック・キー生成・ゲームの不正の実行器・個人向けの定額の契約を API に変える中継）も紹介しない。
  * 2026-11-28 に本番のホームの 59 枚目に「Claude Code Pro Trial Reset & Machine ID」、74 枚目に「Codex Roblox Script Executor」が出ていた。
@@ -66,6 +67,8 @@ export type NoahCollectionItem = {
   id: string; source: NoahCollectionSource; name: string; summary: string; author: string;
   url: string; sourceUrl: string; observedAt: number; expiresAt: number;
   metrics?: NoahCollectionMetrics;
+  /** Search labels assigned by the GitHub and npm collectors. */
+  useCases?: NoahCollectionUseCase[];
   /** 出た時（作られた・公開された・投稿された時）。無い紹介は、確かめた時の 7 日前として扱う。 */
   createdAt?: number;
   run?: NoahCollectionRun;
@@ -136,7 +139,16 @@ export function parseCollectionSnapshot(value: unknown, now: number): NoahCollec
         metrics[metric as keyof NoahCollectionMetrics] = count;
       }
     }
-    const extra: Pick<NoahCollectionItem, 'createdAt' | 'run' | 'familyId'> = {};
+    const extra: Pick<NoahCollectionItem, 'createdAt' | 'run' | 'familyId' | 'useCases'> = {};
+    if (raw.useCases !== undefined) {
+      if ((source !== 'github' && source !== 'npm') || !Array.isArray(raw.useCases) || raw.useCases.length > Object.keys(NOAH_USE_CASE_LABELS).length) return fail();
+      const categories = new Set<NoahCollectionUseCase>();
+      for (const useCase of raw.useCases) {
+        if (typeof useCase !== 'string' || !Object.hasOwn(NOAH_USE_CASE_LABELS, useCase)) return fail();
+        categories.add(useCase as NoahCollectionUseCase);
+      }
+      if (categories.size) extra.useCases = [...categories];
+    }
     if (raw.createdAt !== undefined) { extra.createdAt = time(raw.createdAt); if (extra.createdAt > at + 120_000) return fail(); }
     if (raw.run !== undefined) { if (!NOAH_COLLECTION_RUNS.includes(raw.run as NoahCollectionRun)) return fail(); extra.run = raw.run as NoahCollectionRun; }
     if (raw.familyId !== undefined) {
@@ -196,6 +208,7 @@ export function noahCollectionCards(items: NoahCollectionItem[], order: 'hot' | 
     const order = (source: NoahCollectionSource) => (source === 'noah-read' ? 0 : NOAH_COLLECTION_SOCIAL.includes(source as never) ? 2 : 1);
     const sorted = [...list].sort((a, b) => order(a.source) - order(b.source) || b.observedAt - a.observedAt || a.id.localeCompare(b.id));
     const head = sorted[0];
+    const useCases = [...new Set(sorted.flatMap(item => item.useCases ?? []))];
     const run = RUN_ORDER.find(r => list.some(item => item.run === r));
     const familyId = list.find(item => item.run === 'phone' && item.familyId)?.familyId;
     // 同じ配布先を複数の出所が紹介していても、検査済みの図解が 1 件あれば統合後のカードへ残す。
@@ -203,7 +216,7 @@ export function noahCollectionCards(items: NoahCollectionItem[], order: 'hot' | 
     const sources = sorted.map(({ source, sourceUrl, author, metrics, observedAt, createdAt }) => ({ source, sourceUrl, author, metrics, observedAt, ...(createdAt ? { createdAt } : {}) }));
     const rank = { sources, run, name: head.name, summary: head.summary };
     const { run: _headRun, familyId: _headFamily, ...rest } = head;
-    return { ...rest, ...(run ? { run } : {}), ...(run === 'phone' && familyId ? { familyId } : {}), ...(pin ? { pin } : {}), sources, createdAt: noahCollectionNewsAt(sources), hot: noahCollectionHot(rank) };
+    return { ...rest, ...(run ? { run } : {}), ...(run === 'phone' && familyId ? { familyId } : {}), ...(pin ? { pin } : {}), ...(useCases.length ? { useCases } : {}), sources, createdAt: noahCollectionNewsAt(sources), hot: noahCollectionHot(rank) };
   });
   return cards.sort((a, b) => (order === 'new' ? b.createdAt - a.createdAt : b.hot - a.hot) || a.id.localeCompare(b.id));
 }

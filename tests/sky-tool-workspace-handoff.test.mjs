@@ -19,7 +19,7 @@ const compiled = ts.transpileModule(source, {
   compilerOptions: { jsx: ts.JsxEmit.ReactJSX, module: ts.ModuleKind.CommonJS, esModuleInterop: true },
 }).outputText;
 
-function render(toolId, workspace = false, { tools = catalog, hostMismatch = null } = {}) {
+function render(toolId, workspace = false, { tools = catalog, hostMismatch = null, noah = false } = {}) {
   const mounts = [];
   const inert = (name) => function RunnerProbe(props) {
     mounts.push({ name, tool: props.tool, workspace: props.workspace });
@@ -34,6 +34,7 @@ function render(toolId, workspace = false, { tools = catalog, hostMismatch = nul
     '@/lib/use-sky-tool-context': { useSkyToolContext: () => ({}) },
     '@/lib/sky-tool-compatibility': { detectSkyHost: () => 'mac', catalogHostMismatch: () => hostMismatch },
     'next/link': ({ children, ...props }) => React.createElement('a', props, children),
+    './noah-guided-detail': ({ name, action, children }) => React.createElement('main', { 'data-guided-detail': name }, action, children),
     '@/components/workspace-shell': ({ children }) => React.createElement('main', null, children),
     '@/components/ui/dialog': { Dialog: ({ open, children }) => open ? children : null },
     '@/components/tool-icon': { ToolIcon: () => null },
@@ -52,7 +53,7 @@ function render(toolId, workspace = false, { tools = catalog, hostMismatch = nul
   };
   const exports = {};
   runInNewContext(compiled, {
-    exports,
+    exports, URLSearchParams,
     require: (id) => {
       if (Object.hasOwn(modules, id)) return modules[id];
       if (id.endsWith('.module.css')) return {};
@@ -61,7 +62,7 @@ function render(toolId, workspace = false, { tools = catalog, hostMismatch = nul
       throw new Error(`Unexpected component dependency: ${id}`);
     },
   });
-  const html = renderToStaticMarkup(React.createElement(exports.default, { toolId, workspace }));
+  const html = renderToStaticMarkup(React.createElement(exports.default, { toolId, workspace, noah }));
   return { html, mounts };
 }
 
@@ -161,4 +162,13 @@ void test('connected CSV, citations and article cards link directly to a new com
   }
   for (const tool of catalog.filter((item) => !capabilityFor(item.id)?.available))
     assert.equal(render(tool.id).html.includes('/zema/compose?tool='), false, tool.id);
+});
+
+void test('each Noah catalog tool uses the full detail and keeps its existing Zema handoff', () => {
+  for (const tool of catalog) {
+    const { html, mounts } = render(tool.id, false, { noah: true });
+    assert.match(html, /data-guided-detail=/, tool.id);
+    assert.ok(html.includes(`/zema/tools/${encodeURIComponent(tool.id)}`), tool.id);
+    assert.deepEqual(mounts.map(item => item.name), ['bookmark'], tool.id);
+  }
 });

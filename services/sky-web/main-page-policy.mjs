@@ -1,21 +1,22 @@
 // Public document boundary for the Noah/Eve site. APIs, assets, stored work and
 // other hardware/campus hosts have their own routing and authorization.
 export const MAIN_PAGE_PATHS = [
-  '/', '/noah', '/noah/my', '/noah/activity', '/noah/saved',
-  '/noah/profile', '/noah/preferences', '/noah/help', '/noah/guides/cowagent-mac', '/noah/usage',
+  '/', '/princeton', '/noah', '/noah/activity', '/noah/saved',
+  '/noah/profile', '/noah/preferences', '/noah/help', '/noah/usage',
+  '/noah/manage/work', '/noah/manage/store', '/noah/manage/cloud', '/noah/manage/connections',
   '/noah/engineering', '/noah/engineering/combinations', '/noah/combinations',
   '/noah/agents/new', '/noah/agents/verified', '/noah/discover/agent', '/noah/ready/agent',
   '/noah/registration', '/noah/registration/browser', '/noah/publisher',
   '/noah/publish', '/noah/register', '/noah/developers',
   '/noah/devices', '/noah/network', '/noah/shared-compute', '/noah/free-cloud', '/noah/linux', '/noah/esim',
-  '/noah/mac/connect', '/noah/account', '/noah/purchases', '/noah/marketplace', '/noah/sell',
+  '/noah/mac/connect', '/noah/purchases', '/noah/marketplace', '/noah/sell',
   '/noah/add', '/noah/add/data', '/noah/outbox', '/noah/my/cloud-results',
-  '/noah/coconala/agent', '/noah/revenue-pack', '/noah/first-earning', '/noah/goals/health',
+  '/noah/revenue-pack', '/noah/first-earning',
   '/noah/review', '/noah/review/intake', '/noah/review/business',
   '/noah/review/teikibin', '/noah/review/pins',
-  '/os/eve', '/os/eve/remix', '/os/eve/combinations', '/account', '/account/import/pro',
-  '/settings', '/settings/system', '/rockstaros/guide',
-  '/legal', '/privacy', '/signin-with-chatgpt',
+  '/os/eve/combinations', '/account/import/pro',
+  '/settings',
+  '/signin-with-chatgpt',
 ];
 
 export const RETIRED_MAIN_PAGE_ROOTS = [
@@ -27,10 +28,18 @@ export const RETIRED_MAIN_PAGE_ROOTS = [
 ];
 
 export const MAIN_DISCOVERY_PATHS = [
-  '/', '/noah', '/noah/guides/cowagent-mac', '/noah/help', '/noah/engineering',
-  '/noah/combinations', '/legal/', '/privacy/',
+  '/', '/princeton', '/noah', '/noah/help', '/noah/engineering',
 ];
 
+export const RETIRED_MAIN_EXACT_PATHS = [
+  '/privacy', '/rockstaros/guide', '/settings/system',
+  '/legal', '/connect/service', '/connect/done',
+  '/connect', '/account', '/noah/account',
+  '/noah/guides/cowagent-mac', '/noah/goals/health', '/noah/coconala/agent',
+  '/noah/my', '/os/eve/remix', '/os/eve',
+];
+
+const retiredExact = new Set(RETIRED_MAIN_EXACT_PATHS);
 const exact = new Set(MAIN_PAGE_PATHS);
 const below = (path, root) => path === root || path.startsWith(root + '/');
 const dynamic = /^\/noah\/(?:agents|boards|code|combinations|feedback|invites|library|releases|tasks|tools)\/[^/]+$/;
@@ -45,7 +54,7 @@ export function normalizedMainPath(path) {
 export function mainPageStatus(pathname) {
   const path = normalizedMainPath(pathname);
   if (!path) return 404;
-  if (RETIRED_MAIN_PAGE_ROOTS.some(root => below(path, root))) return 410;
+  if (retiredExact.has(path) || RETIRED_MAIN_PAGE_ROOTS.some(root => below(path, root))) return 410;
   if (exact.has(path) || dynamic.test(path) || /^\/(?:noah\/engineering|os\/eve)\/combinations\/[^/]+$/.test(path)) return 200;
   // Device claim callbacks and existing installation/deep-link handoffs.
   if (below(path, '/connect') || path === '/install') return 200;

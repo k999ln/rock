@@ -1,0 +1,41 @@
+{
+  "schema": "eve.noah-os-cloud/1",
+  "observedAt": "2026-11-02T09:46:35.865Z",
+  "executionKind": "os-cloud",
+  "provider": "Pollinations Classic",
+  "model": "openai-fast",
+  "reportedModel": "gpt-oss-20b",
+  "runId": "598f50e1-863a-40e3-8e7c-c3de3f088834",
+  "providerJobId": "ef01d554-a1de-411d-9380-e3cae3c61137",
+  "providerResponseId": "pllns_73d153cdb42519af3bb0cb880a13ef92",
+  "usage": {
+    "inputTokens": 445,
+    "outputTokens": 67,
+    "totalTokens": 512,
+    "elapsedMs": 5887
+  },
+  "finishReason": "stop",
+  "result": "2 + 3 は 5 です。",
+  "chargeMinor": 0,
+  "currency": "USD",
+  "costBasis": "anonymous-classic-free-tier",
+  "realPosts": 1,
+  "noahReadbackMatched": true,
+  "providerReceiptMatched": true,
+  "auth": "local test principal",
+  "contract": "one-hour synthetic free-only",
+  "payments": 0,
+  "newCloudResources": 0,
+  "ownMlxAdapterLoaded": false,
+  "qualityAccepted": false,
+  "productionAuthAccepted": false,
+  "reproduction": "node --experimental-strip-types scripts/probe-noah-os-cloud.mjs work/noah-os-cloud-<unique>",
+  "sourceHashes": {
+    "lib/noah-eve.ts": "716ae3af0b2e8b6bb1780733746ee13f18299ab06bd2a0ee0b4f39f556f37cad",
+    "lib/noah-eve-contract.ts": "ca096422df5ef1d5e66d7a14b56003f60d8250bd7aacfd75f78bf1e87e4e9822",
+    "lib/sky-free-cloud.ts": "df8cfef36f8a4ebd2c8328fdb1b7bd90b85b6b3d966b370aa5c8543a96a1405a",
+    "lib/workflow.ts": "70624f4c2cfc095d2db2a4424563eb22f60444f05d6591540035c959ab63fe90",
+    "app/api/noah/eve/route.ts": "9438197e2440836b7ec834c8b27805e91c57199f8734bafe5d3b53d2d9d584f8",
+    "scripts/probe-noah-os-cloud.mjs": "b6827c53d4a47fc278c39f55447b966675d32002389d1e0bee2b93e133f2df3d"
+  }
+}

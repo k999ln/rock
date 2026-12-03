@@ -97,3 +97,16 @@ self.addEventListener('fetch', (event) => {
       }),
   );
 });
+
+// Empty Web Push payloads deliberately keep private work out of push services.
+self.addEventListener('push', (event) => {
+  event.waitUntil(self.registration.showNotification('Noah', {
+    body: '確認できる更新があります。Noahを開いて確認してください。',
+    tag: 'noah-work-update',
+    data: { path: '/noah/activity' },
+  }));
+});
+self.addEventListener('notificationclick', (event) => {
+  event.notification.close();
+  event.waitUntil(self.clients.openWindow(new URL('/noah/activity', self.location.origin).href));
+});

@@ -45,7 +45,8 @@ GitHub ActionsのLinux runnerで5分ごとに期限を確認し、同じ収集�
 - 診断/停止: GitHub Actionsの「Noah cloud Agent collection」で結果を読む。公開するログは件数・出所の状態・実行IDのみ。workflowをDisableすると定期収集が止まり、R2の台帳と掲載は残る。復旧はEnable後にRun workflow。
 - 実行全体の結論と、出所ごとの実掲載は分けて読む。`outcomes.execution` は取り込み・他出所の異常も含むが、`outcomes.publication` と `published[]` は実際に公開受け口が受けた数。掲載後は公開 Hacker News API の最新 `observedAt` を再読し、`freshness` に記録する。2時間以上なら鮮度の異常として扱う。手動の計測は `node --experimental-strip-types scripts/noah-collection-freshness.mjs --origin https://avoado.si --source hackernews`。
 - GitHubの[定期実行](https://docs.github.com/en/actions/reference/workflows-and-actions/events-that-trigger-workflows)は混雑時に遅延する。公開repoで60日活動がないと自動無効化されるため、[状態確認と再有効化](https://docs.github.com/en/actions/how-tos/manage-workflow-runs/disable-and-enable-workflows)を運用に含める。Macを起動して再開する設計には戻さない。
-- 正本切り替えまで、本番へ掲載するのは `k999ln/rock` の `main`。Codexの毎時の予備実行も同じ `main` を起動し、実行中の収集があれば完了を待つ。`iceiceice999/rock` には既存の掲載キーを安全な場所から設定し、移行先の `main` に `data/noah-scout/leads.json` と、それを sparse-checkout して掲載する収集機が入っていることを確認する。旧workflowを無効にして実行が残っていないことを確認した後で、repository variable `NOAH_COLLECTION_ACTIVE=true` を設定する。新しい正本の `main` から手動実行し、公開APIが更新されたら予備実行の参照先も切り替える。復旧時は新側の変数を無効にし、詳細を確認してから旧側を有効に戻す。
+- 2026-12-01 本番の掲載元を `iceiceice999/rock` の `main` に切り替えた。旧 `k999ln/rock` のworkflowを停止し、進行中の実行が0件になってから正本の `NOAH_COLLECTION_ACTIVE=true` を設定。正本が旧runのcheckpointを復元し、10出所のスナップショットを更新した。初回は一括取り込みの検証エラーが残った。[初回実行](https://github.com/iceiceice999/rock/actions/runs/46469016201)・[修正と掲載確認](https://github.com/iceiceice999/rock/pull/156)
+- 切り戻す場合は正本側の変数を無効にし、進行中の収集が終了してから旧workflowを有効にする。チェックポイントは共通のR2で引き継ぐ。
 
 公開トップ `/noah` に出所を偏らせない収集カードを直接表示する。詳細な検索と一覧は `/noah/agents`。画面が表示中は60秒ごととフォーカス復帰時に再取得し、外部評価も更新する。
 
@@ -59,7 +60,7 @@ GitHub ActionsのLinux runnerで5分ごとに期限を確認し、同じ収集�
   | --- | --- | --- | --- | --- |
   | Hacker News | Algolia の検索（直近 7 日、MCP・AI agent など 4 語）。配布元（GitHub・HF・npm）へのリンクか Show HN で、題名に MCP・agent などがある物だけ | 30 分 | 投稿の時刻 | — |
   | GitHub（MCP） | 検索 `topic:mcp-server` など 4 つ、直近 14 日に作られた物をスターの多い順 | 2 時間 | 作られた日 | — |
-  | Hugging Face（MCP） | Space のタグ `mcp-server` を新しい順・いいね順。`not-for-all-audiences` は読まない | 2 時間 | 作られた日 | ブラウザで試せる |
+  | Hugging Face（MCP） | 一般にアクセスできる `mcp-server` Space を新しい順・いいね順。成人向けタグ付きも対象 | 2 時間 | 作られた日 | ブラウザで試せる |
   | npm | 鍵語 `mcp-server`・`modelcontextprotocol`・`mcp` | 6 時間 | 最後の公開日（初回に読んだ物は 30 日前） | Macで動く |
   | Docker | `hub.docker.com` の mcp 名前空間（未認証で読める 1 頁目を、更新順と取得数順で） | 6 時間 | 登録日 | Macで動く |
   | awesome 一覧 | punkpeye・wong2・jaw9c の README（ETag で変わった時だけ） | 6 時間 | 初めて見た時（初回に読んだ行は 30 日前） | 鍵が要る（一覧が OAuth 等と書く物） |
@@ -68,8 +69,8 @@ GitHub ActionsのLinux runnerで5分ごとに期限を確認し、同じ収集�
 - 読まない所: Glama（鍵と、表示する全画面への Glama の表示とリンクの義務）、PulseMCP（新 API は申請制）、Bluesky の未認証の検索（403）。X の公式 API は従量課金なので、運営の鍵が無い間は読まない。
 - X・Reddit・Bluesky（本人「Codexにやらせて」）: 運営の Codex が、検索で見つかる公開ページを人の速さで読み、リンクと数だけを `leads.json` に書く。`NOAH_COLLECTION_KEY=… node --experimental-strip-types scripts/noah-collector-social.mjs --file leads.json --dir work/noah-social --publish https://avoado.si`（`--dry-run` で形だけ確かめる）。投稿の本文・利用者名は受け取らない（X・Bluesky は @handle、Reddit は板 r/… だけ）。期限は X 1 日・Reddit と Bluesky 3 日。ログインしたままの自動読み取りは X・Reddit の規約で禁止されているので、しない。鍵の無いクラウドの収集機は X の紹介を出さない（Codex の掲載を空で上書きしない）。
 - 並び（`lib/noah-collection.ts`）: 1 枚の点 = log10(票) + 出た時 / 12.5 時間。票 = 話題（スター 1・いいね 1（HF は 5）・リポスト 3・点 1・コメント 0.5・賛成 1・週の取得 0.01・取得 0.001・接続 0.1。1 つの数は 1,000 票まで）＋ 動かし方（スマホで今すぐ 40・ブラウザ 15・Mac 5・鍵 0）＋ 日本語の説明 10 ＋ 別の出所での話題 10 ×（出所の数 − 1）。出た時は、出所のうち新しい方（古い repo でも、今日の投稿で話題になれば今日）。学習・乱数なし。`GET /api/noah/collection?order=hot|new`。トップの欄は、出所ごとに 1 枚ずつ、点の高い出所から。
-- 1 つの出所の中では、同じ配布元・同じ名前の写しは上の 1 件だけ。成人向けの語（`NOAH_COLLECTION_BLOCKED`）に当たる紹介は、収集機でも公開の API でも出さない。利用規約やライセンスをすり抜ける道具（試用のリセット・機械 ID の書き換え・クラック・キー生成・ゲームの不正の実行器・個人向けの定額の契約を API に変える中継。`NOAH_COLLECTION_CIRCUMVENTION`）も同じく出さない（2026-11-28 に本番のホームの 59 枚目に「Claude Code Pro Trial Reset & Machine ID」、74 枚目に「Codex Roblox Script Executor」が出ていた。試験は `tests/noah-collection-circumvention.test.mjs`）。公式の製品を名乗る、作者の違うインストーラー（`NOAH_COLLECTION_IMPERSONATION`。偽物を配ってマルウェアを入れさせる型）も出さない（2026-11-28 に本番のホームの 145 枚目に「claude-code-cli-windows-native-installer」が出ていた。その日のうちに GitHub から読めなくなった。自分の物を入れる道具や、道具の追加の手伝いは外さない。試験は `tests/noah-collection-impersonation.test.mjs`）。
-- 一覧（グリッド）へ自動で入れる: クラウドの収集機は `--import` で、握手の済んだ系列を `POST /api/noah/intake/import` へ送る。認証は `NOAH_COLLECTION_KEY` の HMAC（時刻・POST・この path・本文 hash。掲載の署名は path が違うので使えない）。Origin の付いた要求は審査者の扱いのまま。送るのは前回から変わった系列だけ（握手の時刻・速さだけの変化では送らない）。押すだけで試せる物・新しく握手が通った物から、1 日（UTC）400 系列・1 回 120 系列まで。手元で載らなくなった系列は今の行を送り、本番でも外す。成人向けの語に当たる系列は入れない。本番がまだ受け付けない版の間は `not_ready`（失敗にしない）。止める時は workflow の `--import` を外す。
+- 1 つの出所の中では、同じ配布元・同じ名前の写しは上の 1 件だけ。成人向けの紹介も収集・公開し、名前や説明で検索できる。顔の差し替え（face swap・deepfake）は掲載対象。名前・説明・配布元URLに脱衣専用ツールを示す `undress` 系の語がある紹介は除外する。利用規約やライセンスをすり抜ける道具（試用のリセット・機械 ID の書き換え・クラック・キー生成・ゲームの不正の実行器・個人向けの定額の契約を API に変える中継。`NOAH_COLLECTION_CIRCUMVENTION`）も同じく出さない（2026-11-28 に本番のホームの 59 枚目に「Claude Code Pro Trial Reset & Machine ID」、74 枚目に「Codex Roblox Script Executor」が出ていた。試験は `tests/noah-collection-circumvention.test.mjs`）。公式の製品を名乗る、作者の違うインストーラー（`NOAH_COLLECTION_IMPERSONATION`。偽物を配ってマルウェアを入れさせる型）も出さない（2026-11-28 に本番のホームの 145 枚目に「claude-code-cli-windows-native-installer」が出ていた。その日のうちに GitHub から読めなくなった。自分の物を入れる道具や、道具の追加の手伝いは外さない。試験は `tests/noah-collection-impersonation.test.mjs`）。
+- 一覧（グリッド）へ自動で入れる: クラウドの収集機は `--import` で、握手の済んだ系列を `POST /api/noah/intake/import` へ送る。認証は `NOAH_COLLECTION_KEY` の HMAC（時刻・POST・この path・本文 hash。掲載の署名は path が違うので使えない）。Origin の付いた要求は審査者の扱いのまま。送るのは前回から変わった系列だけ（握手の時刻・速さだけの変化では送らない）。押すだけで試せる物・新しく握手が通った物から、1 日（UTC）400 系列・1 回 120 系列まで。手元で載らなくなった系列は今の行を送り、本番でも外す。成人向けの系列も同じ接続確認を経て掲載する。本番がまだ受け付けない版の間は `not_ready`（失敗にしない）。止める時は workflow の `--import` を外す。
 - 紹介のカードの「スマホで今すぐ」と「Noahで開く」は、一覧へ入れ終えて載っている系列だけ。
 - グリッドのお試し（まだ実績の無い物）は、新しく握手が通った順。押すだけで試せる物は 3 日分新しく扱う（`NOAH_PIN_RANK.freshOneTapMs`）。
 - 合格条件: 出所ごとの期限・失敗の待ち（Retry-After）・ETag の保持、1 つの出所の失敗で他が止まらない、初回の一覧が新着にならない、投稿本文・利用者名・追跡の引数の不保存、署名の別 path・偽造・Origin 付きの拒否、変わった物だけ・日の上限、鍵の無い収集機が X を上書きしない。`tests/noah-collection-sources.test.mjs`。
@@ -87,6 +88,12 @@ GitHub ActionsのLinux runnerで5分ごとに期限を確認し、同じ収集�
 | Noahが読んだ（`noah-read`） | Codex の Luna Max が、Noah 用の X アカウントのリスト「Noah scouts」（`data/noah-scout-curators.json`）を 1 日 1 回読み、投稿・引用元・配布元まで読んで日本語で書いた理解。`data/noah-scout/leads.json` に書き、クラウドの収集機が毎回まとめて載せる（2026-11-23 から。運営の Mac に鍵を置かない）。1 枚のカードの説明の先頭に出る | 1 日 |
 
 本番の受け口が新しい出所をまだ知らない間（Sites の配備の前）は、収集機はその出所を `not_ready` として飛ばし、失敗にしない。
+
+## 世界各地の成人向け創作・案件応募・商品出品
+
+GitHubの公開リポジトリとnpmの公開パッケージで、成人向けの架空の創作・会話、案件への応募・入札、自分の商品を出品・公開する道具を巡回する。国やスター数による下限を設けず、日本語や英語のほか、中国語、韓国語、スペイン語、ポルトガル語、フランス語、ドイツ語の検索語も順に使う。検索語にヒットした候補は、配布元が公開する名前・説明・タグを用途と照合する。Noahの掲載から実際の応募・出品が送信されることはない。
+
+正本の定期ジョブが、収集元ごとの次回確認時刻と前回の続きから巡回する。収集プログラム・確認済み候補の変更がmainに入ったときも同じジョブを起動する。応募・出品の可否と、実際に採用・販売が成立したかは個別の掲載に区別して記す。
 
 ## 図解ピンの生成（task 131）
 

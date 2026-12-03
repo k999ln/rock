@@ -1,3 +1,5 @@
+import { NOAH_COMPANION_MESSAGES } from './noah-i18n-companion.ts';
+import { NOAH_COMPANION_REGISTRATION_MESSAGES } from './noah-companion-registration.ts';
 import { NOAH_REGISTRATION_MESSAGES } from './noah-i18n-registration.ts';
 import { NOAH_PROFILE_CONSENT_MESSAGES } from './noah-i18n-profile-consent.ts';
 import { NOAH_FLOW_MESSAGES } from './noah-i18n-flow.ts';
@@ -37,6 +39,8 @@ export const NOAH_MESSAGES: Record<
   readonly [string, string, string, string, string]
 > = {
   ...NOAH_REGISTRATION_MESSAGES,
+  ...NOAH_COMPANION_MESSAGES,
+  ...NOAH_COMPANION_REGISTRATION_MESSAGES,
   ...NOAH_PROFILE_CONSENT_MESSAGES,
   ...NOAH_SOCIAL_MESSAGES,
   ...NOAH_EXTRA_MESSAGES,
@@ -49,6 +53,9 @@ export const NOAH_MESSAGES: Record<
   ...NOAH_THEATER_MESSAGES,
   ...NOAH_ENGINEERING_EVE_MESSAGES,
   '使った量: モデル {calls} 回・{neurons} neuron（無料の枠の中。有料プランの値段なら 約 {yen} 円）': ['Used: {calls} model calls, {neurons} neurons (within the free allowance; about ¥{yen} at paid-plan prices)', '用量：模型 {calls} 次、{neurons} neuron（在免费额度内；按付费方案约 {yen} 日元）', '사용량: 모델 {calls}회, {neurons} neuron(무료 한도 내. 유료 요금으로는 약 {yen}엔)', 'Uso: {calls} llamadas al modelo, {neurons} neuronas (dentro del cupo gratuito; unos {yen} ¥ con precios del plan de pago)', 'الاستخدام: {calls} من استدعاءات النموذج، {neurons} نيورون (ضمن الحصة المجانية؛ نحو {yen} ين بأسعار الخطة المدفوعة)'],
+  'プロフィール': ['Profile', '个人资料', '프로필', 'Perfil', 'الملف الشخصي'],
+  '次のリセット': ['Next reset', '下次重置', '다음 초기화', 'Próximo reinicio', 'وقت التجديد التالي'],
+  '今日の無料クラウド枠の残り': ['Free cloud allowance remaining today', '今日剩余云端免费额度', '오늘의 남은 무료 클라우드 한도', 'Cupo gratuito restante hoy', 'المتبقي من حصة السحابة المجانية اليوم'],
   '今日の無料のクラウドの枠を使い切りました。日本時間の朝 9 時に戻ります。': ['Today\'s free cloud allowance is used up. It resets at 9:00 Japan time.', '今天的免费云端额度已用完，将于日本时间上午 9 点恢复。', '오늘의 무료 클라우드 한도를 모두 사용했습니다. 일본 시간 오전 9시에 다시 채워집니다.', 'Se agotó el cupo gratuito de la nube de hoy. Se renueva a las 9:00, hora de Japón.', 'نفدت حصة السحابة المجانية لليوم. تتجدد في الساعة 9:00 بتوقيت اليابان.'],
   '今日のあなたの無料のクラウドの枠を使い切りました。日本時間の朝 9 時に戻ります。': ['You have used your free cloud allowance for today. It resets at 9:00 Japan time.', '您今天的免费云端额度已用完，将于日本时间上午 9 点恢复。', '오늘 내 무료 클라우드 한도를 모두 사용했습니다. 일본 시간 오전 9시에 다시 채워집니다.', 'Usaste tu cupo gratuito de la nube de hoy. Se renueva a las 9:00, hora de Japón.', 'لقد استخدمت حصتك المجانية من السحابة لهذا اليوم. تتجدد في الساعة 9:00 بتوقيت اليابان.'],
   'この依頼は、無料のクラウドの 1 件の上限を超えます。依頼を短くするか、小さく分けてください。': ['This request exceeds the free cloud limit for one job. Shorten it or split it into smaller requests.', '此请求超出免费云端单个任务的上限。请缩短请求或拆分成更小的请求。', '이 요청은 무료 클라우드의 1건 한도를 넘습니다. 요청을 줄이거나 작게 나눠 주세요.', 'Esta solicitud supera el límite gratuito de la nube para un trabajo. Acórtala o divídela en partes más pequeñas.', 'يتجاوز هذا الطلب حد السحابة المجانية لمهمة واحدة. اختصره أو قسّمه إلى طلبات أصغر.'],
@@ -58,6 +65,17 @@ export const NOAH_MESSAGES: Record<
   '依頼例': ['Example request', '请求示例', '요청 예시', 'Ejemplo de solicitud', 'مثال على الطلب'],
   'この例を使う': ['Use this example', '使用此示例', '이 예시 사용', 'Usar este ejemplo', 'استخدم هذا المثال'],
   '接続を確認': ['Confirm connection', '确认连接', '연결 확인', 'Confirmar conexión', 'تأكيد الاتصال'],
+  '見送る': ['Skip', '跳过', '건너뛰기', 'Saltar', 'تخطي'],
+  '{agent}を見送る': ['Skip {agent}', '跳过 {agent}', '{agent} 건너뛰기', 'Saltar {agent}', 'تخطي {agent}'],
+  '{agent}を見送りました': ['Skipped {agent}', '已跳过 {agent}', '{agent} 건너뜀', 'Se omitió {agent}', 'تم تخطي {agent}'],
+  '元に戻す': ['Undo', '撤销', '되돌리기', 'Deshacer', 'تراجع'],
+  '← 見送る / 接続 →': ['← Skip / Connect →', '← 跳过 / 连接 →', '← 건너뛰기 / 연결 →', '← Saltar / Conectar →', '← تخطي / اتصال →'],
+  'サインインして接続': ['Sign in to connect', '登录后连接', '로그인하여 연결', 'Iniciar sesión para conectar', 'سجّل الدخول للاتصال'],
+  'このAgentの接続・利用条件を確認してください。': ['Review the connection and usage requirements for this Agent.', '请查看此 Agent 的连接和使用条件。', '이 Agent의 연결 및 사용 조건을 확인하세요.', 'Revisa los requisitos de conexión y uso de este Agent.', 'راجع شروط الاتصال واستخدام هذا الوكيل.'],
+  '次へ': ['Next', '下一张', '다음', 'Siguiente', 'التالي'],
+  '詳細を開く': ['Open details', '打开详情', '상세 열기', 'Abrir detalles', 'فتح التفاصيل'],
+  '接続済み · 使う': ['Connected · Use', '已连接 · 使用', '연결됨 · 사용', 'Conectado · Usar', 'متصل · استخدام'],
+  '表示できるAgentはここまでです。': ['You have reached the end of the available Agents.', '已浏览完可用的 Agent。', '표시할 수 있는 Agent를 모두 확인했습니다.', 'Has llegado al final de los Agent disponibles.', 'لقد وصلت إلى نهاية الوكلاء المتاحين.'],
   '依頼に入力した内容は、依頼を送るときに提供元へ送信されます。': ['The provider receives the information you enter when you submit a request.', '发送请求时，填写的信息将发送给提供方。', '요청을 보낼 때 입력한 정보가 제공자에게 전달됩니다.', 'El proveedor recibe los datos introducidos al enviar la solicitud.', 'يتلقى المزوّد المعلومات المدخلة عند إرسال الطلب.'],
   '接続にはNoahへのログインが必要です。': ['Sign in to Noah to connect.', '连接前需要登录 Noah。', '연결하려면 Noah에 로그인하세요.', 'Inicia sesión en Noah para conectar.', 'سجّل الدخول إلى Noah للاتصال.'],
   '操作の流れと道具': ['Steps and tools', '步骤与工具', '단계와 도구', 'Pasos y herramientas', 'الخطوات والأدوات'],

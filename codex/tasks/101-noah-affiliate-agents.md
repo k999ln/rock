@@ -137,3 +137,21 @@
 - 検証: 関連10試験成功。全体verifyは未変更eve-smith-mii-browserのtimeoutで初回失敗し単独2試験成功。全体verifyの再実行が全工程成功（主要5,164 pass / 5 skip / 0 fail、API1,918、CSV385、build等）。
 
 - Git: [PR #17](https://github.com/iceiceice999/rock/pull/17)。全体verify成功のコードa635654acと公開受入を保持。
+
+## 2026-11-23 匿名fixtureによる照合補正（ローカル、PR未作成）
+
+- 担当範囲: business-core/sources/store、法人Agent/取得試験、新規noah-business-reconciliation試験、関連記録のみ。本番配備・設定・定期実行・WP/ECの24時間ゲートは変更なし。
+- 未取得額nullと観測済み0を分離し、工程・取得範囲・日時・staleを運営レポートに保持。同じ銀行証拠の別ID再利用を拒否。保存済みの重複/不整合も実入金額から除外。
+- 初回検証: `node --experimental-strip-types --test tests/noah-business-reconciliation.test.mjs tests/noah-business-agent.test.mjs tests/noah-business-sources.test.mjs` 20/20成功。対象oxlint成功。組み合わせ・公開サイト診断・入口・revenue照合の23試験も成功（関連計43試験）。
+- 未完了: 実ASP再認証と実支払内訳取得、銀行の読取接続/実入金受入。確定後の取消・返金は差異として取込を拒否し保留、専用訂正台帳は未実装。別支払通知書を合算した入金も配賦を推定しない。今回は架空成果の本番投入なし、コード未配備。
+
+- 全体 `PATH=/opt/homebrew/opt/openssl@3/bin:$PATH npm run verify` は型検査/lintまで成功、Node 5,175件中5,169成功・5skip・1失敗で停止。未変更の `tests/esim-distribution-fulfillment.test.mjs:195` がランダムUUID内の文字列1500を金額の漏えいとして検出した。単独再実行は3/3成功。試験・対象外コードは変更なし、全体一括成功とは扱わない。後続build/API等はこのverifyでは未実行。最終のキャンペーン別null補正後は法人関連20試験と対象oxlintを再検証済み。
+- ログ: `/tmp/noah-business-reconciliation-verify.log`、`/tmp/noah-business-reconciliation-focused.log`、`/tmp/noah-business-reconciliation-related.log`、`/tmp/noah-business-reconciliation-unrelated-retry.log`。未commitのローカル差分で引き渡す。PR/配備は今回未実施。
+
+## 2026-12-02 匿名照合の再検査（ローカル、未配備）
+
+- 既存の未配備差分を維持し、保存済み成果の証拠参照欠落・発生日/決定日/観測日の逆転・未来観測を入金再集計から除外した。
+- 改善判断へ取得状態を渡し、未取得の確定成果件数はnullを保持。古いASP観測、銀行未照合の状態を実入金比較へ使わない。実行間隔、定期実行設定、WP/ECの公開ゲートは変更なし。
+- 匿名fixtureで失敗を再現した2試験を追加。法人関連と周辺の74試験成功、対象oxlint警告/エラー0。全体verifyは今回未実行。以前の全体verifyの制限は上記を参照。
+- 実ASP再認証・実支払通知書の内訳取得・銀行の読み取り接続/実入金受入は残件。確定後取消/返金の訂正台帳と複数通知書の入金配賦は未実装。実申込・外部連絡・本番設定変更・配備なし。
+- 最終の対象検証: 法人・組み合わせ・自社一覧・WP/EC診断/入口・収益照合の8ファイル50試験が全て成功。`git diff --check` 成功。ログはGit外 `work/noah-affiliate-delivery-20261122/reconciliation-focused-20261202.log`。

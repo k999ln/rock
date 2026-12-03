@@ -62,6 +62,10 @@
 
 不一致は「直す所」として作者へ返す。無料かつコード公開は、全部通れば載る。有料またはコード非公開は、作者の名前（会社名）と所在地の確認と、人の審査へ進む（10-10）。人が見るのはこの報告と差分。自己承認は不可（現行）。
 
+## Noahのタイムライン掲載
+
+公開された版の掲載先はNoahのタイムライン。ページの実装と掲載確認は [Eveで作るAgentの掲載テンプレート](../structure/04-eve-noa-amc-sky.md#eveで作るagentの掲載テンプレート) に従う。
+
 ## API と状態
 
 - `POST /api/noah/builds`: `{ id, draftId, revision }`。Work を 1 件作る。同一 Origin と ownerScope が必須。
@@ -88,3 +92,11 @@
 - 合格条件: 偽装Pickle/実行ファイルと危険な読込設定の自動実行0、異常GGUFの推論起動0、保存済みキャッシュの検査省略0。合成入力だけで拒否を検証し、実マルウェアを取得/実行しない。
 - 範囲: パターンとファイル構造の検査。一般的なアンチウイルス、未知の実行器の脆弱性、学習データ汚染・モデル内部の振る舞いのバックドア、全モデルの安全認証は提供しない。HFソース取得は従来どおりコードだけで、除外された重みを検査済みとしない。Ollamaの既存固定カタログとdigest制約は維持。
 - 一次資料（2026-11-29確認）: [Hugging Face Pickle検査](https://huggingface.co/docs/hub/en/security-pickle)、[ReversingLabsのnullifAI報告](https://www.reversinglabs.com/press-releases/reversinglabs-identifies-novel-ml-malware-hosted-on-leading-hugging-face-ai-model-platform)、[GGUF仕様](https://github.com/ggml-org/ggml/blob/master/docs/gguf.md)。
+
+## Eveへ既存Agentを渡す（2026-12-02）
+
+- Eveの相談入力欄に既存AgentのURL・コードを貼るか、ファイルを添え、「このAgentを整えて掲載する」で既存の登録処理へ渡す。新規ビルドと同じ原本保存・Spider検査・対応するリファクタを使う。
+- 公開GitHub/Hugging FaceのトップURLはコード取得欄へ引き継ぐ。本人が保存・整理の権利を確認して取得する。その他の公開HTTPS URLは接続情報の下書きにする。接続方式は作者が確認し、URLだけで提供元のコードを変更したことにしない。
+- コードとファイルは相談モデルに自動送信しない。登録前に名前・説明・作者・利用条件を確認できる。登録後は保存されたIDの差分・検証結果を開き、同じIDの掲載準備へ進む。
+- 公開Webでは既存の限定構文整理、対応するローカル実行先では固定テスト付き整理を利用する。未対応・検証失敗は原本を保持して理由を示す。登録だけでは掲載申請・公開・実行を行わない。
+- 合格条件: 貼付コード/添付bytesの引継ぎ一致、権利未確認の登録0、取り込み操作で相談モデルへの送信0、登録IDと掲載対象IDの不一致0、検証できない版への動作合格表示0。390px/1280pxで入力・整理・結果確認に進める。

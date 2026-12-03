@@ -17,6 +17,7 @@ export default function SkyServiceHelp() {
       <section aria-labelledby="sky-help-start"><h2 id="sky-help-start">まず一つのツールを使う</h2>
         <ol><li>マーケットでツールを選び、機能・利用条件・実行場所・費用を確認します。</li><li>利用画面でサインインします。ChatGPTのサインインと、外部siのAPI利用料は別です。</li><li>サンプルまたは自分の入力で実行し、結果を確認します。</li><li>必要な成果をファイルで保存します。文章ツールは「この端末に保存」も選べます。</li></ol>
         <p><Link href="/noah/tools/mr-citations">出典整理を開く</Link> · <Link href="/noah/tools/mr-free-article">記事の無料版メーカーを開く</Link></p>
+        <Link href="/princeton" lang="en">Noah and Eve for Princeton</Link>
       </section>
       <section aria-labelledby="sky-help-service"><h2 id="sky-help-service">サービスの接続状態</h2>
         <div aria-live="polite">{service ? <dl>

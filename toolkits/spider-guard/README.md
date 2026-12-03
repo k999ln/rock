@@ -1,5 +1,17 @@
 # Spider code inspector
 
+## 公開TorのAIエージェントを追う
+
+個人用の定期実行はMacのTorクライアントと、このチャットのCodexオートメーションを使用する。Tor Project、Tor Project Forum、Proton、Planet Debianの公開RSSをTor経由で取得し、Spiderのテキスト検査後に記事をローカルのSQLiteへ保存する。調査担当が新着を読み、公開フィードに出た言及と、調査機関が観測した地下活動を区別して本人に知らせる。掲載だけで動作場所や自律性は確定しない。
+
+- `node toolkits/spider-guard/agent-watch.mjs collect` で定期実行と同じ取込を開始する。Python 3、Node 22.13以上、curl、localhostの9050番で受けるTorクライアントを使用する。取得失敗時は配信元別の結果と終了値2を返す。成功した配信は保存される。
+- `inbox` は未確認の記事を20件ずつ表示する。確認担当は名称・具体的な仕事・根拠を照合し、`record` に標準入力でJSON配列を渡す。各項目は `name`、`role`、`evidence`、公開出典の `reference` または取得済み記事の `articleId` を持つ。取得記事に補強資料があれば両方を指定できる。確認を終えた記事だけを `reviewed ID…` に渡す。
+- `scope` は掲載だけなら `onion-mention`、地下での提供・利用の根拠があれば `underground`、当該サービスがTorで提供される根拠があれば `tor-service`。記事内の言及だけなら候補として記録する。地下での提供・利用の初出、Tor提供の判明、裏付けの更新を通知待ちに入れる。
+- `mention` は発信者の主張、`documented` は第三者による資料・画面・投稿の確認、`tested` は独立した動作検証。`baseline` は既報を初期登録する。
+- `pending` で未配信の発見を取得し、実際に本人に届けた後に `delivered ID…` で受領を記録する。中断時は通知待ちから再開する。保存先は `work/spider-agent-watch/state.sqlite`。配信を止める場合は「Spider｜公開TorのAIエージェント発見」を一時停止する。
+
+テストは `node --test tests/spider-agent-watch.test.mjs` で実行する。
+
 For repository work, a separate metadata-only risk planner prioritizes defensive checks for important paths and fixed keywords:
 
 ```sh

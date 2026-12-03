@@ -19,12 +19,12 @@ final class SkyAgentExecution {
         }
         if(!SkyAddonStore.validWorkInput(input))throw new SecurityException("AGENT_TOOL_PROVENANCE_INVALID");
         JSONObject provenance=input.getJSONObject("agentProvenance"),recipe=provenance.getJSONObject("recipe");
+        new SkyAddonStore(context).agentFor(provenance.getString("addonDigest"));
         if(!"local-tools/1".equals(recipe.getString("runner"))) {
             if(adapter)throw new SecurityException("AGENT_TOOL_PROVENANCE_REQUIRED");
             return null;
         }
-        // Revoke blocks pending Tool steps; existing artifacts stay in the Engine.
-        new SkyAddonStore(context).agentFor(provenance.getString("addonDigest"));
+        // Revoke blocks every pending Agent step, including text-only work; artifacts stay saved.
         String[] stages=AgentToolChain.stages(AgentToolPayload.operations(recipe));
         if(ticket.step<0||ticket.step>=stages.length||!ticket.tool.equals(stages[ticket.step]))
             throw new SecurityException("AGENT_TOOL_STAGE_CHANGED");

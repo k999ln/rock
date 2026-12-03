@@ -183,7 +183,11 @@ export function MarketplacePurchase({ offer, mode, compatible = true, onOfferCha
   </section>;
 }
 
-function CommercePage({ title, description, children }: { title: string; description: string; children: ReactNode }) {
+function CommercePage({ title, description, children, embedded = false }: { title: string; description: string; children: ReactNode; embedded?: boolean }) {
+  if (embedded) return <section className={styles.page} aria-label={title}>
+    <header className={styles.header}><div><h3>{title}</h3><p>{description}</p></div></header>
+    {children}
+  </section>;
   return <WorkspaceShell title="Noah Market" tone="sky" hideTopActions contentClassName={styles.shell}>
     <div className={styles.page}>
       <Link href="/noah/marketplace" className={styles.back}><ArrowLeft size={15} /> マーケットへ</Link>
@@ -384,7 +388,7 @@ export function OfferEditor({ item, offer, ready, onSave }: { item: Seller['pack
   </form>;
 }
 
-export function SkySeller() {
+export function SkySeller({ embedded = false }: { embedded?: boolean } = {}) {
   const { data, error, loading, refresh } = useCommerceResource<Seller>('seller', true);
   const [actionError, setActionError] = useState<Error | null>(null);
   const [pending, setPending] = useState(false);
@@ -427,8 +431,8 @@ export function SkySeller() {
       setPending(false);
     }
   }
-  return <CommercePage title="ツールを販売する" description="受取先を登録して、販売価格を設定。売上の90%を受け取れます。">
-    <ErrorNotice error={error || (!refundOrder ? actionError : null)} returnTo="/sky/sell" />
+  return <CommercePage embedded={embedded} title="ツールを販売する" description="受取先を登録して、販売価格を設定。売上の90%を受け取れます。">
+    <ErrorNotice error={error || (!refundOrder ? actionError : null)} returnTo={embedded ? "/noah/engineering?step=publish&manage=sales" : "/sky/sell"} />
     {loading && !data && <output className={styles.loading}>販売設定を読み込んでいます…</output>}
     {data && <><TestMode mode={data.mode} />{!data.configured ? <NotConfigured /> : <>
       <section className={styles.panel} aria-labelledby="seller-account"><div className={styles.panelHeading}><div><h2 id="seller-account">売上の受取先</h2><p>{data.seller?.ready ? '登録済みです。ツールの販売を始められます。' : data.seller?.connected ? 'Stripeで登録を完了すると、売上を受け取れます。' : 'Stripeで本人情報と銀行口座を一度だけ登録します。'}</p></div>{data.seller?.ready && <span className={styles.status} data-status="paid"><Check size={13} /> 登録済み</span>}</div>
@@ -442,7 +446,7 @@ export function SkySeller() {
     </>}
     {error && !(error instanceof CommerceError && error.status === 401) && <button className={styles.secondary} disabled={loading} onClick={() => void refresh()} type="button">もう一度読み込む</button>}
     <Dialog open={Boolean(refundOrder)} onOpenChange={(open) => { if (!open && !pending) setRefundOrder(null); }}>
-      {refundOrder && <DialogContent className={styles.refundDialog}><DialogTitle>{refundOrder.status === 'refund_pending' ? '返金手続きを再確認' : '購入者へ返金する'}</DialogTitle><DialogDescription>{refundOrder.name} · 注文 {refundOrder.id.slice(0, 8)} の{refundOrder.refundedMinor > 0 ? '未返金額' : '購入代金'} {commerceAmount(refundRemainingMinor, refundOrder.currency)} を返金します。{refundOrder.status === 'refund_pending' ? '開始済みの返金を確認し、未完了なら同じ手続きを再開します。' : '返金すると、この注文の利用権も終了します。'}</DialogDescription><ErrorNotice error={actionError} returnTo="/sky/sell" /><div className={styles.actions}><button className={styles.secondary} type="button" disabled={pending} onClick={() => setRefundOrder(null)}>戻る</button><button className={styles.danger} type="button" disabled={pending} onClick={() => void refund()}>{pending ? '返金手続き中…' : refundOrder.status === 'refund_pending' ? '返金状況を確認して続ける' : `${commerceAmount(refundRemainingMinor, refundOrder.currency)}を返金する`}</button></div></DialogContent>}
+      {refundOrder && <DialogContent className={styles.refundDialog}><DialogTitle>{refundOrder.status === 'refund_pending' ? '返金手続きを再確認' : '購入者へ返金する'}</DialogTitle><DialogDescription>{refundOrder.name} · 注文 {refundOrder.id.slice(0, 8)} の{refundOrder.refundedMinor > 0 ? '未返金額' : '購入代金'} {commerceAmount(refundRemainingMinor, refundOrder.currency)} を返金します。{refundOrder.status === 'refund_pending' ? '開始済みの返金を確認し、未完了なら同じ手続きを再開します。' : '返金すると、この注文の利用権も終了します。'}</DialogDescription><ErrorNotice error={actionError} returnTo={embedded ? "/noah/engineering?step=publish&manage=sales" : "/sky/sell"} /><div className={styles.actions}><button className={styles.secondary} type="button" disabled={pending} onClick={() => setRefundOrder(null)}>戻る</button><button className={styles.danger} type="button" disabled={pending} onClick={() => void refund()}>{pending ? '返金手続き中…' : refundOrder.status === 'refund_pending' ? '返金状況を確認して続ける' : `${commerceAmount(refundRemainingMinor, refundOrder.currency)}を返金する`}</button></div></DialogContent>}
     </Dialog>
   </CommercePage>;
 }

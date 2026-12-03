@@ -1,0 +1,67 @@
+.tutorial, .returning, .retry {
+  max-width: 880px;
+  margin: 16px auto;
+  padding-inline: clamp(16px, 4vw, 40px);
+  box-sizing: border-box;
+  color: var(--noah-theme-text, #27231f);
+}
+.tutorial {
+  display: grid;
+  grid-template-columns: minmax(100px, 0.42fr) 1fr;
+  gap: clamp(18px, 4vw, 40px);
+  align-items: center;
+}
+.stage {
+  display: grid;
+  place-items: center;
+  align-self: stretch;
+  min-height: 156px;
+  padding: 16px;
+  border-radius: 20px;
+  background: #ffe3b7;
+  background-image: radial-gradient(#ebc793 1px, transparent 1px);
+  background-size: 9px 9px;
+}
+.capsule {
+  display: block;
+  box-sizing: border-box;
+  width: 80px;
+  height: 88px;
+  border: 3px solid #5b3828;
+  border-radius: 48%;
+  background: linear-gradient(180deg, #fdf3df 0 43%, #6a5040 43% 47%, #ea783c 47% 100%);
+  box-shadow: inset 5px -4px 0 #ca6c4759, 1px 7px 0 #7b41201a;
+  transform: rotate(-18deg);
+}
+.copy { padding-block: 12px; }
+.copy h2 { margin: 0; font-size: clamp(20px, 3.3vw, 32px); line-height: 1.32; color: inherit; }
+.copy p { font-size: 14px; line-height: 1.65; margin: .5em 0; }
+.actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.primary, .later, .returning a, .retry button {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  min-height: 44px;
+  border-radius: 12px;
+  padding: 8px 14px;
+  font: inherit;
+  font-size: 14px;
+  font-weight: 650;
+  border: 0;
+  cursor: pointer;
+  text-decoration: none;
+}
+.primary { margin-top: 5px; background: var(--noah-action, #a14206); color: white; }
+.primary:disabled { opacity: .65; }
+.later, .retry button { background: transparent; color: inherit; }
+.returning a { color: inherit; gap: 12px; max-width: 100%; width: fit-content; padding: 6px 2px; box-sizing: border-box; }
+.returning a > svg { flex: none; }
+.welcome { display: grid; gap: 3px; min-width: 0; }
+.welcome strong { font-size: 15px; line-height: 1.45; }
+.welcome > span { color: var(--noah-theme-muted, #71665b); font-size: 12px; font-weight: 500; }
+@media (max-width: 580px) {
+  .tutorial { grid-template-columns: 1fr; gap: 12px; }
+  .stage { min-height: 130px; padding: 12px; }
+  .copy { padding: 0 0 10px; }
+  .capsule { width: 62px; height: 68px; }
+}

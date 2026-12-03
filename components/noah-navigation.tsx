@@ -6,7 +6,7 @@ const destinations = [
   ['home', '/noah', 'Noahホーム'],
   ['library', '/noah/saved', '保存したもの'],
   ['devices', '/noah/devices', '端末・担当'],
-  ['connections', '/connect/service', '接続・権限'],
+  ['connections', '/aquarius', '接続・権限'],
 ] as const;
 export default function NoahNavigation({ active }: { active?: typeof destinations[number][0] | 'tools' | 'discover' }) {
   const noah = useNoahSurface();
