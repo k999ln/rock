@@ -36,6 +36,8 @@
 
 [雛形](../../examples/eve-agent-engineering/meeting-actions.json)の目的・入出力・制約・例題を使い、既存LLMで動くNoah用のZIPを生成する。[作者の操作、登録と実行の型](../../docs/services/eve-agent-build.md#agent-engineering)。
 
-本人Macの固定モデルと架空の会議メモ2例で確認。Qwen 2.5 1.5B は1件、Qwen 3 4B は2件通過。選んだ4BをNoahのモデル中継で呼び、生成したNode入口から担当と期限を含む結果本文と同じbytesの `result.txt` を受領。Chromeの390pxと1280pxでJSONの編集、ZIP取得、登録フォームへの同一モデルの引継ぎを確認した（アカウントAPIは模擬）。本番登録・掲載・Jev検収は未実施。
+本人Macの固定モデルと架空の会議メモ2例で確認。Qwen 2.5 1.5B は1件、Qwen 3 4B は2件通過。選んだ4BをNoahのモデル中継で呼び、生成したNode入口から担当と期限を含む結果本文と同じbytesの `result.txt` を受領。続けて生成ZIPをNoahの専用Linux VMに渡し、選定に使っていないメモ「井上さんが木曜までに図面を提出する」で試運転した。通常の実行器から「作業：図面を提出する｜担当：井上さん｜期限：木曜」を受け取り、ファイルのSHA-256も一致。Chromeの390pxと1280pxでJSONの編集、ZIP取得、登録フォームへの同一モデルの引継ぎを確認した（アカウントAPIは模擬）。本番登録・掲載・Jev検収は未実施。
 
 再現試験は `node --experimental-strip-types --test tests/eve-agent-engineering.test.mjs tests/noah-terminal.test.mjs tests/noah-model-manager.test.mjs tests/noah-upload-account-ui.test.mjs tests/noah-upload-runs-on.test.mjs`。
+
+[PR #168](https://github.com/iceiceice999/rock/pull/168) のローカル検証は、関連45試験成功。全体は `npm run verify` のリポジトリ試験5,870成功・5スキップ。検証用Workerの作業データをdist外へ退避し、ビルドから残りの全工程を再開して通過した。
