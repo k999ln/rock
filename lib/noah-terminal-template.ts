@@ -3,8 +3,10 @@ import type { NoahAgentManifest } from './noah-agent-upload.ts';
 
 // The same runnable source is offered in the author form and used by integration
 // checks. It is a starting point, not a claim that an external Agent was ported.
-export function noahTerminalTemplate(language: 'node' | 'python') {
-  const manifest: NoahAgentManifest = { schema: 'noah-agent/1', id: `my-${language}-agent`, version: '1.0.0',
+export function noahTerminalTemplate(language: 'node' | 'python', design?: {
+  manifest: NoahAgentManifest; instructions: string; rulesJson: string; selectionJson: string;
+}) {
+  const manifest: NoahAgentManifest = design?.manifest ?? { schema: 'noah-agent/1', id: `my-${language}-agent`, version: '1.0.0',
     name: language === 'node' ? '文章作成Agent（Node）' : '文章作成Agent（Python）',
     summary: '依頼文をローカルモデルへ渡し、回答とresult.txtを返す画面なしのテンプレートです。agentの処理と固定テストを書き換えて、自分の仕事に合わせられます。',
     author: '自分', license: 'Private', sourceUrl: null, adapter: 'source', endpointUrl: null,
@@ -13,7 +15,7 @@ export function noahTerminalTemplate(language: 'node' | 'python') {
   const files: Record<string, string> = language === 'node' ? {
     'agent.mjs': `export function messages(prompt) {
   if (typeof prompt !== 'string' || !prompt.trim()) throw new Error('依頼文が必要です');
-  return [{role:'system',content:'依頼に沿って簡潔に回答してください。実行していない外部操作を完了したと書かないでください。'}, {role:'user',content:prompt}];
+  return [{role:'system',content:${JSON.stringify(design?.instructions ?? '依頼に沿って簡潔に回答してください。実行していない外部操作を完了したと書かないでください。')}}, {role:'user',content:prompt}];
 }
 `,
     'main.mjs': `import {createInterface} from 'node:readline';
@@ -26,7 +28,9 @@ const id=randomUUID().replaceAll('-','');
 console.log(JSON.stringify({type:'model_request',id,body:{messages:messages(input.prompt)}}));
 const reply=JSON.parse((await lines.next()).value);
 if(reply.id!==id) throw new Error('Invalid model response');
-const text=reply.body.choices[0].message.content, bytes=Buffer.from(text);
+const choice=reply.body.choices[0];
+if(choice.finish_reason!=='stop' || typeof choice.message.content!=='string' || !choice.message.content.trim()) throw new Error('モデルの回答が完了しませんでした');
+const text=choice.message.content, bytes=Buffer.from(text);
 console.log(JSON.stringify({type:'result',text,exitCode:0,files:[{name:'result.txt',base64:bytes.toString('base64'),bytes:bytes.length,sha256:createHash('sha256').update(bytes).digest('hex')}]}));
 process.exit(0);
 `,
@@ -40,7 +44,7 @@ test('空の依頼を拒否する',()=>assert.throws(()=>messages('  ')));
     'agent.py': `def messages(prompt):
     if not isinstance(prompt, str) or not prompt.strip():
         raise ValueError('依頼文が必要です')
-    return [{'role': 'system', 'content': '依頼に沿って簡潔に回答してください。実行していない外部操作を完了したと書かないでください。'}, {'role': 'user', 'content': prompt}]
+    return [{'role': 'system', 'content': ${JSON.stringify(design?.instructions ?? '依頼に沿って簡潔に回答してください。実行していない外部操作を完了したと書かないでください。')}}, {'role': 'user', 'content': prompt}]
 `,
     'main.py': `import base64, hashlib, json, sys, uuid
 from agent import messages
@@ -65,7 +69,11 @@ class AgentTests(unittest.TestCase):
         with self.assertRaises(ValueError): messages('  ')
 `,
   };
+  if (design) {
+    files['agent-rules.json'] = design.rulesJson;
+    files['model-selection.json'] = design.selectionJson;
+  }
   files['noah-agent.json'] = JSON.stringify(manifest, null, 2);
   files['README.md'] = '# 画面を使わないAgentテンプレート\n\nagentの処理と固定テストを編集し、ZIPとnoah-agent.jsonをNoahへ登録します。mainはstdinの依頼を読み、model_requestとresultをstdoutへ返します。標準ライブラリのみ使用し、ログはstderrへ出します。\n\nNoahから接続・依頼・停止します。モデルは本人のMacの固定ローカルモデルです。hostの画面・ブラウザ・入力を使いません。外部アカウントやネットワーク通信には別途対応adapterが必要です。\n';
-  return { manifest, name: `noah-${language}-agent.zip`, bytes: writeNoahArchive(Object.entries(files).map(([name, content]) => ({ name, bytes: new TextEncoder().encode(content), os: 0, attrs: 0 }))) };
+  return { manifest, name: design ? manifest.id + '.zip' : `noah-${language}-agent.zip`, bytes: writeNoahArchive(Object.entries(files).map(([name, content]) => ({ name, bytes: new TextEncoder().encode(content), os: 0, attrs: 0 }))) };
 }

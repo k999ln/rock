@@ -63,14 +63,14 @@ export default function NoahShell({ children, mode = 'local' }: { children: Reac
   const closeMenu = () => gridMenu.current?.hidePopover();
   const settingsHref = `${base}/preferences`;
   const legacyMenuItems = publicStore ? [
-    { href: '/noah/engineering', label: 'Agentエンジニアリング', Icon: SquareTerminal },
+    { href: '/noah/engineering', label: 'Agent Engineering', Icon: SquareTerminal },
     { href: '/leo', label: '自分のAgent', Icon: Bot },
     { href: `${base}/activity`, label: '実行中', Icon: RefreshCw },
     { href: `${base}/saved?tab=results`, label: '保存した成果を見る', Icon: Bookmark },
   ] : [
     { href: `${base}/activity`, label: '実行中', Icon: RefreshCw },
     { href: `${base}/saved`, label: '保存', Icon: Bookmark },
-    { href: `${base}/engineering`, label: 'Agentエンジニアリング', Icon: SquareTerminal },
+    { href: `${base}/engineering`, label: 'Agent Engineering', Icon: SquareTerminal },
   ];
   const menu = <>
     <button type="button" className={styles.gridMenuButton} popoverTarget={gridMenuId} aria-label={t('メニュー')}><MoreHorizontal size={22} aria-hidden="true"/></button>

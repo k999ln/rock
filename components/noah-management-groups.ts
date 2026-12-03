@@ -12,7 +12,7 @@ export const noahManagementGroups = [
     id: 'store', label: 'Agent・ストア', Icon: Bot,
     items: [
       ['agents', '自分のAgent'],
-      ['engineering', 'Agentエンジニアリング'],
+      ['engineering', 'Agent Engineering'],
       ['publish', 'ストアに載せる'],
       ['outbox', '送信履歴'],
       ['sales', '初回の売上'],

@@ -1,6 +1,6 @@
-# 130 Eve（eve.si）— エージェントエンジニアリング
+# 130 Eve（eve.si）— Agent Engineering
 
-ストアの「Agentエンジニアリング」がEveの作者画面。相談から届く組み合わせ案は、各担当の入出力と最終成果を示す。外部への送信・掲載は別途本人が操作する。[PR #49](https://github.com/iceiceice999/rock/pull/49)
+ストアの「Agent Engineering」がEveの作者画面。相談から届く組み合わせ案は、各担当の入出力と最終成果を示す。外部への送信・掲載は別途本人が操作する。[PR #49](https://github.com/iceiceice999/rock/pull/49)
 
 本人指示（2026-11-24）「エージェントをこれとこれを繋げたらお金になるみたいなのはエージェントエンジニアリングって造語にして、それを上手に組み合わせるための eve.si にする」と、同日の回答 8 つ。仕様: [docs/services/eve-si.md](../../docs/services/eve-si.md)。決定: [07](../../docs/structure/07-decisions-from-minutes.md) の 2026-11-24 の 2 行。
 
@@ -31,3 +31,11 @@
 「マイAgent → 保存した成果」から元の仕事を開くと、成果承認額・入金額・仕事全体の費用・作者20%の確定状態を確認できる。組み合わせ詳細から単独の収益記録を作る場合も同じ一覧で開く。運用者・提供元と仕事の対応は[サービス設計](../../docs/services/eve-si.md#提供元との接続)に従う。
 
 対象の回帰検査は `node --experimental-strip-types --test tests/noah-work-revenue-api.test.mjs tests/noah-work-revenue-receipt.test.mjs tests/noah-provider-mcp.test.mjs tests/noah-ask-ui.test.mjs tests/eve-start-revenue-work.test.mjs`。本番の実入金の受入には、提供元の接続と当該利用者の入金済みの仕事が必要。
+
+## 2026-12-03 Agent Engineering の設計雛形とモデル選定
+
+[雛形](../../examples/eve-agent-engineering/meeting-actions.json)の目的・入出力・制約・例題を使い、既存LLMで動くNoah用のZIPを生成する。[作者の操作、登録と実行の型](../../docs/services/eve-agent-build.md#agent-engineering)。
+
+本人Macの固定モデルと架空の会議メモ2例で確認。Qwen 2.5 1.5B は1件、Qwen 3 4B は2件通過。選んだ4BをNoahのモデル中継で呼び、生成したNode入口から担当と期限を含む結果本文と同じbytesの `result.txt` を受領。Chromeの390pxと1280pxでJSONの編集、ZIP取得、登録フォームへの同一モデルの引継ぎを確認した（アカウントAPIは模擬）。本番登録・掲載・Jev検収は未実施。
+
+再現試験は `node --experimental-strip-types --test tests/eve-agent-engineering.test.mjs tests/noah-terminal.test.mjs tests/noah-model-manager.test.mjs tests/noah-upload-account-ui.test.mjs tests/noah-upload-runs-on.test.mjs`。

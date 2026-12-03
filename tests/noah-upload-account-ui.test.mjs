@@ -37,6 +37,7 @@ function harness(fetcher, search = '?launch=1', props) {
       if (id === '@/lib/noah-agent-upload') return manifestApi;
       if (id === '@/lib/owner-intent') return { OWNER_SCOPE_HEADER: 'X-Rock-Owner-Scope' };
       if (['@/lib/noah-terminal-template', '@/lib/noah-upload-processing-client'].includes(id)) return {};
+      if (id === './eve-engineering-builder') return { default: 'engineering-builder' };
       if (id === './noah-cover-picker') return { default:'cover-picker', coverReady:()=>true };
       if (id === './noah-draft-storage') return { default: 'draft-storage' };
       if (id === './noah-guide-editor') return { default: 'guide-editor' };
@@ -186,4 +187,13 @@ void test('engineering keeps the create/connect step across login and saves an e
   assert.equal(saved.manifest.endpointUrl, 'https://my-agent.example.com/mcp');
   assert.equal(continued,saved.id);
   assert.ok(h.paths.some(path => path.startsWith('/noah/engineering?step=connect&draft=')));
+});
+
+void test('the builder and draft storage keep separate identities after sign-in', async t => {
+  const h = harness(async url => reply(200, { ownerScope: 'owner-a', drafts: [], agents: [] }), '?step=create', { engineeringMode: 'create' });
+  t.after(() => h.unmount());
+  await h.flush();
+  const builder = h.nodes().filter(node => node.type === 'engineering-builder');
+  assert.equal(builder.length, 1);
+  assert.notEqual(builder[0].key, h.nodes().find(node => node.type === 'draft-storage').key);
 });

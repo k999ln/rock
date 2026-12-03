@@ -74,3 +74,33 @@
 - 状態: `queued → classifying → normalizing → shrinking → probing → reviewing → ready`。作者待ちは `needs_author`。ほかに `failed`・`stopped`・`unknown`。
 - 上限は既存どおり（ファイル 10MiB、貼付 64KiB、ZIP 128 entry、下書き 32 件）。1 ビルドの時間は候補 10 分。
 - 既存の `/noah/agents/new`・`/noah/publisher` は「細かく直す」入口として残す。API と保存先は変えない。
+
+## Agent Engineering
+
+作者は「誰のどんな仕事を、どの入力から、どの状態まで進めるか」を一つ決める。初版が扱うのは、本人のMacで文章を1件読み、既存のLLMを1回呼び、回答と `result.txt` を返すAgent。たとえば「会議の宿題係」は、会議メモから作業・担当・期限を抜き出す。期限が書かれていなければ「要確認」と返して終了する。
+
+### 設計に使う雛形
+
+[編集できる設計例](../../examples/eve-agent-engineering/meeting-actions.json)を複製する。Noahでは「Agent Engineering」→「自分のAgentを作る」→「設計ルールからAgentを作る」で同じ例を編集できる。
+
+| `eve-agent-rules/1` の項目 | 作者が決めること |
+| --- | --- |
+| `id` / `name` | 保存版の識別名と利用者に表示する名前 |
+| `purpose` | 誰に何を届ければ仕事が終わるか |
+| `input` / `output` | 毎回何を渡し、どの形式で何を返すか |
+| `rules` | 守る制約と、情報が足りないときの返し方。例は「不明な期限を要確認と書く」。 |
+| `workload` | 主な仕事を `extract`（抽出）、`classify`（分類）、`synthesize`（統合）、`plan`（計画）から選ぶ |
+| `examples` | 1〜3件の入力例。各 `prompt` に、出力に必須の語句 `includes` と、含んではいけない語句 `excludes` を指定する。正常例のほか、情報不足の例も入れる。 |
+
+**モデルの選び方**　用途から作る場合は、抽出・分類では容量を優先して Qwen 2.5 1.5B、統合・計画では推論対応を優先して Qwen 3 4B を候補とする。画面には未計測と表示する。
+
+本人のMacのNoahでは「このMacのLLMで例題を比較して生成」を選べる。Noahのカタログと容量・digestが一致する導入済みモデルに、生成版と同じ役割・例題を渡す。必須語・除外語は採点側だけが使う。回答が最後まで返り、全例の語句条件を満たす候補から、今回の合計応答時間が短いものを選ぶ。同時間なら容量順。全候補が落ちた場合は理由と件数を返して止める。語句照合で拾えない誤りや一般化は、別の入力を使った成果検収で確かめる。
+
+### Noahへ渡す型
+
+Eveは一つのZIPに、設計票 `agent-rules.json`、選定理由 `model-selection.json`、登録定義 `noah-agent.json`、実行入口 `main.mjs`、指示を組み立てる `agent.mjs`、固定テストを収める。実測時の選定記録には各候補のdigest・通過件数・所要時間・モデル容量も入る。
+
+- **登録**　既存の `noah-agent/1` に識別名・版・表示名・説明・作者・ライセンス・利用条件を入れる。初版は `adapter: "source"`、`sourceUrl: null`、`endpointUrl: null`、`permissions: ["read_input", "write_files"]`。設計票を直接登録する場合は、先にこの登録定義とコードへ変換する。
+- **実行**　`runtime` の4項目は `{"schema":"noah-terminal/1","language":"node","entrypoint":"main.mjs","model":"qwen2.5:1.5b"}` の形。最後の値に選定したモデルIDが入る。生成版は標準入力で `{"schema":"noah-terminal-input/1","prompt":"会議メモ…"}` を受け取り、`model_request` を1回出す。Noahが指定版のLLMへ中継する。
+- **終了**　応答IDと終了状態を確認し、`result` に本文、終了コード、ファイル名・bytes・base64・SHA-256を入れて返す。空入力、不完全な応答、モデル接続失敗の回から成功結果を作らない。
+- **登録後**　作者が生成版と保存権利を確認して保存し、自分の実行先に接続して例題以外の依頼を試す。モデル比較の通過は選定資料。Jevの独立検収と、本人が行う掲載操作は既存の経路を使う。
