@@ -74,6 +74,8 @@ Hugging Face の 155 件を同じ時刻に一括で調べた結果: RUNNING 37�
 
 1 行に入れる項目: `id`、`name`、`url`、`kind`（hf-gradio / hf-other / mcp-remote / github-local / official-saas / other）、`directCheck`（日時・呼んだ入口・HTTP の番号・返答の先頭 200 字か失敗の文）、`noahCheck`（同じ項目と、頼んだ仕事の ID）、`state`（A〜E）、`reason`（1 文）、`missing`（B の時に足りない物）、`evidence`（E の時の公開ソースの URL と行）、`nextCheckAt`。
 
+状態 A と B の物には、部品のカードとして次の 4 項目も書く（2026-12-04 追記）: `consumes`（何を入れると動くか。素材の型か、入力欄の名前）、`produces`（何が返るか）、`evidence`（返った物が正しいと確かめられる点。出典の URL が付く、予約が確定する、など。無ければ「無い」）、`pain`（誰の何の困りごとを消すかを 1 文。説明から読み取れない時は「書かれていない」）。理由: 棚から 100 件を読むと、消す困りごとを説明に書いた物は 4 件だけだった（[ルール設計の案](../../docs/services/agent-engineering-rules.md) 4 章）。この 4 項目が無いと、選択器（`lib/sky-recipe-planner.ts`）は部品を道に並べられない。推測で埋めない。動かして確かめた事だけを書く。
+
 入れてはいけない物: 鍵、Cookie、本人の情報、成果の全文。
 
 ## 5. 手順（この順番で進める）
