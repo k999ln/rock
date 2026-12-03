@@ -189,6 +189,12 @@ void test('engines: counting, CSV, links and conversions give the documented res
   assert.equal(round('url-encode', 'url-decode', 'a b&c=日本'), 'a b&c=日本');
   assert.equal(round('hankaku-to-zenkaku', 'zenkaku-to-hankaku', 'Noah 2026!'), 'Noah 2026!');
   assert.equal(TRANSFORMS['remove-line-breaks'].run('東京\n都\nNew\nYork'), '東京都New York');
+  assert.equal(TRANSFORMS['remove-line-breaks'].run('line one\r\nline two\r\r\n\nend.\n(next)\r\n日本語'), 'line one line two end. (next)日本語');
+  // 空の行が多い文でも、すぐ終わる。改行の読み方が 2 通りある正規表現だと、空の行 30 個で 10 秒以上かかる（CodeQL の指摘）。
+  const startedAt = performance.now();
+  assert.equal(TRANSFORMS['remove-line-breaks'].run(`!${'\r\n'.repeat(30)}。`), '!。');
+  assert.equal(TRANSFORMS['remove-line-breaks'].run(`!${'\r\n'.repeat(50_000)}。`), '!。');
+  assert.ok(performance.now() - startedAt < 1_000, 'remove-line-breaks must not backtrack');
   assert.throws(() => TRANSFORMS['json-pretty'].run('{bad'));
   const { clampSpeed } = await kit('video-speed');
   assert.deepEqual([clampSpeed(0), clampSpeed(9), clampSpeed(1.26), clampSpeed('x')], [1, 4, 1.26, 1]);

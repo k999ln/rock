@@ -33,7 +33,8 @@ export const TRANSFORMS = {
   'remove-line-breaks': {
     ja: '改行を消す', en: 'Remove line breaks', keyword: '改行 削除', sample: 'これは PDF から\n写した文です。\nline one\nline two',
     // 英数字どうしの間の改行は空白にし、それ以外（日本語の途中など）は詰める。
-    run: (text) => text.replace(/([A-Za-z0-9,.;:!?)])(?:\r\n|\r|\n)+(?=[A-Za-z0-9(])/gu, '$1 ').replace(/(?:\r\n|\r|\n)+/gu, ''),
+    // 改行の続きは [\r\n]+ と書く。(?:\r\n|\r|\n)+ と書くと、\r\n の読み方が 2 通りになり、空の行が多い文で極端に遅くなる。
+    run: (text) => text.replace(/([A-Za-z0-9,.;:!?)])[\r\n]+(?=[A-Za-z0-9(])/gu, '$1 ').replace(/[\r\n]+/gu, ''),
   },
   'trim-spaces': {
     ja: '余分な空白を消す', en: 'Remove extra spaces', keyword: '空白 削除', sample: '  東京都　　新宿区   1-2-3  ',
