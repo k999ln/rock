@@ -4,6 +4,8 @@
 - Spider実装のPR #174によるmain統合を照合し、PR #134を最新mainへ同期。README・設計決定・検証記録を更新（[PR #134](https://github.com/iceiceice999/rock/pull/134)、本番有効化は未確認）。
 
 - Noahの定期収集が同日2回起動し、成人向け創作・案件応募・商品出品を含む掲載内容を公開したことを運用記録に追記（[PR #178](https://github.com/iceiceice999/rock/pull/178)）。
+- Agent別の開発費と配当の試算（[PR #174](https://github.com/iceiceice999/rock/pull/174)）への案内と、平均受取額・継続率・eSIM導入条件を事業設計とREADMEに反映（[PR #179](https://github.com/iceiceice999/rock/pull/179)）。
+
 - 別チャットの保存用ブランチからNoahの相棒と登録、Eveの既存Agent取り込み、Spiderの検査、miiの検証資料、Codexの担当設定を統合（task138、[PR #174](https://github.com/iceiceice999/rock/pull/174)）。
 
 - Noahの監査で見つけた不具合を修正。Agent詳細の「接続」が公開終了の `/noah/account`（410）で行き止まりになっていたため、スマホのカードと同じく、ブラウザだけの本人がその場で接続できるようにした。404・410をロゴ・検索・ホームへのボタンがある画面に変更。札を持たない人は試行の入口を読まない（ホームの毎回の404を解消）。表紙の映像を30日保存。
