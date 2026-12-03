@@ -190,7 +190,7 @@ void test('engineering keeps the create/connect step across login and saves an e
 });
 
 void test('the builder and draft storage keep separate identities after sign-in', async t => {
-  const h = harness(async url => reply(200, { ownerScope: 'owner-a', drafts: [], agents: [] }), '?step=create', { engineeringMode: 'create' });
+  const h = harness(async () => reply(200, { ownerScope: 'owner-a', drafts: [], agents: [] }), '?step=create', { engineeringMode: 'create' });
   t.after(() => h.unmount());
   await h.flush();
   const builder = h.nodes().filter(node => node.type === 'engineering-builder');
