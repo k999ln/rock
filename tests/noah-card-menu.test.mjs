@@ -90,47 +90,91 @@ void test('カードは menu か題名だけの時に data-menu を持ち、CSS 
 });
 
 void test('phone swipes reuse the card link or dismiss it and a scroll never selects it', () => {
-  const face = (width = 390) => {
-    const calls = { open: 0, dismiss: 0, capture: 0 };
-    const ui = screen({ width, modules: { './noah-art-motion': { NoahPinMotion: () => null } } });
+  const face = ({ width = 390, connect = false } = {}) => {
+    const calls = { open: 0, dismiss: 0, connect: 0, movePrevented: 0, endPrevented: 0 };
+    let touchmove;
+    const target = {
+      click: () => { calls.open++; },
+      addEventListener(type, handler, options) {
+        assert.equal(type, 'touchmove');
+        assert.equal(options.passive, false);
+        touchmove = handler;
+      },
+      removeEventListener() {},
+    };
+    const ui = screen({ width, hostElement: type => type === 'a' ? target : null,
+      modules: { './noah-art-motion': { NoahPinMotion: () => null } } });
     const page = ui.mount('components/noah-agent-pin.tsx#NoahAgentPinFace', {
       id: 'agent', name: 'Agent', href: '/noah/tools/coconala', onSwipeDismiss: () => { calls.dismiss++; },
+      onSwipeConnect: connect ? () => { calls.connect++; } : undefined,
     });
     const link = page.find('a')[0].props;
-    const target = { click: () => { calls.open++; }, setPointerCapture: () => { calls.capture++; } };
-    const pointer = (type, x, y, pointerType = 'touch') => ({
-      type, isPrimary: true, pointerType, pointerId: 1, clientX: x, clientY: y, currentTarget: target,
-    });
-    const swipe = (x, y, end = 'pointerup', pointerType) => {
-      link.onPointerDown(pointer('pointerdown', 140, 180, pointerType));
-      link.onPointerMove(pointer('pointermove', x, y, pointerType));
-      link.onLostPointerCapture({ ...pointer('lostpointercapture', x, y, pointerType), target: {} });
-      (end === 'pointerup' ? link.onPointerUp : link.onPointerCancel)(pointer(end, x, y, pointerType));
-    };
-    return { calls, link, swipe };
+    const touch = (x, y, identifier = 1) => ({ identifier, clientX: x, clientY: y });
+    const start = () => link.onTouchStart({ touches: [touch(140, 180)] });
+    const move = (x, y) => touchmove({ touches: [touch(x, y)], cancelable: true,
+      preventDefault: () => { calls.movePrevented++; } });
+    const end = (x, y) => link.onTouchEnd({ changedTouches: [touch(x, y)], currentTarget: target,
+      cancelable: true, preventDefault: () => { calls.endPrevented++; } });
+    return { calls, link, touch, start, move, end };
   };
 
   const right = face();
-  right.swipe(222, 184);
-  assert.deepEqual(right.calls, { open: 1, dismiss: 0, capture: 1 });
+  right.start();
+  right.move(192, 184);
+  right.end(192, 184);
+  right.end(192, 184);
+  assert.deepEqual(right.calls, { open: 1, dismiss: 0, connect: 0, movePrevented: 1, endPrevented: 1 });
   const left = face();
-  left.swipe(60, 181);
-  assert.deepEqual(left.calls, { open: 0, dismiss: 1, capture: 1 });
+  left.start();
+  left.move(70, 181);
+  left.end(60, 181);
+  assert.deepEqual(left.calls, { open: 0, dismiss: 1, connect: 0, movePrevented: 1, endPrevented: 1 });
   let suppressed = false;
   left.link.onClickCapture({ detail: 1, preventDefault: () => { suppressed = true; }, stopPropagation: () => {} });
   assert.equal(suppressed, true);
+  suppressed = false;
+  left.link.onClickCapture({ detail: 0, preventDefault: () => { suppressed = true; }, stopPropagation: () => {} });
+  assert.equal(suppressed, false, 'keyboard activation still opens the link');
 
-  for (const [x, y, end, type, width] of [
-    [162, 268, 'pointerup', 'touch', 390],
-    [170, 181, 'pointerup', 'touch', 390],
-    [215, 184, 'pointercancel', 'touch', 390],
-    [215, 184, 'pointerup', 'mouse', 390],
-    [215, 184, 'pointerup', 'touch', 1280],
-  ]) {
-    const noop = face(width);
-    noop.swipe(x, y, end, type);
-    assert.equal(noop.calls.open + noop.calls.dismiss, 0);
-  }
+  const quick = face({ connect: true });
+  quick.start();
+  quick.end(195, 184);
+  assert.equal(quick.calls.connect, 1, 'a short swipe can end before touchmove is delivered');
+
+  const vertical = face();
+  vertical.start();
+  vertical.move(142, 220);
+  vertical.end(220, 224);
+  assert.equal(vertical.calls.movePrevented + vertical.calls.endPrevented + vertical.calls.open, 0);
+
+  const short = face();
+  short.start();
+  short.move(166, 180);
+  short.end(166, 180);
+  assert.equal(short.calls.open, 0);
+  short.start();
+  short.end(140, 180);
+  short.link.onClickCapture({ detail: 1, preventDefault: () => assert.fail('tap blocked') });
+
+  const cancelled = face();
+  cancelled.start();
+  cancelled.move(200, 180);
+  cancelled.link.onTouchCancel();
+  cancelled.end(220, 180);
+  assert.equal(cancelled.calls.open, 0);
+
+  const pinch = face();
+  pinch.start();
+  pinch.link.onTouchStart({ touches: [pinch.touch(140, 180), pinch.touch(200, 180, 2)] });
+  pinch.move(200, 180);
+  pinch.end(220, 180);
+  assert.equal(pinch.calls.movePrevented + pinch.calls.open, 0);
+
+  const desktop = face({ width: 1280 });
+  desktop.start();
+  desktop.move(215, 184);
+  desktop.end(215, 184);
+  assert.equal(desktop.calls.movePrevented + desktop.calls.open, 0);
 });
 
 void test('the inline connect button starts the existing handshake only for the same owner and free reviewed destination', async () => {

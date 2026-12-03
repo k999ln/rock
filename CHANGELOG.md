@@ -10,6 +10,7 @@
 
 ## 2026-12-01
 
+- Noahのスマホホームで、短い横スワイプでも左で次のAgentへ進み、右で接続操作に進めるようタッチ判定を修正（[PR #163](https://github.com/iceiceice999/rock/pull/163)）。
 - Noahに成人向け創作4件・案件応募2件・商品出品5件を追加。GitHubとnpmで同分野の多言語巡回を開始する実装を追加した（[PR #162](https://github.com/iceiceice999/rock/pull/162)）。
 - Noahホームの17件を上下余白なしの16:9のGIFにし、映像の下にAgent名、詳細画面に動画を表示（[PR #161](https://github.com/iceiceice999/rock/pull/161)）。
 - 本人提供の動画を割り当てた17件を、Noahホームの初期表示の先頭に移動（[PR #160](https://github.com/iceiceice999/rock/pull/160)）。
