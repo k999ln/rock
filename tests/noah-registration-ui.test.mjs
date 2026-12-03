@@ -3,6 +3,8 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { runInNewContext } from 'node:vm';
 import ts from 'typescript';
+import { registrationCompanionLine } from '../lib/noah-companion-registration.ts';
+import { noahTranslate } from '../lib/noah-i18n.ts';
 import * as profileContract from '../lib/noah-profile-contract.ts';
 import { noahSignInHref } from '../lib/noah-navigation.ts';
 const code = ts.transpileModule(readFileSync(new URL('../components/noah-registration.tsx', import.meta.url), 'utf8'), { compilerOptions: { target: ts.ScriptTarget.ES2022, jsx: ts.JsxEmit.ReactJSX, module: ts.ModuleKind.CommonJS } }).outputText;
@@ -19,7 +21,7 @@ function harness(fetcher, initial = [], profileOptions = {}) {
     sessionStorage: { getItem: k => storage.get(k), setItem: (k,v) => storage.set(k,v), removeItem: k => storage.delete(k) },
     fetch: async (url, options) => { calls.push({ url, options }); return fetcher(url, options); },
     require(id) {
-      if(id==='./noah-locale')return {useNoahLocale:()=>({t:x=>x,locale:'ja'})};
+      if(id==='./noah-locale')return {useNoahLocale:()=>({t:(source, values)=>noahTranslate('ja',source,values),locale:'ja'})};
       if (id === 'react/jsx-runtime') return { jsx, jsxs: jsx };
       if (id === 'react') return {
         useState(value) { const i = cursor++; slots[i] ??= { value: typeof value === 'function' ? value() : value }; return [slots[i].value, v => { slots[i].value = typeof v === 'function' ? v(slots[i].value) : v; }]; },
@@ -32,6 +34,8 @@ function harness(fetcher, initial = [], profileOptions = {}) {
       if (id === '@/lib/owner-intent') return {OWNER_SCOPE_HEADER:'X-Rock-Owner-Scope'};
       if(id==='@/lib/noah-haptics')return {noahHaptic:()=>false};
       if (id === './noah-loading') return { default: 'noah-loading' };
+      if (id === '@/lib/noah-companion-registration') return {registrationCompanionLine};
+      if (id === './noah-character-line') return { default: 'noah-character-line' };
       if (id === 'next/link') return { default: 'a' };
       if (id === 'lucide-react') return new Proxy({}, { get: (_, key) => String(key) });
       if (id.endsWith('.module.css')) return { default: {} };
@@ -236,4 +240,118 @@ void test('native autofill uses the shared field semantics and saves address and
   for(const [key,autocomplete] of fields){const input=h.nodes().find(n=>n.type==='input'&&n.props.name===key);assert.equal(input.props.autoComplete,autocomplete);assert.equal(input.props.id,`noah-registration-${key}`);input.props.onInput({currentTarget:{value:values[key]}});await h.flush();}
   assert.equal(h.button('同意して登録').props.disabled,false);h.submit();await h.flush();
   assert.equal(h.saves.length,1);assert.deepEqual(JSON.parse(JSON.stringify(h.saves[0].fields)),values);
+});
+
+function profileWithCompanion(characterId, fields = {}, reuseEnabled = true) {
+  return {
+    ...profileContract.emptyNoahProfile(), ownerScope: 'owner-a', available: true, revision: 1,
+    fields, reuseEnabled, companion: { id: crypto.randomUUID(), characterId },
+    consents: [{ version: profileContract.PROFILE_CONSENT_VERSION, action: 'save', at: Date.now(), fields: Object.keys(fields), documents: [] }],
+  };
+}
+
+function assertSpeech(h, characterId, stage, saved = 0, missing = 0) {
+  const speakers = h.nodes().filter(node => node.type === 'noah-character-line');
+  assert.equal(speakers.length, 1);
+  const { source, mood } = registrationCompanionLine(characterId, stage);
+  const expected = noahTranslate('ja', source, { saved, missing });
+  const { children, ...props } = speakers[0].props;
+  assert.equal(props.characterId, characterId);
+  assert.equal(props.mood, mood);
+  assert.equal(typeof children === 'string' ? children : children.props.children, expected);
+  return expected;
+}
+
+void test('each owner’s companion counts reusable and empty required fields as the form changes', async t => {
+  const fields = [
+    { ...provider.fields[0], profileField: 'email' },
+    { key: 'username', type: 'text', label: 'Username', required: true, maxLength: 100 },
+    { key: 'website', type: 'text', label: 'Website', required: false, maxLength: 100 },
+  ];
+  const saved = 'private@example.test';
+  for (const character of ['tora', 'mugi', 'sora']) {
+    const h = harness(async () => Response.json({ providers: [{ ...provider, fields }] }), [], {profile: profileWithCompanion(character, { email: saved })});
+    t.after(() => h.close());
+    await h.flush();
+    const initial = assertSpeech(h, character, 'missing', 1, 1);
+    assert.match(initial, /1項目.*あと1項目/);
+    assert.equal(initial.includes(saved), false);
+    assert.equal(h.button('同意して登録').props.disabled, true);
+    assert.equal(h.nodes().some(node => node.props?.['aria-live']), false);
+    h.input('username', 'private-user-input');
+    const ready = assertSpeech(h, character, 'ready', 1, 0);
+    assert.doesNotMatch(ready, /private|example/);
+    assert.equal(h.button('同意して登録').props.disabled, false);
+    h.click('編集');
+    assertSpeech(h, character, 'manualReady');
+    h.input('email', '  ');
+    assertSpeech(h, character, 'manualMissing', 0, 1);
+    assert.equal(h.calls.some(call => call.options.method === 'POST'), false);
+  }
+});
+
+void test('disabled reuse and unrequested saved fields never enter companion counts', async t => {
+  const p = {...provider, fields: [{...provider.fields[0], profileField: 'email'}, provider.fields[1]]};
+  const profile = profileWithCompanion('sora', {email: 'kept@example.test', bio: 'private-bio'}, false);
+  const h = harness(async () => Response.json({providers: [p]}), [], {profile});
+  t.after(() => h.close()); await h.flush();
+  assertSpeech(h, 'sora', 'manualMissing', 0, 2);
+  h.setProfile({...profile, reuseEnabled: true}); await h.flush();
+  assertSpeech(h, 'sora', 'missing', 1, 1);
+  h.setProfile(null); await h.flush();
+  assert.equal(h.nodes().some(node => node.type === 'noah-character-line'), false);
+});
+
+void test('only an actual dispatch gets the sending pose and each returned status has one spoken heading', async t => {
+  let settlePost, settleRead;
+  const h = harness(async (url, options) => {
+    if (options.method === 'POST') return new Promise(resolve => { settlePost = resolve; });
+    if (url.includes('?job=')) return new Promise(resolve => { settleRead = resolve; });
+    return config();
+  }, [], {profile: profileWithCompanion('mugi')});
+  t.after(() => h.close()); await h.flush(); fill(h); h.submit(); await h.flush();
+  assertSpeech(h, 'mugi', 'sending');
+  const live = h.nodes().filter(node => node.props?.['aria-live'] === 'polite');
+  assert.equal(live.length, 1);
+  assert.equal(live[0].props.children.type, 'noah-character-line');
+  settlePost(Response.json({job: job('running')})); await h.flush();
+  assertSpeech(h, 'mugi', 'running');
+  for (const state of ['needs_user', 'unknown', 'completed']) {
+    h.click('登録の状況を確認'); await h.flush();
+    assert.notEqual(h.nodes().find(node => node.type === 'noah-character-line').props.children.props.children, registrationCompanionLine('mugi', 'sending').source);
+    settleRead(Response.json({job: job(state)})); await h.flush();
+    assertSpeech(h, 'mugi', state);
+  }
+  assert.equal(h.calls.filter(call => call.options.method === 'POST').length, 1);
+});
+
+void test('a confirmed failure and a lost response get distinct companion lines', async t => {
+  for (const outcome of ['failed', 'unknown']) {
+    const h = harness(async (_url, options) => {
+      if (options.method !== 'POST') return config();
+      if (outcome === 'unknown') throw Error('Connection lost');
+      return Response.json({job: job('failed')});
+    }, [], {profile: profileWithCompanion('tora')});
+    t.after(() => h.close()); await h.flush(); fill(h); h.submit(); await h.flush();
+    assertSpeech(h, 'tora', outcome);
+    assert.equal(h.nodes().some(n => n.type === 'button' && n.props.children === 'もう一度'), outcome === 'failed');
+  }
+});
+
+void test('registration dialogue has a distinct line for each character and preserves counts in every locale', async () => {
+  const { NOAH_LOCALES } = await import('../lib/noah-i18n.ts');
+  const stages = ['missing', 'ready', 'manualMissing', 'manualReady', 'sending', 'checking', 'running', 'needs_user', 'completed', 'failed', 'unknown', 'connected', 'cooldown', 'unavailable'];
+  for (const stage of stages) {
+    const sources = ['tora', 'mugi', 'sora'].map(character => registrationCompanionLine(character, stage).source);
+    assert.equal(new Set(sources).size, 3, stage);
+    for (const source of sources) {
+      for (const locale of NOAH_LOCALES) {
+        const translated = noahTranslate(locale, source, { saved: 17, missing: 23 });
+        if (locale !== 'ja') assert.notEqual(noahTranslate(locale, source), source, locale);
+        assert.doesNotMatch(translated, /[{}]/);
+        if (source.includes('{saved}')) assert.ok(translated.includes('17'), locale);
+        if (source.includes('{missing}')) assert.ok(translated.includes('23'), locale);
+      }
+    }
+  }
 });

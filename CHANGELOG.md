@@ -1,3 +1,7 @@
+## 2026-12-04
+
+- 別チャットの保存用ブランチからNoahの相棒と登録、Eveの既存Agent取り込み、Spiderの検査、miiの検証資料、Codexの担当設定を統合（task138、[PR #174](https://github.com/iceiceice999/rock/pull/174)）。
+
 ## 2026-12-03
 
 - Noahの4分類の管理ページを本番の公開ルートに登録（PR #167）。

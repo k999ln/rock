@@ -116,7 +116,7 @@ assert.ok(read('os/device/AndroidProducts.mk').includes(`${lock.product}-${lock.
 assert.ok(read('android/Android.bp').includes('RockAutomationPrototype'));
 assert.ok(read('android/Android.bp').includes('name: "RockShell"'));
 const shellApi = read('android/shell-api/src/main/aidl/dev/rock/shellapi/IShellApi.aidl');
-assert.ok(shellApi.includes('const int API_VERSION = 25'));
+assert.ok(shellApi.includes('const int API_VERSION = 26'));
 assert.ok(shellApi.includes('String claimRockstarServiceEntitlement(String packageJson)'));
 assert.ok(shellApi.includes('String cloudA2AAgents()'));
 assert.ok(shellApi.includes('String prepareCloudA2ADelegation(String draftJson)'));
@@ -197,7 +197,7 @@ assert.ok(deviceShellMain.includes('端末対応を再確認'));
 assert.ok(deviceShellMain.includes('protocolVersion", -1) != 3'));
 assert.ok(deviceShellMain.includes('automaticProfileEnablement'));
 assert.ok(deviceShellMain.includes('validLocalInferenceObservation(localInference)'));
-assert.ok(deviceShellMain.includes('profile適合は未評価'));
+assert.ok(deviceShellMain.includes('設定適合は未評価'));
 assert.ok(!deviceShellMain.includes('EuiccManager'));
 const localAiConnection = read('android/automation/src/main/java/dev/rock/automation/LocalAiConnection.java');
 assert.ok(localAiConnection.includes('pm.getPackageInfo(PACKAGE, 0).getLongVersionCode() != PACKAGE_VERSION_CODE'));

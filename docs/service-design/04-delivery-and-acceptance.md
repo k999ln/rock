@@ -6,6 +6,15 @@
 
 横断調査で見つかった不足は[14 gapと改修順](07-ecosystem-strategy-and-data.md#i-不足を何で補いどの順で直すか)へまとめた。月/Goal予算と後払い、実Provider identity、realm間移行、削除/backup、host/建築Mini/Proの実受入を既存taskへ接続する。
 
+
+## 端末で自分用の担当を作り、仕事を渡す
+
+本人の「avokadoのsi社員を増やして」を、端末のSkyの名前・役割からの作成と既存Zema仕事へ接続する。[作成・本人性・入出力・保存・停止・承認・復旧・受入](../sky-tools-complete-design.md#sky-owned-si-employees)を共通契約とする。端末内の本人専用Agentで、一般公開と全OSの受入は保留。
+
+## Skyと端末の表示ルール
+
+本人の2026-10-18明示指示により、画面・進捗・成果・エラーは「できたこと・残ること・次の操作」を普通の言葉で先に示す。元の文章と権限・費用・保存を保持し、技術情報は任意の詳細へ置く。[状態・入出力・保存・失敗復旧・実機受入の共通契約](../sky-tools-complete-design.md#sky-plain-language)に従う。一般公開は保留。
+
 ## 設計入力の現在地
 
 最初の設計入力の読取確認: GitHub main `4273ef02da9dbb28ede8ba8862b874615fa8a0d7`、同一SHA6 check成功。mainにはPR #105/#110由来のcomposition・原成果を保つ編集・レシピ・保存/設定復旧の改善が統合済み。open PRが残っていてもmain内のコードを未実装へ戻さない。公開Site v54/source `b10c566`の既存記録は別artifactであり、今回の公開readbackではない。

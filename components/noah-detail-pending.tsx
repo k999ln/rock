@@ -14,5 +14,5 @@ export default function NoahDetailPending({ href, card }: { href?: string; card?
   const preview = card && typeof card.id === 'string' && typeof card.name === 'string' && typeof card.summary === 'string'
     ? card : readNoahDetailPreview(raw, href ?? `${pathname}?${params}`);
   if (!preview) return <NoahLoading variant="page" />;
-  return <NoahDetailTemplate {...preview} action={<button type="button" disabled aria-busy="true">{t('接続')}</button>} />;
+  return <NoahDetailTemplate {...preview} previewOnly action={<button type="button" disabled aria-busy="true">{t('接続')}</button>} />;
 }

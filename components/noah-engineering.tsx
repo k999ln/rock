@@ -3,6 +3,7 @@
 import dynamic from 'next/dynamic';
 import { useEffect, useState } from 'react';
 import { ArrowRight, BookOpen, ChevronDown, Code2, Monitor, Plug, Play, Store } from 'lucide-react';
+import { prepareEveExistingAgent, type EveExistingAgent } from '@/lib/eve-existing-agent';
 import type { NoahUpload } from '@/lib/noah-agent-store';
 import { noahSignInHref } from '@/lib/noah-navigation';
 import { eveEngineeringNavigation } from '@/lib/eve-engineering-navigation';
@@ -93,15 +94,30 @@ function RegisteredAgent({ step, agent, management }: { management: boolean; ste
 export default function NoahEngineering({ step, agent, draftLocale, starter, manageListings = false, manageSales = false, management = false }: { management?: boolean; step: NoahEngineeringStep | null; agent: string | null; draftLocale?: NoahLocale; starter?: EngineeringStarter; manageListings?: boolean; manageSales?: boolean }) {
   const { t, locale } = useNoahLocale();
   const links = eveEngineeringNavigation(step, draftLocale ?? locale);
+  const [existingAgent, setExistingAgent] = useState<EveExistingAgent | null>(null);
   const [actionsOpen, setActionsOpen] = useState(false);
+  function receiveExisting(input: string, file?: File) {
+    if ((step === 'create' || step === 'connect' || new URLSearchParams(window.location.search).has('draft')) &&
+      !window.confirm(t('入力中の登録フォームを閉じて、このAgentの掲載準備を始めます。保存していない入力は失われます。続けますか？'))) return;
+    setExistingAgent(prepareEveExistingAgent(input, file));
+  }
+  useEffect(() => {
+    if (existingAgent) document.getElementById('eve-existing-title')?.focus();
+  }, [existingAgent]);
   return <div className={`${styles.page} ${columns.container}`}>
     <header className={styles.heading}>
       <h1>{t('EveとAgentを作る')}</h1>
     </header>
     <div className={columns.columns} data-engineering-columns>
       <div className={columns.primary} data-engineering-primary>
-        <NoahEngineeringEve key={starter ?? 'default'} stage={step ?? 'create'} emptyDraft={!step} draftLocale={draftLocale} starter={starter} />
-        {step && <section id="engineering-work" aria-labelledby="engineering-work-title" className={styles.work}>
+        <NoahEngineeringEve key={starter ?? 'default'} stage={step ?? 'create'} emptyDraft={!step} draftLocale={draftLocale} starter={starter} onExistingAgent={existingAgent ? undefined : receiveExisting} />
+        {existingAgent && <section id="eve-existing-agent" aria-labelledby="eve-existing-title" className={styles.work}>
+          <h2 id="eve-existing-title" tabIndex={-1}>{t('既存Agentを整えて掲載する')}</h2>
+          <p>{t('原本を保存 → 検査・リファクタ → 差分を確認 → 掲載申請')}</p>
+          <NoahAgentUploadForm engineeringMode={existingAgent.manifest.adapter === 'web' ? 'connect' : 'create'} existingAgent={existingAgent}
+            onRegistered={id => window.location.assign(noahEngineeringHref('test', id, { management }) + '#engineering-work')} />
+        </section>}
+        {!existingAgent && step && <section id="engineering-work" aria-labelledby="engineering-work-title" className={styles.work}>
           <h2 id="engineering-work-title">{t(actions[step].label)}</h2>
           {step === 'create' || step === 'connect'
             ? <NoahAgentUploadForm key={step} engineeringMode={step} onRegistered={id => window.location.assign(noahEngineeringHref('test', id, { management }) + '#engineering-work')} />

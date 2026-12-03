@@ -1,4 +1,5 @@
 'use client';
+import type { EveExistingAgent } from '@/lib/eve-existing-agent';
 import { noahSignInHref } from '@/lib/noah-navigation';
 import { noahTerminalTemplate } from '@/lib/noah-terminal-template';
 import { noahUploadPath } from '@/lib/noah-surface';
@@ -22,17 +23,18 @@ const NOAH_SOURCE_RUNS_ON = 'コードを保存したAgentは、自分のMacのN
 type UploadFormProps = {
   engineeringMode?: 'create' | 'connect';
   onRegistered?: (id: string) => void;
+  existingAgent?: EveExistingAgent;
 };
 function blankManifest(connect: boolean): NoahAgentManifest {
   return { ...noahAgentTemplate, name: '', summary: '', author: '', adapter: connect ? 'mcp_http' : 'source', endpointUrl: null, priceNote: '' };
 }
-export default function NoahAgentUploadForm({ engineeringMode, onRegistered }: UploadFormProps = {}) {
+export default function NoahAgentUploadForm({ engineeringMode, onRegistered, existingAgent }: UploadFormProps = {}) {
   const connect = engineeringMode === 'connect';
   const mounted = useRef(true);
   useEffect(() => { mounted.current = true; return () => { mounted.current = false; }; }, []);
   const router = useRouter();
-  const [manifest, setManifest] = useState<NoahAgentManifest>(blankManifest(connect));
-  const [source, setSource] = useState<File | null>(null), [scope, setScope] = useState('');
+  const [manifest, setManifest] = useState<NoahAgentManifest>({ ...blankManifest(connect), ...existingAgent?.manifest });
+  const [source, setSource] = useState<File | null>(existingAgent?.file ?? null), [scope, setScope] = useState('');
   const [id, setId] = useState(''), [rights, setRights] = useState(false), [pending, setPending] = useState(false), [error, setError] = useState('');
   const [cover, setCover] = useState<CoverChoice>({ kind: 'later' });
   const coverValid = coverReady(cover, manifest.name, manifest.summary);
@@ -49,8 +51,8 @@ export default function NoahAgentUploadForm({ engineeringMode, onRegistered }: U
   const restoreStarted = useRef(false);
   const [restoreFailed, setRestoreFailed] = useState(false), [restoreAttempt, setRestoreAttempt] = useState(0);
   const [sourceDigest, setSourceDigest] = useState<{ file: File; hash: string } | null>(null);
-  const [codeMode, setCodeMode] = useState<'file' | 'paste'>('file');
-  const [codeName, setCodeName] = useState('agent.ts'), [code, setCode] = useState('');
+  const [codeMode, setCodeMode] = useState<'file' | 'paste'>(existingAgent?.code !== undefined ? 'paste' : 'file');
+  const [codeName, setCodeName] = useState(existingAgent?.codeName ?? 'agent.ts'), [code, setCode] = useState(existingAgent?.code ?? '');
   const [importRevision, setImportRevision] = useState(''), [importMessage, setImportMessage] = useState('');
   const [verifiedRefactor, setVerifiedRefactor] = useState(true), [processorAvailable, setProcessorAvailable] = useState<boolean | null>(null);
   const [testName, setTestName] = useState('agent.test.mjs'), [testCode, setTestCode] = useState(''), [processingMessage, setProcessingMessage] = useState('');
@@ -219,6 +221,7 @@ export default function NoahAgentUploadForm({ engineeringMode, onRegistered }: U
     setError(''); setPending(true); setProcessingMessage('');
     const controller = new AbortController(); processingController.current = controller;
     try {
+      if (existingAgent?.repository && !source && codeMode === 'file') throw new Error('貼り付けたリポジトリの「コードを取得する」を押してください。取得した原本を保存して整理します。');
       if (!await saveDraft() || !draft.current.id || draft.current.revision < 1) throw new Error('最新の入力を下書きへ保存してから登録します。保存・再試行を確認してください。');
       const draftReference = { id: draft.current.id, revision: draft.current.revision };
       const parsed = parseNoahAgentManifest(manifest), uploadId = id || crypto.randomUUID(); setId(uploadId);
@@ -247,7 +250,7 @@ export default function NoahAgentUploadForm({ engineeringMode, onRegistered }: U
           const form = new FormData(); form.set('payload', payload); form.set('cover', coverFile); body = form;
         } else { body = payload; Object.assign(headers, { 'Content-Type': 'application/json' }); }
       }
-      controller.signal.throwIfAborted(); setProcessingMessage('原本と確認済みの結果を保存中…');
+      controller.signal.throwIfAborted(); setProcessingMessage('Spiderの検査・自動整理・保存中…');
       const response = await fetch('/api/noah/agents', { method: 'POST', headers, body, signal: controller.signal });
       const data = await response.json() as { agent: { id: string }; error?: string }; if (!response.ok) throw new Error(data.error || '保存できませんでした。');
       draft.current.saved = draftSignature;
@@ -279,18 +282,18 @@ export default function NoahAgentUploadForm({ engineeringMode, onRegistered }: U
     </section>
     {scope && <NoahDraftStoragePanel key={scope} scope={scope} refresh={storageTick} disabled={pending || draftLoading || hashing} onRestored={(restoredId)=>{ void openDraft(restoredId); }} />}
     <form onSubmit={save}><fieldset disabled={!scope || accountChecking || pending || draftLoading || restoreFailed} className={styles.fields}>
-      {externalForm ? <label className={styles.check}><input type="checkbox" required checked={rights} onChange={e => setRights(e.target.checked)} />提供元の利用条件を確認し、この接続情報を自分のNoahに保存します。</label> : <section className={styles.notice} aria-labelledby="source-heading"><h2 id="source-heading">Agentのコード</h2><p>登録時に自動リファクタ · 元コードを保管</p>
+      {externalForm ? <label className={styles.check}><input type="checkbox" required checked={rights} onChange={e => setRights(e.target.checked)} />提供元の利用条件を確認し、この接続情報を自分のNoahに保存します。</label> : <section className={styles.notice} aria-labelledby="source-heading"><h2 id="source-heading">Agentのコード</h2><p>Spiderで検査 → 自動リファクタ → 再検査 · 元コードを保管</p>
         <p>専用画面を作らずに始められます。ターミナル用テンプレートには処理コードと固定テストが入っています。</p>
         <div className={styles.actions}>{(['node', 'python'] as const).map(language => <button key={language} type="button" onClick={() => {
           const t = noahTerminalTemplate(language); setManifest(t.manifest); setSource(new File([new Uint8Array(t.bytes)], t.name, { type: 'application/zip' })); setCodeMode('file'); setId(''); setRights(false);
         }}>{language === 'node' ? 'Nodeのテンプレートを使う' : 'Pythonのテンプレートを使う'}</button>)}</div>
-        <label className={styles.check}><input type="checkbox" required checked={rights} onChange={e => setRights(e.target.checked)} />このAgentの内容・利用条件を確認し、登録するファイルを保存する権利があります。</label>
+        <label className={styles.check}><input type="checkbox" required checked={rights} onChange={e => setRights(e.target.checked)} />このAgentの内容・利用条件を確認し、登録するファイルを保存・整理する権利があり、Spiderの検査と自動整理を許可します。</label>
         <div className={styles.actions}><button type="button" aria-pressed={codeMode === 'file'} onClick={() => { setCodeMode('file'); setId(''); }}>ファイルを選ぶ</button><button type="button" aria-pressed={codeMode === 'paste'} onClick={() => { setCodeMode('paste'); setId(''); }}>コードを貼り付ける</button></div>
         {codeMode === 'file' ? <label>コード・配布ファイル（任意・10MiBまで）{source && <span>{source.name}（{source.size.toLocaleString()}バイト）</span>}<input type="file" onChange={e => { setSource(e.target.files?.[0] || null); setId(''); }} /></label> : <div className={styles.fields}>
           <label>コードのファイル名<input required maxLength={120} value={codeName} onChange={e => { setCodeName(e.target.value); setId(''); }} placeholder="agent.ts" /></label>
           <label>コード（UTF-8・64KiBまで）<textarea required rows={12} spellCheck={false} value={code} onChange={e => { setCode(e.target.value); setId(''); }} placeholder="ここにAgentのコードを貼り付けてください" /></label>
         </div>}
-        <details open={!!importRevision || !!importMessage}><summary>GitHub・Hugging Faceからコードを取得</summary><div className={styles.fields}>
+        <details open={existingAgent?.repository || !!importRevision || !!importMessage}><summary>GitHub・Hugging Faceからコードを取得</summary><div className={styles.fields}>
           <label>公開リポジトリのURL<input type="url" value={manifest.sourceUrl || ''} onChange={e => change({ sourceUrl: e.target.value || null })} placeholder="https://huggingface.co/spaces/作者/Agent" /></label>
           <label>取得するブランチ・commit（任意）<input value={importRevision} maxLength={100} onChange={e => setImportRevision(e.target.value)} placeholder="未指定なら既定の版" /></label>
           <button type="button" disabled={!scope || !rights || pending || !manifest.sourceUrl} onClick={() => { void importSource(); }}>コードを取得する</button>
@@ -351,7 +354,7 @@ export default function NoahAgentUploadForm({ engineeringMode, onRegistered }: U
         <small>取得する場合は上の「GitHub・Hugging Faceからコードを取得」を使います。参照URLの入力だけでは取得しません。</small>
         <div className={styles.columns}><label>識別名<input required value={manifest.id} onChange={e => change({ id: e.target.value })} /></label><label>ライセンス<input required value={manifest.license} onChange={e => change({ license: e.target.value })} /></label></div>
       </div></details>
-      <button className={styles.primary} disabled={!scope || !rights || pending || !coverValid || (!externalForm && processorAvailable === null)} type="submit">{pending ? '原本の確認・コードの整理・保存中…' : connect ? '接続情報を保存して試す' : engineeringMode ? '保存して動きを試す' : '自分のNoahに保存'}</button>
+      <button className={styles.primary} disabled={!scope || !rights || pending || !coverValid || (!externalForm && processorAvailable === null)} type="submit">{pending ? '原本の確認・コードの整理・保存中…' : existingAgent ? '整理して掲載内容を確認する' : connect ? '接続情報を保存して試す' : engineeringMode ? '保存して動きを試す' : '自分のNoahに保存'}</button>
     </fieldset></form>
     {processingMessage && <output aria-live="polite">{processingMessage}</output>}
     {pending && processingMessage && <button type="button" onClick={() => processingController.current?.abort()}>整理・保存を中止</button>}

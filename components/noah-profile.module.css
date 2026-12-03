@@ -145,3 +145,22 @@
 .usageSummary p { margin: 0; }
 .usageSummary strong { font-size: 20px; font-variant-numeric: tabular-nums; }
 .usageSummary time { color: var(--noah-theme-muted, #77717e); }
+
+.companionPanel {
+  max-width: 38rem;
+  margin: 1.25rem auto;
+  padding: clamp(1.1rem, 4vw, 2.5rem);
+  border: 1px solid var(--noah-theme-line, #e7e4eb);
+  border-radius: 1.25rem;
+  background: var(--noah-theme-panel, #fff);
+  overflow-wrap: anywhere;
+}
+.companionGreeting { display: flex; align-items: center; gap: 1rem; }
+.companionGreeting > :first-child { flex: none; }
+.companionGreeting h1 { font-size: clamp(1.4rem, 3vw, 2rem); margin: .25rem 0; line-height: 1.35; }
+.companionGreeting p { color: var(--noah-theme-muted, #716a7d); margin: 0; }
+.companionPanel > p { line-height: 1.75; margin: 1.5rem 0; }
+.companionPanel .inputs { grid-template-columns: minmax(0, 1fr); padding: 0; }
+.companionPanel .consent { margin: 1rem 0; }
+.companionPanel .primary { background: var(--noah-action, #a14206); }
+.companionActions { display: flex; align-items: center; gap: 1.25rem; flex-wrap: wrap; }

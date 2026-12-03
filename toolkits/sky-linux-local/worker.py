@@ -18,6 +18,108 @@ import time
 ROOT = Path.home() / 'sky-private'
 
 
+def inspect_gguf(path):
+    """Spider bounded data-only GGUF v2/v3 check; never imports model code.
+
+    Covers the core F32/F16 and Q4/Q5/Q8/K tensor layouts used by this runner.
+    Unknown types require review, not a speculative parse or a safety verdict.
+    Layout: ggml-org/ggml docs/gguf.md and src/ggml-common.h.
+    """
+    block_sizes = {0: (1, 4), 1: (1, 2), 2: (32, 18), 3: (32, 20),
+                   6: (32, 22), 7: (32, 24), 8: (32, 34), 9: (32, 36),
+                   10: (256, 84), 11: (256, 110), 12: (256, 144),
+                   13: (256, 176), 14: (256, 210), 15: (256, 292)}
+    primitive = {0: 1, 1: 1, 2: 2, 3: 2, 4: 4, 5: 4, 6: 4, 7: 1, 10: 8, 11: 8, 12: 8}
+    def reject(code):
+        raise ValueError('SPIDER_MODEL_' + code)
+    with os.fdopen(os.open(path, os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK), 'rb') as source:
+        info = os.fstat(source.fileno())
+        if not stat.S_ISREG(info.st_mode):
+            reject('REGULAR_FILE_REQUIRED')
+        size = info.st_size
+        budget = min(size, 64 * 1024 * 1024)
+        def read(n):
+            if n < 0 or source.tell() + n > budget:
+                reject('TRUNCATED_OR_LIMIT')
+            data = source.read(n)
+            if len(data) != n:
+                reject('TRUNCATED_OR_LIMIT')
+            return data
+        def uint(n):
+            return int.from_bytes(read(n), 'little')
+        def string(limit=16 * 1024 * 1024):
+            n = uint(8)
+            if n > limit:
+                reject('STRING_LIMIT')
+            try:
+                return read(n).decode('utf-8')
+            except UnicodeDecodeError:
+                reject('INVALID_UTF8')
+        magic = read(4)
+        if magic != b'GGUF':
+            reject('UNSAFE_OR_UNSUPPORTED_FORMAT')
+        version, tensors, metadata = uint(4), uint(8), uint(8)
+        if version not in (2, 3) or not 1 <= tensors <= 100000 or metadata > 100000:
+            reject('HEADER_UNSUPPORTED')
+        alignment = 32
+        keys = set()
+        elements_left = 2000000
+        def value(kind):
+            nonlocal elements_left
+            if kind in primitive:
+                return uint(primitive[kind])
+            if kind == 8:
+                string()
+            elif kind == 9:
+                item, count = uint(4), uint(8)
+                if count > elements_left or item not in (*primitive, 8):
+                    reject('ARRAY_UNSUPPORTED_OR_LIMIT')
+                elements_left -= count
+                if item in primitive:
+                    read(count * primitive[item])
+                else:
+                    for _ in range(count):
+                        string()
+            else:
+                reject('METADATA_TYPE_UNSUPPORTED')
+        for _ in range(metadata):
+            key = string(65535)
+            if not key or key in keys or '\0' in key:
+                reject('METADATA_KEY_INVALID')
+            keys.add(key)
+            kind = uint(4)
+            data = value(kind)
+            if key == 'general.alignment':
+                if kind != 4 or not data or data > 4096 or data & (data - 1):
+                    reject('ALIGNMENT_INVALID')
+                alignment = data
+        spans, names = [], set()
+        for _ in range(tensors):
+            name, dimensions = string(64), uint(4)
+            if not name or name in names or '\0' in name or not 1 <= dimensions <= 4:
+                reject('TENSOR_DESCRIPTOR_INVALID')
+            names.add(name)
+            shape = [uint(8) for _ in range(dimensions)]
+            count = math.prod(shape)
+            kind, offset = uint(4), uint(8)
+            if kind not in block_sizes:
+                reject('TENSOR_TYPE_UNSUPPORTED')
+            block, width = block_sizes[kind]
+            if any(n < 1 or n > 2**32 for n in shape) or count > size * 8 or shape[0] % block or offset % alignment:
+                reject('TENSOR_RANGE_INVALID')
+            spans.append((offset, offset + count // block * width))
+        start = (source.tell() + alignment - 1) // alignment * alignment
+        end = 0
+        for low, high in sorted(spans):
+            if low < end or high > size - start:
+                reject('TENSOR_RANGE_INVALID')
+            end = high
+        if size - start - end >= alignment:
+            reject('TRAILING_DATA')
+        return {'engine': 'spider-gguf/1', 'version': version, 'tensors': tensors,
+                'metadata': metadata, 'bytes': size, 'status': 'structure_checked'}
+
+
 def save(path, value):
     temp = path.with_suffix('.tmp')
     with temp.open('w') as out:
@@ -433,6 +535,7 @@ def run(data):
     descriptor, model, lock = selected_model(data.get('modelId'))
     if data['modelSha256'] != descriptor['sha256'] or model.stat().st_size != descriptor['bytes'] or digest(model) != data['modelSha256']:
         raise ValueError('モデルが追加時と異なります。環境を準備し直してください。')
+    inspect_gguf(model)
     binary = ROOT / 'runtime' / lock['directory'] / 'llama-completion'
     binary_manifest = json.loads((ROOT / 'runtime-files.json').read_text())
     for name, sha in binary_manifest.items():
@@ -574,6 +677,7 @@ def main():
         descriptor, model, lock = selected_model(sys.argv[2] if len(sys.argv) > 2 else None)
         if model.stat().st_size != descriptor['bytes'] or digest(model) != descriptor['sha256']:
             raise ValueError('モデルの確認に失敗しました。')
+        inspect_gguf(model)
         files = ROOT / 'runtime' / lock['directory']
         save(ROOT / 'runtime-files.json', {p.name: digest(p) for p in files.iterdir() if p.is_file() and not p.is_symlink()})
         check = subprocess.run([str(files / 'llama-cli'), '--version'], capture_output=True, timeout=15)

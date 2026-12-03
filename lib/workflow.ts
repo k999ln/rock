@@ -1,3 +1,4 @@
+import type { NoahEveRun } from './noah-eve-contract.ts';
 import type {SkyUsageObservation} from './sky-usage-observation.ts';
 import {
   parseCompositionPlan, reviseComposition, capabilityFor, runnableCompositionNodes,
@@ -23,6 +24,7 @@ import {
 import { parseSkyAppRequest, parseSkyAppResult, type SkyAppBinding, type SkyAppResult } from './sky-app-contract.ts';
 
 export const workflowTemplates = [
+  {id:'noah-eve-text',name:'Eveで文章を作る',description:'Noahの担当でEveを使い、応答と使用量を保存します。',steps:[{id:'generate',title:'Eveの応答と使用量を確認',tool:'noah-eve-text',runner:'noah-eve'}]},
   {id:'free-cloud-text',name:'無料Cloudの文章生成',description:'無料Cloudで生成し、応答と使用量を記録して本人が確認します。',steps:[{id:'generate',title:'応答と使用量を取得',tool:'sky-free-cloud-text',runner:'free-cloud-text'}]},
   {
     id: 'material-invention', name: '物質候補の机上比較',
@@ -351,7 +353,8 @@ export type WorkJob = {
     verification?: { outputSha256: string; checkedAt: string; checks: { name: string; passed: boolean; detail: string }[] };
   };
 
-  freeCloud?: {metering?:SkyUsageObservation;agentBinding?:{id:string;revision:number};requestDigest:string; model:string; state:'prepared'|'sending'|'completed'|'unconfirmed'|'waiting'|'queued'|'cancelled'; source:string; backgroundPrompt?:string; backgroundConsent?:boolean; retryAt?:number; retryDeadline?:number; attempts?:number; autoContinue?:boolean; text?:string; providerResponseId?:string; reportedModel?:string; inputTokens?:number; outputTokens?:number; chargeMinor?:0; error?:string};
+  noahEve?: NoahEveRun;
+  freeCloud?: {finishReason?: 'stop' | 'length';metering?:SkyUsageObservation;agentBinding?:{id:string;revision:number};requestDigest:string; model:string; state:'prepared'|'sending'|'completed'|'unconfirmed'|'waiting'|'queued'|'cancelled'; source:string; backgroundPrompt?:string; backgroundConsent?:boolean; retryAt?:number; retryDeadline?:number; attempts?:number; autoContinue?:boolean; text?:string; providerResponseId?:string; reportedModel?:string; inputTokens?:number; outputTokens?:number; chargeMinor?:0; error?:string};
   composition?: CompositionState;
   id: string;
   title: string;

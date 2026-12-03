@@ -13,8 +13,9 @@ import EveParticipantRun from './eve-participant-run';
 import styles from './noah-engineering-eve.module.css';
 
 const examples = ['会議メモから担当者別のタスクを作りたい', '毎朝ニュースを集めて短くまとめたい', '原稿の出典を整理して、記事の無料版を作りたい'];
-export default function NoahEngineeringEve({ stage = 'create', draftLocale, emptyDraft = false, starter }: {
+export default function NoahEngineeringEve({ stage = 'create', draftLocale, emptyDraft = false, starter, onExistingAgent }: {
   stage?: NoahEngineeringStep; draftLocale?: NoahLocale; emptyDraft?: boolean; starter?: EngineeringStarter;
+  onExistingAgent?: (input: string, file?: File) => void;
 }) {
   const { locale, t } = useNoahLocale();
   const [chat, setChat] = useState<EveLocalChat | null>(null);
@@ -73,6 +74,11 @@ export default function NoahEngineeringEve({ stage = 'create', draftLocale, empt
     try { await task; return true; }
     catch (err) { setStorageError(err instanceof Error ? err.message : '会話を端末へ保存できません。書き出して保管してください。'); return false; }
   }
+  function openExisting(file?: File) {
+    try { onExistingAgent?.(draft, file); }
+    catch (error) { setError(error instanceof Error ? error.message : '既存Agentを読み込めませんでした。'); }
+  }
+
   async function send(confirmed = false) {
     if (sending.current || !current.current || !ready || storageError) return;
     if (!confirmed && (!draft.trim() || draft.length > 3000 || current.current.messages.length >= 100)) return;
@@ -175,6 +181,14 @@ export default function NoahEngineeringEve({ stage = 'create', draftLocale, empt
       <label htmlFor="eve-question">{t('Eveに相談する')}</label>
       <textarea id="eve-question" rows={3} maxLength={3000} value={draft} disabled={busy} placeholder={t('やりたいこと、変えたいところを書いてください')} onChange={event => editDraft(event.target.value)} onBlur={() => { if (current.current && !busy && !storageError) void persist({ ...current.current, draft }); }} />
       <button className={styles.primary} type="submit" disabled={!ready || !draft.trim() || busy || !!storageError || (chat?.messages.length ?? 0) >= 100}><ArrowUp size={18} />{t('送信')}</button>
+      {onExistingAgent && <div>
+        <button type="button" disabled={busy || !draft.trim()} onClick={() => openExisting()}>{t('既存Agentを整えて掲載する')}</button>
+        <label>{t('ファイルを選ぶ')}<input type="file" disabled={busy} onChange={event => {
+          const file = event.currentTarget.files?.[0];
+          if (file) openExisting(file);
+          event.currentTarget.value = '';
+        }}/></label>
+      </div>}
     </form>}
     {!chat?.messages.length && <div className={styles.examples}>{examples.map(example => <button key={example} type="button" disabled={busy} onClick={() => editDraft(t(example))}>{t(example)}</button>)}</div>}
     {(chat?.messages.length ?? 0) >= 100 && <output>{t('この会話は長くなりました。書き出して、新しい相談を始めてください。')}</output>}

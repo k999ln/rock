@@ -1,0 +1,108 @@
+/* The original sprites share a 20-dot-high canvas. Each em is one scaled dot. */
+.portrait {
+  --ink: #40271e;
+  --face: #ffae39;
+  --paw: #ffae39;
+  --left-eye: 5em;
+  --right-eye: 12em;
+  --eye-top: 8em;
+  --smile-top: 12em;
+  display: inline-block;
+  position: relative;
+  container-type: inline-size;
+  aspect-ratio: 1;
+  max-width: 100%;
+  vertical-align: middle;
+  flex-shrink: 0;
+}
+.portrait[data-character='mugi'] {
+  --ink: #514239;
+  --face: #fff2d0;
+  --paw: #fff2d0;
+  --left-eye: 4em;
+  --eye-top: 9em;
+}
+.portrait[data-character='sora'] {
+  --ink: #253b46;
+  --face: #ffefcf;
+  --paw: #83adb3;
+  --left-eye: 6em;
+  --eye-top: 6em;
+  --smile-top: 9em;
+}
+.sprite { display: block; position: absolute; inset: 0; font-size: 5cqi; transform-origin: 50% 90%; }
+.base { display: block; width: 100%; height: 100%; object-fit: contain; image-rendering: pixelated; }
+.leftEye, .rightEye, .smile, .rightPaw, .leftPaw, .notebook, .pencil { display: block; position: absolute; }
+.leftEye, .rightEye {
+  top: var(--eye-top);
+  width: 3em;
+  height: 2em;
+  background: var(--face);
+  color: var(--ink);
+}
+.leftEye { left: var(--left-eye); }
+.rightEye { left: var(--right-eye); }
+.leftEye::after, .rightEye::after {
+  content: '';
+  display: block;
+  width: 1em;
+  height: 1em;
+  background: currentColor;
+}
+.portrait[data-companion-mood='working'] .leftEye::after,
+.portrait[data-companion-mood='working'] .rightEye::after {
+  /* Eyes turned down toward the pencil. */
+  margin: 1em 0 0 1em;
+  box-shadow: 1em 0;
+}
+.notebook {
+  left: 7em;
+  bottom: 1em;
+  width: 8em;
+  height: 5em;
+  color: var(--ink);
+  background: repeating-linear-gradient(0deg, #fff3d4 0 1em, #bb9d6d 1em 2em);
+  box-shadow: -1em 0, 1em 0, 0 -1em, 0 1em;
+}
+.pencil {
+  right: -1em;
+  top: -3em;
+  width: 1em;
+  height: 1em;
+  color: #bf6225;
+  background: #e39955;
+  box-shadow: -1em 1em, -2em 2em, -3em 3em, -4em 4em var(--ink), -1em 3em var(--paw);
+}
+.portrait[data-companion-mood='ready'] .leftEye::after { margin-top: 1em; box-shadow: 1em 0, 2em 0; }
+.portrait[data-companion-mood='ready'] .rightEye::after { margin-left: 1em; box-shadow: 1em 0, 1em 1em, 0 1em white; }
+.portrait[data-companion-mood='celebrate'] .leftEye::after,
+.portrait[data-companion-mood='celebrate'] .rightEye::after {
+  margin-left: 1em;
+  box-shadow: -1em 1em, 1em 1em;
+}
+.smile {
+  left: 9em;
+  top: var(--smile-top);
+  width: 2em;
+  height: 1em;
+  background: var(--ink);
+  box-shadow: -1em -1em var(--ink), 1em -1em var(--ink);
+}
+.rightPaw, .leftPaw {
+  width: 2em;
+  height: 2em;
+  top: 12em;
+  background: var(--paw);
+  color: var(--ink);
+  box-shadow: 0 -1em, 1em 0, -1em 0, 0 1em, -1em 2em var(--paw), -2em 3em var(--ink);
+}
+.rightPaw { right: 1em; transform-origin: 0 100%; }
+.leftPaw { left: 1em; transform: scaleX(-1); }
+@media (prefers-reduced-motion: no-preference) {
+  .portrait[data-companion-mood='working'] .pencil { animation: write-note .85s steps(2, end) infinite; }
+  .portrait[data-companion-mood='ready'] .rightPaw { animation: wave .35s ease-in-out 2 alternate; }
+  .portrait[data-companion-mood='celebrate'] .sprite { animation: hop .42s ease-out 2; }
+}
+@keyframes write-note { 50% { transform: translate(-1em, 1em); } }
+@keyframes wave { to { transform: rotate(-14deg); } }
+@keyframes hop { 45% { transform: translateY(-1em); } }

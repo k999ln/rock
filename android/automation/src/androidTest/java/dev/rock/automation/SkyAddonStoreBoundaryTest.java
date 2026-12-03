@@ -51,6 +51,21 @@ public final class SkyAddonStoreBoundaryTest {
         store.recordTrial(exact,"code","synthetic","b".repeat(64),false);
         assertEquals(0,store.catalog(new LocalModelCatalog(root.toString())).require("sky.model.synthetic").autoPriority);
     }
+    @Test public void privateOwnerCreationRequiresSeparateConsentAndPreservesItsOwnProvenance() throws Exception {
+        JSONObject proposal=new JSONObject(store.proposeOwned("開発の段取り","渡した要望から次の順番を短く整理する。","planning"));
+        String digest=proposal.getString("digest");assertEquals(0,new JSONObject(store.list()).getJSONArray("addons").length());
+        assertThrows(SecurityException.class,()->store.add(proposal.getString("proposalId"),digest,false));
+        store.add(proposal.getString("proposalId"),digest,true);JSONObject definition=store.agentFor(digest);
+        JSONObject duplicate=new JSONObject(store.proposeOwned("開発の段取り","渡した要望から次の順番を短く整理する。","planning"));store.add(duplicate.getString("proposalId"),duplicate.getString("digest"),true);
+        assertEquals(1,new JSONObject(store.list()).getJSONArray("addons").length());
+        JSONObject foreign=OwnedSkyAgent.definition("android-user:999999","他の本人","役割","planning"),bad=new JSONObject(store.propose(foreign));
+        assertThrows(SecurityException.class,()->store.add(bad.getString("proposalId"),bad.getString("digest"),true));
+        String request="avokadoの次の作業を整理する",rendered=SkyAddonStore.render(definition,request);
+        JSONObject provenance=new JSONObject().put("schema","rock-sky-agent-use/1").put("addonDigest",digest).put("source",definition.getString("source")).put("request",request).put("recipe",definition.getJSONObject("recipe"));
+        JSONObject input=new JSONObject().put("task","planning").put("request",rendered).put("prompt",dev.rock.sdk.LocalWorkDraft.prompt("planning",rendered)).put("agentProvenance",provenance);
+        assertTrue(SkyAddonStore.validWorkInput(input));store.revoke(digest,true);assertThrows(SecurityException.class,()->store.agentFor(digest));
+    }
+
     @Test public void versionedToolAgentRequiresExactPureAdaptersAndUnchangedProvenance()throws Exception {
         JSONObject raw=new JSONObject().put("schema","rock-sky-agent/2").put("id","test.other.document").put("version",1).put("name","Document Agent")
             .put("instructions","Write a short document.").put("task","article").put("licenseId","MIT").put("permissions",new JSONArray()).put("runner","local-tools/1")

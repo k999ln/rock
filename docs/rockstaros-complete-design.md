@@ -1,3 +1,17 @@
+## Noah / Eve接続と使用量の第一実装
+
+[設計04 §9](structure/04-eve-noa-amc-sky.md#noah-eve-cloud) にAgent作成・接続・入力/出力・使用量・状態・保存・復旧・承認・合格条件・未決定を集約。`/noah` と既存Agent/Workを接続し、実行先未決のCloudは無効、ローカル合成試験のみ。Skyという独立systemは追加しない。
+
+## 現在の役割：Eveでビルド、NoahでAdd（2026-11-04本人指示）
+
+Eveは作者の目的・知識・Tool・対応機器を組み合わせてAgentをビルドし、各Agentの共通知能を提供する。Noahはビルド済みの版を作者または受取人が自分の端末に追加するストア。利用者はNoahでAgentを探し、内部のTool・MCP接続はSkyが担当する。現在の役割は[設計正本](structure/04-eve-noa-amc-sky.md)を参照する。[11月4日の役割案](../data/eve-noah-design.json)は当時の検討記録。旧path・API・保存schema・過去の受入は互換と履歴の参照として保持する。今回の変更は設計であり、runtimeの削除/移行・新料金・学習・公開の完了を意味しない。
+
+Eve Adaptの教材生成・学習コードを追加（AI02/EVE-08/EVE-09、ROCK）。[現行実装境界](llm-evaluation-architecture.md#eve-llm-structure-training)、[入出力・台帳・停止/再開・検証手順](../toolkits/eve-model/adapt/README.md)。Tool権限・料金・製品既定を変更せず、学習・品質・実機は未受入。
+
+## Eveの依頼・Tool・検収・保存の設計（2026-11-02）
+
+現行の役割分担と次の実装契約は [Eve仕事完遂設計](structure/04-eve-noa-amc-sky.md#eve-work-completion) を参照する。目的・利用体験・責任・入出力・状態・保存・失敗・復旧・承認・合格条件・未決定を具体化した設計初稿である。Mac追加学習候補は作成済みだが比較1/20・Pixel client→Mac 0/10で品質未受入。下記の「未学習」等の日付付き記録は当時の状態として保持する。実験用localhostと製品account/Work統合を区別し、今回の文書更新を実装・学習・実機合格にしない。
+
 <a id="smith-local-agent-settings-rejection"></a>
 ## SmithのLocal Agent設定拒否応答を揃える（SMITH-02/SKY21・ROCK）
 
@@ -543,6 +557,10 @@ Smith/MCPの[Package権限参照fixture](sky-tools-complete-design.md#work-tool-
 
 2026-10-17本人指示: Skyは、みんなが使いたい能力を持ち寄り、ソフト・機器・家具・建築へ追加・交換するaddプラグインの入口。機能・作者・接続先を固定せず、公式専用枠を設けない。「公式」を必須条件や自動選択の優遇理由にしない。LLM/Agent/Tool/recipe/表示/host adapterは各能力契約で接続する。作者・版・互換・権限・費用・検証実績を共通条件で扱い、Pixel固定catalogは検証範囲として区別する。[目的・体験・責任・保存・状態・復旧・承認・未実行受入](sky-mcp-architecture.md#使いたいものを追加するaddプラグイン基盤)。
 
+## Skyと端末の表示ルール
+
+本人の2026-10-18明示指示により、画面・進捗・成果・エラーは「できたこと・残ること・次の操作」を普通の言葉で先に示す。元の文章と権限・費用・保存を保持し、技術情報は任意の詳細へ置く。[状態・入出力・保存・失敗復旧・実機受入の共通契約](sky-tools-complete-design.md#sky-plain-language)に従う。一般公開は保留。 追加の[依頼を中心にする構造](sky-tools-complete-design.md#sky-user-first-flow)に従い、設定と以前の全文を必要時に開く。Pixelの入口/依頼画面から適用し、全画面移行と実行受入は別に記録する。
+
 ## Skyコード公開の共通境界（2026-10-09）
 
 Sky 140の月次timerと既存Remote LLM/A2A予約・送信gateをopt-in Sandbox契約へ接続。Cloud usageの既存精算→100 USD枠表示・上限拒否も接続（合成受入、実Cloudは無料接続先未確認）。本番課金は無効。[契約・保存・停止復旧・未受入](sky-billing.md#sky-140の月次自動請求とagent停止復旧sandbox)。
@@ -584,6 +602,13 @@ Skyのタイムラインへ公開ソースの版付き保存を追加する。SP
 現行の有限採用: 開発用Mini message serviceとVIEW_ONLY camera/安全なmodel準備、Pixel/Linux test-only補足はPR238/main440fに通常統合しhead14/main13同SHA CI成功。元candidate/snapshotの未採用値は記録時履歴として保持し、物理/実回線/実金融/校正/Eve学習/wholeOS/P02は受入へ昇格しない。[現行受入](evidence/development-execution/prepared-device-mini-main-current.json)。
 
 現行製品の要望・料金・未受入gateは[製品ベース](product-baseline.md)を正本とし、全体の読み始めは[サービス統合設計](service-design/README.md)。
+
+
+## Skyの本人専用si社員と実依頼
+
+実依頼の継続中に旧100件の仕事上限へ到達したため、既存履歴を消さず最大256件へ更新する。入力32 KiB・固定Tool・再送照合・復元上限・一覧25件の境界を維持する。整理・削除・全履歴の画面移動は未実装。
+
+本人の「avokadoのsi社員を増やして」を、端末のSkyの名前・役割からの作成と既存Zema仕事へ接続する。[作成・本人性・入出力・保存・停止・承認・復旧・受入](sky-tools-complete-design.md#sky-owned-si-employees)を共通契約とする。端末内の本人専用Agentで、一般公開と全OSの受入は保留。
 
 ## 通信・端末OS・クラウドを分ける基盤
 

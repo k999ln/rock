@@ -6,7 +6,7 @@ import type { ConfiguredRegistration,RegistrationExecutor } from './noah-registr
 import type { RegistrationState } from './noah-registration-contract.ts';
 import { boundedJson,signature,validInput } from '../services/noah-registration-browser/protocol.mjs';
 
-type BrowserReply={id:string;state:RegistrationState;expiresAt?:number;sequence?:number;image?:string;width?:number;height?:number;verified?:{credential:string;externalId:string}};
+type BrowserReply={id:string;state:RegistrationState;expiresAt?:number;sequence?:number;requiresReview?:boolean;image?:string;width?:number;height?:number;verified?:{credential:string;externalId:string}};
 type Dependencies={url?:string;key?:string;store:NoahExternalAccountStore;providers:ConfiguredRegistration[];authenticate:(r:Request)=>Promise<string>;fetcher?:typeof fetch};
 const json=(body:unknown,status=200)=>Response.json(body,{status,headers:{'Cache-Control':'private, no-store','Referrer-Policy':'no-referrer','X-Content-Type-Options':'nosniff'}});
 export function createNoahBrowserRegistration(deps:Dependencies){
@@ -72,7 +72,7 @@ export function createNoahBrowserRegistration(deps:Dependencies){
     const reply=await call(user,provider,id,action,extra);
     const state=action==='resume'?await finish(user,provider,id,reply):reply.state;
     // Never return the service credential, remote session ID, target URLs, or internal verification reply.
-    return json({id,state,expiresAt:reply.expiresAt,sequence:reply.sequence,...(action==='frame'&&reply.image&&reply.image.length<=900_000?{image:reply.image,width:390,height:640}:{})});
+    return json({id,state,expiresAt:reply.expiresAt,sequence:reply.sequence,requiresReview:Boolean(reply.requiresReview),...(action==='frame'&&reply.image&&reply.image.length<=900_000?{image:reply.image,width:390,height:640}:{})});
   }catch(e){return json({error:e instanceof NoahAgentError?e.message:'登録の画面を確認できません。'},e instanceof NoahAgentError?e.status:503);}}
   function ownerFetch(user:string,url:string):typeof fetch|undefined{
     const provider=deps.providers.find(p=>matches(p)&&p.mcpUrl===url);if(!provider)return undefined;

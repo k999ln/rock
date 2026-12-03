@@ -6,6 +6,7 @@ import { parseSkyToolPackage, skyToolPackageSha256, skyToolPackageKey } from './
 import { includedSkyPackage } from './sky-package-entitlement.ts';
 import { releaseAgentId, isReleasePackageKey } from './noah-release-contract.mjs';
 import { ownerScopeFor } from './owner-intent.ts';
+import { inspectNoahSource, noahModelSourceHold, noahSensitiveSource } from './noah-source-inspection.ts';
 
 type Bucket = Pick<R2Bucket, 'get' | 'put'>;
 type Database = Pick<D1Database, 'prepare' | 'batch'>;
@@ -25,6 +26,11 @@ export async function stageNoahReleaseSource(deps: { db: Pick<D1Database, 'prepa
   const sourceKey = await store.sourceKey(upload.id), object = sourceKey && await deps.bucket?.get(sourceKey);
   if (!object || !deps.bucket) throw new NoahAgentError('登録したファイルを取得できません。', 503);
   const bytes = await verifiedArtifactBytes(object, artifact);
+  // Recheck pinned bytes, including registrations created before Spider was
+  // integrated. Private originals remain downloadable by their owner.
+  const inspection = await inspectNoahSource(upload.source.name, bytes);
+  if (inspection.coverageLimited || noahSensitiveSource(inspection) || noahModelSourceHold(inspection))
+    throw new NoahAgentError('Spiderが秘密・個人情報候補、危険なモデル形式・読込、または検査できない範囲を検知しました。原本は本人用に保持しています。内容を確認して新しい版を登録してください。', 422);
   // A publication keeps its immutable bytes even if the private registration is removed.
   // Storage keys never arrive from a browser, and are not disclosed in manifests.
   await deps.bucket.put(await noahArtifactKey(owner, artifact.sha256), bytes, { httpMetadata: { contentType: 'application/octet-stream' } });

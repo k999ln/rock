@@ -63,7 +63,7 @@ export class RegistrationSession {
   async handle(request) {
     const input = await request.json(); const { recipe } = input;
     let record = await this.ctx.storage.get('record'); let browser;
-    const present = () => ({ id: input.id, state: record.state, expiresAt: record.expiresAt, sequence: record.sequence ?? 0 });
+    const present = () => ({ id: input.id, state: record.state, expiresAt: record.expiresAt, sequence: record.sequence ?? 0, requiresReview: Boolean(record.requiresReview) });
     try {
       if (record && (record.providerId !== input.providerId || record.revision !== recipe.revision || record.owner !== input.owner)) return json({ error: 'session_mismatch' }, 409);
       if (input.action === 'register') {
@@ -81,8 +81,47 @@ export class RegistrationSession {
         await this.ctx.storage.put('record', record);
         if (recipe.id === 'fixture') await page.setContent('<!doctype html><meta name="viewport" content="width=device-width"><style>body{font:18px sans-serif;padding:24px;color:#222}input,button{font:inherit;padding:12px;margin:12px 0;max-width:280px}button{background:#6f42c1;color:white;border:0;border-radius:10px}</style><h1>Noah 登録テスト</h1><p>外部サービスには登録しません。</p><input id="name" aria-label="名前"><button id="start" onclick="this.hidden=true;document.getElementById(\'confirm\').hidden=false">登録を進める</button><button id="confirm" hidden onclick="this.textContent=\'確認しました\';this.dataset.done=\'yes\'">本人確認を完了</button>');
         else await page.goto(recipe.startUrl, { waitUntil: 'domcontentloaded', timeout: 15_000 });
-        for (const field of recipe.fields) { await page.waitForSelector(field.selector, { timeout: 5000 }); await page.$eval(field.selector, (element, value) => { if (!(element instanceof HTMLInputElement || element instanceof HTMLTextAreaElement)) throw Error('field'); Object.getOwnPropertyDescriptor(element instanceof HTMLInputElement ? HTMLInputElement.prototype : HTMLTextAreaElement.prototype, 'value').set.call(element, value); element.dispatchEvent(new Event('input', { bubbles: true })); element.dispatchEvent(new Event('change', { bubbles: true })); }, input.values[field.key]); }
-        await page.click(recipe.submit); record.state = 'needs_user'; await this.ctx.storage.put('record', record);
+        // Inspect the live form first. A changed registration page must not receive a guessed value or an automatic submit.
+        const form = await page.evaluate(({ fields, submit }) => {
+          const button = document.querySelector(submit);
+          if (!(button instanceof HTMLElement) || button.hasAttribute('disabled') || !button.getClientRects().length) return { safe: false, keys: [] };
+          const root = button.closest('form') ?? document;
+          const mapped = new Set(); const keys = [];
+          for (const field of fields) {
+            const matches = [...document.querySelectorAll(field.selector)];
+            if (!matches.length && !field.required && !field.hasValue) continue;
+            if (matches.length !== 1) return { safe: false, keys: [] };
+            const element = matches[0];
+            if (!(element instanceof HTMLInputElement || element instanceof HTMLTextAreaElement) || !root.contains(element) || element.disabled || element.readOnly || !element.getClientRects().length || element.type === 'hidden' || element.type === 'file' || element.type === 'password' && !field.hasValue) return { safe: false, keys: [] };
+            if (field.hasValue) { mapped.add(element); keys.push(field.key); }
+          }
+          for (const element of root.querySelectorAll('input, textarea, select')) {
+            if (element instanceof HTMLInputElement && ['checkbox', 'radio'].includes(element.type)) { if (element.required) return { safe: false, keys: [] }; continue; }
+            if (element instanceof HTMLInputElement && ['hidden', 'submit', 'button'].includes(element.type)) continue;
+            if (!mapped.has(element) && (element.required || element.value?.trim())) return { safe: false, keys: [] };
+          }
+          return { safe: true, keys };
+        }, { fields: recipe.fields.map(field => ({ key: field.key, selector: field.selector, required: Boolean(field.required), hasValue: typeof input.values[field.key] === 'string' && Boolean(input.values[field.key].trim()) })), submit: recipe.submit }).catch(() => ({ safe: false, keys: [] }));
+        let filled = false;
+        if (form.safe) {
+          try {
+            for (const field of recipe.fields) {
+              if (!form.keys.includes(field.key)) continue;
+              await page.$eval(field.selector, (element, value) => {
+                if (!(element instanceof HTMLInputElement || element instanceof HTMLTextAreaElement)) throw Error('field');
+                Object.getOwnPropertyDescriptor(element instanceof HTMLInputElement ? HTMLInputElement.prototype : HTMLTextAreaElement.prototype, 'value').set.call(element, value);
+                element.dispatchEvent(new Event('input', { bubbles: true })); element.dispatchEvent(new Event('change', { bubbles: true }));
+              }, input.values[field.key]);
+            }
+            filled = await page.evaluate(fields => fields.every(field => {
+              const element = document.querySelector(field.selector);
+              return (element instanceof HTMLInputElement || element instanceof HTMLTextAreaElement) && element.value === field.value;
+            }), recipe.fields.filter(field => form.keys.includes(field.key)).map(field => ({ selector: field.selector, value: input.values[field.key] })));
+          } catch { /* A changed field is handed to the owner without submitting. */ }
+          if (filled) await page.click(recipe.submit);
+        }
+        record.requiresReview = !form.safe || !filled;
+        record.state = 'needs_user'; await this.ctx.storage.put('record', record);
         return json(present());
       }
       if (!record) return json({ error: 'not_found' }, 404);

@@ -105,7 +105,7 @@ spec=importlib.util.spec_from_file_location('prep','toolkits/sky-linux-local/pre
 prep=importlib.util.module_from_spec(spec);spec.loader.exec_module(prep)
 with tempfile.TemporaryDirectory() as d:
  prep.ROOT=Path(d);folder=Path(d)/'models/fixture-model';folder.mkdir(parents=True)
- data=b'GGUF'+b'x'*1020;target=folder/'model.gguf';target.write_bytes(data)
+ data=__import__('runpy').run_path('tests/fixtures/gguf-fixture.py')['minimal_gguf']();target=folder/'model.gguf';target.write_bytes(data)
  (folder/'model.part').write_bytes(b'old interrupted bytes')
  prep.urllib.request.build_opener=lambda *a: (_ for _ in ()).throw(AssertionError('network must not be used'))
  assert prep.acquire({'id':'fixture-model','bytes':len(data),'sha256':hashlib.sha256(data).hexdigest()},Path(d)/'missing-transfer')==target

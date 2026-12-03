@@ -19,6 +19,16 @@ const BASE_LIMITATIONS = [
   '検出なしは安全の保証ではありません。別名・動的な組み立て・データの流れ・依存パッケージは完全には解析しません。',
 ];
 const RULES = {
+  'model.unsafe_loader': {
+    severity: 'high', title: 'モデル読込時にコードを実行する可能性',
+    why: 'Pythonオブジェクトの復元や安全制限を外した読込は、ファイル内のコードを実行する可能性があります。',
+    remediation: '未確認のファイルを読み込まず、固定版の実行器とデータ専用形式を使ってください。自動変換も実行しないでください。',
+  },
+  'model.remote_code': {
+    severity: 'high', title: '外部モデルコードの実行を許可する設定',
+    why: 'モデルと同梱された外部コードの実行を許す指定があります。',
+    remediation: 'trust_remote_codeを有効にせず、固定した実装を独立に確認してください。',
+  },
   dynamic_eval: {
     severity: 'high', title: '動的なコード実行の可能性',
     why: '文字列をコードとして扱う呼び出しがあります。外部入力が渡ると、意図しない処理を実行する可能性があります。',
@@ -83,7 +93,7 @@ function maskNonCode(source, language) {
       let previous = index - 1;
       while (previous >= 0 && /\s/.test(source[previous])) previous--;
       const prefix = source.slice(Math.max(0, previous - 14), previous + 1);
-      if (!prefix || /[=(:,\[!&|?;{}]$/.test(prefix) || /\b(?:return|throw|case|yield)$/.test(prefix)) {
+      if (!prefix || /[=(:,[!&|?;{}]$/.test(prefix) || /\b(?:return|throw|case|yield)$/.test(prefix)) {
         index++;
         let characterClass = false, closed = false;
         while (index < source.length && !/[\r\n]/.test(source[index])) {
@@ -147,7 +157,7 @@ export function inspectProgram(source, options = {}) {
   if (starts.length > MAX_PROGRAM_LINES) throw new ProgramInspectionError('CODE_INSPECTION_TOO_LARGE');
   const limitations = [...BASE_LIMITATIONS];
   if (language === 'text') limitations.push('テキストでは秘密情報・個人情報の候補だけを検査し、コードの動作は解析しません。');
-  else limitations.push('構文・型の完全な検証は行いません。対象は明示した4種類の静的パターンです。');
+  else limitations.push('構文・型の完全な検証は行いません。対応するコードとモデル読込の静的パターンを検査します。');
   let coverageLimited = false;
   const candidates = [];
   const add = (start, end, rule, kind, metadata) => candidates.push({
@@ -165,7 +175,7 @@ export function inspectProgram(source, options = {}) {
       remediation: finding.kind === 'secret' ? '値の直接記載を避け、環境変数などの管理方法を使用してください。漏えい済みなら発行元で失効・再発行してください。' : '不要な個人情報を削除または伏せ、必要な範囲だけを扱ってください。',
       });
     }
-  } catch (_) {
+  } catch {
     coverageLimited = true;
     limitations.push('機密情報の検査を完了できませんでした。入力を小さく分けて再確認してください。');
   }
@@ -193,6 +203,14 @@ export function inspectProgram(source, options = {}) {
       scan(/(?<![\w\p{L}\p{N}.])subprocess\s*\.\s*(?:run|call|Popen|check_call|check_output)\s*\(/gu, 'shell_execution', call => /\bshell\s*=\s*True\b/.test(call));
       scan(/(?<![\w\p{L}\p{N}.])requests\s*\.\s*(?:get|post|put|patch|delete|head|options|request)\s*\(/gu, 'tls_verification_disabled', call => /\bverify\s*=\s*False\b/.test(call));
       scan(/(?<![\w\p{L}\p{N}.])ssl\s*\.\s*_create_unverified_context\s*\(/gu, 'tls_verification_disabled');
+      scan(/\btrust_remote_code\s*=\s*True\b/g, 'model.remote_code');
+      scan(/\b(?:weights_only|safe_mode)\s*=\s*False\b/g, 'model.unsafe_loader');
+      const loaders = new Map([['pickle', false], ['dill', false], ['cloudpickle', false], ['joblib', false], ['torch', true]]);
+      for (const match of code.matchAll(/\bimport\s+(pickle|dill|cloudpickle|joblib|torch)\s+as\s+([A-Za-z_]\w*)/g)) loaders.set(match[2], match[1] === 'torch');
+      for (const [name, torch] of loaders) scan(new RegExp(`\\b${name}\\s*\\.\\s*(?:load|loads|Unpickler)\\s*\\(`, 'g'), 'model.unsafe_loader', call => !torch || !/\bweights_only\s*=\s*True\b/.test(call));
+      for (const match of code.matchAll(/\bfrom\s+(pickle|dill|cloudpickle|joblib|torch)\s+import\s+(loads|load|Unpickler)\b(?:\s+as\s+([A-Za-z_]\w*))?/g)) {
+        scan(new RegExp(`(?<![\\w.])${match[3] ?? match[2]}\\s*\\(`, 'g'), 'model.unsafe_loader', call => match[1] !== 'torch' || !/\bweights_only\s*=\s*True\b/.test(call));
+      }
     }
   }
   const priority = { secret: 0, personal: 1, code: 2 };

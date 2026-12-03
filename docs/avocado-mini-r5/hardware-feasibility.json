@@ -1,0 +1,235 @@
+{
+  "schema": "mii-hardware-estimates/1",
+  "kind": "assumption_based_design_calculation",
+  "physicalAccepted": false,
+  "displayEngineSelected": false,
+  "assumptionsAreMeasured": false,
+  "timing": {
+    "scope": "fixed-ceiling one-axis gain10 example; not general pupil-to-exit mapping",
+    "priorDecision": "MII-OPT-ERROR-MAP-01",
+    "clearance_after_frame_m": 0.03,
+    "gain": 10,
+    "assumed_static_eye_error_m": 0.001,
+    "assumed_reference_error_m": 0.0005,
+    "assumed_other_exit_error_m": 0,
+    "assumed_speed_mps": 0.5,
+    "assumed_nonoverlapping_stages_ms": {
+      "exposure_and_readout": 8,
+      "transfer": 5,
+      "inference": 6,
+      "dispatch_and_settle": 4,
+      "scan_until_last_light": 3
+    },
+    "pipeline": {
+      "physicalAccepted": false,
+      "opticalOutputAllowed": false,
+      "status": "OUTSIDE",
+      "exposure_to_last_light_ms": 26,
+      "exit_error_m": 0.145,
+      "remaining_margin_m": -0.115,
+      "strict_age_limit_ms": 3.0
+    },
+    "one_60hz_period_only": {
+      "physicalAccepted": false,
+      "opticalOutputAllowed": false,
+      "status": "OUTSIDE",
+      "exposure_to_last_light_ms": 16.666667,
+      "exit_error_m": 0.098333333,
+      "remaining_margin_m": -0.068333333,
+      "strict_age_limit_ms": 3.0
+    },
+    "unknown_other_error": {
+      "physicalAccepted": false,
+      "opticalOutputAllowed": false,
+      "status": "UNKNOWN",
+      "reason": "unmeasured input"
+    },
+    "unmeasured": [
+      "pupil error envelope",
+      "motion bound",
+      "exposure clock mapping",
+      "calibration/target/aperture errors",
+      "last-light timing",
+      "face changes"
+    ]
+  },
+  "save_energy": {
+    "assumed_save_load_w": 6.5,
+    "assumed_duration_s": 2,
+    "assumed_efficiency": 0.8,
+    "load_energy_j": 13,
+    "stored_energy_j": 16.25,
+    "ideal_capacitance_f_at_5_25_to_4_75v": 6.5,
+    "ideal_capacitance_f_at_16_to_12v": 0.290179,
+    "componentSelected": false,
+    "powerLossRecoveryAccepted": false,
+    "meaning": "stored-energy sensitivity only; no capacitor or shutdown-time rating"
+  },
+  "camera": {
+    "count": 6,
+    "usable_cone_half_angle_deg": 60,
+    "cube_axes_covering_angle_deg": 54.73561,
+    "ideal_angular_margin_deg": 5.26439,
+    "physicalCoverageAccepted": false,
+    "raw_payload_gbps": 2.016,
+    "payload_with_assumed_25_percent_overhead_gbps": 2.52,
+    "focal_200_horizontal_fov_deg": 126.87,
+    "focal_200_vertical_fov_deg": 120.51
+  },
+  "stereo": [
+    {
+      "focal_px": 200,
+      "distance_m": 0.5,
+      "baseline_m": 0.06,
+      "disparity_error_px": 0.25,
+      "first_order_depth_error_mm": 5.208
+    },
+    {
+      "focal_px": 200,
+      "distance_m": 1,
+      "baseline_m": 0.06,
+      "disparity_error_px": 0.25,
+      "first_order_depth_error_mm": 20.833
+    },
+    {
+      "focal_px": 200,
+      "distance_m": 2,
+      "baseline_m": 0.06,
+      "disparity_error_px": 0.25,
+      "first_order_depth_error_mm": 83.333
+    },
+    {
+      "focal_px": 200,
+      "distance_m": 3,
+      "baseline_m": 0.06,
+      "disparity_error_px": 0.25,
+      "first_order_depth_error_mm": 187.5
+    },
+    {
+      "focal_px": 700,
+      "distance_m": 0.5,
+      "baseline_m": 0.06,
+      "disparity_error_px": 0.25,
+      "first_order_depth_error_mm": 1.488
+    },
+    {
+      "focal_px": 700,
+      "distance_m": 1,
+      "baseline_m": 0.06,
+      "disparity_error_px": 0.25,
+      "first_order_depth_error_mm": 5.952
+    },
+    {
+      "focal_px": 700,
+      "distance_m": 2,
+      "baseline_m": 0.06,
+      "disparity_error_px": 0.25,
+      "first_order_depth_error_mm": 23.81
+    },
+    {
+      "focal_px": 700,
+      "distance_m": 3,
+      "baseline_m": 0.06,
+      "disparity_error_px": 0.25,
+      "first_order_depth_error_mm": 53.571
+    }
+  ],
+  "baseline_for_10mm_at_3m_f200_m": 1.125,
+  "power": {
+    "allocations_w": {
+      "compute": 15,
+      "six_camera_modules": 6,
+      "camera_bridges": 3,
+      "audio": 1.5,
+      "supervision": 0.5,
+      "wireless_average": 4,
+      "cooling": 1
+    },
+    "base_w": 31.0,
+    "nominal_battery_wh": 43.2,
+    "usable_fraction": 0.8,
+    "conversion_efficiency": 0.9,
+    "delivered_wh": 31.104,
+    "input_continuous_budget_w": 48.0,
+    "max_display_w_under_assumptions_no_charge": 12.2,
+    "scenarios": [
+      {
+        "display_load_w": 0,
+        "regulated_load_w": 31.0,
+        "battery_runtime_h": 1.003,
+        "input_w_without_charging": 34.444,
+        "fits_assumed_input_budget": true,
+        "remaining_input_charge_budget_w": 13.556,
+        "battery_current_a_at_assumed_12v": 2.87
+      },
+      {
+        "display_load_w": 5,
+        "regulated_load_w": 36.0,
+        "battery_runtime_h": 0.864,
+        "input_w_without_charging": 40.0,
+        "fits_assumed_input_budget": true,
+        "remaining_input_charge_budget_w": 8.0,
+        "battery_current_a_at_assumed_12v": 3.333
+      },
+      {
+        "display_load_w": 15,
+        "regulated_load_w": 46.0,
+        "battery_runtime_h": 0.676,
+        "input_w_without_charging": 51.111,
+        "fits_assumed_input_budget": false,
+        "remaining_input_charge_budget_w": 0,
+        "battery_current_a_at_assumed_12v": 4.259
+      },
+      {
+        "display_load_w": 30,
+        "regulated_load_w": 61.0,
+        "battery_runtime_h": 0.51,
+        "input_w_without_charging": 67.778,
+        "fits_assumed_input_budget": false,
+        "remaining_input_charge_budget_w": 0,
+        "battery_current_a_at_assumed_12v": 5.648
+      }
+    ],
+    "unbudgeted": [
+      "measured modem burst increment",
+      "measured compute peak increment",
+      "display inrush and actual rail",
+      "cell aging/cold curves",
+      "charging heat"
+    ]
+  },
+  "thermal": {
+    "assumed_cylinder_diameter_m": 0.06,
+    "height_m": 0.2,
+    "assumed_convection_w_per_m2_k": 8,
+    "model": "sidewall natural-convection sensitivity only; radiation/conduction omitted",
+    "temperature_rise_k": {
+      "5": 16.579,
+      "10": 33.157,
+      "20": 66.315
+    }
+  },
+  "serial_particle_scan": {
+    "pixels_per_image": 65536,
+    "fps": 60,
+    "sample_spacing_m": 0.001,
+    "minimum_serial_sample_rate_per_s": 3932160,
+    "path_speed_m_per_s_ignoring_flyback": 3932.16,
+    "meaning": "illustrative dense image, one moving scatterer; not all optical engines"
+  },
+  "logical_interlock": {
+    "inputs": [
+      "user_enable",
+      "stop_released",
+      "heartbeat_fresh",
+      "calibration_valid",
+      "temperature_ok",
+      "power_ok",
+      "output_feedback_ok",
+      "engine_qualified"
+    ],
+    "combinations": 256,
+    "enabled_combinations": 1,
+    "hardwareFaultCoverageAccepted": false
+  }
+}
