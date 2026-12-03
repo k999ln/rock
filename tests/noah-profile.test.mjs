@@ -152,3 +152,89 @@ void test('appearance updates only profile presentation and keeps the owner and 
   assert.equal(removed.status, 200);
   assert.equal((await removed.json()).avatar, undefined);
 });
+
+void test('one companion belongs to each owner across concurrent draws, reads and profile edits', async () => {
+  const f = fixture();
+  const get = async user => (await f.api.companion(await f.request(undefined, user))).json();
+  const post = async (body, user = 'alice', headers = {}) => f.api.companion(await f.request(body, user, headers));
+  assert.equal((await get('alice')).companion, null);
+  assert.equal(f.objects.size, 0, 'reading the tutorial never draws or saves');
+  assert.equal((await post({ characterId: 'tora' })).status, 400);
+  assert.equal((await post({}, 'alice', { Origin: 'https://other.test' })).status, 403);
+  assert.equal((await post({}, 'alice', { 'X-Rock-Owner-Scope': await ownerScopeFor('bob') })).status, 409);
+  assert.equal(f.objects.size, 0);
+  // The owner had a stopped delegation before this tutorial existed.
+  await f.store.change('alice', 0, p => ({ ...p, paused: true, fields: { name: 'Private fixture' } }));
+  const responses = await Promise.all([post({}), post({})]);
+  const [first, second] = await Promise.all(responses.map(response => response.json()));
+  assert.deepEqual(first.companion, second.companion);
+  assert.match(first.companion.id, /^[0-9a-f-]{36}$/);
+  assert.ok(['tora', 'mugi', 'sora'].includes(first.companion.characterId));
+  assert.deepEqual(Object.keys(first).sort(), ['available', 'companion', 'ownerScope']);
+  const { profile } = await f.store.load('alice');
+  assert.equal(profile.paused, true);
+  assert.equal(profile.reuseEnabled, false);
+  assert.deepEqual(profile.consents, []);
+  assert.equal(profile.revision, 2, 'the losing tap must not increment the profile revision');
+  assert.equal(profile.fields.name, 'Private fixture');
+  await f.store.change('alice', profile.revision, p => ({ ...p, fields: {} }));
+  assert.deepEqual((await get('alice')).companion, first.companion);
+  assert.equal((await get('bob')).companion, null);
+  assert.notEqual((await (await post({}, 'bob')).json()).companion.id, first.companion.id);
+  assert.deepEqual((await (await post({})).json()).companion, first.companion);
+});
+
+void test('the drawn companion asks only for an optional display name and reuses the saved name on return', async () => {
+  const { screen } = await import('./fixtures/noah/screen.mjs');
+  const f = fixture();
+  const companion = await f.store.companion('alice', true);
+  const ui = screen({ fetch: async request => {
+    assert.equal(request.url, '/api/noah/profile');
+    const response = await f.api.collection(await f.request(request.body));
+    return { status: response.status, body: await response.json() };
+  } });
+  const visit = async () => {
+    const page = ui.mount('components/noah-profile.tsx', { fromCompanion: true });
+    await page.flush();
+    return page;
+  };
+  let page = await visit();
+  assert.ok(page.find('img').some(node => node.props.src === `/brand/companions/${companion.characterId}.png`));
+  assert.deepEqual(page.find('input').map(node => node.props.name), ['displayName']);
+  await page.change(page.find('input')[0], 'Mint');
+  assert.equal(page.find('a').find(link => page.text(link) === '今はスキップ')?.props.href, '/noah');
+  assert.equal(ui.calls.filter(call => call.method === 'POST').length, 0);
+  await page.submit(page.find('form')[0]);
+  const posts = ui.calls.filter(call => call.method === 'POST');
+  assert.equal(posts.length, 1);
+  assert.deepEqual(posts[0].body, {action:'displayName',value:'Mint',consentVersion:PROFILE_CONSENT_VERSION,revision:1});
+  const saved = (await f.store.load('alice')).profile;
+  assert.deepEqual(saved.fields, { displayName: 'Mint' });
+  assert.deepEqual(saved.consents[0].fields, ['displayName']);
+  assert.equal(saved.reuseEnabled, true);
+  assert.deepEqual(saved.companion, companion);
+  assert.match(page.text(), /よろしく、Mintさん/);
+  assert.ok(page.find('span').some(node => node.props['data-companion-mood'] === 'celebrate'));
+  page = await visit();
+  assert.match(page.text(), /Mintさん、おかえり/);
+  assert.ok(page.find('span').some(node => node.props['data-companion-mood'] === 'ready'));
+  assert.equal(page.find('input').length, 0);
+  assert.equal(ui.calls.filter(call => call.method === 'POST').length, 1);
+});
+
+void test('saving a nickname keeps earlier details, stopped reuse and the selected companion intact', async () => {
+  const f = fixture();
+  const makeRequest = revision => ({ action:'displayName', value:'Mint', revision, consentVersion:PROFILE_CONSENT_VERSION });
+  assert.equal((await f.api.collection(await f.request(makeRequest(0)))).status,409);
+  const companion = await f.store.companion('alice', true);
+  await f.store.change('alice',1,p=>f.store.consent({...p,fields:{email:'old@example.test'}},PROFILE_CONSENT_VERSION,false,['email'],[]));
+  const response = await f.api.collection(await f.request(makeRequest(2)));
+  assert.equal(response.status,200);
+  const saved = await response.json();
+  assert.deepEqual(saved.fields,{ email:'old@example.test', displayName:'Mint' });
+  assert.deepEqual(saved.consents.at(-1).fields,['displayName']);
+  assert.equal(saved.reuseEnabled,false);
+  assert.deepEqual(saved.companion,companion);
+  assert.equal((await f.api.collection(await f.request(makeRequest(3)))).status,409);
+  assert.deepEqual((await f.store.load('bob')).profile.fields,{});
+});
