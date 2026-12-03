@@ -1,6 +1,7 @@
 ## 2026-12-04
 
 - Noahの画面を閉じてMacで依頼を続ける条件と、本人用Pixelでオフラインの文章生成・保存ができる範囲をサービス文書に記載（task84、[PR #176](https://github.com/iceiceice999/rock/pull/176)）。
+- Spider実装のPR #174によるmain統合を照合し、PR #134を最新mainへ同期。README・設計決定・検証記録を更新（[PR #134](https://github.com/iceiceice999/rock/pull/134)、本番有効化は未確認）。
 
 - 別チャットの保存用ブランチからNoahの相棒と登録、Eveの既存Agent取り込み、Spiderの検査、miiの検証資料、Codexの担当設定を統合（task138、[PR #174](https://github.com/iceiceice999/rock/pull/174)）。
 
@@ -60,6 +61,8 @@
 
 ## 2026-11-29
 
+- モデル取込のSpider検査に危険な保存形式・外部コード読込の停止と、GGUF取得後/再利用/推論前の構造検査を追加（toolkits/spider-guard、toolkits/sky-linux-local、task77、[PR #134](https://github.com/iceiceice999/rock/pull/134)・本番未公開）。
+
 - Noahの待機ロゴを反時計回りに着色し、状態文を読み上げ用に変更（PR #145）。
 
 - Noahの読み込みをオレンジに着色する花形ロゴに変更し、一覧下の4つの入口と利用状況をプロフィールに集約（PR #144）。
@@ -88,6 +91,8 @@
 - Noahの継続利用4機能を既存のブラウザ本人確認へ接続し、管理API・予定起動APIへの権限分離を回帰検証。本番設定と公開はtask144の受入記録で管理（[PR #123](https://github.com/iceiceice999/rock/pull/123)）。
 
 ## 2026-11-28
+
+- Agent登録の前後にSpider検査を接続し、自動整理・固定テスト付き修正の採否、原本保持、検知表示と掲載用コピーの再検査を追加（lib/noah-registration-refactor.tsほか、task77、[PR #134](https://github.com/iceiceice999/rock/pull/134)・本番未公開）。
 
 - Noahの無料クラウド予定実行・画面外通知・OAuth更新と再認証・環境別候補選定を既存Work/実行/接続へ追加（task144、[PR #123](https://github.com/iceiceice999/rock/pull/123)。本番有効化・外部アカウントの実接続は未実施）。
 - PR #125のeSIM両案とPR #133の採否・見本帳・切替検収を事業設計、画面、API、ER図へ統合し、比較試験の集計を追加（[PR #124](https://github.com/iceiceice999/rock/pull/124)）。
