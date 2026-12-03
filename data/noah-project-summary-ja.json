@@ -1,6 +1,6 @@
 {
  "schema": "noah-project-summary-ja/1",
- "source": "Claude が 2026-11-28 に、本番のホーム（hot）の最初の 400 枚にある、見つかった物（GitHub・Hugging Face・npm など）の説明から書いた日本語の 1 行",
+ "source": "Claude が 2026-11-28 に、本番のホーム（hot）の最初の 400 枚にある、見つかった物（GitHub・Hugging Face・npm など）の説明から書いた日本語の 1 行。2026-12-04 に、その日の最初の 400 枚の分を足した",
  "projects": {
   "project-00c5218c203e970ea9957bfdf286a8560b03964c62c233feb0adc07598f93c19": {
    "summary": "Edit Videos with Wan 2.2",
@@ -10,6 +10,14 @@
    "summary": "generate a video from an image with a text prompt",
    "ja": "画像と文の指示から動画を作ります。"
   },
+  "project-0114eaa24bc6e5ba6f8044903b88211e07ef2c4213f7c37a27ee8468f1038b4e": {
+   "summary": "Agente de inteligencia artificial para clasificar papas sana",
+   "ja": "健康なジャガイモを見分ける AI の Agent。"
+  },
+  "project-019126f16d3938a2934a99e137777c0241acb4c39bb58ddcecc205e2695ca14a": {
+   "summary": "Linger is An Open-Source Personal Agent That Runs Fully on Your PC.  We aim to break Big Tech’s grip on AI by bringing powerful local AI to everyday computers through efficient model–harness co-design, so everyone can run their own.",
+   "ja": "自分の PC だけで動く、オープンソースの個人の Agent。モデルと台を一緒に設計して、強い AI を普通のコンピューターに届け、誰でも自分の AI を動かせるようにします。"
+  },
   "project-02ae1b489c1a19484f9155e7d88cd50000e1e3c528d67eb92a77c8b9c19cc050": {
    "summary": "Intelligent Product Management Assistant - v1.0",
    "ja": "賢いプロダクト管理のアシスタント（v1.0）。"
@@ -17,6 +25,10 @@
   "project-03314523c606c3261f93a9639a903585b26135e202cd71fa0a17fa81b39e40f3": {
    "summary": "Self-hosted AI agent that keeps working after the chat ends: it remembers, runs scheduled checks and tasks, edits files and runs commands. Reach it from Slack, Teams, the web or the terminal. Works with your LLM provider and MCP tools.",
    "ja": "チャットが終わっても働き続ける、自分で置く AI の Agent。覚え、決まった確かめと仕事を走らせ、ファイルを直し、コマンドを走らせます。Slack・Teams・Web・端末から使え、自分の LLM の提供元と MCP の道具で動きます。"
+  },
+  "project-049061fd6a46712599963e4f6605444975b3567c3ab362897f69d28b67ada25e": {
+   "summary": "Motion graphics videos made by agents: find footage, write compositions, lint them against taste rules learned from your feedback, and render MP4s; rendered frames come back as images.",
+   "ja": "Agent が作るモーショングラフィックスの動画: 素材を探し、構成を書き、あなたの意見から学んだ好みの決まりで確かめ、MP4 に描き出します。描いたこまは画像で返ります。"
   },
   "project-04bee46c61f3a5710942866093df7b0863ab9b7d2b4d0a5e0efa540885d6692e": {
    "summary": "Generate PDF comic books",
@@ -37,6 +49,10 @@
   "project-061529b743b1e305577b6a30ce7e396bf58072724f153f38d27ad24b0973b585": {
    "summary": "Soy ağacından kaynaklı aile tarihi raporu ve Türkçe seslendirmeli göç haritası videosu üreten Claude Code skill'i",
    "ja": "家系図から家族の歴史の報告と、トルコ語の語り付きの移住の地図の動画を作る Claude Code のスキル。"
+  },
+  "project-065a7d7aa6f5f2e2279468fbbf9331fda9acdff3f00ea8758218584b9de5d758": {
+   "summary": "Claude skills for marketing: 49 free marketing skills for Claude Code and claude.ai (Google Ads, Meta Ads, SEO, AI visibility) + the Ryze Google Ads MCP / Meta Ads MCP: claude mcp add ryze --transport http https://connector.get-ryze.ai/mcp",
+   "ja": "マーケティングのための Claude の技能: Claude Code と claude.ai 向けの無料の 49 の技能（Google 広告・Meta 広告・SEO・AI での見え方）と、Ryze の Google 広告と Meta 広告の MCP。"
   },
   "project-08081c9871cc5eb23665075190b233f432f5ec0e772084aa8de3f6bca7af36c5": {
    "summary": "Agent skill that draws an original icon library matching your design system (React, Vue, Svelte, React Native, SVG).",
@@ -118,6 +134,10 @@
    "summary": "126 anatomical structures on CT, CBCT and MRI",
    "ja": "CT・CBCT・MRI の 126 の解剖の構造。"
   },
+  "project-17e919dc39b08c64130c07980617928ae272421ffe2c4fbcff3ed91db7e81c69": {
+   "summary": "Uncensored Qwen 2.1 with All-In-One LoRAs",
+   "ja": "検閲の無い Qwen 2.1 と、全部入りの LoRA の工房。"
+  },
   "project-17fa5c466391ca2d7af39fadae56686c8271b8145ba046dbb267856159a5d60a": {
    "summary": "Russian & English speech recognition (dual-head ASR)",
    "ja": "ロシア語と英語の音声認識（2 つの頭の ASR）。"
@@ -138,9 +158,17 @@
    "summary": "The canonical NIPO ODIN analysis engine: diagnostics, structural map, corpus audit and language reference, as a CLI and MCP server.",
    "ja": "正式な NIPO ODIN の分析のエンジン。診断、構造の地図、資料の監査、言語の参照を、CLI と MCP サーバーで。"
   },
+  "project-1a8360e3159fdc318c47c0fd6345f3f8056ceba718f9641eeb4679b4db9a8ed9": {
+   "summary": "In-context tabular classification & regression from a CSV",
+   "ja": "CSV から、その場で表のデータの分類と回帰をする、表の基盤モデル。"
+  },
   "project-1ac633b47ce848f0ea02d60c13d4e51b90d0f6fb026868919b10265c37b77bcc": {
    "summary": "Agentic open archaeology on your Mac. Use AI agents to search public lidar for mounds, hillforts and other earthworks, check every find against open records, and decide what each one is.",
    "ja": "Mac の上の、Agent で進めるオープンな考古学。AI の Agent で公開のライダーの測量から塚・丘の砦などの土の遺構を探し、見つけた物を公開の記録と照らし、それぞれ何かを決めます。"
+  },
+  "project-1b6252b672c497e61728e22de02e59eddc16b2174bd3b7cdbea9cda1005ebb1a": {
+   "summary": "A team of agents, built for you, that get real work done",
+   "ja": "あなたのために作った、本当の仕事をする Agent のチーム。"
   },
   "project-1b9b81dae2ee6604e939b881ca831daf9448b7a94dec2ca75acbbc12188f4851": {
    "summary": "Text-to-image and image+prompt with Z-Image-Turbo",
@@ -178,6 +206,10 @@
    "summary": "generate a video from an image with a text prompt",
    "ja": "画像と文の指示から動画を作ります。"
   },
+  "project-23f08211e20f73e1e59799c316aaf086ad8066166a60829ee272434893c09410": {
+   "summary": "A browser for LLMs, not humans. Real WebKit over a line protocol built for agents. Try it with npx vibesurfer.",
+   "ja": "人でなく LLM のためのブラウザ。Agent 向けの行の決まりで、本物の WebKit を動かします。npx vibesurfer で試せます。"
+  },
   "project-25c68f40b07702e26c18aae7cbad5c334708767c73bb662edde865aed6017eff": {
    "summary": "Verse Engine: publish 3D scenes, walkthroughs and worlds, from a single product to a whole city, as links that open in any browser, with embed code, private share links and camera tours. Remote OAuth endpoint (https://verse.ctruh.com/mcp) or local stdio.",
    "ja": "Verse Engine。3D のシーン・案内・世界（製品 1 つから街全体まで）を、どのブラウザでも開けるリンクとして公開します。埋め込みのコード、非公開の共有のリンク、カメラの巡回付き。リモートの OAuth の接続先（https://verse.ctruh.com/mcp）か手元の stdio。"
@@ -190,33 +222,65 @@
    "summary": "Agentic ad video generation from a creative brief",
    "ja": "制作の依頼書から、Agent が広告の動画を作ります。"
   },
+  "project-29051b9ad09e1d95bd9f2949e17a5c6300b4666f9033354b161c288b94bb1369": {
+   "summary": "Free MCP server for China's trending topics — 34 boards across 9 verticals (Weibo, Douyin, Xiaohongshu, WeChat, Pinduoduo and more), in English, no API key and no quota.",
+   "ja": "中国の話題の流行の、無料の MCP サーバー。9 つの分野の 34 の掲示板（微博・抖音・小紅書・WeChat・拼多多など）を英語で。API の鍵も回数の制限もありません。"
+  },
   "project-2965449b98d2d09e52dc84970e04239e07b8e211ff9bf2df30b4e7a7f7c58565": {
    "summary": "Google web search through Gemini's Grounding with Google Search: returns Gemini's answer, the cited sources with resolved URLs and the search queries Gemini ran. Optional `analyze_url` tool. Self-hosted via stdio or Streamable HTTP with bearer auth, multi-arch container image.",
    "ja": "Gemini の Grounding with Google Search で Google を検索します。Gemini の答え、解決した URL 付きの引用元、Gemini が走らせた検索の語を返します。任意の `analyze_url` の道具。stdio か、bearer の認証付きの Streamable HTTP で自分で置け、複数のアーキテクチャのコンテナの画像があります。"
+  },
+  "project-29b14513b1ffb805f3ec23ed32d4e87e178f34bfae17802d60b4f2788cd9c1ba": {
+   "summary": "Computer Use, App Use, AppBot — give AI agents real eyes and hands on Windows. Open-source RPA where humans, the app ecosystem, and AI share one keyboard. Focusless. Self-healing. Multi-AI.",
+   "ja": "AI の Agent に、Windows の本当の目と手を。人とアプリと AI が 1 つのキーボードを分け合う、オープンソースの RPA。"
   },
   "project-2a8f5fe16dc0c0f733bad2dc485de91a86eb799bf007cd1968d039e5bb874850": {
    "summary": "Drive Moho Pro 14.4 live on Windows (78 tools, 2 resources): vectors, Saved Styles and Brushes, bone rigging, Smart Warp/Quad/Curvers, Liquid Shapes, Vitruvian Bones, 360-degree Smart Bone Actions, Layer Comps, headless glTF 2.0 export, and CLI rendering.",
    "ja": "Windows で Moho Pro 14.4 をその場で操作します（道具 78 個・資源 2 個）。ベクター、保存したスタイルとブラシ、ボーンのリグ、Smart Warp・Quad・Curvers、Liquid Shapes、Vitruvian Bones、360 度の Smart Bone Actions、Layer Comps、画面無しの glTF 2.0 の書き出し、CLI での描画。"
   },
+  "project-2cb99120999145bf12c7fe65f701963fd399762472381e8ba425a074b907eda7": {
+   "summary": "Explore six-joint predictions from a real SO-100 observation",
+   "ja": "本物の SO-100 の観測から、6 つの関節の予測を見られます。"
+  },
   "project-2d70da7cd8a372a70e6ba2ac327fefef69be07db1c2921e015e5ea7c078890f5": {
    "summary": "Hand-off 长会话交接与收尾 Skill：会话交接、任务收尾、项目记忆沉淀，适配 Codex / Trae 等多宿主",
    "ja": "Hand-off。長い会話の引き継ぎと片付けのスキル。会話の引き継ぎ、仕事の締め、プロジェクトの記憶の積み上げ。Codex・Trae などの複数のホストに対応。"
+  },
+  "project-2ddc9f916e4f221c3be942387de52e788e15780ad9b54086e03245744d572be0": {
+   "summary": "A self-hosted personal AI assistant for your own PC: a full-screen stage, voice, tools with your approval, and your Claude subscription or a local model.",
+   "ja": "自分の PC に置く個人の AI の助手: 全画面の舞台、声、あなたの承認で使う道具、Claude の契約か手元のモデル。"
   },
   "project-2f410a04104fa058b0812ea73b68c5798edac9e9c7cfc41c1eb5ef6af2254488": {
    "summary": "High-performance toolkit for running AI tools (OpenClaw, Pi Agent, n8n, Ollama, Hermes) natively on Android via Termux.",
    "ja": "Android の Termux の上で AI の道具（OpenClaw・Pi Agent・n8n・Ollama・Hermes）をそのまま動かす、速い道具の集まり。"
   },
+  "project-2f609a4f9372bf38f91bf5c3adce402515d84049a5b6680dec76de5cd6548ffa": {
+   "summary": "多Agent工作台，额度看得见、用完不断档、多个Agent相互协作，多任务并行开发。| Multi-agent workbench for Claude Code, Codex, Cursor and more. See your quota, keep working when it runs out, run tasks in parallel, let agents delegate.",
+   "ja": "Claude Code・Codex・Cursor などのための、複数の Agent の作業台。使える量が見え、使い切っても止まらず、仕事を並べて進め、Agent 同士が任せ合います。"
+  },
   "project-30b225b1de0472a3b205132ca07e6ce4637575c23e365c5367bb0a99e3b10935": {
    "summary": "MCP server for Roku device automation on LAN devices and Roku Cloud Emulator (RCE): deploy, ECP control, screenshots, debug console, runtime UI editing, BrightScript and Perfetto profiling, and stream diagnosis",
    "ja": "LAN の Roku の機器と Roku Cloud Emulator（RCE）を自動で動かす MCP サーバー。配置、ECP での操作、画面の写し、デバッグの画面、動いている UI の編集、BrightScript と Perfetto での測定、配信の診断。"
+  },
+  "project-324776c86c8eeaae5512b4032d6b318b4c8c3e183d50c6345175135b21fb978d": {
+   "summary": "Multi-task image generator with dynamic, chainable workflows",
+   "ja": "つなげられる流れを持つ、いろいろな仕事をする画像の生成。"
   },
   "project-33c2a42f39f4e96924192b0a4974e7e889b199eab8438a4f5b97a5a189ec6acb": {
    "summary": "Universal AI Agent Development Skills Hub & Cordis Plugin for Govard, Magento 2, Laravel. Works with Claude Code, Codex CLI, OpenCode, GitHub Copilot, DeepSeek Harness.",
    "ja": "Govard・Magento 2・Laravel 向けの、AI の Agent の開発のスキル集と Cordis のプラグイン。Claude Code・Codex CLI・OpenCode・GitHub Copilot・DeepSeek Harness で使えます。"
   },
+  "project-347f735c8f8187f636450a0744491cf972cb4fcde7dcfc201bd2337d97755020": {
+   "summary": "Prebuilt Levelrail MCP server binary for linux/amd64. Installed automatically by levelrail-mcp.",
+   "ja": "linux/amd64 用の、組み立て済みの Levelrail の MCP サーバーのプログラム。levelrail-mcp が自動で入れます。"
+  },
   "project-34a968888891812bc9153ea1f50f03ff09cf846555c92b1e29a924b6008b69ed": {
    "summary": "Official VerbatimCV server: parse CVs and resumes (PDF or DOCX, local file or URL) into versioned JSON where every candidate preference carries the verbatim quote it came from, nothing is invented, and hidden prompt injection is removed and reported. Free API key, no card.",
    "ja": "公式の VerbatimCV のサーバー。履歴書（PDF か DOCX、手元のファイルか URL）を版付きの JSON にし、候補者の希望にはそれぞれ元の引用が付き、何も作らず、隠れたプロンプトの注入は取り除いて報告します。無料の API のキー、カード不要。"
+  },
+  "project-35467a04d2baff87e9229e170b4f8c0d94d8ec09cea8ae1a9d5ec76f17fb66a4": {
+   "summary": "Claude skills for SEO audits, keyword research, rank tracking, and AI referral analysis using the Ryze AI MCP connector.",
+   "ja": "Ryze AI の MCP のコネクタを使う、SEO の監査・キーワードの調べ・順位の追跡・AI からの流入の分析のための Claude の技能。"
   },
   "project-359c7f622b0efc1d389c83a9c78ee9dac545f7aa2fe2a4c87e6a3e72cbfcdb9d": {
    "summary": "Photoshop and GIMP MCP server for AI photo editing, layer by layer with real tools (Community Edition)",
@@ -225,6 +289,18 @@
   "project-36a461787bf94fa8d4459033906af9174857beb5f432cb3e0939c2c8e6bdaf44": {
    "summary": "Local mail, a session roster and advisory file reservations for coding agents on one machine, with optional hooks that wake supported hosts when mail arrives.",
    "ja": "1 台の機械の上のコーディングの Agent のための、手元のメール、作業の名簿、ファイルの予約の目安。メールが来た時に対応するホストを起こすフックも任意で。"
+  },
+  "project-3716d89afa6772495c18a801b35ba45a4bd73a8d7ed3d8f02555c92e394d295c": {
+   "summary": "Fine-grained facial expression editing (PixelSmile)",
+   "ja": "顔の表情を細かく直します（PixelSmile）。"
+  },
+  "project-375282de2c2d42c0cb390037d4287b80819f2e947c97571dad1f36c934a6c4a9": {
+   "summary": "Text-to-image and editing with ChatR Labs Uncensored Omni",
+   "ja": "ChatR Labs の Uncensored Omni で、文から画像を作って直します。"
+  },
+  "project-38ce8ba2c6c8a1e0325f366c33bf8f2fed029d41684a6adc8679ab61173497d2": {
+   "summary": "MCP server connecting AI agents to Scavio: web search, page extraction, and structured e-commerce, social, travel, jobs, real-estate, app-store, ad-library and company-filing data. 1622 tools across 206 platforms plus Extract, Company Enrich, site map, cr",
+   "ja": "AI の Agent を Scavio につなぐ MCP サーバー: Web の検索、頁の取り出し、通販・SNS・旅・求人・不動産・アプリストア・広告の一覧・会社の届け出の整ったデータ。206 の場所にまたがる 1622 の道具と、取り出し・会社の情報の補い・サイトの地図など。"
   },
   "project-38f19ff34365b196f08fbe3419fd3cabb747b4cd94ecc8453223fcf15f77739a": {
    "summary": "OpenAI-compatible gateway for Chinese LLMs (DeepSeek, Kimi, Qwen, GLM…) as an MCP server for Claude/Cursor/Cline.",
@@ -245,6 +321,10 @@
   "project-3f20ad50fbb7233af36519aa8ae8c0b03adc81c19af46985444b9425055e770c": {
    "summary": "Security-hardened AI coding agent that runs 100% locally on Ollama. Terminal + VS Code. Sandboxed, approval-gated, prompt-injection aware.",
    "ja": "Ollama の上で 100% 手元で動く、守りを固めた AI のコーディングの Agent。端末と VS Code。砂場の中で動き、承認の関門があり、プロンプト注入に気をつけます。"
+  },
+  "project-400f0273f56ab3dd206700296f93c20a0505013966c3db73d72913349eeb5be2": {
+   "summary": "React components on ui-sdk and Tailwind CSS, for humans and AI agents. Installs from a shadcn registry. MCP server and llms.txt at ui.vllnt.com.",
+   "ja": "ui-sdk と Tailwind CSS の React の部品。人にも AI の Agent にも。shadcn の台帳から入れられ、ui.vllnt.com に MCP サーバーと llms.txt があります。"
   },
   "project-405681d7990ad0bf39e0b91af596618d6dd34369ded626f352e5a4716f25a18e": {
    "summary": "Forensic red-flag detector for Indian IPO DRHPs",
@@ -270,9 +350,21 @@
    "summary": "Read, create, edit, run and test NI LabVIEW VIs through LabVIEW's ActiveX server; works with the free Community Edition.",
    "ja": "LabVIEW の ActiveX サーバーを通して、NI LabVIEW の VI を読み・作り・直し・走らせ・試します。無料の Community Edition でも動きます。"
   },
+  "project-44987664cd4c44df5e2094b3ac8e308f31573bbac65115c7432a9f2316760c2b": {
+   "summary": "Backend server for OS AI Agent",
+   "ja": "OS AI Agent のバックエンドのサーバー。"
+  },
   "project-454527b4079bd78d7537cb1b97d0506d593dca31f32336d5e3f7422cba6bfe92": {
    "summary": "Cloud Linux + Chrome computer & free $2.50 MCP trial",
    "ja": "クラウドの Linux と Chrome のコンピューターと、無料の $2.50 の MCP の試し。"
+  },
+  "project-45d4e8ec45507709dde49678926a8f54ee805476aaa288829704e675261158f2": {
+   "summary": "Generate and edit with Qwen-Image 2.1 Omni",
+   "ja": "Qwen-Image 2.1 Omni で画像を作って直します。"
+  },
+  "project-465ee8e4caee0f8f46a0084a349e76aa3721b8e7e9e5db18a3e6919d9c4d07b5": {
+   "summary": "Tiling-free one-step 4K super-resolution",
+   "ja": "画像を区切らずに、1 回で 4K に高解像度化します。"
   },
   "project-475be6dbd71016e694236e785256735f81563cd78b12902a86c923bb0bd49fe3": {
    "summary": "Typed decisions with Karpo Decision 27B-act",
@@ -281,6 +373,10 @@
   "project-475dfea2c0a2eb49c28717a0f606a6226fd09727721b90b711cf7b46ee3ab950": {
    "summary": "Eight-platform full-stack AI operating system - unifies 176 LLMs via LangGraph + MCP + A2A. Multi-tenant RLS over 340 tables, RAG knowledge base, agent marketplace. Web/API/CLI/Desktop/Extension/Mobile/Miniapp. Apache 2.0.",
    "ja": "8 つの基盤で動くフルスタックの AI の OS。LangGraph・MCP・A2A で 176 の LLM をまとめます。340 の表にまたがる複数テナントの RLS、RAG の知識の集まり、Agent の市場。Web・API・CLI・デスクトップ・拡張・モバイル・ミニアプリ。Apache 2.0。"
+  },
+  "project-47f41acb5b6409c860d14ee2bfa22863bfdbcad2e4f4b564cae0d913de8d1886": {
+   "summary": "Rewrite formal text in a casual voice (Mistral-7B LoRA)",
+   "ja": "かしこまった文を、くだけた言い方に書き直します（Mistral-7B の LoRA）。"
   },
   "project-484ae53b7d82336ce6a22bcf9664a2e0bf135fc541d323a8f0893a17141a46f4": {
    "summary": "Security answers from the libraries actually installed in your interpreter: SecurityConfig validation that catches unknown keys pydantic silently drops, docs search over the vendored corpus, live detection through guard-core's real engine and verified setup guidance for FastAPI, Flask, Django, Expre",
@@ -298,9 +394,17 @@
    "summary": "Search 7,627 MCP servers, agent skills and 1,675 AI tools by what you are trying to do; read-only, every entry links back to its source.",
    "ja": "7,627 の MCP サーバー・Agent のスキルと、1,675 の AI の道具を、したい事で探します。読むだけで、どの項目も出どころにつながります。"
   },
+  "project-4a2facc4a657115c2f4b1eef948ea9a1856a7ab25ebb8e224d212a855311baaa": {
+   "summary": "Screenshot + task → next browser action with reasoning",
+   "ja": "画面の写しと仕事から、理由付きで次のブラウザの操作を決めます。"
+  },
   "project-4a84276da8bfad1aed7daa141edf15e372367e5966b21914fcc679c41bbece2b": {
    "summary": "Serial terminal with a GUI that AI assistants drive over MCP: read device logs and send commands in the window you are watching, with time-range reads, regex filtering and save-to-file.",
    "ja": "AI のアシスタントが MCP で操作する、画面付きのシリアルの端末。見ている窓で機器の記録を読み、コマンドを送ります。時間の範囲での読み、正規表現の絞り込み、ファイルへの保存。"
+  },
+  "project-4abe13c7b734ada8638b99459620f256b2a7045c20ee67ae3894c70b30023d4d": {
+   "summary": "Text to OpenSCAD code to 3D model with Qwen3.5-9B",
+   "ja": "Qwen3.5-9B で、文から OpenSCAD のコード、そして 3D のモデルへ。"
   },
   "project-4b124422ada5efb7613fa1ace1918e9cc1cbf6a753f50096dcee5dc1e8b24ca3": {
    "summary": "Live Google search via the Serper.live SERP API: organic results with positions for a country, language and device, a domain's rank for a keyword, and the open markets. Every search is fresh, usually 2–3 seconds per page.",
@@ -326,6 +430,10 @@
    "summary": "One MCP server, every form your agent needs: hot-reload your own MCP server (edit, reload(), call again, no client restart) and test any MCP server from 6 registries in seconds, caged in Docker when available.",
    "ja": "Agent が要るあらゆる形になる MCP サーバー 1 つ。自分の MCP サーバーを直してすぐ読み込み直し（reload() して、もう一度呼ぶ。クライアントの再起動は不要）、6 つの台帳のどの MCP サーバーも数秒で試せます。Docker があればその中に閉じ込めます。"
   },
+  "project-557b65023c9d29686a09be4dfaa8653eac4d5dc87d972842e39cf4cb9426d9bf": {
+   "summary": "Multi-view robot scene editing with a 34B AR model",
+   "ja": "34B の AR のモデルで、複数の視点のロボットの場面を直します。"
+  },
   "project-56f6e32caf539073e76d713b66b9c4f1a68c2f6505a946804d82d905b4d59309": {
    "summary": "An open-source, adaptive and customizable personal decision-making framework for AI agents.",
    "ja": "AI の Agent のための、オープンソースで、合わせて変えられる個人の判断の枠組み。"
@@ -346,9 +454,29 @@
    "summary": "Browse 105+ restaurant-prepared meals across 6 cuisines, compare subscription plans, check shipping to 48 US states and get order links. Hosted SSE endpoint and npm package.",
    "ja": "6 つの料理の、店で作った 105 以上の食事を見て、定期便のプランを比べ、米国 48 州への配送を確かめ、注文のリンクを取ります。置いてある SSE の接続先と npm のパッケージ。"
   },
+  "project-5c9d68343963db95e13a8e19949dee7e20bfb262c24f15cd42c2589485486c72": {
+   "summary": "Fast offline Persian speech recognition (tinyasr)",
+   "ja": "速く、ネットに繋がずに動くペルシャ語の音声認識（tinyasr）。"
+  },
+  "project-5d883063e26f4c45383dbfe383ef2ec2ff1f8d106a2f5008211f604d69b4118a": {
+   "summary": "Say it once on your phone, and every AI agent remembers",
+   "ja": "スマホで 1 回言えば、どの AI の Agent も覚えています。"
+  },
+  "project-5dd121371ca28fa4dc81459bf557ebb215df2d83e67a6b43ed746ca5c3c134f3": {
+   "summary": "Encrypted memory and knowledge base for AI agents: OKF markdown bundles in PostgreSQL with pgvector, served over MCP.",
+   "ja": "AI の Agent のための暗号化した記憶と知識: PostgreSQL と pgvector に OKF の Markdown の束を置き、MCP で出します。"
+  },
+  "project-5ef6e55a77ea1061eb858ceadced5a213fb60500941ab8fbb316997e58696e03": {
+   "summary": "3D engine that AI agents drive: a WebGL2 rasterizer, a path tracer on CPU and WebGL2 (Vulkan with an optional package, WebGPU opt-in), an MCP server, and PNG, MP4 and GLB export",
+   "ja": "AI の Agent が動かす 3D のエンジン: WebGL2 の描画、CPU と WebGL2 のパストレーサー（Vulkan と WebGPU も選べる）、MCP サーバー、PNG・MP4・GLB の書き出し。"
+  },
   "project-602ae026edff9edff5fcedeef73fc921f5af960ae9a0241943e83a6861a2f47d": {
    "summary": "Makes coding agents better at Godot 4: offline Godot 4.7 API, project map, headless checks, a scored GDScript review that flags Godot 3 code, safe renames and scene edits, tests, and 3D models built from code.",
    "ja": "コーディングの Agent を Godot 4 に強くします。オフラインの Godot 4.7 の API、プロジェクトの地図、画面無しの確かめ、Godot 3 のコードに印を付ける採点付きの GDScript の確認、安全な名前の変更とシーンの編集、試験、コードから作る 3D モデル。"
+  },
+  "project-60856a132f5baf36fa1cd55c80ffcd3cfe60fcb530868d80e121f0816493f3fb": {
+   "summary": "Cross-step feature forwarding for diffusion transformers",
+   "ja": "拡散のトランスフォーマーの、手順をまたぐ特徴の受け渡し。"
   },
   "project-6112335b8ea39b3ef324153a2d97cd05d05faed7c022c9ed000cc7f35a956ef6": {
    "summary": "Let your AI use a real iPhone: MCP server for the AutoViral Controller (see the screen, tap, type, open apps, run workflows)",
@@ -362,6 +490,10 @@
    "summary": "Per-project profile manager for Claude Code, Codex, and 8 other AI coding agents — scopes which skills and MCP servers load, per directory.",
    "ja": "Claude Code・Codex ほか 8 つの AI のコーディングの Agent の、プロジェクトごとの設定の管理。どのスキルと MCP サーバーを読み込むかを、フォルダーごとに決めます。"
   },
+  "project-61fdb4d921cc48b260fcb9af2ac3276e2db87abfd77f91f1404c18cf34e4425c": {
+   "summary": "Screenshot + task → next browser action with reasoning",
+   "ja": "画面の写しと仕事から、理由付きで次のブラウザの操作を決めます。"
+  },
   "project-620bfb8731bc89ef1101fd6ac9498eff1359af0d0dc875792dab6d5b7532c0cf": {
    "summary": "Chat with Spectrida-RE, a reverse-engineering LLM",
    "ja": "リバースエンジニアリングの LLM、Spectrida-RE と話します。"
@@ -369,6 +501,10 @@
   "project-6306d148bb5aad039afb91a4d715bcd623a8c4f6a0093912ff8d5511e17f544f": {
    "summary": "Elastic world-action model on LIBERO, any compute budget",
    "ja": "LIBERO の上の、どんな計算の量でも使える、伸び縮みする世界と行動のモデル。"
+  },
+  "project-63b4626ec5e5feaf2bef854c0119da37ae31dd48a8672aee61c3992076c9f54f": {
+   "summary": "Pixel-space text-to-image with Beers-Base (Qwen3-VL 4B)",
+   "ja": "Beers-Base（Qwen3-VL 4B）で、画素の空間で文から画像を作ります。"
   },
   "project-63bd632fb24580aa7e5908fe488f0d67626a7341a7315a02dc38bf82a72f9c00": {
    "summary": "A small Telegram relay for your existing AI CLI, with a persistent Markdown mind and independent Docker plugins. Beta.",
@@ -390,13 +526,29 @@
    "summary": "Capitaine — fork a repo, click Codespaces, the agent is alive. The repo IS the agent.",
    "ja": "Capitaine。リポジトリを fork して Codespaces を押せば、Agent が動きます。リポジトリそのものが Agent。"
   },
+  "project-664aee6d49ee451eb4491b97bb93d90aef56097fd6a57bfbdd16acf12f6dc713": {
+   "summary": "Submit content changes to Geckno for human approval, from an AI agent.",
+   "ja": "AI の Agent から、内容の変更を Geckno へ出し、人の承認を受けます。"
+  },
   "project-672548c4e7e463a765cc71ddda978062f83580853ccc2563394bad1fdbdc02fa": {
    "summary": "AI Coding Agent toolkit for Claude Code and OpenAI Codex with setup-configured tooling",
    "ja": "Claude Code と OpenAI Codex のための、設定済みの道具付きの AI のコーディングの Agent の道具の集まり。"
   },
+  "project-6cd7509e1752c03668242602ecb8b57f0673457484439f20610039c0e432ee52": {
+   "summary": "Coolest app to use agents. A local, multi provider and open source grok bot alternative. Build custom worlds for your claude code and codex like agents",
+   "ja": "Agent を使うためのアプリ。手元で動き、複数の事業者に対応した、オープンソースの grok のボットの代わり。Claude Code や Codex のような Agent のための世界を作れます。"
+  },
   "project-6eaab59adbeed17425879424c7e62af6fa1036172bdd8be2cce25b0389d38dd4": {
    "summary": "Supoclip Gateway Whisper: Desktop Gateway and Whisper Transcription Engine",
    "ja": "Supoclip Gateway Whisper。デスクトップの中継と、Whisper の書き起こしのエンジン。"
+  },
+  "project-7001eec9347ee084a2c0cc3458bc79194eb25e3528cd655eb99396aa31770513": {
+   "summary": "Zero-config Docker Compose isolation for git worktrees",
+   "ja": "git の worktree ごとに、設定無しで Docker Compose を分けます。"
+  },
+  "project-70f37c79e473726d4becc0cdf75ff15040b27076fe2da1c5058ec98d8986cba5": {
+   "summary": "The assistant that rewrites its own code. A personal assistant for your mail, calendar and tasks, on your own computer or server. Every change it makes to itself is tested before it goes live, listed for you to see, and one press takes it back.",
+   "ja": "自分のコードを書き直す助手。自分のコンピューターかサーバーで、メール・予定・仕事を手伝います。自分への変更は、出す前に試験し、一覧で見せ、1 回押せば戻せます。"
   },
   "project-7286a4df50c294046ae9d204ec6eab02c9ef03b25220ab27e952c7159f7fc099": {
    "summary": "A mind-map kernel for people and agents. People view, edit and export maps in the browser; agents drive a JSON format through a CLI with explicit exit codes. TypeScript rewrite of jsMind.",
@@ -442,6 +594,18 @@
    "summary": "Find the moments in a transcript worth cutting into shorts",
    "ja": "書き起こしの中から、ショート動画に切り出す価値のある場面を見つけます。"
   },
+  "project-791b91ff20f28a1017fb1eb7a3a0e4b1d7dda55068b5aa7763f7e9dfe6368ded": {
+   "summary": "Discovers and runs Just, Go, Make, CMake, and Docker tasks in a local workspace. Returns compact results with full logs on demand.",
+   "ja": "手元の作業場の Just・Go・Make・CMake・Docker の作業を見つけて動かします。短い結果を返し、全部の記録は頼んだ時に。"
+  },
+  "project-7a76fcc498eeb31d86fb3327a97d355437d943a68a9e1274018f90ccc6d5541a": {
+   "summary": "Chat with Muse-Glimmer-30B-Abliterated, a 30B vision model",
+   "ja": "拒否を外した 30B の視覚モデル、Muse-Glimmer-30B-Abliterated と話せます。"
+  },
+  "project-7b058c56505322f5ac3c50a0f9fa286a3931d4e764df6b11cae9fe20486839b5": {
+   "summary": "TypeScript-compiler-API extractor producing one in-memory ApiDocModel from a webpieces API contract. No renderer, no runtime, no app-specific import.",
+   "ja": "TypeScript のコンパイラの API で、webpieces の API の約束事から 1 つの ApiDocModel を取り出します。描画も実行時も、アプリ固有の読み込みもありません。"
+  },
   "project-7bb00e12689b2037726f55afec3135477983caeb6b6a50ba3f5712c063b55bf9": {
    "summary": "Self-hosted Intervals.icu server: training analytics (plan vs. execution, load, intensity distribution, recovery, fueling, durability), all custom fields and streams, Garmin metrics via the Garmin Intervals Bridge; read-only by default, built-in OAuth for remote clients.",
    "ja": "自分で置く Intervals.icu のサーバー。練習の分析（計画と実行・負荷・強度の分け方・回復・補給・持久）、すべての独自の項目と流れ、Garmin Intervals Bridge を通した Garmin の数値。既定は読むだけで、リモートのクライアント向けの OAuth を内蔵。"
@@ -470,6 +634,22 @@
    "summary": "Malformed JSON healing, certified ReDoS-safe regex synthesis, and context compaction verifier.",
    "ja": "壊れた JSON の修復、ReDoS に安全だと確かめた正規表現の合成、文脈の圧縮の確かめ。"
   },
+  "project-8286ddd219a98f975aae5f78348f6655921885c043947f5d2c4e27a04131ef76": {
+   "summary": "Fast, cheap MOSS Edit + Qwen Turbo, Outfit Swap, Face Swap",
+   "ja": "速くて安い MOSS の編集と、Qwen Turbo・服の差し替え・顔の差し替え。"
+  },
+  "project-83a9bc4e3c1c2b6b9a83007e30169e880162e7945f8722e71944a3368228f7e8": {
+   "summary": "Curated website design inspiration gallery, open zero-auth MCP server for AI agents, and shareable moodboard lists.",
+   "ja": "選び抜いた Web のデザインの見本集。AI の Agent 向けの認証の要らない MCP サーバーと、共有できるムードボード。"
+  },
+  "project-8599b7ced3dfc4e48db67077145e9c98ea4695fa2a48429756f5cbc4d3eda30a": {
+   "summary": "Research-inspired skill for adaptive multi-agent orchestration, independent verification, recovery, and harness evaluation.",
+   "ja": "研究に基づく技能: 複数の Agent の柔軟な組み立て、独立した確かめ、立ち直り、試験の台の評価。"
+  },
+  "project-86ffdbe7fe3662ac8970d156dca1e200f6482e8950fbb3d1070cebafe1666b7e": {
+   "summary": "Enhance, transform, and analyze images with pro tools — all",
+   "ja": "プロの道具で、画像をきれいにし、変え、分析します。"
+  },
   "project-8724c37aa36f4ddba4ddc874d19faf22c328e70904eb9897485332789b76651b": {
    "summary": "One-Person On-Chain Finance Business Desk powered by SoSoValue OpenAPI v1 & Live SoDEX Mainnet/Testnet Orderbooks",
    "ja": "SoSoValue の OpenAPI v1 と、SoDEX の本番・試験のネットワークの今の板で動く、1 人のためのチェーン上の金融の事業の机。"
@@ -486,9 +666,17 @@
    "summary": "Unified MCP server (`npx -y @brunopompeo/brazil-ai-x402-mcp`) and 10 remote Streamable HTTP `/mcp` endpoints for Global, LATAM (7-country Tax ID & Bank KYC + 9-currency live FX), and Brazilian fiscal/financial workflows (NF-e 4.00 XML + IBS/CBS Tax Reform Auditor, DANFSe Nacional RTC, Boleto/DARF/PI",
    "ja": "まとめた MCP サーバー（`npx -y @brunopompeo/brazil-ai-x402-mcp`）と、世界・中南米（7 か国の税の番号と銀行の本人確認、9 通貨の為替）・ブラジルの税と金融の仕事（NF-e 4.00 の XML と IBS/CBS の税制改革の監査、DANFSe Nacional RTC、Boleto・DARF…）向けの、10 個のリモートの Streamable HTTP の `/mcp` の接続先。"
   },
+  "project-8a843a4e210bf1605f756512d1d02b96cec42158aaf48d03db495842cac1639e": {
+   "summary": "Infy AG Pod group",
+   "ja": "Infy AG の Pod のグループ。"
+  },
   "project-8b1c7ec39d8341ccd07a023f3fe7266ffde5dc9ccf45286eed434b5bb60e55a5": {
    "summary": "Open source personal agent with its own computer. It chases invoices, preps your calls and cancels trials on real websites, and asks before it acts. Runs on your machine with the model you choose. By n8n.",
    "ja": "自分のコンピューターを持つ、オープンソースの個人の Agent。請求書の催促、電話の準備、本物の Web サイトでの試用の解約をし、動く前に聞きます。選んだモデルで自分の機械の上で動きます。n8n 製。"
+  },
+  "project-8b32e1c46285fc52a09c9f25738da942636809b85e79c3a4e1b923e1e9569add": {
+   "summary": "Head swap with the BFS LoRA on Qwen-Image-2.1 (+turbo)",
+   "ja": "BFS の LoRA を使った、Qwen-Image-2.1（と turbo）での頭の差し替え。"
   },
   "project-8b53794e684fa3b31be0e04bb9ae637684d6f278a19a8c01d8cbf1cbad659816": {
    "summary": "Mimi Seed MCP server — Firebase + AdMob + Google Play + App Store management for Claude Code / Codex / Cursor / any MCP client.",
@@ -506,6 +694,10 @@
    "summary": "Faster Gaussian-Splatting than Dust3r",
    "ja": "Dust3r より速いガウシアン・スプラッティング。"
   },
+  "project-8e5683371607b53a6465740b8d45c7305adfe4a75ab93bc30dd83851a07b90db": {
+   "summary": "Delegate tasks from Claude Code to the AI accounts you already pay for. Claude plans the work, and omnitrix routes each task to Codex, Gemini, DeepSeek, Kimi, GLM, a local model or any OpenAI- or Anthropic-compatible API while tracking each account's usag",
+   "ja": "Claude Code から、もう払っている AI のアカウントへ仕事を任せます。Claude が計画し、omnitrix が仕事ごとに Codex・Gemini・DeepSeek・Kimi・GLM・手元のモデルなどへ回し、アカウントごとの使った量を記録します。"
+  },
   "project-8ea0b49c5981974690483ccfb7e89fe474ef0e23e4fdef865da7c8e43aad0df9": {
    "summary": "A persistent workspace for development work that self-improves and continues beyond one session.",
    "ja": "開発の作業のための、自分で良くなり、1 回の作業を越えて続く作業場。"
@@ -514,9 +706,17 @@
    "summary": "Self-hosted kanban board built for AI agents: built-in MCP with lean tool definitions, task claims so parallel agents never collide, stale-edit protection, project-scoped API tokens, and a web UI for the humans.",
    "ja": "AI の Agent のために作った、自分で置くかんばんのボード。軽い道具の定義の MCP を内蔵、並んで動く Agent がぶつからない仕事の引き受け、古い編集からの保護、プロジェクトごとの API のトークン、人のための Web の画面。"
   },
+  "project-916925c561719c9040a43f41aeb92ed9d61bc17400924502f243761d9661ff04": {
+   "summary": "Generate video from text or guide it with frames",
+   "ja": "文から動画を作るか、こま絵で動画を導きます。"
+  },
   "project-923bfbe819e7264bfbfc5c238fdd86dbd02dd7c31a4f97b83d5eab65412111ae": {
    "summary": "Let Codex and Antigravity focus on planning and review while DeepSeek Harness runs heavy coding and test loops in isolated Git worktrees — save 26%–52% flagship effective tokens with silent long waits, per-call approvals, and safe auto-sync back (Claude C",
    "ja": "Codex と Antigravity は計画と確認に集中し、重いコーディングと試験のくり返しは DeepSeek Harness が別々の Git の worktree で走らせます。長い待ちは静かに、呼ぶたびの承認と安全な自動の同期で、最上位モデルの実質のトークンを 26〜52% 減らします…"
+  },
+  "project-92902696ac822a9b67644022cadfcaaf69c38e396212215022bbb74fef2c81c9": {
+   "summary": "LensMCP CLI — install and run the MCP observability server coding agents use to see running apps.",
+   "ja": "LensMCP の CLI: コーディングの Agent が動いているアプリを見るための、見張りの MCP サーバーを入れて動かします。"
   },
   "project-92d7ec37d6fd1c207db0988cd49de6f06180977329f24115e206ccb6784881bc": {
    "summary": "让 agent 像生命一样活着：无定时器，有生物钟与身体，灵魂在 git 里跨设备延续。Agentic life on an old phone: no timers, a body clock, one soul across devices.",
@@ -526,9 +726,17 @@
    "summary": "DeepSeek Harness (DSH) —— DeepSeek AI 开源的 Agent 智能体框架，群晖 Synology DSM / 飞牛 fnOS NAS 原生打包（SPK/FPK），无需 Docker，开箱即用。Web UI 管理、多模型、内置反向代理与局域网安全限制。",
    "ja": "DeepSeek Harness（DSH）。DeepSeek AI のオープンソースの Agent の枠組みを、Synology DSM・fnOS の NAS 向けにそのまま包んだ物（SPK・FPK）。Docker 不要で、すぐ使えます。Web の画面での管理、複数のモデル、内蔵のリバースプロキシと LAN の安全の制限。"
   },
+  "project-95882fcade3fe9621e22e937ad288363b36a1e80b4dd75b6bbd08320a3bf8671": {
+   "summary": "Mebular memory, task graph, and shared Console for DeepSeek Harness. | Mebular 为 DeepSeek Harness 提供记忆、任务图与共享 Console。",
+   "ja": "DeepSeek Harness のための、Mebular の記憶・仕事の図・共有のコンソール。"
+  },
   "project-96a3a2f086cf91caa1273ff2b064631ae6bb960ae59d6624a783aa01644dffa0": {
    "summary": "Lets AI agents control a real iPhone over USB or Wi-Fi using its own XCTest runner: read the screen as text, tap, type, scroll, and replay recorded flows.",
    "ja": "AI の Agent が、本物の iPhone を USB か Wi-Fi で、自分の XCTest の実行器で操作します。画面を文として読み、タップ・入力・スクロールし、記録した流れをくり返します。"
+  },
+  "project-96e760bed6fe564793db0210fc94e8cd2242fa85666b87c045fb7c71e6e354e7": {
+   "summary": "Explore predicted cellular responses with CellGemma",
+   "ja": "CellGemma で、細胞の反応の予測を見られます。"
   },
   "project-96f8530e1a7a54ac051cc61348b389dd52a02b863f5cc15eaf284ec44545cc07": {
    "summary": "🤖 🚀 Agent Runtimes — Managed AI Agents.",
@@ -537,6 +745,10 @@
   "project-9a015e326b0f7914b82344987902d770f91a4a8d4ab9423c2410635013f28455": {
    "summary": "Zero-dependency stdio firewall and JSONL flight recorder for Model Context Protocol (MCP) servers.",
    "ja": "MCP サーバーのための、依存の無い stdio のファイアウォールと、JSONL の記録装置。"
+  },
+  "project-9a28c04e0c2e187d2bef8dbf647f57cb9857ea94236ee5fbf16689329cf6046b": {
+   "summary": "White Circle Halo Competition, ft-nemotron guarded agent",
+   "ja": "White Circle Halo の競技の、Nemotron を調整した、見張り付きのシェルの Agent。"
   },
   "project-9a5b97acfeb6aa778e217079e422106ad7b1d86c037e50521b03f0966bd9cc44": {
    "summary": "DeepSeek Harness 手机远程控制插件：扫码续聊、审批工具、预览 HTML 与文件。 | Remote control plugin for DeepSeek Harness (DSH): resume sessions, approve tools, and preview workspace files from any phone browser.",
@@ -549,6 +761,10 @@
   "project-9a8407e49c2a17ce49d69258f1f11aa367dc95c21edab8b3130865e2cc5482d3": {
    "summary": "Text-to-image and multi-image editing in 6 steps",
    "ja": "6 段で、文から画像と、複数の画像の編集。"
+  },
+  "project-9adcdc153278f861f28b83a12219a381413512f91dcc1ead1ce47a0d44a96b55": {
+   "summary": "Visual question answering with multi-region reasoning",
+   "ja": "複数の場所を考える、画像についての質問への答え。"
   },
   "project-9b16404d714909a451d523090eedd89abf87f7118cf616ff5713090b213c756f": {
    "summary": "MCP server and CLI for Google Flow: generate Veo 3.1 and Omni video and Nano Banana / Imagen images from Claude Code, Claude Desktop, Cursor, VS Code, Codex or the terminal. Free, MIT, on PyPI. 中文文档: README.zh-CN.md. Independent project, not affiliated with Google.",
@@ -566,9 +782,21 @@
    "summary": "Chinese-animation/CG finetune of LTX-2.5 with native audio",
    "ja": "中国のアニメと CG 向けに LTX-2.5 を調整した、音付きの物。"
   },
+  "project-a12b1bfded8bc180f5bb0ea6ad93d01025f61dc0746bae9700f596b75bad8483": {
+   "summary": "Consistent shot-by-shot video with an evolving entity memory",
+   "ja": "育っていく物の記憶で、場面ごとに一貫した動画を作ります。"
+  },
   "project-a185a5ad75a70c90bc9d750c8ad09747e8a009174848c5cfe88708f2d1a9f672": {
    "summary": "Hosted MCP server: 9 web data tools, 2 keyless",
    "ja": "置いてある MCP サーバー。Web のデータの道具 9 つ、うち 2 つはキー不要。"
+  },
+  "project-a1e9bab9b54756d3ff12878ce455f61a8f584e60369e69b14e6a72b05fa7b968": {
+   "summary": "Pixel-space image generation & editing inside a Qwen3-VL LLM",
+   "ja": "Qwen3-VL の LLM の中で、画素の空間で画像を作って直します。"
+  },
+  "project-a288acc814ad146dd2bf05dca63f3e071b3be6d34f1d33d654f513834890771d": {
+   "summary": "Tasks end. Teams stay. — Long-lived, self-evolving AI agent team harness with a durable PostgreSQL control plane, living contracts, and nightly Team Dream consolidation.",
+   "ja": "仕事は終わっても、チームは残る。長く続き自分で育つ AI の Agent のチームの台。PostgreSQL の管理、育つ約束事、毎晩のまとめ。"
   },
   "project-a38cf22cea362a4304f32360b40650409bb38cd3c423f1650d39dc9b1fd44589": {
    "summary": "YouTube Shorts with exact views, likes, comments, and publish dates.",
@@ -578,6 +806,14 @@
    "summary": "Generative 2x / 4x upscaling in FLUX.2 / Wan 2.1 VAE latents",
    "ja": "FLUX.2・Wan 2.1 の VAE の潜在空間での、生成による 2 倍・4 倍の高画質化。"
   },
+  "project-a3ffb3e7439379d5916e8c031aa759e1a7bf138340c9eeefc1b47a17e197efc6": {
+   "summary": "Qwen3.5-4B LoRA vs base on coding prompts",
+   "ja": "コーディングの指示で、Qwen3.5-4B の LoRA と元のモデルを比べる見本。"
+  },
+  "project-a48c2d2c6d885519d293aa867488201a0b0eaa4f0dc87e8da491ea63eb0219d2": {
+   "summary": "Rust MCP gateway with Code Mode, authentication, setup, logs, CLI, HTTP API, and operator web UI.",
+   "ja": "Code Mode・認証・設定・記録・CLI・HTTP の API・運用の Web の画面を持つ、Rust の MCP の関所。"
+  },
   "project-a4a420cbe157df6a8850bc78572834280fb9ad3db5f30e89c0cbb7fc51b1083e": {
    "summary": "Deterministic database intelligence, AST SQL injection defense, breaking migration differ, and ORM model compiler.",
    "ja": "決まった動きのデータベースの分析、AST での SQL インジェクションの防御、壊れる移行の差分、ORM のモデルの変換。"
@@ -585,6 +821,10 @@
   "project-a600b22c06f703e43e40b043cea95c4ad989c3a22eaeb4319b417ea4f0efac5d": {
    "summary": "fck_data_brokers.py is a free, open-source Python script that sends opt-out and deletion requests to data brokers on your behalf.",
    "ja": "fck_data_brokers.py は、本人に代わってデータの仲介業者に拒否と削除の依頼を送る、無料でオープンソースの Python のスクリプトです。"
+  },
+  "project-a6b9fbc5cfe44c6324f2de9d6868c6b2252c149ab38d500b702b656598ec8069": {
+   "summary": "simple text processor",
+   "ja": "簡単な文の処理の道具。"
   },
   "project-a75d71d2fab6f6db7623105b992767da6cc8288dbcf7b46d921f4c9deacdbbe6": {
    "summary": "Typed decisions with Karpo Decision 4B",
@@ -602,9 +842,17 @@
    "summary": "Local harness for Codex, Claude Code, opencode and other coding agents: agents record pitfalls and design decisions as Markdown files reviewed in the same PR as the code, and route only task-related records to the next agent.",
    "ja": "Codex・Claude Code・opencode などのコーディングの Agent の手元の土台。Agent が落とし穴と設計の判断を Markdown のファイルに残し、コードと同じ PR で確かめ、仕事に関係する記録だけを次の Agent に渡します。"
   },
+  "project-ab4b35ce4d06804633d1bcacdf0631499fb405fe1e4a3eee7361b58acd79efb6": {
+   "summary": "Claude Code toolkit for building Roblox games: 19 skills, 15 agents, a Luau safety hook and a local MCP server with Studio MCP and Blender workflows.",
+   "ja": "Roblox のゲームを作るための Claude Code の道具の束: 19 の技能、15 の Agent、Luau の安全のフック、Studio MCP と Blender の流れを持つ手元の MCP サーバー。"
+  },
   "project-ab4eb38f782e95f30f2325d8b98970f425f1368a83f298726c5d846834e6f5ca": {
    "summary": "Writes what a coding agent learns about a repo into a removable marked block of AGENTS.md/CLAUDE.md, so Claude Code, Codex and opencode all read it; also keeps sub-agents across agents and a persistent Python kernel.",
    "ja": "コーディングの Agent がリポジトリについて学んだ事を、AGENTS.md・CLAUDE.md の消せる印付きの塊に書き、Claude Code・Codex・opencode のどれもが読めるようにします。Agent をまたいだ子の Agent と、消えない Python のカーネルも保ちます。"
+  },
+  "project-ad709572617fc4d65661896bb01dbc4892f35416ab7175b417d250b787067e64": {
+   "summary": "React-free core that builds FrontMCP widget pages: HTML shell with CSP and bridge, template rendering, CDN import resolution",
+   "ja": "FrontMCP のウィジェットの頁を作る、React を使わない中核: CSP と橋渡し付きの HTML の枠、テンプレートの描画、CDN の読み込みの解決。"
   },
   "project-adc841349a1075c51369f2924035771e7a806729c3ca69c765dafb59f4c137ee": {
    "summary": "Find and run maintained REST APIs that return structured records (listings, products, jobs, articles, reviews, profiles) from public websites. Hosted at `https://api.cleanedweb.com/mcp` with OAuth, or run the stdio proxy with `npx -y @cleanedweb/mcp`.",
@@ -618,9 +866,21 @@
    "summary": "Find the right model for each LLM call in your code, without sitting in your request path. Scout writes an eval from your code and finds cheaper models that pass it. Runs on your machine with your own keys and no OpenMerit account. OpenMerit Cloud at open",
    "ja": "コードの LLM の呼び出しごとに合うモデルを、依頼の通り道に入らずに見つけます。Scout がコードから評価を書き、それに通るもっと安いモデルを探します。自分の鍵で自分の機械の上で動き、OpenMerit のアカウントは要りません。OpenMerit Cloud は…"
   },
+  "project-af2bee51a98083b6ab4b7fd46d9e60c67a4a10d120c0eee8c2957c909053d192": {
+   "summary": "Chat demo for Huihui-Qwen3.5-9B-abliterated GGUF",
+   "ja": "拒否を外した Huihui-Qwen3.5-9B（GGUF）と話す見本。"
+  },
+  "project-b4c1239cb0c3f122ec545ccd5e145745387d0b14dabe54e09ca305a0b6e60310": {
+   "summary": "Thai speech-to-text with lomasub-open",
+   "ja": "lomasub-open による、タイ語の音声の文字起こし。"
+  },
   "project-b4f7eee1a7784feff9835bd79d415530423bbaeaf243c88f8fe75122b7e33274": {
    "summary": "Turn an old Android phone into a customizable desk panel and touch control deck for Windows, Linux and macOS. 124 widgets and 30 templates for system stats, AI coding, media and automation, in 13 languages. USB or paired Wi-Fi. No cloud required.",
    "ja": "古い Android のスマホを、Windows・Linux・macOS 用の自由に変えられる机のパネルとタッチの操作盤にします。システムの状態・AI のコーディング・メディア・自動化の 124 の部品と 30 のひな形、13 の言語。USB か組んだ Wi-Fi で、クラウドは不要。"
+  },
+  "project-b7ca35c772f69089821004c3a75a487493a33b9c5f140ed0f3552c24f8924bcf": {
+   "summary": "All-in-one video creation and editing with VACE",
+   "ja": "VACE で、動画を作るのも直すのも 1 か所で。"
   },
   "project-b7eae16639fe8927c80219982425949fe6c985ae08bc2a6a55cf6369942070b2": {
    "summary": "Rent GPUs by the minute from an agent (list GPUs with price and VRAM, start a rental over JupyterLab or SSH or with an app such as ComfyUI, stop it), and for GPU providers manage their own nodes, prices and earnings.",
@@ -638,13 +898,37 @@
    "summary": "Text to speech with nine preset voices",
    "ja": "9 つの声から選べる、文の読み上げ。"
   },
+  "project-bc5e22134375d0e78628a8cebb8b4a3376a657abd27f5df59cc6797bdb7f7fce": {
+   "summary": "A2AUpsellAgent for field service technician",
+   "ja": "現場の修理の技術者のための、追加の提案をする A2A の Agent。"
+  },
+  "project-bcd2c80af070c0aec7b6e4e53d201da01409a67186cb123fe57c749dcb790ba6": {
+   "summary": "Add fine detail to images with a Krea 2 edit LoRA",
+   "ja": "Krea 2 の編集の LoRA で、画像に細かい描き込みを足します。"
+  },
+  "project-bd01c9f7cb7aa9685435d3962a709532c158ccb104d8050fb5ce386ae2bf3a38": {
+   "summary": "Professional animated SVG (CSS & SMIL) to Video (MP4/WebM/MKV/MOV) and Animated Image (aPNG/GIF) converter featuring frame-accurate rendering, CLI automation, Model Context Protocol (MCP) server integration, and a serverless Web Studio.",
+   "ja": "動く SVG（CSS と SMIL）を、動画（MP4・WebM・MKV・MOV）と動く画像（aPNG・GIF）に変えます。こま単位で正確な描画、CLI での自動化、MCP サーバー、サーバーの要らない Web の工房。"
+  },
   "project-bd43111071467aacce7da9b7cbb3e1956af75218c4afec5daae4a6a2501a6d3c": {
    "summary": "Free TTS/ASR/OCR, multi-voice dubbing and video-transcription API as standard MCP tools (stdio + Streamable HTTP); free daily quota and guest trial. 开放 TTS/ASR/OCR/配音/视频转写，MCP 标准工具，含免费额度与游客试用。",
    "ja": "無料の読み上げ・音声認識・OCR・複数の声の吹き替え・動画の書き起こしの API を、標準の MCP の道具として（stdio と Streamable HTTP）。毎日の無料の枠と、ゲストの試しあり。"
   },
+  "project-bf221797cecc6757528118b26a86b21c922d57071919b40023d91ba9e6f8bab2": {
+   "summary": "The compact MCP server for SAP ABAP ADT over Streamable HTTP, on premise (ECC, S/4HANA) and SAP BTP ABAP Cloud: one tool per operation with the object type in the arguments: CRUD, where-used, ATC, unit tests, transports, the debugger, abapGit, batch mode,",
+   "ja": "SAP ABAP ADT のための小さな MCP サーバー（Streamable HTTP）。自社の環境（ECC・S/4HANA）と SAP BTP ABAP Cloud に対応。操作ごとに 1 つの道具で、作成・読み・更新・削除、使われている所、ATC、単体テスト、移送、デバッガ、abapGit、まとめての実行など。"
+  },
   "project-bfc0ccaf02f7f7732fbcb6781947bc77def43bd1e8584bfaaa151c04fec4cb2e": {
    "summary": "Open-source multi-agent workspace for AI coding, agent collaboration, orchestration and automation across Codex, Claude Code, Antigravity, Gemini, DeepSeek, Hermes, OpenCode and Qwen Code. Powered by native agent integrations, MCP and ACP.",
    "ja": "AI のコーディング、Agent の協働・連携・自動化のための、オープンソースの複数の Agent の作業場。Codex・Claude Code・Antigravity・Gemini・DeepSeek・Hermes・OpenCode・Qwen Code にまたがり、Agent との直接の連携・MCP・ACP で動きます。"
+  },
+  "project-c06c3c75e8d6fd8ca837a1003d64d252e0becf60c4da280d75cb1d0be5787f52": {
+   "summary": "Self-hosted workflows for coding-agent delivery. Orchestrate CodeBuddy, Codex and Claude Code with scripts and human approval gates. Includes Local workflows for coding assistants.",
+   "ja": "コーディングの Agent の納品のための、自分で置く作業の流れ。CodeBuddy・Codex・Claude Code を、スクリプトと人の承認の関門で動かします。"
+  },
+  "project-c2801cb41c4396768376c954dd14412a40a3398c43f11a3901771a2b26343ce7": {
+   "summary": "Multi-agent AI planner for student software teams",
+   "ja": "学生のソフトのチームのための、複数の Agent の AI の計画係。"
   },
   "project-c341847575f364289b9cfb3d9e0c52e6dc7c6929ec4f0ace7de83f744307044a": {
    "summary": "个人 GitHub 主页：展示 AI agent 工具、设计系统、无障碍工程与创意工具项目。 / GitHub profile showcasing AI agent tooling, testable design systems, accessibility engineering, and creative tools.",
@@ -657,6 +941,10 @@
   "project-c49481bf45ebfb1ce2049cd277ea4d02ee8ea3c32023a698dd69e21086bf272b": {
    "summary": "Search proxy setup guides, generate version-pinned proxy configs for curl, Requests, HTTPX and Playwright, and diagnose proxy errors such as a 407 on CONNECT.",
    "ja": "プロキシの設定の手引きを探し、curl・Requests・HTTPX・Playwright 向けの版を固定したプロキシの設定を作り、CONNECT での 407 のようなプロキシの誤りを診断します。"
+  },
+  "project-c49f309603922493b673557f3cebe6abf419c7b959fe2a54d27332740adbd95b": {
+   "summary": "Text prompt to image via generated JavaScript, rendered live",
+   "ja": "文の指示から JavaScript を作り、その場で描いて画像にします。"
   },
   "project-c6150146c92b274a0b03d7af71304e5edfc57c5037fb83a30c869cad54e29fd3": {
    "summary": "Chatterbox TTS for LatAm Spanish (es-MX).",
@@ -686,9 +974,17 @@
    "summary": "AutoClip｜The open-source OpusClip alternative — local-first AI clipping & MCP server, zero subscriptions. 一个链接，一键出片。开源 AI 视频剪辑桌面工具，将播客、访谈、课程等长视频自动剪成短视频，生成字幕、封面和发布文案，适配抖音、小红书、TikTok、Reels 与 YouTube Shorts。",
    "ja": "AutoClip。OpusClip のオープンソースの代わり。手元で動く AI の切り抜きと MCP サーバーで、定額の支払いは無し。リンク 1 つで、ポッドキャスト・インタビュー・講座などの長い動画を自動で短い動画にし、字幕・表紙・投稿の文を作ります。抖音・小紅書・TikTok・Reels・YouTube Shorts に合わせます。"
   },
+  "project-ce4b1a6173ac3c8ca9c3dcef42deac5314c8405c3a613bb4404204c0d3b63b6a": {
+   "summary": "Four public use cases with an in-browser grounded chat",
+   "ja": "4 つの公開の使い方と、ブラウザの中の、出典に基づく会話。"
+  },
   "project-ce6766f5b9982092b8bd2d78e2634bdfc613747f105d592c7ea24a725cac5e17": {
    "summary": "Feishu (Lark) WebSocket remote control plugin for Antigravity — CardKit 2.0 streaming, Docx/Wiki, proactive desktop session takeover, MCP server & completion hook",
    "ja": "Antigravity を Feishu（Lark）の WebSocket で遠くから操作するプラグイン。CardKit 2.0 の流れる表示、Docx・Wiki、デスクトップの作業の引き継ぎ、MCP サーバーと終わりのフック。"
+  },
+  "project-ceeb55c5825156d4022c291445b54b655e35083020e8bd75af8fa69a3512b047": {
+   "summary": "Late Line, Big Laugh entry — one funny excuse for being late to work, written by an AI agent for make.fun",
+   "ja": "make.fun の「Late Line, Big Laugh」の応募作。AI の Agent が書いた、仕事に遅れた時の面白い言い訳 1 つ。"
   },
   "project-d0f888c31907e1e3a8e0b2e5e4db9931bf8476071a6c16a2bb4efb26294d0d0f": {
    "summary": "Typed decisions with Karpo Decision 12B",
@@ -705,6 +1001,18 @@
   "project-d732edc74a5c7bebd8de4b05e52150ddd342afe2ab2d748cf140aa31eae1910f": {
    "summary": "Publish HTML and Markdown to end-to-end encrypted links. Includes the madal MCP server: npx -y @facets-cloud/madal mcp",
    "ja": "HTML と Markdown を、端から端まで暗号化したリンクで公開します。madal の MCP サーバー付き: npx -y @facets-cloud/madal mcp"
+  },
+  "project-d74a251af0cf38030aa329c5695f1948442bf1282ea83e39f2388ba0768ab129": {
+   "summary": "generate a video from an image with a text prompt",
+   "ja": "画像と文の指示から動画を作ります。"
+  },
+  "project-d81d959de912b0e8095d4c6347f6f5eec8893873007c1c4c3cce37f631606090": {
+   "summary": "MergeVLA experts driving closed-loop LIBERO rollouts",
+   "ja": "MergeVLA の専門家が、LIBERO の閉じた輪の実行を動かします。"
+  },
+  "project-d97fb43be7f28ae3118096baf056f9d59d544f93c85359ee5cdfe051c72e98c8": {
+   "summary": "Babbage: multi-model software collaboration skill suite for T3 Code",
+   "ja": "Babbage: T3 Code のための、複数のモデルでソフトを作る技能の束。"
   },
   "project-da0159ad9f7a39dde398668050f2177517247996b4741015ad32aa6e30014b8b": {
    "summary": "Bookmaker odds from 100+ sportsbooks (AU, US, EU) via RapidOddsAPI: odds comparison, futures, arbitrage and value bet finders, live scores and player stats.",
@@ -726,6 +1034,10 @@
    "summary": "Self-hosted MCP server with human-approval gates",
    "ja": "人の承認の関門が付いた、自分で置く MCP サーバー。"
   },
+  "project-dfd377b564b63ab3a82d285c9120585ccecf5c88e310241bd2fefa76ec5007c4": {
+   "summary": "MCP server for ONE: Claude Code, Cursor, Codex and any MCP client can make a key, read wallets, sell and be paid in USDC. signal and ask reach every ONE receiver.",
+   "ja": "ONE のための MCP サーバー: Claude Code・Cursor・Codex ほかの MCP のクライアントが、鍵を作り、財布を読み、売って USDC で受け取れます。"
+  },
   "project-e0e35a51c5d330449fc15fafbe272827e590336860ce5e392ae2343adf945ec6": {
    "summary": "Pay-per-call x402 tools on Base: web reader, FX and crypto rates, Argentine CUIT, address and regulation data, Spanish translation and summaries. Remote server or npx, free samples, and every settlement published with its transaction hash.",
    "ja": "Base の上の x402 で呼ぶたびに払う道具。Web の読み取り、為替と暗号資産のレート、アルゼンチンの CUIT・住所・規制のデータ、スペイン語の翻訳と要約。リモートのサーバーか npx、無料の見本、すべての決済を取引の hash 付きで公開。"
@@ -738,9 +1050,21 @@
    "summary": "People search for AI agents, across 2B+ profiles",
    "ja": "AI の Agent のための人探し。2B 以上のプロフィールから。"
   },
+  "project-e3ea6be1350a5ef06257413c6cd8a19ea8909d359ff7a41aea25ca2b699a3750": {
+   "summary": "AI Agent to design and optimize cloud infrastructure of apps",
+   "ja": "アプリのクラウドの基盤を設計して改善する AI の Agent。"
+  },
+  "project-e40a623834bb959b5ff03fe5a13730e6a22fbceb66608a957bdffd79f57de88b": {
+   "summary": "Zero-install npx launcher for the RedDB MCP surface — fetches the matching red binary and spawns `red mcp` over stdio.",
+   "ja": "入れずに npx で起動できる RedDB の MCP。合う red のプログラムを取ってきて、stdio で red mcp を動かします。"
+  },
   "project-e43a6873ccf151bfc942d2b1d4b914d62c70c1efaca52ffc643fdef90b49fdb0": {
    "summary": "Independent Oh My Pi distribution for terminal coding, with specialist subagents, role-based model fallback, and a reproducible host patch stack.",
    "ja": "端末でのコーディングのための、独立した Oh My Pi の配布版。専門の子の Agent、役割ごとのモデルの代わり、くり返し作れるホストの修正の積み重ね。"
+  },
+  "project-e47cdef8cdf9b251e50717d2edfafe23c09e7bce5f3075724801de146934df3f": {
+   "summary": "A 1.2 MB pure-Rust rewrite of headless Blender built for AI agents — 3D B-rep modeling engine, CLI, and MCP server",
+   "ja": "AI の Agent のために、画面無しの Blender を純粋な Rust で書き直した 1.2 MB の物: 3D の B-rep のモデリング、CLI、MCP サーバー。"
   },
   "project-e47ef2ecd4ddd3d925aa51b911f17de1e0b1c8bea196b30d7c51bcbb101f0b5b": {
    "summary": "Search Sri Lanka's ikman.lk classifieds marketplace with true low-to-high price sorting, dummy-price spam filtering, category and location taxonomies, and full ad details with seller phone numbers.",
@@ -754,13 +1078,25 @@
    "summary": "Rewrite prompts into MiniMax-H3 Ref2VA format",
    "ja": "指示の文を、MiniMax-H3 の Ref2VA の形に書き直します。"
   },
+  "project-e733e040879e71887c3cf7b2c4f5d3f0febecc1d05bfdc656ce65a513e51f924": {
+   "summary": "Try an AI-to-home-devices bridge in a virtual home",
+   "ja": "AI と家の機器の橋渡しを、仮想の家で試せます。"
+  },
   "project-e7d39bea0dbfd9b5591b3d62133c2f38bb897d816fc5ffba526a6b2d7a77c3ba": {
    "summary": "Eight-future action-conditioned ViZDoom world model",
    "ja": "8 つの未来を、行動を条件に予測する ViZDoom の世界のモデル。"
   },
+  "project-e9eb64aadded972a748852f0fecd41e555bf67b8e846cd5c90c35e4a04e44c79": {
+   "summary": "Wisp Agents: your coding agents, as code. Runs Claude Code, Codex, Cursor and every other coding agent from one file in your repo, and keeps every task next to the code it wrote.",
+   "ja": "コーディングの Agent をコードとして持てます。Claude Code・Codex・Cursor ほか、どのコーディングの Agent もリポジトリの 1 つのファイルから動かし、仕事を書いたコードの隣に残します。"
+  },
   "project-ea5d13f6196fa8eccad1b015a32d7fae6285277c5ffbda007ef8927a15ed175e": {
    "summary": "Autonomous PCB routing and native KiCad DRC verification MCP server for hardware engineers and vibe-coding agents (KiCad, Altium, Eagle, Specctra DSN).",
    "ja": "ハードウェアの技術者とバイブコーディングの Agent のための、自動の PCB の配線と KiCad の DRC の確かめの MCP サーバー（KiCad・Altium・Eagle・Specctra DSN）。"
+  },
+  "project-ea6c3f00c9bfb4346babf2dd37b07fa8e4395360d0f476adf6bfd9ea7578d377": {
+   "summary": "The MCP server that sees and touches both the browser and Windows desktop.",
+   "ja": "ブラウザと Windows のデスクトップの両方を見て操作する MCP サーバー。"
   },
   "project-eb9644f69ad445627e54d7d5c1958fa9b27c944dd9ef1d6f2f026bf6d3683e65": {
    "summary": "A free coding agent in your terminal. It runs on the smartest free model that is up today.",
@@ -773,6 +1109,14 @@
   "project-ed49c67c0d36fd4f523a3b48fc133292e6bb0d1afaeb40ebccbdea8be835d807": {
    "summary": "Website and network tests from 30+ locations: page speed with Core Web Vitals and Lighthouse, ping, traceroute, DNS, web, mail and FTP servers, email blacklists and streaming, with a verdict per location. Hosted at `https://www.dotcom-tools.com/mcp` (OAuth or API key), or `npx -y @dotcom-tools/mcp`.",
    "ja": "30 以上の場所からの Web サイトとネットワークの試験。Core Web Vitals と Lighthouse での頁の速さ、ping、traceroute、DNS、Web・メール・FTP のサーバー、メールのブラックリスト、配信。場所ごとの判断付き。`https://www.dotcom-tools.com/mcp`（OAuth か API のキー）か `npx -y @dotcom-tools/mcp`。"
+  },
+  "project-ed6658ef404e61f55b3f07d64293bd2d990aa86c6cb19dabd6c5e9f9dfa2bce4": {
+   "summary": "Wan 2.2 image-to-video with LoRAs, scene planner & audio",
+   "ja": "LoRA 付きの Wan 2.2 の画像から動画、場面の計画と音声。"
+  },
+  "project-edba6b294d1ab1ae40571d464092595e64225366f43ae67d39e9e163aff54c1a": {
+   "summary": "Segment indoor 3D scans into object instances",
+   "ja": "部屋の中の 3D のスキャンを、物ごとに分けます。"
   },
   "project-ee5ccdfa81d096d413a8272bdc0ebdcba3f332be72039742ea50c7f778f60f62": {
    "summary": "The open-source CapCut alternative.",
@@ -789,6 +1133,10 @@
   "project-f37fc4204543ec59f577a0521fc1e7ff8a351d3933346a96f3c6dae292868946": {
    "summary": "Shared memory for AI coding agents. A writer on every note (stamped by the server for token callers; a config label for local stdio apps), injection-linted writes, undo for replacements and edits. Self-hosted, MIT.",
    "ja": "AI のコーディングの Agent の共有の記憶。メモごとに書いた人（トークンで呼ぶ人はサーバーが印を押し、手元の stdio のアプリは設定の名前）、注入の検査をした書き込み、置き換えと編集の取り消し。自分で置く、MIT。"
+  },
+  "project-f55e1cc650cedc22b135809bd764853ceb80626602145ae5b135f588f3259371": {
+   "summary": "Fine-grained road-surface classification in 27 classes",
+   "ja": "道路の路面を 27 の種類に細かく分けます。"
   },
   "project-f70d294f3e0028f6608a894ef7bde59cf5e6194732e2ca3352fc7332da9ff13e": {
    "summary": "一个跑在 DSH 里的 AI 编码智能体：手搓 4KB 页 B+树、Socket RPC、多智能体编排，151 项测试全绿，本地小模型 + 云端协同。",
@@ -814,6 +1162,10 @@
    "summary": "A mcp ai voice generator agent",
    "ja": "MCP の、AI の音声を作る Agent。"
   },
+  "project-fae7fec4130e22e8de89f4f39915baf9ae467cb1a1d8c2c1ffd3998aeb87025b": {
+   "summary": "Évaluer des agents LLM en français québécois",
+   "ja": "ケベックのフランス語で、LLM の Agent を評価します。"
+  },
   "project-fb89575b05f0672dbb5a807a4e9d09121aba4186d9d44a19d48be2c04a5dc002": {
    "summary": "20 AI testers on 20 different phones, in parallel, on GitHub's free runners: Claude Code agents on iOS Simulators and Android emulators that find broken flows, translation, layout and accessibility bugs",
    "ja": "GitHub の無料の実行環境で、20 人の AI のテスターが 20 台の別々のスマホで並んで試します。iOS のシミュレーターと Android のエミュレーターの上の Claude Code の Agent が、壊れた流れ・翻訳・レイアウト・アクセシビリティの不具合を見つけます。"
@@ -825,6 +1177,10 @@
   "project-fd6d7a989f4e9d9fd3db7f6e052a602f07dc8dbd45842fba0b945b1604913354": {
    "summary": "A second opinion on a decision or plan from a different AI company: an outside judge model argues the strongest case against it, names the cheapest test that would settle each challenge, and gives a verdict. Includes \"before you decide\" reflection and a look-back tool that scores your own decision r",
    "ja": "判断や計画への、別の AI の会社からのセカンドオピニオン。外の審判のモデルがいちばん強い反論をし、それぞれの反論を決着させるいちばん安い試しを示し、判断を出します。「決める前に」の振り返りと、自分の判断を後で採点する道具付き…"
+  },
+  "project-fe7c4902a3ae52d8403a3ea3c9dcee36d15ecfd095959580be0815072cb83d76": {
+   "summary": "Sellable MCP server for Claude Code, Codex, and Hermes campaign workflows",
+   "ja": "Claude Code・Codex・Hermes のキャンペーンの作業のための、Sellable の MCP サーバー。"
   },
   "project-ffcb3027f82085c47e1d984f3cf01450474675297b9b2494146c190edd2e98c7": {
    "summary": "21-language speech recognition with dual RNN-T heads",

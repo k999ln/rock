@@ -22,7 +22,8 @@ export function noahWithToolNotesJa<T extends { steps: readonly NoahStep[] }>(ex
   const steps = explanation.steps.map((step) => {
     if (!step.id.startsWith('tool:') || !step.note || step.noteJa) return step;
     const ja = noahBundledToolSummaryJa(seriesId, step.label, step.note);
-    if (!ja) return step;
+    // 提供者の説明がもともと日本語の時（訳が元の文と同じ時）は、訳として出さない（「自動翻訳」と書かない）。
+    if (!ja || ja === step.note) return step;
     changed = true;
     return { ...step, noteJa: ja };
   });

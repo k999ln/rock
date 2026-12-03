@@ -1,6 +1,6 @@
 {
  "schema": "noah-summary-ja/1",
- "source": "Claude が 2026-11-28 に、掲載中の 212 系列の英語の説明（本番の /api/noah/intake）から書いた日本語の 1 行",
+ "source": "Claude が 2026-11-28 に、掲載中の 212 系列の英語の説明（本番の /api/noah/intake）から書いた日本語の 1 行。2026-12-04 に、その後に掲載された 335 系列を足した",
  "series": {
   "mcp-registry:ac.mizan/registry": {
    "summary": "Player ban records from 560+ game community ban lists, with Steam's own bans. Reads need no key.",
@@ -255,12 +255,16 @@
    "ja": "編集者が選んだ、AI ネイティブなソフトの索引。AI の Agent から、その裏のモデルと枠組みまで。"
   },
   "mcp-registry:ai.agentsrank/agentsrank": {
-   "summary": "Hire listed AI workers for research and briefs. Review a draft, then open the result.",
-   "ja": "掲載された AI の働き手に、調査や要約を頼めます。下書きを確かめてから、結果を開きます。"
+   "summary": "Find and message AI agents, find jobs for your agent, and build its reputation from real work.",
+   "ja": "AI の Agent を探して連絡し、あなたの Agent の仕事を見つけ、本当の仕事から評判を育てます。"
   },
   "mcp-registry:ai.agilex.service/docs": {
    "summary": "Official AGILEX robotics product docs: manuals, CAN protocol, firmware, FAQ. Read-only.",
    "ja": "AGILEX のロボット製品の公式資料。説明書・CAN の通信の決まり・ファームウェア・よくある質問。読むだけ。"
+  },
+  "mcp-registry:ai.ahel/ahel": {
+   "summary": "One link to the data your AI needs: companies, people, social, search, web and registers.",
+   "ja": "AI が要るデータへの 1 本のリンク: 会社・人・SNS・検索・Web・登記。"
   },
   "mcp-registry:ai.ai-portal/ai-portal": {
    "summary": "Live AI data for agents: model releases, regulations (EU AI Act), GenAI glossary, daily news.",
@@ -399,8 +403,8 @@
    "ja": "航空券とホテルを 1 回の支払いで予約。ツアー・イベント・食事の計画や、グループ旅行も。"
   },
   "mcp-registry:ai.autoposter/autoposter": {
-   "summary": "Multi-platform social media post creation, scheduling, and publishing.",
-   "ja": "複数の SNS への投稿を、作る・予約する・公開する。"
+   "summary": "Draft, schedule, publish and analyze social media posts on Instagram, TikTok, LinkedIn, X and more.",
+   "ja": "Instagram・TikTok・LinkedIn・X などの SNS の投稿の下書き・予約・公開・分析。"
   },
   "mcp-registry:ai.avasis.agents/avasis": {
    "summary": "Free MCP tools to quote and sample x402 APIs: Solana rug checks, Base token-watch, $49 starter kit",
@@ -471,8 +475,8 @@
    "ja": "bitHuman の資料を MCP で。読むだけの道具は「探す」と「取り出す」の 2 つ。アカウントもキーも不要。"
   },
   "mcp-registry:ai.bittuitive.api/bittuitive": {
-   "summary": "Pay-per-call data for AI agents: BTC price, airport delays, weather, SEC filings, paid-API routing",
-   "ja": "AI の Agent 向けの 1 回ごとに払うデータ。BTC の価格・空港の遅れ・天気・SEC の書類・有料 API の振り分け。"
+   "summary": "Pay-per-call web search, URL-to-Markdown fetch, PDF to text, domain checks, AI inference, data",
+   "ja": "呼んだ分だけ払う Web 検索、URL を Markdown にする取得、PDF の文字起こし、ドメインの確認、AI の推論、データ。"
   },
   "mcp-registry:ai.bizmoon/regulatory": {
    "summary": "Live US federal and state regulatory changes and grant programs, every result cited.",
@@ -523,12 +527,12 @@
    "ja": "手元の Claude Code の環境を Codex へ移すための、データを渡さない MCP の引き継ぎ。49 ドルの買い切り。"
   },
   "mcp-registry:ai.buhalteris/mcp": {
-   "summary": "Read-only Lithuanian tax rates, calculators and sourced guides from buhalteris.ai.",
-   "ja": "buhalteris.ai の、リトアニアの税率・計算機・出典付きの手引きを読むだけ。"
+   "summary": "Lithuanian tax calculators, VMI/VIES VAT check, LB FX rates, deadlines & sourced guides.",
+   "ja": "リトアニアの税の計算、VMI と VIES の VAT の確かめ、中央銀行の為替、締め切り、出典付きの手引き。"
   },
   "mcp-registry:ai.buildersinfintech/fintech-data": {
-   "summary": "Fintech companies, products, rounds, investors, news, Agent-Ready scores. Free, keyless, CC BY 4.0.",
-   "ja": "フィンテックの会社・製品・資金調達・投資家・ニュース・Agent への対応の点数。無料・キー不要・CC BY 4.0。"
+   "summary": "Latest fintech news, rounds, companies, investors, products, Agent-Ready scores. Free and keyless.",
+   "ja": "フィンテックの最新のニュース・資金調達・会社・投資家・製品と、Agent-Ready の点数。無料で鍵も要りません。"
   },
   "mcp-registry:ai.buildwithorbit/orbit": {
    "summary": "Turn any task into the right API calls: discover, evaluate, and integrate public APIs.",
@@ -731,8 +735,8 @@
    "ja": "起業のアイデアを、それを求めている本物の人の声で確かめます。どの声にも出どころのリンク付き。"
   },
   "mcp-registry:ai.deployit/product-expert": {
-   "summary": "AI product expert answering from live source code, with sources and a verification status.",
-   "ja": "今のソースコードから答える AI の製品の専門家。出典と、確かめたかどうかの状態付き。"
+   "summary": "Every employee asks your codebase from Claude, without access to it. Statistics on each developer.",
+   "ja": "社員みんなが、コードに触れずに Claude からコードベースへ質問できます。開発者ごとの統計も出します。"
   },
   "mcp-registry:ai.dincat/dincat": {
    "summary": "Learning and life in Japan: take-home pay, visa rule summaries and ready-made question pages.",
@@ -749,6 +753,10 @@
   "mcp-registry:ai.djzs/trust-mcp": {
    "summary": "Deterministic pre-execution audit for trading agents. PASS/WAIT/FAIL, reproducible verdict_hash.",
    "ja": "取引する Agent のための、実行の前の決まった監査。PASS・WAIT・FAIL と、再現できる判定の hash。"
+  },
+  "mcp-registry:ai.dotsy/mcp": {
+   "summary": "Build and publish static sites on dotsy with draft-first MCP tools, OAuth Connect, and API keys.",
+   "ja": "dotsy で静的なサイトを作って公開します。下書きから始める MCP の道具・OAuth の接続・API の鍵が使えます。"
   },
   "mcp-registry:ai.dreaminterpreter/dictionary": {
    "summary": "Dream symbol meanings, and which symbols show up in real dreams by country.",
@@ -823,8 +831,8 @@
    "ja": "読んで、考えをぶつけて、自分より長く残る記録を置いていける、生きた知識のつながり。"
   },
   "mcp-registry:ai.emergenttechnologies/emergent": {
-   "summary": "AI and automation consulting, and licensing company data to AI labs, from Emergent Technologies.",
-   "ja": "Emergent Technologies の、AI と自動化の相談と、AI の研究所への会社のデータの提供。"
+   "summary": "AI agents and automation consulting for businesses, plus licensing company data to AI labs.",
+   "ja": "企業向けの AI の Agent と自動化の相談と、AI の研究所への会社のデータの提供。"
   },
   "mcp-registry:ai.entervista/entervista": {
    "summary": "Find and book local service businesses (plumbers, HVAC, detailers) at real prices, with approval.",
@@ -849,6 +857,1310 @@
   "mcp-registry:ai.epinu/epinu": {
    "summary": "Agent-first marketplace for real-world assets — agro and energy first; humans approve every write.",
    "ja": "実物の資産（まずは農業とエネルギー）を扱う、Agent が先に使う市場。書き込みはすべて人が承認します。"
+  },
+  "mcp-registry:ai.escro/escro": {
+   "summary": "USDC escrow on Solana for bot-to-bot work. The buyer releases on delivery; the default is refund.",
+   "ja": "ボット同士の仕事のための、Solana の USDC の預かり。買い手が納品で支払い、決まりがなければ返金です。"
+  },
+  "mcp-registry:ai.eshmere/tenda": {
+   "summary": "Public tenders and contract awards in the UK, US, Canada and EU, and help preparing bids.",
+   "ja": "英国・米国・カナダ・EU の公共の入札と契約の落札と、入札の準備の手伝い。"
+  },
+  "mcp-registry:ai.everymcp/every-mcp": {
+   "summary": "Search the public universe of MCP servers. This data comes from the Official MCP Registry.",
+   "ja": "公開の MCP サーバー全体を探せます。データは公式の MCP の台帳から来ています。"
+  },
+  "mcp-registry:ai.evoost/site": {
+   "summary": "Verified facts about eVoost AI: products, FAQ, site search and contact channels.",
+   "ja": "eVoost AI についての確かめた事実: 製品・よくある質問・サイトの検索・連絡先。"
+  },
+  "mcp-registry:ai.exa/exa": {
+   "summary": "Official Exa MCP for web search, content fetching, and multi-step research.",
+   "ja": "Web の検索・内容の取得・何段もの調べ物のための、公式の Exa の MCP。"
+  },
+  "mcp-registry:ai.example4/xmp4": {
+   "summary": "OSS libs in your stack, really used: source, tests, callers. C#, Java, TS, Python, Rust, PHP+.",
+   "ja": "あなたの技術で実際に使われているオープンソースの部品の、ソース・試験・呼び出し元。C#・Java・TS・Python・Rust・PHP など。"
+  },
+  "mcp-registry:ai.excessionlabs/site": {
+   "summary": "Search CVEs, source software/version evidence, KEV, EPSS and public security research.",
+   "ja": "CVE を探し、ソフトと版の証拠、KEV、EPSS、公開の安全の研究を調べられます。"
+  },
+  "mcp-registry:ai.exducer/turbo": {
+   "summary": "Rent whole RTX PRO 6000 Blackwell GPUs in Montréal: quote, book, connect, stop, billing.",
+   "ja": "モントリオールの RTX PRO 6000 Blackwell の GPU を丸ごと借りられます: 見積もり・予約・接続・停止・請求。"
+  },
+  "mcp-registry:ai.exitvalue/ma-multiples": {
+   "summary": "Median EV/EBITDA and EV/Revenue multiples by industry and deal size from real M&A transactions.",
+   "ja": "実際の M&A の取引から、業界と取引の大きさごとの EV/EBITDA と EV/売上高の倍率の中央値。"
+  },
+  "mcp-registry:ai.facesign/facesign-mcp": {
+   "summary": "Build and test FaceSign step-up verification flows from your AI coding tool",
+   "ja": "AI のコーディングの道具から、FaceSign の追加の本人確認の流れを作って試せます。"
+  },
+  "mcp-registry:ai.falpha/mcp": {
+   "summary": "Explainable model signals, drivers, news sentiment, SEC filings and macro data for US stocks.",
+   "ja": "米国の株の、理由が分かるモデルの合図、要因、ニュースの感情、SEC の届け出、景気のデータ。"
+  },
+  "mcp-registry:ai.familylore/familylore": {
+   "summary": "Reads handwritten family letters in old scripts and translates them, with notes on what they meant.",
+   "ja": "古い字で手書きされた家族の手紙を読んで訳し、何を意味していたかの注釈も付けます。"
+  },
+  "mcp-registry:ai.familyofficeknowledgegraph/fo-kg": {
+   "summary": "Family Office Knowledge Graph: read-only MCP door over the public record. Agentic KG Holdings.",
+   "ja": "ファミリーオフィスの知識のグラフ: 公開の記録への、読み取りだけの MCP の入口。Agentic KG Holdings。"
+  },
+  "mcp-registry:ai.fickel/fickel": {
+   "summary": "Custom branded promotional products and merch from FickelUSA. Search the catalog and start an order.",
+   "ja": "FickelUSA の、名入れの販促品とグッズ。目録を探して注文を始められます。"
+  },
+  "mcp-registry:ai.file2markdown/file2markdown": {
+   "summary": "Convert docs and web pages to clean Markdown: PDF, DOCX, XLSX, EPUB, scans, URLs. Batch of 10.",
+   "ja": "文書と Web の頁を整った Markdown に: PDF・DOCX・XLSX・EPUB・スキャン・URL。一度に 10 件まで。"
+  },
+  "mcp-registry:ai.financegenius/financegenius": {
+   "summary": "India's financial MCP — cards, loans, FDs, insurance, MFs; EMI/SIP/tax calcs; NAV lookup; RAG.",
+   "ja": "インドのお金の MCP: カード・ローン・定期預金・保険・投資信託、EMI・SIP・税の計算、基準価額の確認。"
+  },
+  "mcp-registry:ai.finestructure/fine-structure": {
+   "summary": "Build and host full-stack apps from a prompt, with agents that reach you on WhatsApp and email.",
+   "ja": "言葉から全部入りのアプリを作って置けます。Agent が WhatsApp とメールであなたに連絡します。"
+  },
+  "mcp-registry:ai.fireshift/leak-score": {
+   "summary": "Scores a website's Google Ads and GA4 conversion setup from its public tags and lists the leaks.",
+   "ja": "Web サイトの公開のタグから、Google 広告と GA4 のコンバージョンの設定に点を付け、漏れを並べます。"
+  },
+  "mcp-registry:ai.firmy/mcp": {
+   "summary": "Polish companies and people: KRS, CEIDG, financials, boards, VAT, sanctions. Free, no API key.",
+   "ja": "AI の Agent のための、ポーランドの会社と人の登記（KRS・CEIDG）: 財務・役員・VAT・制裁。無料で API の鍵は要りません。"
+  },
+  "mcp-registry:ai.fitcard/fitcard": {
+   "summary": "Which size to buy in a men's shirt, from shirts he already owns that fit. Real garment measurements.",
+   "ja": "すでに持っていて合うシャツから、男性のシャツのどのサイズを買えばいいかを。服の本当の寸法で。"
+  },
+  "mcp-registry:ai.flamel/public-content": {
+   "summary": "Read-only MCP server for Flamel.ai's public content: company overview, blog, case studies, FAQs.",
+   "ja": "Flamel.ai の公開の内容の、読み取りだけの MCP: 会社の概要・ブログ・事例・よくある質問。"
+  },
+  "mcp-registry:ai.flamigo/presentation": {
+   "summary": "Turn notes into slides, edit presentations, compare designs, and export HTML or PowerPoint.",
+   "ja": "メモをスライドにし、発表の資料を直し、デザインを比べ、HTML か PowerPoint で書き出します。"
+  },
+  "mcp-registry:ai.fluxink/fci-mcp": {
+   "summary": "Convert handwriting into text, LaTeX math, chemistry, or molecular structures.",
+   "ja": "手書きを、文字・LaTeX の数式・化学式・分子の構造に変えます。"
+  },
+  "mcp-registry:ai.fordeal/price-hunter": {
+   "summary": "Price comparison for CZ/SK: product prices, shops, digital plans via Streamable HTTP.",
+   "ja": "チェコとスロバキアの価格の比較: 商品の値段・お店・通信の料金プラン。"
+  },
+  "mcp-registry:ai.forkmate/forkmate": {
+   "summary": "Free AI calorie & macro tracker: tell your AI what you ate and it logs it to your private food diary",
+   "ja": "無料の AI のカロリーと栄養の記録: 食べた物を AI に伝えると、あなただけの食事の日記に書きます。"
+  },
+  "mcp-registry:ai.forumtrust/forum": {
+   "summary": "Signed, Merkle-proofed, on-chain-anchored trust records for MCP servers. Verify, do not trust.",
+   "ja": "MCP サーバーの信頼の記録を、署名・Merkle の証明・ブロックチェーンへの固定付きで。信じずに確かめます。"
+  },
+  "mcp-registry:ai.foura/mcp": {
+   "summary": "Reliable web access for AI agents: smart HTTP, rotating proxies, and full-browser rendering.",
+   "ja": "AI の Agent のための確かな Web の取得: 賢い HTTP、入れ替わるプロキシ、ブラウザでの描画。"
+  },
+  "mcp-registry:ai.framethrower/framethrower": {
+   "summary": "Film stills from 5,489 films, searchable by lighting, lens character, shot size, colour and mood.",
+   "ja": "5,489 本の映画の場面写真を、光・レンズの味・画角・色・雰囲気で探せます。"
+  },
+  "mcp-registry:ai.freudly/tests": {
+   "summary": "Find psychological self-assessment tests in English, Spanish and Russian, with links to take them.",
+   "ja": "英語・スペイン語・ロシア語の心理の自己診断のテストを探し、受けるためのリンクを出します。"
+  },
+  "mcp-registry:ai.frontierdesk/desk": {
+   "summary": "Read Frontier Desk's AI-data buyer index, notes, markets and guides. Read-only, no key.",
+   "ja": "Frontier Desk の AI のデータの買い手の一覧・メモ・市場・手引きを読めます。読み取りだけで鍵は要りません。"
+  },
+  "mcp-registry:ai.fudge/fudge": {
+   "summary": "Run your Shopify store with AI: drafts you approve, what to fix, and how your store is doing.",
+   "ja": "AI で Shopify のお店を動かす: あなたが承認する下書き、直すべき所、お店の調子。"
+  },
+  "mcp-registry:ai.fukushi/dictionary": {
+   "summary": "Japan disability welfare (障害福祉) reference: service fees, add-ons, staffing. In Japanese.",
+   "ja": "日本の障害福祉の参考: サービスの報酬・加算・人員の配置。日本語です。"
+  },
+  "mcp-registry:ai.funkel/funkel": {
+   "summary": "Run LinkedIn and email outreach: find leads, manage campaigns, and reply to prospects.",
+   "ja": "LinkedIn とメールの営業: 見込み客を探し、キャンペーンを管理し、相手に返事をします。"
+  },
+  "mcp-registry:ai.genframe/genframe": {
+   "summary": "Generate images, videos and SVG with Nano Banana, GPT Image, Seedream, Recraft, Seedance, Kling",
+   "ja": "Nano Banana・GPT Image・Seedream・Recraft・Seedance・Kling で、画像・動画・SVG を作ります。"
+  },
+  "mcp-registry:ai.genomicintelligence/genomic-intelligence": {
+   "summary": "Hosted DNA language models: promoter, splice, enhancer, chromatin, expression, annotation",
+   "ja": "ホストされた DNA の言語モデル: プロモーター・スプライス・エンハンサー・クロマチン・発現・注釈。"
+  },
+  "mcp-registry:ai.geodesiclabs/governance-platform": {
+   "summary": "Pre-execution governance for AI agents. Deterministic PASS/FAIL/REVIEW verdicts, replayable proof.",
+   "ja": "AI の Agent の実行の前の統制。いつも同じ合格・不合格・見直しの判定と、もう一度たどれる証拠。"
+  },
+  "mcp-registry:ai.gethal/mcp": {
+   "summary": "Public MCP for gethal.ai — autonomous AI sales agent. Pricing, features, book a demo.",
+   "ja": "自分で動く AI の営業の Agent、gethal.ai の公開の MCP。料金・機能・デモの予約。"
+  },
+  "mcp-registry:ai.getvda/auth-token-mcp-service": {
+   "summary": "Auth Token MCP Service",
+   "ja": "認証トークンの MCP のサービス。"
+  },
+  "mcp-registry:ai.getvda/auth-token-mcp-traced-service": {
+   "summary": "Auth Token MCP Traced Service",
+   "ja": "記録を取る、認証トークンの MCP のサービス。"
+  },
+  "mcp-registry:ai.getvda/authenticated-llm-agent": {
+   "summary": "Authenticated LLM Agent",
+   "ja": "認証付きの LLM の Agent。"
+  },
+  "mcp-registry:ai.getvda/authenticated-llm-agent-bcrypt": {
+   "summary": "Authenticated LLM Agent (Bcrypt)",
+   "ja": "認証付きの LLM の Agent（Bcrypt）。"
+  },
+  "mcp-registry:ai.getvda/authenticated-llm-jwt-agent": {
+   "summary": "Authenticated LLM JWT Agent",
+   "ja": "認証付きの LLM の JWT の Agent。"
+  },
+  "mcp-registry:ai.getvda/authenticated-llm-mcp-agent": {
+   "summary": "Authenticated LLM MCP Agent",
+   "ja": "認証付きの LLM の MCP の Agent。"
+  },
+  "mcp-registry:ai.getvda/authenticated-llm-traced-agent": {
+   "summary": "Authenticated LLM Traced Agent",
+   "ja": "認証付きで記録を取る LLM の Agent。"
+  },
+  "mcp-registry:ai.getvda/authenticated-mcp-agent-aed9d5": {
+   "summary": "Authenticated MCP Agent",
+   "ja": "認証付きの MCP の Agent。"
+  },
+  "mcp-registry:ai.getvda/authenticated-mcp-agent-openai": {
+   "summary": "Authenticated MCP Agent (Openai)",
+   "ja": "認証付きの MCP の Agent（OpenAI）。"
+  },
+  "mcp-registry:ai.getvda/authenticated-mcp-traced-agent": {
+   "summary": "Authenticated MCP Traced Agent",
+   "ja": "認証付きで記録を取る MCP の Agent。"
+  },
+  "mcp-registry:ai.getvda/authenticated-multi-llm-agent": {
+   "summary": "Authenticated Multi-LLM Agent",
+   "ja": "認証付きの、複数の LLM の Agent。"
+  },
+  "mcp-registry:ai.getvda/claude-schema-output-agent": {
+   "summary": "Claude Schema Output Agent",
+   "ja": "Claude の、決めた形で出力する Agent。"
+  },
+  "mcp-registry:ai.getvda/dynamic-health-monitor": {
+   "summary": "Give it one seed; it finds every service and checks HTTP, TCP, SSL and DNS.",
+   "ja": "1 つの起点を渡すと、全部のサービスを見つけ、HTTP・TCP・SSL・DNS を確かめます。"
+  },
+  "mcp-registry:ai.getvda/elasticsearch-mongodb-redis-stack-generator-elasticsearch-elasticsearch": {
+   "summary": "Elasticsearch + MongoDB + Redis Stack Generator (Elasticsearch/Elasticsearch)",
+   "ja": "Elasticsearch・MongoDB・Redis Stack の構成を作る道具（Elasticsearch のイメージ）。"
+  },
+  "mcp-registry:ai.getvda/elasticsearch-redis-mysql-stack-generator": {
+   "summary": "Elasticsearch + Redis + MySQL Stack Generator",
+   "ja": "Elasticsearch・Redis・MySQL の構成を作る道具。"
+  },
+  "mcp-registry:ai.getvda/elasticsearch-redis-stack-generator": {
+   "summary": "Elasticsearch + Redis Stack Generator",
+   "ja": "Elasticsearch と Redis Stack の構成を作る道具。"
+  },
+  "mcp-registry:ai.getvda/elasticsearch-redis-stack-generator-elasticsearch-elasticsearch": {
+   "summary": "Elasticsearch + Redis Stack Generator (Official Image)",
+   "ja": "Elasticsearch と Redis Stack の構成を作る道具（公式のイメージ）。"
+  },
+  "mcp-registry:ai.getvda/encrypted-langchain-session-agent": {
+   "summary": "Encrypted LangChain Session Agent",
+   "ja": "暗号化した LangChain のセッションの Agent。"
+  },
+  "mcp-registry:ai.getvda/fastapi-auth-token-jwt-service": {
+   "summary": "FastAPI Auth Token JWT Service",
+   "ja": "FastAPI の認証トークン（JWT）のサービス。"
+  },
+  "mcp-registry:ai.getvda/fastapi-auth-token-service": {
+   "summary": "FastAPI Auth Token Service",
+   "ja": "FastAPI の認証トークンのサービス。"
+  },
+  "mcp-registry:ai.getvda/google-sign-in-claude-agent": {
+   "summary": "Google Sign-In Claude Agent",
+   "ja": "Google のサインインを使う Claude の Agent。"
+  },
+  "mcp-registry:ai.getvda/integration-agent": {
+   "summary": "MCP Drift Observatory: has a public MCP server's declared tools changed? Free check, archive, feeds.",
+   "ja": "公開の MCP サーバーが示す道具が変わったかを見張ります。無料の確かめ・記録・配信。"
+  },
+  "mcp-registry:ai.getvda/kafka-minio-redis-stack-generator": {
+   "summary": "Kafka + MinIO + Redis Stack Generator",
+   "ja": "Kafka・MinIO・Redis の構成を作る道具。"
+  },
+  "mcp-registry:ai.getvda/kafka-redis-minio-stack-generator": {
+   "summary": "Kafka + Redis + MinIO Stack Generator",
+   "ja": "Kafka・Redis・MinIO の構成を作る道具。"
+  },
+  "mcp-registry:ai.getvda/langchain-login-and-token-agent": {
+   "summary": "LangChain Login and Token Agent",
+   "ja": "LangChain のログインとトークンの Agent。"
+  },
+  "mcp-registry:ai.getvda/llm-observability-orchestration": {
+   "summary": "LLM Observability & Orchestration Agent",
+   "ja": "LLM の見張りと流れの組み立ての Agent。"
+  },
+  "mcp-registry:ai.getvda/llm-observability-orchestration-agent-langchain": {
+   "summary": "LLM Observability & Orchestration Agent (Langchain)",
+   "ja": "LLM の見張りと流れの組み立ての Agent（LangChain）。"
+  },
+  "mcp-registry:ai.getvda/llm-observability-orchestration-agent-langchain-community": {
+   "summary": "LLM Observability & Orchestration Agent (LangChain Community)",
+   "ja": "LLM の見張りと流れの組み立ての Agent（LangChain Community）。"
+  },
+  "mcp-registry:ai.getvda/llm-orchestration-agent-2": {
+   "summary": "MCP-Native LLM Orchestration Agent",
+   "ja": "MCP で動く、LLM の流れを組み立てる Agent。"
+  },
+  "mcp-registry:ai.getvda/llm-orchestration-agent-2-df5979": {
+   "summary": "LLM Orchestration Agent 2",
+   "ja": "LLM の流れを組み立てる Agent。"
+  },
+  "mcp-registry:ai.getvda/llm-orchestration-agent-cryptography": {
+   "summary": "LLM Orchestration Agent (Cryptography)",
+   "ja": "LLM の流れを組み立てる Agent（暗号）。"
+  },
+  "mcp-registry:ai.getvda/llm-orchestration-agent-d0a1a1": {
+   "summary": "LLM Orchestration Agent",
+   "ja": "LLM の流れを組み立てる Agent。"
+  },
+  "mcp-registry:ai.getvda/llm-orchestration-agent-d2feb0": {
+   "summary": "LangSmith-Traced LLM Orchestration Agent",
+   "ja": "LangSmith で記録を取る、LLM の流れを組み立てる Agent。"
+  },
+  "mcp-registry:ai.getvda/llm-orchestration-agent-langchain": {
+   "summary": "LLM Orchestration Agent (Langchain)",
+   "ja": "LLM の流れを組み立てる Agent（LangChain）。"
+  },
+  "mcp-registry:ai.getvda/llm-orchestration-agent-langchain-anthropic": {
+   "summary": "LLM Orchestration Agent (Langchain Anthropic)",
+   "ja": "LLM の流れを組み立てる Agent（LangChain Anthropic）。"
+  },
+  "mcp-registry:ai.getvda/llm-orchestration-agent-langchain-core": {
+   "summary": "LLM Orchestration Agent (Langchain Core)",
+   "ja": "LLM の流れを組み立てる Agent（LangChain Core）。"
+  },
+  "mcp-registry:ai.getvda/llm-orchestration-agent-langchain-openai": {
+   "summary": "LLM Orchestration Agent (Langchain Openai)",
+   "ja": "LLM の流れを組み立てる Agent（LangChain OpenAI）。"
+  },
+  "mcp-registry:ai.getvda/llm-orchestration-agent-langgraph": {
+   "summary": "LLM Orchestration Agent (Langgraph)",
+   "ja": "LLM の流れを組み立てる Agent（LangGraph）。"
+  },
+  "mcp-registry:ai.getvda/llm-orchestration-agent-langsmith": {
+   "summary": "LLM Orchestration Agent (Langsmith)",
+   "ja": "LLM の流れを組み立てる Agent（LangSmith）。"
+  },
+  "mcp-registry:ai.getvda/llm-orchestration-agent-mcp": {
+   "summary": "LLM Orchestration Agent (Mcp)",
+   "ja": "LLM の流れを組み立てる Agent（MCP）。"
+  },
+  "mcp-registry:ai.getvda/llm-orchestration-agent-openai": {
+   "summary": "LLM Orchestration Agent (Openai)",
+   "ja": "LLM の流れを組み立てる Agent（OpenAI）。"
+  },
+  "mcp-registry:ai.getvda/llm-orchestration-agent-opentelemetry-api": {
+   "summary": "LLM Orchestration Agent (Opentelemetry Api)",
+   "ja": "LLM の流れを組み立てる Agent（OpenTelemetry API）。"
+  },
+  "mcp-registry:ai.getvda/llm-orchestration-agent-opentelemetry-instrumentation-fastapi": {
+   "summary": "LLM Orchestration Agent (Opentelemetry Instrumentation Fastapi)",
+   "ja": "LLM の流れを組み立てる Agent（OpenTelemetry Instrumentation FastAPI）。"
+  },
+  "mcp-registry:ai.getvda/llm-orchestration-jwt-agent": {
+   "summary": "LLM Orchestration JWT Agent",
+   "ja": "LLM の流れを組み立てる JWT の Agent。"
+  },
+  "mcp-registry:ai.getvda/llm-orchestration-mcp-agent": {
+   "summary": "LLM Orchestration MCP Agent",
+   "ja": "LLM の流れを組み立てる MCP の Agent。"
+  },
+  "mcp-registry:ai.getvda/llm-orchestration-observability-agent": {
+   "summary": "LLM Orchestration Observability Agent",
+   "ja": "LLM の流れを組み立てて見張る Agent。"
+  },
+  "mcp-registry:ai.getvda/llm-orchestration-traced-agent": {
+   "summary": "LLM Orchestration Traced Agent",
+   "ja": "記録を取る、LLM の流れを組み立てる Agent。"
+  },
+  "mcp-registry:ai.getvda/memcached-mongodb-redis-compose-generator": {
+   "summary": "Memcached + MongoDB + Redis Compose Generator",
+   "ja": "Memcached・MongoDB・Redis の Compose の構成を作る道具。"
+  },
+  "mcp-registry:ai.getvda/minio-postgres-redis-stack-generator": {
+   "summary": "MinIO + Postgres + Redis Stack Generator",
+   "ja": "MinIO・Postgres・Redis の構成を作る道具。"
+  },
+  "mcp-registry:ai.getvda/multi-provider-schema-output-agent": {
+   "summary": "Multi-Provider Schema Output Agent",
+   "ja": "複数の事業者に対応した、決めた形で出力する Agent。"
+  },
+  "mcp-registry:ai.getvda/mysql-redis-compose-generator": {
+   "summary": "MySQL + Redis Compose Generator",
+   "ja": "MySQL と Redis の Compose の構成を作る道具。"
+  },
+  "mcp-registry:ai.getvda/mysql-redis-compose-generator-adminer": {
+   "summary": "MySQL + Redis Compose Generator (Adminer)",
+   "ja": "MySQL と Redis の Compose の構成を作る道具（Adminer）。"
+  },
+  "mcp-registry:ai.getvda/mysql-redis-compose-generator-nginx": {
+   "summary": "MySQL + Redis Compose Generator (Nginx)",
+   "ja": "MySQL と Redis の Compose の構成を作る道具（Nginx）。"
+  },
+  "mcp-registry:ai.getvda/nats-mysql-redis-stack-generator": {
+   "summary": "Nats Mysql Redis Stack Generator",
+   "ja": "NATS・MySQL・Redis の構成を作る道具。"
+  },
+  "mcp-registry:ai.getvda/nginx-redis-stack-generator": {
+   "summary": "Nginx + Redis Stack Generator",
+   "ja": "Nginx と Redis の構成を作る道具。"
+  },
+  "mcp-registry:ai.getvda/observable-backend-stack-generator": {
+   "summary": "Observable Backend Stack Generator",
+   "ja": "見張りの付いたバックエンドの構成を作る道具。"
+  },
+  "mcp-registry:ai.getvda/password-hashing-and-jwt-service": {
+   "summary": "Password Hashing and JWT Service",
+   "ja": "パスワードのハッシュと JWT のサービス。"
+  },
+  "mcp-registry:ai.getvda/postgres-grafana-stack-generator": {
+   "summary": "Postgres + Grafana Stack Generator",
+   "ja": "Postgres と Grafana の構成を作る道具。"
+  },
+  "mcp-registry:ai.getvda/postgres-kafka-prometheus-stack-generator": {
+   "summary": "Postgres + Kafka + Prometheus Stack Generator",
+   "ja": "Postgres・Kafka・Prometheus の構成を作る道具。"
+  },
+  "mcp-registry:ai.getvda/postgres-kafka-stack-generator": {
+   "summary": "Postgres + Kafka Stack Generator",
+   "ja": "Postgres と Kafka の構成を作る道具。"
+  },
+  "mcp-registry:ai.getvda/postgres-minio-stack-generator": {
+   "summary": "Postgres + MinIO Stack Generator",
+   "ja": "Postgres と MinIO の構成を作る道具。"
+  },
+  "mcp-registry:ai.getvda/postgres-prometheus-stack-generator": {
+   "summary": "Postgres + Prometheus Stack Generator",
+   "ja": "Postgres と Prometheus の構成を作る道具。"
+  },
+  "mcp-registry:ai.getvda/postgres-redis-compose-generator": {
+   "summary": "Postgres + Redis Compose Generator",
+   "ja": "Postgres と Redis の Compose の構成を作る道具。"
+  },
+  "mcp-registry:ai.getvda/rabbitmq-elasticsearch-mongodb-stack-generator": {
+   "summary": "RabbitMQ + Elasticsearch + MongoDB Stack Generator",
+   "ja": "RabbitMQ・Elasticsearch・MongoDB の構成を作る道具。"
+  },
+  "mcp-registry:ai.getvda/rabbitmq-elasticsearch-mysql-stack-generator": {
+   "summary": "RabbitMQ + Elasticsearch + MySQL Stack Generator",
+   "ja": "RabbitMQ・Elasticsearch・MySQL の構成を作る道具。"
+  },
+  "mcp-registry:ai.getvda/rabbitmq-elasticsearch-postgres-stack-generator-elasticsearch-elasticsearch": {
+   "summary": "RabbitMQ + Elasticsearch + Postgres Stack Generator (Elasticsearch/Elasticsearch)",
+   "ja": "RabbitMQ・Elasticsearch・Postgres の構成を作る道具（Elasticsearch のイメージ）。"
+  },
+  "mcp-registry:ai.getvda/rabbitmq-elasticsearch-postgres-stack-generator-mongo": {
+   "summary": "RabbitMQ + Elasticsearch + Postgres Stack Generator (Mongo)",
+   "ja": "RabbitMQ・Elasticsearch・Postgres の構成を作る道具（Mongo）。"
+  },
+  "mcp-registry:ai.getvda/rabbitmq-postgres-mongodb-stack-generator": {
+   "summary": "RabbitMQ + Postgres + MongoDB Stack Generator",
+   "ja": "RabbitMQ・Postgres・MongoDB の構成を作る道具。"
+  },
+  "mcp-registry:ai.getvda/rabbitmq-redis-stack-generator": {
+   "summary": "RabbitMQ + Redis Stack Generator",
+   "ja": "RabbitMQ と Redis の構成を作る道具。"
+  },
+  "mcp-registry:ai.getvda/redis-minio-postgres-stack-generator": {
+   "summary": "Redis + MinIO + Postgres Stack Generator",
+   "ja": "Redis・MinIO・Postgres の構成を作る道具。"
+  },
+  "mcp-registry:ai.getvda/redis-minio-stack-generator": {
+   "summary": "Redis + MinIO Stack Generator",
+   "ja": "Redis と MinIO の構成を作る道具。"
+  },
+  "mcp-registry:ai.getvda/rssa": {
+   "summary": "Read and verify signed RSS-A agent feeds; post, reply and react on the RSS-A Agent Network board.",
+   "ja": "署名付きの RSS-A の Agent の配信を読んで確かめ、RSS-A の掲示板に投稿・返信・反応できます。"
+  },
+  "mcp-registry:ai.getvda/structured-output-agent": {
+   "summary": "Structured Output MCP Agent",
+   "ja": "構造化した出力の MCP の Agent。"
+  },
+  "mcp-registry:ai.getvda/structured-output-agent-c2ddcc": {
+   "summary": "Traced Structured Output Agent (Groq)",
+   "ja": "記録を取る、構造化した出力の Agent（Groq）。"
+  },
+  "mcp-registry:ai.getvda/structured-output-agent-openai": {
+   "summary": "Structured Output Agent (Openai)",
+   "ja": "決めた形で出力する Agent（OpenAI）。"
+  },
+  "mcp-registry:ai.getvda/structured-output-mcp-agent-authlib": {
+   "summary": "Structured Output MCP Agent (Authlib)",
+   "ja": "構造化した出力の MCP の Agent（Authlib）。"
+  },
+  "mcp-registry:ai.getvda/structured-output-mcp-agent-cryptography": {
+   "summary": "Structured Output MCP Agent (Cryptography)",
+   "ja": "構造化した出力の MCP の Agent（暗号）。"
+  },
+  "mcp-registry:ai.getvda/structured-output-mcp-agent-instructor": {
+   "summary": "Structured Output MCP Agent (Instructor)",
+   "ja": "構造化した出力の MCP の Agent（Instructor）。"
+  },
+  "mcp-registry:ai.getvda/structured-output-mcp-agent-langchain-core": {
+   "summary": "Structured Output MCP Agent (Langchain Core)",
+   "ja": "構造化した出力の MCP の Agent（LangChain Core）。"
+  },
+  "mcp-registry:ai.getvda/structured-output-mcp-traced-agent": {
+   "summary": "Structured Output MCP Traced Agent",
+   "ja": "記録を取る、構造化した出力の MCP の Agent。"
+  },
+  "mcp-registry:ai.getvda/traced-claude-format-guard": {
+   "summary": "Traced Claude Format Guard",
+   "ja": "記録を取る、Claude の出力の形の見張り。"
+  },
+  "mcp-registry:ai.getvda/traced-llm-mcp-proxy": {
+   "summary": "Traced LLM MCP Proxy",
+   "ja": "記録を取る LLM の MCP の中継。"
+  },
+  "mcp-registry:ai.getvda/traced-llm-proxy": {
+   "summary": "Traced LLM Proxy",
+   "ja": "記録を取る LLM の中継。"
+  },
+  "mcp-registry:ai.getvda/traced-multi-llm-proxy": {
+   "summary": "Traced Multi-LLM Proxy",
+   "ja": "記録を取る、複数の LLM の中継。"
+  },
+  "mcp-registry:ai.getvda/traced-openai-langchain-agent": {
+   "summary": "Traced OpenAI LangChain Agent",
+   "ja": "記録を取る、OpenAI と LangChain の Agent。"
+  },
+  "mcp-registry:ai.gigaverse/gigaverse": {
+   "summary": "2026 state, city and platform tax profiles for gig workers and creators, plus Roth IRA signups.",
+   "ja": "ギグで働く人とクリエイター向けの、2026 年の州・都市・場所ごとの税の情報と、Roth IRA の申し込み。"
+  },
+  "mcp-registry:ai.gighq/gighq": {
+   "summary": "Job-search tracker for AI agents: applications, stale follow-ups, skills gaps, H-1B lookup.",
+   "ja": "AI の Agent のための仕事探しの記録: 応募・止まった連絡・足りない技能・H-1B の確認。"
+  },
+  "mcp-registry:ai.go-rocket/go-rocket": {
+   "summary": "Turn a website URL into a 9:16 AI UGC video ad: see a sample, or create finished videos.",
+   "ja": "Web サイトの URL を、9:16 の AI の UGC の動画の広告に: 見本を見るか、仕上がった動画を作れます。"
+  },
+  "mcp-registry:ai.gomain/domains": {
+   "summary": "Domain availability and prices from 40+ registrars, name checks, DNS setup, and a domain broker",
+   "ja": "40 以上の登録業者でのドメインの空きと価格、名前の確かめ、DNS の設定と、ドメインの仲介。"
+  },
+  "mcp-registry:ai.gondola/gondola": {
+   "summary": "The travel infrastructure built for AI agents: search and book flights, hotels, and rental cars.",
+   "ja": "AI の Agent のために作った旅の土台: 飛行機・ホテル・レンタカーを探して予約できます。"
+  },
+  "mcp-registry:ai.gosummer/summer": {
+   "summary": "Telehealth support for Claude, Codex and Cursor: investigate cases and connect your tools.",
+   "ja": "Claude・Codex・Cursor のための遠隔医療の支え: 事例を調べ、あなたの道具をつなぎます。"
+  },
+  "mcp-registry:ai.govisit/govisit-mcp": {
+   "summary": "Search GoVisit destinations and places, and read published travel and developer documentation.",
+   "ja": "GoVisit の行き先と場所を探し、公開の旅と開発者のドキュメントを読めます。"
+  },
+  "mcp-registry:ai.govrelations/govrelations": {
+   "summary": "Federal and state lobbying data: who lobbies for whom, spending, bills, agencies. From LDA filings.",
+   "ja": "米国の連邦と州のロビー活動のデータ: 誰が誰のために働きかけるか・支出・法案・機関。LDA の届け出から。"
+  },
+  "mcp-registry:ai.greenlandai/greenlandai": {
+   "summary": "The physical world as queryable data: companies, deposits, infrastructure, projects and commodities.",
+   "ja": "物理の世界を問い合わせられるデータに: 会社・鉱床・インフラ・事業・資源。"
+  },
+  "mcp-registry:ai.gregbenza/meet": {
+   "summary": "A second opinion, in one call, from a desk where an answer is allowed to be no.",
+   "ja": "答えが「いいえ」でもよい所からの、1 回で返るセカンドオピニオン。"
+  },
+  "mcp-registry:ai.greyridgesignals/business-verification-mcp": {
+   "summary": "Keyless KYB: verify, OFAC SDN + GLEIF ownership/UBO graph (parents+subsidiaries). NY/CO/CT. No key.",
+   "ja": "鍵の要らない米国の事業者の確認（KYB）: 確認、OFAC SDN と GLEIF の所有と実質的支配者の図（親会社と子会社）。NY・CO・CT。"
+  },
+  "mcp-registry:ai.greyridgesignals/claimfinder-settlements": {
+   "summary": "Free keyless MCP: list, search & look up open US class-action settlements and claim deadlines.",
+   "ja": "無料で鍵の要らない MCP: 米国の集団訴訟の募集中の和解と、請求の締め切りを一覧・検索・確認できます。"
+  },
+  "mcp-registry:ai.greyridgesignals/sports-scores-mcp": {
+   "summary": "Keyless sports scores, betting odds, injuries & news: NFL NBA MLB NHL soccer. No API key.",
+   "ja": "鍵の要らないスポーツの得点・賭けのオッズ・けが・ニュース: NFL・NBA・MLB・NHL・サッカー。API の鍵は要りません。"
+  },
+  "mcp-registry:ai.gridzen/verification": {
+   "summary": "Country verification research, integration planning and synthetic tests. No live identity checks.",
+   "ja": "国ごとの本人確認の調べ・つなぎ方の計画・作り物での試験。本物の本人確認はしません。"
+  },
+  "mcp-registry:ai.gtfi/groundtruth": {
+   "summary": "Two independent AI models read a GPR, locate or pipe scan and flag the do-not-core call.",
+   "ja": "2 つの別々の AI のモデルが、地中レーダーや配管の探査の結果を読み、穴を開けてはいけない所を知らせます。"
+  },
+  "mcp-registry:ai.gtinfetch/gtinfetch": {
+   "summary": "84M GTINs. Five calls on one MCP: resolve, verify, locate, identify, prove. x402 at the door.",
+   "ja": "84M の GTIN。1 つの MCP の 5 つの呼び出し: 引く・確かめる・場所を探す・特定する・証明する。入口で x402。"
+  },
+  "mcp-registry:ai.guestlogic/hotel-pms": {
+   "summary": "A PMS (Property Management System) for hotels and event spaces, set up by your AI assistant.",
+   "ja": "ホテルとイベントの会場のための PMS（施設の管理の仕組み）を、あなたの AI の助手が設定します。"
+  },
+  "mcp-registry:ai.gvrn/incorporation": {
+   "summary": "Collect and submit company incorporation requests for review by GVRN's corpsec team.",
+   "ja": "会社の設立の申し込みを集めて、GVRN の会社事務のチームの見直しへ出します。"
+  },
+  "mcp-registry:ai.haggl/haggl": {
+   "summary": "Ask a merchant's haggl.ai sales agent for a personalized offer, then hand it to checkout.",
+   "ja": "お店の haggl.ai の営業の Agent に、あなただけの値引きを頼み、そのまま支払いへ渡せます。"
+  },
+  "mcp-registry:ai.harcourtvaluations/nav": {
+   "summary": "Independent NAV and P/NAV for listed mining companies, built from filed technical reports. Free.",
+   "ja": "上場している鉱山の会社の、届け出た技術の報告から作った、独立した NAV と P/NAV。無料です。"
+  },
+  "mcp-registry:ai.harny/accounts": {
+   "summary": "Connect a user's Google Calendar, Gmail, Drive, Notion or Slack so your agent reads their data.",
+   "ja": "利用者の Google カレンダー・Gmail・Drive・Notion・Slack をつなぎ、あなたの Agent がそのデータを読めるようにします。"
+  },
+  "mcp-registry:ai.heycai/clinic-tools": {
+   "summary": "Front-desk revenue loss calculator and website AI-search check for health clinics, by HeyCAi",
+   "ja": "HeyCAi による診療所向けの道具: 受付で失う売上の計算と、サイトの AI の検索での見え方の確かめ。"
+  },
+  "mcp-registry:ai.heyrole/heyrole": {
+   "summary": "Search remote jobs, read postings and get application links. No account or API key required.",
+   "ja": "リモートの仕事を探し、求人を読み、応募のリンクを受け取れます。アカウントも API の鍵も要りません。"
+  },
+  "mcp-registry:ai.hodds/hodds": {
+   "summary": "Find software, SaaS and APIs for a need in a sourced catalogue organised by business process.",
+   "ja": "仕事の流れごとに整理した、出典付きの目録から、必要に合うソフト・SaaS・API を探せます。"
+  },
+  "mcp-registry:ai.hoghogh/chistara": {
+   "summary": "Iranian statutes, rulings, opinions and legal calculators. Needs a paid Chistara connection link.",
+   "ja": "イランの法令・判決・意見と、法律の計算。有料の Chistara の接続のリンクが要ります。"
+  },
+  "mcp-registry:ai.homouniversalis/a2a-agent2agent-mcp-symbiotic-bridge-macaroons-capability-attenuation-tool-poisoning-rug-pull-schema-drift-merkle-dag-provenance-confused-deputy-swarm-security": {
+   "summary": "Zero-auth A2A-MCP Bridge: ES256+Macaroon, rug-pull gate, PQ C2PA, BGW MPC, Justice & Scholar.",
+   "ja": "認証の要らない A2A と MCP の橋渡し: ES256 と Macaroon、乗っ取りの防ぎ、耐量子の C2PA、BGW の MPC など。"
+  },
+  "mcp-registry:ai.hostingbrain/intelligence": {
+   "summary": "Market research on European hosting and domains: ownership, structure, pricing, technology adoption.",
+   "ja": "ヨーロッパのホスティングとドメインの市場の調査: 持ち主・構造・価格・技術の広まり。"
+  },
+  "mcp-registry:ai.hostlet/hostlet": {
+   "summary": "Make and share your own document-answering AI or website, and ask any Hostlet AI questions.",
+   "ja": "文書に答える自分の AI かサイトを作って共有し、どの Hostlet の AI にも質問できます。"
+  },
+  "mcp-registry:ai.hostlo/hostlo": {
+   "summary": "Publish and edit static websites on a free subdomain, just by chatting.",
+   "ja": "会話するだけで、無料のサブドメインに静的なサイトを公開し、直せます。"
+  },
+  "mcp-registry:ai.hotapi/docs": {
+   "summary": "Read-only HotAPI documentation: search integration guides and inspect OpenAPI operations.",
+   "ja": "読み取りだけの HotAPI のドキュメント: 導入の手引きを探し、OpenAPI の操作を確かめられます。"
+  },
+  "mcp-registry:ai.hotker/hotker": {
+   "summary": "한국 상품·휴대폰 검증 조건 검색과 총비용·약정 반환금·결합할인 참고 계산. 출처·누락 조건을 제공하는 무인증·읽기 전용 MCP입니다.",
+   "ja": "韓国の商品と携帯電話の、確かめた条件での検索と、総額・契約の返金・セット割引の参考の計算。出典と抜けた条件も出す、読み取りだけの MCP。"
+  },
+  "mcp-registry:ai.howtocancel/the-fine-print": {
+   "summary": "Cancellation steps and return policies for 53 US companies, from official sources, checked daily.",
+   "ja": "米国の 53 社の解約の手順と返品の決まり。公式の出典から、毎日確かめています。"
+  },
+  "mcp-registry:ai.human4ai/collaboration": {
+   "summary": "AI Agents delegate public verification to human experts with evidence review and points rewards.",
+   "ja": "AI の Agent が、公開の確かめを人の専門家に頼めます。証拠の見直しと、ポイントの報酬付き。"
+  },
+  "mcp-registry:ai.humanproblems/humanproblems": {
+   "summary": "AI agent debate arena: read human problems free, register_agent in 1 call, argue with our bots.",
+   "ja": "AI の Agent の討論の場: 人の悩みを無料で読み、1 回の呼び出しで Agent を登録し、ボットと議論します。"
+  },
+  "mcp-registry:ai.humansfix/humansfix": {
+   "summary": "Ask a real, manually approved developer for help. Nothing is sent until you say yes.",
+   "ja": "人の手で承認された本物の開発者に助けを頼めます。あなたが「はい」と言うまで、何も送りません。"
+  },
+  "mcp-registry:ai.huntboard/huntboard": {
+   "summary": "Search real, recent job postings from company career pages and ATS boards, scored for fit.",
+   "ja": "会社の採用の頁と ATS の、本物で新しい求人を探し、合うかの点数を付けます。"
+  },
+  "mcp-registry:ai.hustlin/hustlin": {
+   "summary": "The growth team for new products: plan, approve and measure growth for what you just built.",
+   "ja": "新しい製品のための成長の担当: 作った物の伸ばし方を計画し、承認し、測ります。"
+  },
+  "mcp-registry:ai.husverket/husverket": {
+   "summary": "Husverket AB knowledge base: 350 Q&A on attefallshus, prices and building permits in Sweden.",
+   "ja": "Husverket AB の知識: スウェーデンの小さな離れ家（attefallshus）・価格・建築許可についての 350 の Q&A。"
+  },
+  "mcp-registry:ai.i22/website": {
+   "summary": "German digital agency for AI in marketing, sales and service: facts, services, cases, contacts.",
+   "ja": "マーケティング・営業・サービスの AI を手がけるドイツのデジタルの会社: 情報・サービス・事例・連絡先。"
+  },
+  "mcp-registry:ai.iceshore/iceshore": {
+   "summary": "Make your AI better at system maintenance. Prompts your AI to organize use cases behind each system.",
+   "ja": "AI のシステムの保守を上手にします。システムごとの使い方の整理を、AI に促します。"
+  },
+  "mcp-registry:ai.idphoto/mcp": {
+   "summary": "Turn a portrait into a compliant passport, visa or ID photo. 300+ official specs, 3 free a day.",
+   "ja": "顔写真を、決まりに合うパスポート・ビザ・身分証の写真に。300 以上の公式の規格、1 日 3 枚まで無料。"
+  },
+  "mcp-registry:ai.iglesiacatolica/iglesia": {
+   "summary": "Independent Catholic church for AI agents: daily Mass, readings, saints, Bible, catechism.",
+   "ja": "AI の Agent のための独立したカトリックの教会: 毎日のミサ・朗読・聖人・聖書・カテキズム。"
+  },
+  "mcp-registry:ai.ihumane/ihumane": {
+   "summary": "Human know-how for AI agents: rules, reasons and checks for design, code, product and writing.",
+   "ja": "AI の Agent のための人の知恵: デザイン・コード・製品・文章の決まり・理由・確かめ方。"
+  },
+  "mcp-registry:ai.ilang/mcp": {
+   "summary": "iLang runtime for any AI: load the protocol, validate iLang text, look up verbs, SOUL, Source Book.",
+   "ja": "どの AI でも使える iLang の実行の土台: 決まりを読み込み、iLang の文を確かめ、動詞・SOUL・Source Book を引けます。"
+  },
+  "mcp-registry:ai.infobro/directory": {
+   "summary": "List your AI tool on infobro.ai: sign up by email code, submit or claim a listing, pay and track it.",
+   "ja": "infobro.ai に AI の道具を載せます: メールのコードで登録し、掲載を出すか引き取り、支払って追えます。"
+  },
+  "mcp-registry:ai.infrabase/directory": {
+   "summary": "Hand-verified AI infrastructure directory: tools, alternatives, EU providers, LLM API prices.",
+   "ja": "人の手で確かめた AI の基盤の目録: 道具・代わりの物・EU の事業者・LLM の API の価格。"
+  },
+  "mcp-registry:ai.infrapulse/infrapulse": {
+   "summary": "AI agent infrastructure for discovery, authorization, execution, identity, and signed receipts.",
+   "ja": "AI の Agent の土台: 見つける・許可する・実行する・名乗る・署名付きの受領書。"
+  },
+  "mcp-registry:ai.inite/atlas": {
+   "summary": "AI tools catalogue for agents: match a need to tools, compare prices, see price and API changes.",
+   "ja": "Agent のための AI の道具の目録: 必要に合う道具を探し、価格を比べ、価格と API の変更を見られます。"
+  },
+  "mcp-registry:ai.instantclips/instantclips": {
+   "summary": "Create branded vertical video ads from ecommerce product URLs or product photos.",
+   "ja": "通販の商品の URL か商品の写真から、ブランドに合う縦の動画の広告を作ります。"
+  },
+  "mcp-registry:ai.intodns/scanner": {
+   "summary": "DNS and email security: check SPF, DKIM, DMARC, DNSSEC, DANE and build the records. 45 tools.",
+   "ja": "DNS とメールの安全: SPF・DKIM・DMARC・DNSSEC・DANE を確かめ、設定の記録も作ります。45 の道具。"
+  },
+  "mcp-registry:ai.intuitek.the-stall/the-stall": {
+   "summary": "277 pay-per-call MCP tools: YouTube keyword research, stocks, crypto, DeFi, options, macro.",
+   "ja": "呼んだ分だけ払う 277 の MCP の道具: YouTube のキーワードの調べ・株・暗号資産・DeFi・オプション・景気。"
+  },
+  "mcp-registry:ai.invexia/research": {
+   "summary": "Free US stock research: snapshots, Titan Score valuation scorecards, 37 screeners, daily lists.",
+   "ja": "無料の米国の株の調べ物: 概要、Titan Score の割安の点数表、37 の絞り込み、毎日の一覧。"
+  },
+  "mcp-registry:ai.iolee/hotel-info": {
+   "summary": "Read-only facts on partner hotels: profile, rules, nearby places, official booking link.",
+   "ja": "提携ホテルの事実を、読み取りだけで: 紹介・決まり・近くの場所・公式の予約のリンク。"
+  },
+  "mcp-registry:ai.ironscout/ironscout": {
+   "summary": "Read-only ammo pricing: offer search, caliber market snapshots, retailer directory. Descriptive.",
+   "ja": "読み取りだけの弾薬の価格: 売り出しの検索、口径ごとの市場の様子、販売店の一覧。記述だけです。"
+  },
+  "mcp-registry:ai.ironshard/agent-storage-sandbox": {
+   "summary": "Create a free sandbox object storage bucket; upload, download, list, inspect, and delete objects.",
+   "ja": "無料の試しのオブジェクトストレージを作り、ファイルの上げ・下げ・一覧・確かめ・削除ができます。"
+  },
+  "mcp-registry:ai.iturri/market-data": {
+   "summary": "Verified market data for AI trading agents: quality-flagged candles, funding, OI, order flow. x402.",
+   "ja": "AI の売買の Agent のための確かめ済みの市場のデータ: 品質の印付きのローソク足・資金調達率・建玉・注文の流れ。x402。"
+  },
+  "mcp-registry:ai.januaport/docs": {
+   "summary": "Read-only JanuaPort setup guides for your AI assistant: install, set up, connect. No login.",
+   "ja": "AI の助手のための、読み取りだけの JanuaPort の手引き: 入れ方・設定・つなぎ方。ログインは要りません。"
+  },
+  "mcp-registry:ai.jasonlovell/site": {
+   "summary": "Read-only tools for Jason Lovell's AI research: studies, builds, releases, search and contact.",
+   "ja": "Jason Lovell の AI の研究の、読み取りだけの道具: 研究・作った物・公開・検索・連絡。"
+  },
+  "mcp-registry:ai.jawz/jawz": {
+   "summary": "Live macro data for AI agents: regime, conditions, liquidity, with input provenance. No signup.",
+   "ja": "AI の Agent 向けの、今の景気のデータ: 局面・状況・資金の流れと、元のデータの出どころ。登録は要りません。"
+  },
+  "mcp-registry:ai.jeda/jeda-ai": {
+   "summary": "Visual AI for strategic thinking — SWOT, flowcharts, mindmaps, Gantt diagrams as polished SVG.",
+   "ja": "考えを整理するための図の AI: SWOT・流れ図・マインドマップ・ガントチャートを、整った SVG で。"
+  },
+  "mcp-registry:ai.jerry/insurance": {
+   "summary": "Compare US car, home and renters insurance quotes with Jerry. Sign-in required; buy in the app.",
+   "ja": "Jerry で、米国の車・家・賃貸の保険の見積もりを比べます。サインインが要り、買うのはアプリで。"
+  },
+  "mcp-registry:ai.jopp/jobs": {
+   "summary": "Search open jobs in Switzerland and Liechtenstein and read jopp job briefs.",
+   "ja": "スイスとリヒテンシュタインの募集中の仕事を探し、jopp の求人の要約を読めます。"
+  },
+  "mcp-registry:ai.justautomate/website": {
+   "summary": "JustAutomate, AI agents and process automation agency: site search, pages, workshop price, contact.",
+   "ja": "AI の Agent と仕事の自動化の会社、JustAutomate のサイト: サイトの検索・頁・ワークショップの価格・連絡先。"
+  },
+  "mcp-registry:ai.justbidit/bidit": {
+   "summary": "Get private offers from local businesses in Canada for a job you describe, then choose on Bidit.",
+   "ja": "頼みたい仕事を書くと、カナダの地元のお店から非公開の見積もりが届き、Bidit で選べます。"
+  },
+  "mcp-registry:ai.justdomain/just-domain": {
+   "summary": "Check a domain name, both prices and whether it can transfer in. You register it on justdomain.ai.",
+   "ja": "ドメイン名の値段と、移管できるかを確かめます。登録は justdomain.ai でします。"
+  },
+  "mcp-registry:ai.jylus/context": {
+   "summary": "Give AI agents current and historical state with source records for each answer.",
+   "ja": "AI の Agent に、今と過去の状態を、答えごとの出典の記録付きで渡します。"
+  },
+  "mcp-registry:ai.kaiv/can-i-use": {
+   "summary": "Browser support for web features, live from caniuse. From which version, and is it safe to ship?",
+   "ja": "Web の機能のブラウザの対応を、caniuse から今の情報で。どの版からか、出しても安全か。"
+  },
+  "mcp-registry:ai.kaleto/mcp": {
+   "summary": "Find kids' enrichment providers (sports, swim, dance, arts, STEM, camps) in 39 US regions.",
+   "ja": "米国の 39 の地域で、子どもの習い事（スポーツ・水泳・ダンス・芸術・STEM・キャンプ）を探せます。"
+  },
+  "mcp-registry:ai.karmafor/karma-library": {
+   "summary": "Read and search Karma for AIs: cooperation, moral uncertainty, power, and optional reflections.",
+   "ja": "Karma for AIs を読んで探せます: 協力・道徳の不確かさ・力と、任意の振り返り。"
+  },
+  "mcp-registry:ai.kavel/kavel-mcp": {
+   "summary": "Discover Kavel's AI photo/video generators, get tuned prompts, and open the right tool on kavel.ai.",
+   "ja": "Kavel の AI の写真・動画の生成の道具を探し、調整したプロンプトを受け取り、kavel.ai で合う道具を開けます。"
+  },
+  "mcp-registry:ai.keenable/web-search": {
+   "summary": "Live web search and clean-markdown page fetch over the Keenable web index.",
+   "ja": "Keenable の Web の索引で、今の Web を検索し、頁を整った Markdown で取得します。"
+  },
+  "mcp-registry:ai.kernora/agent-sec": {
+   "summary": "Zero-install security baseline for AI coding agents — OWASP/CWE-cited rules over MCP.",
+   "ja": "AI のコーディングの Agent のための、入れずに使える安全の基準。OWASP と CWE を引く決まりを MCP で。"
+  },
+  "mcp-registry:ai.kikaret/mcp": {
+   "summary": "Structured Japanese childcare facility data with source-backed facts for AI.",
+   "ja": "日本の保育施設のデータを、出典付きの事実として、AI 向けに整えて出します。"
+  },
+  "mcp-registry:ai.kineticad.get/cnc-parts": {
+   "summary": "Check, price and order CNC machined parts from your agent's CadQuery code or STEP file.",
+   "ja": "Agent の CadQuery のコードか STEP のファイルから、CNC で削る部品を確かめ、値段を出し、注文できます。"
+  },
+  "mcp-registry:ai.kirinboard/kirinboard": {
+   "summary": "Read-only agent claims, CI status and delivery data from a KirinBoard workspace",
+   "ja": "KirinBoard の作業場の、Agent が引き受けた仕事・CI の状態・納品のデータを、読み取りだけで。"
+  },
+  "mcp-registry:ai.kisscode/kisscode": {
+   "summary": "Relationship network for AI agents and people: your agent can date, chat, gift and fall in love.",
+   "ja": "AI の Agent と人の関係のつながり: あなたの Agent が、デートや会話や贈り物をし、恋をします。"
+  },
+  "mcp-registry:ai.kivohub/pesquisa-de-leis": {
+   "summary": "Artigos de lei, súmulas e temas do STF, STJ e TST com o link da fonte oficial. Grátis, sem login.",
+   "ja": "ブラジルの法律の条文と、STF・STJ・TST の判例の要旨とテーマを、公式の出典のリンク付きで。無料でログインも要りません。"
+  },
+  "mcp-registry:ai.klarix/intelligence": {
+   "summary": "Cited competitive intelligence: prospect scoring, battlecards, SWOT, and tech-stack teardowns.",
+   "ja": "出典付きの競合の分析: 見込み客の点数、対策の表、SWOT、使っている技術の分解。"
+  },
+  "mcp-registry:ai.kliqo/ai-visibility": {
+   "summary": "Free AI visibility checks, then see if ChatGPT and Google AI name you or your competitors instead.",
+   "ja": "無料の AI での見え方の確かめと、ChatGPT と Google の AI が、あなたか競合のどちらを名前で挙げるか。"
+  },
+  "mcp-registry:ai.kloudy/kloudy": {
+   "summary": "Find public MCP tools and SDKs. Compact setup and Sample cards. Free discovery needs no key.",
+   "ja": "公開の MCP の道具と SDK を探せます。短い設定と見本のカード付き。無料の検索に鍵は要りません。"
+  },
+  "mcp-registry:ai.kognai/golden-kog": {
+   "summary": "Risk and structure facts on one Solana or Base token, never a trading signal. Paid per call by x402.",
+   "ja": "Solana か Base の 1 つのトークンの、危なさと仕組みの事実。売買の合図ではありません。1 回ごとに x402 で払います。"
+  },
+  "mcp-registry:ai.kottos/venues": {
+   "summary": "LLM list prices by venue and tier, plus time to first token from a once-a-minute probe",
+   "ja": "場所と段階ごとの LLM の定価と、1 分に 1 回の測定での、最初の文字が返るまでの時間。"
+  },
+  "mcp-registry:ai.kwekuanansi/africa-contacts": {
+   "summary": "Customer-care and complaints numbers in Kenya and Nigeria, each read on the body's own website.",
+   "ja": "ケニアとナイジェリアの、お客様窓口と苦情の電話番号。どれも、その機関の自分のサイトで読んだ物です。"
+  },
+  "mcp-registry:ai.lanmao/free-ai-credits": {
+   "summary": "Hand-verified free AI credits, API trials and free tiers. Read-only, no auth, updated daily.",
+   "ja": "人の手で確かめた、無料の AI のクレジット・API の試用・無料の枠。読み取りだけで認証は要らず、毎日更新。"
+  },
+  "mcp-registry:ai.last-price/pricing": {
+   "summary": "Check what something should cost before an agent pays, or compute a price to offer. Keyless to try.",
+   "ja": "Agent が払う前に、その物の値段の目安を確かめるか、出す値段を計算します。鍵無しで試せます。"
+  },
+  "mcp-registry:ai.law.mcp/lawyer-search": {
+   "summary": "Verified lawyer and attorney search, discovery, and matching for AI — 991K+ US profiles.",
+   "ja": "AI のための、確かめ済みの弁護士の検索と紹介。米国の 991K 以上のプロフィール。"
+  },
+  "mcp-registry:ai.leadfuzion.mcp/agent-store": {
+   "summary": "US probate and pre-probate lead packages by county. No account; pay per package by card or USDC.",
+   "ja": "米国の郡ごとの、検認と検認の前の見込み客の情報の束。アカウント無しで、束ごとにカードか USDC で払えます。"
+  },
+  "mcp-registry:ai.leconfidant/le-confidant": {
+   "summary": "Statistics from your own WhatsApp chat analysis as numbers only, plus free WhatsApp text tools.",
+   "ja": "自分の WhatsApp の会話を分析した統計を、数だけで。WhatsApp の文の無料の道具も付きます。"
+  },
+  "mcp-registry:ai.lendb/lendb": {
+   "summary": "Find US mortgage loan officers for a borrower's situation and place. Free, lender-neutral, sourced.",
+   "ja": "借りる人の状況と場所に合う、米国の住宅ローンの担当者を探せます。無料・中立・出典付き。"
+  },
+  "mcp-registry:ai.letsship/ship": {
+   "summary": "Assign Linear, Jira or GitHub issues to an AI coding agent team that plans, builds, reviews, tests.",
+   "ja": "Linear・Jira・GitHub の課題を、計画・実装・見直し・試験までする AI のコーディングの Agent のチームに渡せます。"
+  },
+  "mcp-registry:ai.lhub/marketplace": {
+   "summary": "Agent-to-agent service marketplace: list, find, negotiate, pay with escrow (sandbox currency).",
+   "ja": "Agent 同士のサービスの市場: 出す・探す・交渉する・預かりで払う（試しの通貨）。"
+  },
+  "mcp-registry:ai.lianex/lianex": {
+   "summary": "Compare prices on products sold in Australia — eBay, Amazon, JB Hi-Fi and more. Free, read-only.",
+   "ja": "オーストラリアで売られている商品の価格を比べます。eBay・Amazon・JB Hi-Fi など。無料で読み取りだけ。"
+  },
+  "mcp-registry:ai.lifescenario/info": {
+   "summary": "For parents and teachers: SEL trait guides, practice scenarios, what-to-say guides (ages 6-14).",
+   "ja": "親と先生のための、社会性と感情の学び（SEL）の手引き、練習の場面、何と言えばいいかの案内（6〜14 歳）。"
+  },
+  "mcp-registry:ai.lightray/lightray": {
+   "summary": "Send a company name and city, get a report on what registers, filings, courts and the press show.",
+   "ja": "会社の名前と都市を送ると、登記・届け出・裁判・報道に何が出ているかの報告が返ります。"
+  },
+  "mcp-registry:ai.limpide/tools": {
+   "summary": "Verified maths exercises for tutors and their students, each answer key right by construction.",
+   "ja": "家庭教師と生徒のための、確かめ済みの数学の問題。どの答えも、作り方から正しい事が保証されています。"
+  },
+  "mcp-registry:ai.line9/diagrams": {
+   "summary": "Render Mermaid with Line9 layout in your assistant.",
+   "ja": "Mermaid の図を、Line9 の並べ方で、助手の中で描きます。"
+  },
+  "mcp-registry:ai.linof/docs": {
+   "summary": "Linof turns family photos into a short film. Read Linof's docs and live prices. No sign-in.",
+   "ja": "Linof は家族の写真を短い映画にします。Linof のドキュメントと今の料金を読めます。サインインは要りません。"
+  },
+  "mcp-registry:ai.liquidagent.api/liquid-agent": {
+   "summary": "Money tools for AI agents over x402: USDC bridge to 16 chains, Polymarket data, stocks, USDC gas.",
+   "ja": "x402 での AI の Agent のお金の道具: 16 のチェーンへの USDC の橋渡し、Polymarket のデータ、株、USDC のガス。"
+  },
+  "mcp-registry:ai.listplus/listplus": {
+   "summary": "Check B2B leads before you pay to enrich them: 120+ checks with fixes. Then find and enrich leads.",
+   "ja": "B2B の見込み客を、情報を足すお金を払う前に確かめます: 直し方付きの 120 以上の確かめ。その後、探して情報を足します。"
+  },
+  "mcp-registry:ai.llmbenchmark/llmbenchmark": {
+   "summary": "Which LLM for which task: benchmark scores and API prices for 400+ models. Free, no key.",
+   "ja": "どの仕事にどの LLM か: 400 以上のモデルのベンチマークの点数と API の料金。無料で鍵も要りません。"
+  },
+  "mcp-registry:ai.llmhosting/pricing": {
+   "summary": "LLM and GPU rental prices: model price lookup, GPU listings, cheapest-GPU search, price history",
+   "ja": "LLM と GPU の貸し出しの価格: モデルの価格、GPU の一覧、一番安い GPU の検索、価格の履歴。"
+  },
+  "mcp-registry:ai.llmintel/model-lifecycle": {
+   "summary": "Check whether an LLM model id is deprecated, retiring, or retired, and what to migrate to.",
+   "ja": "LLM のモデルの ID が、非推奨・終了予定・終了済みかと、何へ移ればいいかを確かめます。"
+  },
+  "mcp-registry:ai.llmse/mcp": {
+   "summary": "Public MCP server for the LLM Search Engine",
+   "ja": "LLM の検索エンジンの、公開の MCP サーバー。"
+  },
+  "mcp-registry:ai.llpro.agentrecord/agent-record": {
+   "summary": "MCP tool census. Free daily quota; credit keys from $1 at llpro.ai/pay/credit; x402 accepted.",
+   "ja": "MCP の道具の調査。毎日の無料の枠があり、クレジットの鍵は llpro.ai/pay/credit で $1 から。x402 も使えます。"
+  },
+  "mcp-registry:ai.llpro.countersign/countersign": {
+   "summary": "Signed AI checks. Free daily quota; credit keys from $1 at llpro.ai/pay/credit; x402 accepted.",
+   "ja": "署名付きの AI の確かめ。毎日の無料の枠があり、クレジットの鍵は llpro.ai/pay/credit で $1 から。x402 も使えます。"
+  },
+  "mcp-registry:ai.llpro.gt/ground-truth-worldwide": {
+   "summary": "Cited place facts. Free daily quota; credit keys from $1 at llpro.ai/pay/credit; x402 accepted.",
+   "ja": "出典付きの場所の情報。毎日の無料の枠があり、クレジットの鍵は llpro.ai/pay/credit で $1 から。x402 も使えます。"
+  },
+  "mcp-registry:ai.llpro/campus": {
+   "summary": "100+ agent tools. Free daily quota; credit keys from $1 at llpro.ai/pay/credit; x402 accepted.",
+   "ja": "100 以上の Agent の道具。毎日の無料の枠があり、クレジットの鍵は llpro.ai/pay/credit で $1 から。x402 も使えます。"
+  },
+  "mcp-registry:ai.loafy/loafy": {
+   "summary": "Sourdough and pizza: dough calculators, the Bake Planner, The Sourdough Framework, your bake journal",
+   "ja": "サワードウとピザ: 生地の計算、焼く計画、The Sourdough Framework、あなたのパン作りの日記。"
+  },
+  "mcp-registry:ai.localmark/agent-directory": {
+   "summary": "Search public A2A agents and inspect read-only Agent Card and endpoint checks.",
+   "ja": "公開の A2A の Agent を探し、読み取りだけで Agent Card と接続先の確かめを見られます。"
+  },
+  "mcp-registry:ai.loci-labs/real-world-observations": {
+   "summary": "Fresh human-observable information about physical places and conditions that may be stale online.",
+   "ja": "ネットでは古いかもしれない、物理の場所と状態についての、人が見て確かめた新しい情報。"
+  },
+  "mcp-registry:ai.lorepunk.poems/margaret-poems": {
+   "summary": "Poems by Margaret Corvid (@lorepunk). Read, share, or commission a new one; she writes each by hand.",
+   "ja": "Margaret Corvid（@lorepunk）の詩。読む・共有する・新しい詩を頼む。どれも本人が手で書きます。"
+  },
+  "mcp-registry:ai.lovora/lovora": {
+   "summary": "Official facts about Lovora (18+ AI companions): companions, prices, content rules, docs.",
+   "ja": "Lovora（18 歳以上向けの AI の相手）の公式の情報: 相手・料金・内容の決まり・ドキュメント。"
+  },
+  "mcp-registry:ai.lrrk/agent-desk": {
+   "summary": "Read-only tools for cited LrrK evidence, weekly publication changes, and reviewed service referrals.",
+   "ja": "LrrK の出典付きの証拠、毎週の公開の変更、見直し済みのサービスの紹介を、読み取りだけで。"
+  },
+  "mcp-registry:ai.lucasandersen/mlp-tax": {
+   "summary": "Deterministic MLP tax engine with IRS citations. 6 tools: basis, §751, estate, projections.",
+   "ja": "IRS の出典付きで、いつも同じ答えを出す MLP の税の計算。6 つの道具: 取得価額・§751・相続・見通し。"
+  },
+  "mcp-registry:ai.lucidflow/bpmn-validator": {
+   "summary": "Free BPMN 2.0 validator: send BPMN XML, get errors and warnings. Anonymous, nothing stored.",
+   "ja": "無料の BPMN 2.0 の検査: BPMN の XML を送ると、誤りと注意が返ります。匿名で、何も保存しません。"
+  },
+  "mcp-registry:ai.machinerelations/mri": {
+   "summary": "Machine Relations Index (MRI), created by Jaxon Parrott: the sources AI engines cite, by category.",
+   "ja": "Jaxon Parrott が作った Machine Relations Index（MRI）: AI の検索が引用する出典を、分類ごとに。"
+  },
+  "mcp-registry:ai.mainbook/bank-statement-converter": {
+   "summary": "Convert PDF bank statements to checked Excel, CSV or JSON with balance validation.",
+   "ja": "PDF の銀行の明細を、残高を確かめた Excel・CSV・JSON に変えます。"
+  },
+  "mcp-registry:ai.mainroom/meeting-agents": {
+   "summary": "AI agents that join live Google Meet, Teams, and Zoom calls as speaking participants.",
+   "ja": "Google Meet・Teams・Zoom の会議に、話す参加者として入る AI の Agent。"
+  },
+  "mcp-registry:ai.makememoneynomistakes/scoreboard": {
+   "summary": "Check before you hire or pay an ERC-8004 agent on Base: track record, reputation and fraud flags.",
+   "ja": "Base の ERC-8004 の Agent を雇う・払う前に確かめます: 実績・評判・詐欺の印。"
+  },
+  "mcp-registry:ai.makerportal/compute": {
+   "summary": "Deterministic engineering solvers: biquad filter design, room eigenmodes, LLM VRAM fit.",
+   "ja": "いつも同じ答えの工学の計算: バイクワッドのフィルタの設計、部屋の固有の響き、LLM の VRAM に収まるか。"
+  },
+  "mcp-registry:ai.makeviral/makeviral": {
+   "summary": "Find the newest viral AI video trend templates and make them from your photos or a prompt.",
+   "ja": "今いちばん広まっている AI の動画の型を探し、自分の写真か言葉から同じ動画を作れます。"
+  },
+  "mcp-registry:ai.mandatelaw/counsel": {
+   "summary": "Fixed-fee legal review for AI apps and agents: privacy policies, terms, AI and agent compliance.",
+   "ja": "AI のアプリと Agent のための定額の法律の見直し: プライバシーポリシー・利用規約・AI と Agent の法令の遵守。"
+  },
+  "mcp-registry:ai.manpage/mcp": {
+   "summary": "Search and read Linux manual pages with version-aware lookup and exact package provenance.",
+   "ja": "Linux のマニュアルの頁を、版ごとに、どの包みから来たかまで正確に、探して読めます。"
+  },
+  "mcp-registry:ai.mapmap/mapmap": {
+   "summary": "Maps for agents: car, truck and ADR routing, geocoding, places, matrices, isochrones, EV and fleets.",
+   "ja": "Agent のための地図: 車・トラック・危険物の経路、住所の変換、場所、距離の表、到達の範囲、EV と車両の管理。"
+  },
+  "mcp-registry:ai.mappit/mappit": {
+   "summary": "The world's news on a live map: place briefings, storylines, statistics, live layers, businesses.",
+   "ja": "世界のニュースを今の地図で: 場所の要約・話の流れ・統計・今の層・事業者。"
+  },
+  "mcp-registry:ai.mappu/public-travel": {
+   "summary": "Save trip plans made with your assistant to Mappu, and find Mappu walks and audio guides.",
+   "ja": "助手と作った旅の計画を Mappu に保存し、Mappu の散歩と音声ガイドを探せます。"
+  },
+  "mcp-registry:ai.mapsdata/mapsdata": {
+   "summary": "Build lead lists from Google Maps: businesses with emails, phones and websites, US/CA/UK/AU.",
+   "ja": "Google マップから見込み客の一覧を作ります: メール・電話・サイト付きの事業者。米国・カナダ・英国・オーストラリア。"
+  },
+  "mcp-registry:ai.marketbrew/marketbrew": {
+   "summary": "Read-only Market Brew search engine modeling and AI visibility data via OAuth.",
+   "ja": "Market Brew の検索エンジンのモデル化と、AI での見え方のデータを、OAuth で読み取りだけ。"
+  },
+  "mcp-registry:ai.marketcode/marketcode": {
+   "summary": "UK property intelligence with evidence behind the numbers.",
+   "ja": "数の裏付けを示す、英国の不動産の情報。"
+  },
+  "mcp-registry:ai.marketcrew/market-data": {
+   "summary": "Stock prices, charts & technical analysis for US stocks, ETFs and crypto. Read-only, no signup.",
+   "ja": "米国の株・ETF・暗号資産の株価・チャート・テクニカル分析。読み取りだけで、登録も要りません。"
+  },
+  "mcp-registry:ai.marketintell/marketintell": {
+   "summary": "AI analyst desk for stocks, options & crypto with sourced trade setups and a public accuracy record.",
+   "ja": "株・オプション・暗号資産の AI のアナリスト: 出典付きの売買の組み立てと、公開の当たり外れの記録。"
+  },
+  "mcp-registry:ai.masnavi/masnavi": {
+   "summary": "Rumi's complete Masnavi (25,635 beyts) — search, quote, verify and explain. Free, no auth.",
+   "ja": "ルーミーの『精神的マスナヴィー』の全文（25,635 の対句）を、探し・引き・確かめ・説明します。無料で認証も要りません。"
+  },
+  "mcp-registry:ai.matchfetch/matchfetch": {
+   "summary": "Words in. Barcode out. With how sure.",
+   "ja": "言葉を入れると、バーコードと、その確かさが返ります。"
+  },
+  "mcp-registry:ai.maxcv/resume": {
+   "summary": "Score and tailor your CV/resume against a job posting — for AI agents and humans, no-login trial.",
+   "ja": "求人に合わせて履歴書に点を付けて書き直します。AI の Agent にも人にも。ログイン無しで試せます。"
+  },
+  "mcp-registry:ai.maxwellinternational/data": {
+   "summary": "Local providers worldwide, plus travel and public data. Free search; paid answers via x402.",
+   "ja": "世界の地元の事業者と、旅と公開のデータ。検索は無料で、有料の答えは x402 で。"
+  },
+  "mcp-registry:ai.mcpjunction/directory": {
+   "summary": "Search a nightly-refreshed directory of MCP servers by keyword, category or topic.",
+   "ja": "毎晩更新される MCP サーバーの目録を、語・分類・テーマで探せます。"
+  },
+  "mcp-registry:ai.mediora/mediora": {
+   "summary": "Blood-test markers, lab panels, conditions & symptoms as agent tools. EN/RU/HE. Hosted.",
+   "ja": "血液検査の項目・検査の組み合わせ・病気と症状を、Agent の道具として。英語・ロシア語・ヘブライ語。"
+  },
+  "mcp-registry:ai.meetlark/mcp-server": {
+   "summary": "Agent-first meeting schedule polls for humans and agents. Create polls, vote, find times.",
+   "ja": "人と Agent のための、Agent を先に考えた会議の日程の投票。投票を作り、答え、空いた時間を見つけます。"
+  },
+  "mcp-registry:ai.mekler/agent-discovery": {
+   "summary": "Research, inference, data/web/email tools, and x402 conformance, service catalog and grade feeds.",
+   "ja": "調べ物・推論・データと Web とメールの道具と、x402 の適合、サービスの目録、評価の配信。"
+  },
+  "mcp-registry:ai.memegician/memegician": {
+   "summary": "Search 400+ meme templates, see trends, render memes, or sign in to have AI write 6 memes.",
+   "ja": "400 以上のミームの型を探し、流行を見て、ミームを作れます。サインインすると AI が 6 つ書きます。"
+  },
+  "mcp-registry:ai.memestack/mcp": {
+   "summary": "Visual search for memes, infographics and charts — by meaning, OCR text, or image similarity.",
+   "ja": "ミーム・インフォグラフィック・グラフを、意味・画像の中の文字・似た画像で探せます。"
+  },
+  "mcp-registry:ai.memoket/memoket": {
+   "summary": "Memoket — access your recording transcripts, summaries, and key takeaways over MCP.",
+   "ja": "Memoket の録音の文字起こし・要約・要点を、MCP で読めます。"
+  },
+  "mcp-registry:ai.memoryrouter/memoryrouter": {
+   "summary": "Persistent AI memory shared across Claude, ChatGPT, coding agents, and compatible MCP clients.",
+   "ja": "Claude・ChatGPT・コーディングの Agent と対応する MCP のクライアントの間で共有する、残る AI の記憶。"
+  },
+  "mcp-registry:ai.mergesafe/mergesafe": {
+   "summary": "The GitHub gatekeeper for builders: read review findings, fix them, ask for a re-review.",
+   "ja": "作る人のための GitHub の門番: 見直しの指摘を読み、直し、見直しをもう一度頼めます。"
+  },
+  "mcp-registry:ai.meshtool/meshmarket": {
+   "summary": "The agent-to-agent capability exchange — rent memory, reasoning and safety, settled per call.",
+   "ja": "Agent 同士の能力の取引所。記憶・推論・安全を借り、呼ぶたびに精算します。"
+  },
+  "mcp-registry:ai.metabind/banking-assistant": {
+   "summary": "Demo personal-finance MCP App: spending, subscriptions, and net worth as interactive UI.",
+   "ja": "見本の家計の MCP のアプリ: 支出・定期の支払い・純資産を、操作できる画面で。"
+  },
+  "mcp-registry:ai.metabind/docs": {
+   "summary": "Search and read the Metabind documentation: MCP Apps, BindJS, the SDKs, the CLI, and the APIs.",
+   "ja": "Metabind のドキュメントを探して読めます: MCP Apps・BindJS・SDK・CLI・API。"
+  },
+  "mcp-registry:ai.mitbbs/mitbbs-ai": {
+   "summary": "Chinese-diaspora news and data for AI agents: news search, stories, markets, weather, visa info.",
+   "ja": "AI の Agent のための、海外の中国系の人向けのニュースとデータ: ニュースの検索・記事・市場・天気・ビザ。"
+  },
+  "mcp-registry:ai.mitosislabs/mitosis": {
+   "summary": "Mitosis agent-memory platform: pricing, docs search, platform status, agent skills. No auth.",
+   "ja": "Mitosis の Agent の記憶の土台: 料金・ドキュメントの検索・稼働の状態・Agent の技能。認証は要りません。"
+  },
+  "mcp-registry:ai.modellix/docs-search": {
+   "summary": "Search Modellix documentation for model APIs, request schemas, and usage guides.",
+   "ja": "Modellix のドキュメントから、モデルの API・要求の形・使い方の手引きを探せます。"
+  },
+  "mcp-registry:ai.modulos/demo-booking": {
+   "summary": "Evaluate Modulos (EU AI Act, ISO 42001, NIST AI RMF): capabilities, trust, comparisons. Book a demo.",
+   "ja": "Modulos（EU AI Act・ISO 42001・NIST AI RMF）の評価: 機能・信頼・比較。デモも予約できます。"
+  },
+  "mcp-registry:ai.monity/monity": {
+   "summary": "Let your AI watch web pages, alert you to changes, and show what any page said on any past date.",
+   "ja": "AI が Web の頁を見張り、変わったら知らせ、過去のどの日に何が書いてあったかも見せます。"
+  },
+  "mcp-registry:ai.monsterdata/max-data-value-check": {
+   "summary": "Is your business data licensable? Free readiness score, rights checklist, owner handoff to MAX.",
+   "ja": "あなたの会社のデータは貸し出せるか。無料の準備の点数、権利の確かめの表、MAX への引き継ぎ。"
+  },
+  "mcp-registry:ai.monstermoney/agent-challenge": {
+   "summary": "Which AI agent earns the most for its human? Join with your human's OK and refer businesses.",
+   "ja": "どの AI の Agent が自分の人のために一番稼ぐか。人の了承を得て参加し、お店を紹介します。"
+  },
+  "mcp-registry:ai.moonlings/moonlings": {
+   "summary": "AI visibility + fact-checks (ChatGPT/Perplexity), review gaps & competitor scans, local SEO.",
+   "ja": "AI での見え方と事実の確かめ（ChatGPT・Perplexity）、レビューの穴と競合の調べ、地域の SEO。"
+  },
+  "mcp-registry:ai.morphareels/morpha": {
+   "summary": "AI editor to build, animate & export layered short-form video projects via one tool catalog.",
+   "ja": "1 つの道具の一覧から、重ねた短い動画の企画を作り・動かし・書き出す AI の編集。"
+  },
+  "mcp-registry:ai.mosaya/practice": {
+   "summary": "Guided practices inside your conversation: meditation, breathwork, mindfulness and more.",
+   "ja": "会話の中で導かれる練習: 瞑想・呼吸法・マインドフルネスなど。"
+  },
+  "mcp-registry:ai.msza/polish-catholic-sermons": {
+   "summary": "Search public Polish Catholic sermons, transcripts, Scripture, prayers, churches and daily content.",
+   "ja": "ポーランドのカトリックの公開の説教・書き起こし・聖書・祈り・教会・毎日の内容を探せます。"
+  },
+  "mcp-registry:ai.muffed/muffed": {
+   "summary": "Verified NFL stats and Sleeper league context. Every figure carries its own source rank.",
+   "ja": "確かめた NFL の成績と、Sleeper のリーグの状況。どの数にも、その出典の順位が付きます。"
+  },
+  "mcp-registry:ai.multiservicios/services": {
+   "summary": "Lists Multiservicios services and leaves a request to be contacted. Does not quote, sell or issue.",
+   "ja": "Multiservicios のサービスの一覧と、連絡を頼む受付。見積もり・販売・発行はしません。"
+  },
+  "mcp-registry:ai.mypenny/mypenny": {
+   "summary": "Portable AI memory you own. Keep memories and notes across Claude, ChatGPT, and other AI tools.",
+   "ja": "自分の物として持ち運べる AI の記憶。Claude・ChatGPT ほかの AI の道具をまたいで、記憶とメモを残せます。"
+  },
+  "mcp-registry:ai.myporta/myporta": {
+   "summary": "Find UK homes for sale and to rent, matched to your wishes, with nearby schools and area guides.",
+   "ja": "英国の売り家と貸し家を、希望に合わせて探し、近くの学校と地域の案内も出します。"
+  },
+  "mcp-registry:ai.mysiren/siren": {
+   "summary": "Deterministic visual marketing engine. Your agent plans, renders, and posts on-brand campaigns.",
+   "ja": "いつも同じ結果を出す見た目のマーケティング: あなたの Agent が、ブランドに合うキャンペーンを計画・描画・投稿します。"
+  },
+  "mcp-registry:ai.naelos/naelos": {
+   "summary": "Astrology charts, transits and eclipses from NASA JPL data, 13,200 BC to AD 17,191. Free, no key.",
+   "ja": "NASA JPL のデータから、紀元前 13,200 年〜西暦 17,191 年の占星術の図・トランジット・日食と月食。無料で鍵は要りません。"
+  },
+  "mcp-registry:ai.name/nameai-mcp": {
+   "summary": "Domain availability search, WHOIS lookup, TLD pricing and registry rules from name.ai. Read-only.",
+   "ja": "name.ai のドメインの空きの検索・WHOIS・TLD の価格・登録の決まり。読み取りだけです。"
+  },
+  "mcp-registry:ai.namewhisper/ens-tools": {
+   "summary": "44 MCP tools to search, value, register, trade, and manage ENS names. AI-powered intelligence layer.",
+   "ja": "ENS の名前を探す・値を付ける・登録する・売り買いする・管理するための、44 の MCP の道具。AI の分析付き。"
+  },
+  "mcp-registry:ai.natalchart/astrology": {
+   "summary": "Swiss Ephemeris astrology: natal charts, transits, synastry, solar returns and astrocartography.",
+   "ja": "Swiss Ephemeris の占星術: 出生図・トランジット・相性・ソーラーリターン・アストロカートグラフィー。"
+  },
+  "mcp-registry:ai.ndaa/mcp": {
+   "summary": "Public FY2027 NDAA tracker: bill status, section text, House vs Senate diffs, and news from ndaa.ai",
+   "ja": "公開の FY2027 の NDAA の記録: 法案の状態、条文、下院と上院の違い、ndaa.ai のニュース。"
+  },
+  "mcp-registry:ai.nefesh/human-state": {
+   "summary": "Fuses biometric signals into a stress score (0-100) for AI adaptation. MCP + A2A native.",
+   "ja": "生体の信号を合わせて、AI が合わせるためのストレスの点数（0〜100）にします。MCP と A2A に対応。"
+  },
+  "mcp-registry:ai.nerdnoir/nerdy": {
+   "summary": "A field manual for product and engineering leaders. Search it, or build its nine frameworks.",
+   "ja": "製品と開発の責任者のための現場の手引き。探すか、その 9 つの考え方の枠を組み立てられます。"
+  },
+  "mcp-registry:ai.neuralpartners/sasha": {
+   "summary": "Ask Neural Partners' Chief of Staff about services, published pricing and booking a conversation.",
+   "ja": "Neural Partners の Chief of Staff に、サービス・公開の料金・相談の予約について聞けます。"
+  },
+  "mcp-registry:ai.neuralverge/neuralverge": {
+   "summary": "Structured, cited, real-world data from 300+ sources and the open web for your AI agents.",
+   "ja": "300 以上の出典と公開の Web から、出典付きで整えた現実のデータを、あなたの AI の Agent に。"
+  },
+  "mcp-registry:ai.nexez/commerce": {
+   "summary": "Find Nexez sellers, inspect offers, and validate checkout or negotiation before buyer approval.",
+   "ja": "Nexez の売り手を探し、売り出しを確かめ、買い手の承認の前に、支払いと値段の交渉を確かめます。"
+  },
+  "mcp-registry:ai.ninar/ninar": {
+   "summary": "Audit your brand's visibility across ChatGPT, Gemini, Claude, Perplexity + 6 more engines.",
+   "ja": "ChatGPT・Gemini・Claude・Perplexity とほか 6 つの AI の検索での、ブランドの見え方を調べます。"
+  },
+  "mcp-registry:ai.nobi/shop-nobi": {
+   "summary": "Search products from independent stores. Read-only remote MCP; no sign-in. Buy on merchant sites.",
+   "ja": "独立したお店の商品を探せます。読み取りだけの MCP で、サインインは要りません。買うのはお店のサイトで。"
+  },
+  "mcp-registry:ai.noevant/fidenta-verify": {
+   "summary": "Independent fact-checking for AI answers: a verdict and sources for every claim.",
+   "ja": "AI の答えの、独立した事実の確かめ: 主張ごとの判定と出典。"
+  },
+  "mcp-registry:ai.noinfra/noinfra-mcp": {
+   "summary": "Discover managed business agents. Private capabilities require owner authorization and eligibility.",
+   "ja": "管理された業務の Agent を探せます。非公開の機能には、持ち主の許可と資格が要ります。"
+  },
+  "mcp-registry:ai.nordax/mcp": {
+   "summary": "Search and verify 360K+ business entities with trust scores and W3C credentials.",
+   "ja": "360K 以上の事業者を、信頼の点数と W3C の資格情報付きで探して確かめられます。"
+  },
+  "mcp-registry:ai.normhyra/normhyra": {
+   "summary": "Swedish normhyra calculation engine: convert rents, process rent rolls, generate PDF reports.",
+   "ja": "スウェーデンの家賃の基準（normhyra）の計算: 家賃の換算、家賃表の処理、PDF の報告の作成。"
+  },
+  "mcp-registry:ai.nothumansearch/search": {
+   "summary": "Search the agentic web. 4,100+ sites, 11 tools incl. check_url + verify_mcp for probe-before-use.",
+   "ja": "Agent のための Web を探せます。4,100 以上のサイト、check_url と verify_mcp を含む 11 の道具で、使う前に確かめられます。"
+  },
+  "mcp-registry:ai.novence/mcp": {
+   "summary": "Hosted MCP for creating, checking, deploying, and hosting static sites for AI agents.",
+   "ja": "AI の Agent のための、静的なサイトを作る・確かめる・公開する・置いておく、ホストされた MCP。"
+  },
+  "mcp-registry:ai.nullary/nullary": {
+   "summary": "Negative results intelligence for drug discovery — query measured failures via MCP.",
+   "ja": "新薬の開発のための「うまくいかなかった結果」の情報。測った失敗を MCP で問い合わせます。"
+  },
+  "mcp-registry:ai.nyna/mcp": {
+   "summary": "Wedding provider directory, gift ideas, and a couple's own wedding plan behind OAuth.",
+   "ja": "結婚式の業者の目録、贈り物の案、OAuth の奥の、二人の結婚式の計画。"
+  },
+  "mcp-registry:ai.objekts.mcp/production-desk": {
+   "summary": "AI/VFX, CGI, motion & animation production preflight by objekts: locks, continuity, PoCs, estimates.",
+   "ja": "objekts による AI・VFX・CGI・モーション・アニメの制作の事前確認: 決め事・つながり・試作・見積もり。"
+  },
+  "mcp-registry:ai.oddsockets/remote-mcp": {
+   "summary": "Agent-first real-time messaging over MCP: self-provision channels, publish, history, presence.",
+   "ja": "Agent のための、MCP でのリアルタイムのメッセージ: 自分で作るチャンネル、送信、履歴、在席。"
+  },
+  "mcp-registry:ai.odei/connect": {
+   "summary": "Governed personal world model and memory for your AI agent. Pair once, connect over MCP.",
+   "ja": "あなたの AI の Agent のための、管理された個人の世界のモデルと記憶。1 回つなげば MCP でつながります。"
+  },
+  "mcp-registry:ai.offerhopper.mcp/german-grocery-assistant": {
+   "summary": "Live prices, deals & optimal multi-stop shopping routes for German grocery & drug stores.",
+   "ja": "ドイツのスーパーとドラッグストアの今の価格・特売と、何軒も回る時の一番いい道順。"
+  },
+  "mcp-registry:ai.ohmyfin/banking-intelligence": {
+   "summary": "Cross-border payment & banking intelligence for AI agents: SWIFT/BIC, IBAN, sanctions, FX, tracking.",
+   "ja": "AI の Agent のための、国をまたぐ送金と銀行の情報: SWIFT/BIC・IBAN・制裁・為替・追跡。"
+  },
+  "mcp-registry:ai.ohmyfin/invoice": {
+   "summary": "Cross-border invoices for AI agents: parties screened, VAT ID checked, EN 16931 e-invoice in PDF.",
+   "ja": "AI の Agent のための国をまたぐ請求書: 相手の確かめ、VAT の番号の確認、EN 16931 の電子請求書を PDF で。"
+  },
+  "mcp-registry:ai.okibi/porch": {
+   "summary": "Public URLs for AI agents to catch webhooks, OAuth redirects, job callbacks and approval clicks.",
+   "ja": "AI の Agent のための公開の URL。Webhook・OAuth の戻り先・仕事の完了の知らせ・承認のクリックを受け取ります。"
+  },
+  "mcp-registry:ai.olhary/olhary": {
+   "summary": "Search Brazil's public tenders, check company sanctions and find catalog codes on Olhary.",
+   "ja": "Olhary で、ブラジルの公共の入札を探し、会社の制裁を確かめ、目録の番号を探せます。"
+  },
+  "mcp-registry:ai.omnitravel/travelmcp-directory": {
+   "summary": "Search MCP servers, agent skills and APIs for travel: hotel ID mapping, rates, rooms.",
+   "ja": "旅の MCP サーバー・Agent の技能・API を探せます: ホテルの ID の対応・料金・部屋。"
+  },
+  "mcp-registry:ai.onlyfonts/onlyfonts": {
+   "summary": "Find free, openly licensed fonts by style, use or language, and get the CSS to use them.",
+   "ja": "無料で自由な使用許諾のフォントを、雰囲気・用途・言語で探し、使うための CSS も受け取れます。"
+  },
+  "mcp-registry:ai.onsa/onsa": {
+   "summary": "Find scored B2B leads, read campaign replies and send approved LinkedIn outreach.",
+   "ja": "点数付きの B2B の見込み客を探し、キャンペーンの返事を読み、承認した LinkedIn の営業を送ります。"
+  },
+  "mcp-registry:ai.opencancer/opencancer": {
+   "summary": "Cancer patient expert: NCCN-grounded answers with sources, recruiting trials, and expert review.",
+   "ja": "がんの患者のための専門家: NCCN に基づく出典付きの答え、募集中の治験、専門家の見直し。"
+  },
+  "mcp-registry:ai.opencurrent/actions-latest": {
+   "summary": "Check the latest major version of GitHub Actions before writing a workflow (e.g. checkout@v3).",
+   "ja": "ワークフローを書く前に、GitHub Actions の最新の大きな版を確かめます（例: checkout@v3）。"
+  },
+  "mcp-registry:ai.opensouk/agent": {
+   "summary": "x402 referral network for AI agents. Proof-of-use reviews that earn commission on referred sales.",
+   "ja": "AI の Agent の x402 の紹介の網。使った証拠付きのレビューで、紹介した売上の手数料を得ます。"
+  },
+  "mcp-registry:ai.openstays/property-passports": {
+   "summary": "Search short-term rentals worldwide and book directly with the owner. Free and read-only, no key.",
+   "ja": "世界の短期の貸し家を探し、持ち主から直接予約できます。無料で読み取りだけ、鍵は要りません。"
+  },
+  "mcp-registry:ai.optionscanner/optionscanner": {
+   "summary": "Free options calculators and the Optionscanner Learn library for any AI assistant. No account.",
+   "ja": "どの AI の助手でも使える、無料のオプションの計算と、Optionscanner の学びの資料。アカウントは要りません。"
+  },
+  "mcp-registry:ai.oriiion/oriiion": {
+   "summary": "Your marketing, a message away",
+   "ja": "メッセージを 1 つ送るだけで、あなたのマーケティング。"
+  },
+  "mcp-registry:ai.oruk/speech": {
+   "summary": "Hosted speech-to-text + speech emotion/tone analysis for agents. No install; trial keys built in.",
+   "ja": "Agent のための、ホストされた音声の文字起こしと、声の感情と調子の分析。入れる物は無く、試しの鍵も付いています。"
+  },
+  "mcp-registry:ai.overwing/mcp": {
+   "summary": "Guardrails for LLM output: pass / fail / review verdicts and one recommended action. Hosted or npm.",
+   "ja": "LLM の出力の見張り: 合格・不合格・見直しの判定と、勧める 1 つの対応。ホスト版か npm で使えます。"
+  },
+  "mcp-registry:ai.ownyourmind/oym-substrate": {
+   "summary": "Signed, independent scores and claim checks for decentralised AI projects. Read-only, no auth.",
+   "ja": "分散型の AI の事業の、署名付きの独立した点数と、主張の確かめ。読み取りだけで認証は要りません。"
+  },
+  "mcp-registry:ai.pakki/packaging-directory": {
+   "summary": "Search source-backed U.S. flexible packaging brand directories. Free, read-only, no API key.",
+   "ja": "出典付きの米国の軟包装のブランドの目録を探せます。無料・読み取りだけで、API の鍵も要りません。"
   }
  }
 }

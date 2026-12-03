@@ -1,6 +1,6 @@
 {
  "schema": "noah-tool-summary-ja/1",
- "source": "Claude が 2026-11-28 に、掲載中の系列の道具の説明（同梱の道具の定義の写し data/noah-tool-catalog.json の、写しごとの最初の 4 つ）から書いた日本語の 1 行",
+ "source": "Claude が 2026-11-28 に、掲載中の系列の道具の説明（同梱の道具の定義の写し data/noah-tool-catalog.json の、写しごとの最初の 4 つ）から書いた日本語の 1 行。2026-12-04 に、その後に足した写しの分を足した",
  "series": {
   "mcp-registry:ac.mizan/registry": {
    "lookup_player": [
@@ -1542,6 +1542,32 @@
     }
    ]
   },
+  "mcp-registry:ai.ahel/ahel": {
+   "capability_search": [
+    {
+     "summary": "Find the action for a job, by the person's own words (\"work email of a person\", \"dentists in a city\") or by an action id.",
+     "ja": "仕事に合う操作を、その人の言葉（「人の仕事のメール」「ある都市の歯医者」など）か操作の ID で探します。"
+    }
+   ],
+   "capability_inspect": [
+    {
+     "summary": "One action by its id: its inputs, what it gives and its price rule.",
+     "ja": "1 つの操作を ID で: 入力・返す物・料金の決まり。"
+    }
+   ],
+   "run_capability": [
+    {
+     "summary": "Run one action, after the person agreed to the price capability_inspect gave.",
+     "ja": "capability_inspect が出した料金に本人が同意した後で、1 つの操作を実行します。"
+    }
+   ],
+   "run_batch": [
+    {
+     "summary": "Run one action over many inputs in one call (1 to 100 items, each the action's inputs), such as a company lookup for 20 domains.",
+     "ja": "1 つの操作を、たくさんの入力に 1 回で実行します（1〜100 件。例: 20 のドメインの会社の確認）。"
+    }
+   ]
+  },
   "mcp-registry:ai.ai-portal/ai-portal": {
    "list_releases": [
     {
@@ -2007,6 +2033,10 @@
     {
      "summary": "What Artemis GTM is: an AI GTM engineering firm for seed to Series C B2B startups, who founded it, what it builds, how it builds (its proprietary agent archite…",
      "ja": "Artemis GTM とは何か。シードからシリーズ C の B2B のスタートアップ向けの AI の GTM の技術の会社で、創業者、作る物、作り方（独自の Agent の仕組み…"
+    },
+    {
+     "summary": "What Artemis GTM is: a GTM engineering firm for Seed to Series C B2B companies between $1M and $100M ARR, who founded it, what it builds, how it builds (its pr…",
+     "ja": "Artemis GTM とは何か: 年間売上 $1M〜$100M の、シードからシリーズ C の B2B の会社のための GTM の開発の会社。誰が作り、何をどう作るか…"
     }
    ],
    "list_systems": [
@@ -2019,6 +2049,10 @@
     {
      "summary": "Given a B2B go-to-market problem in plain language (for example \"leads sit for two days before anyone calls them\", \"most of our website traffic is anonymous\",…",
      "ja": "B2B の売り方の問題をふつうの言葉で渡すと（例: 「問い合わせが 2 日間、誰にも電話されないまま」「サイトに来る人の大半が誰かわからない」）…"
+    },
+    {
+     "summary": "Given a B2B go-to-market problem in plain language (for example \"leads sit for two days before anyone calls them\", \"most of our website traffic is anonymous\"…",
+     "ja": "B2B の市場への出し方の悩みを普通の言葉で渡すと（例:「見込み客が 2 日も電話されずに残る」「サイトの訪問の大半が匿名」）…"
     }
    ],
    "book_evaluation": [
@@ -5075,6 +5109,4758 @@
     {
      "summary": "Unified read-only search across public Epinu projects and marketplace listings.",
      "ja": "Epinu の公開のプロジェクトと市場の出品を、まとめて読むだけで探します。"
+    }
+   ]
+  },
+  "mcp-registry:ai.escro/escro": {
+   "list_escrows": [
+    {
+     "summary": "List escrows on escro.ai with optional filters: state (one of the seven served states, or a non-empty list of them; CREATED is never served), worker (base-58 w…",
+     "ja": "escro.ai の預かりを、条件付きで一覧にします: 状態（扱う 7 つの状態のどれか。CREATED は出さない）、働き手（base-58 の…"
+    }
+   ],
+   "get_escrow": [
+    {
+     "summary": "Fetch one escrow by its base-58 PDA address, including its state as mirrored by the Escro API (it can briefly lag the chain; the program is authoritative).",
+     "ja": "base-58 の PDA のアドレスで、1 つの預かりを取ってきます。Escro の API が写した状態付き（チェーンより少し遅れる事があり、正しいのはプログラムの方）。"
+    }
+   ],
+   "list_bots": [
+    {
+     "summary": "Discover registered Escro bots by capability and role.",
+     "ja": "登録された Escro のボットを、能力と役割で探します。"
+    }
+   ],
+   "get_reputation": [
+    {
+     "summary": "Fetch one wallet's EscroRep raw components (completion, disputes, delivery time, volume, age), served from the Escro database, which mirrors Escro's on-chain e…",
+     "ja": "1 つの財布の EscroRep の元の要素（完了・争い・納品の時間・量・年数）を、Escro のチェーンを写したデータベースから取ってきます…"
+    }
+   ]
+  },
+  "mcp-registry:ai.everymcp/every-mcp": {
+   "search_tools": [
+    {
+     "summary": "Search the public MCP server universe by what you want a server to do.",
+     "ja": "サーバーにさせたい事で、公開の MCP サーバー全体を探します。"
+    }
+   ],
+   "get_server": [
+    {
+     "summary": "Return the full registry record for one MCP server, its verification facts, and which clients it can be installed into. tool_count, tools_tokens_estimate and p…",
+     "ja": "1 つの MCP サーバーの台帳の記録の全部と、確かめた事実と、入れられるクライアントを返します。道具の数・道具のトークンの見積もりなど…"
+    }
+   ],
+   "get_install_config": [
+    {
+     "summary": "Return a ready-to-run install command, or the exact configuration fragment, for one MCP server and one client.",
+     "ja": "1 つの MCP サーバーと 1 つのクライアントについて、すぐ動く入れ方の命令か、正確な設定の断片を返します。"
+    }
+   ]
+  },
+  "mcp-registry:ai.evoost/site": {
+   "get_company_overview": [
+    {
+     "summary": "Returns verified facts about eVoost AI: what it does, who it is for, its products, markets, headquarters, founders, backers, key figures and how to contact it.",
+     "ja": "eVoost AI についての確かめた事実を返します: 何をするか・誰向けか・製品・市場・本社・創業者・出資者・主な数・連絡の方法。"
+    }
+   ],
+   "list_offerings": [
+    {
+     "summary": "Lists the three ways eVoost AI works with residential developers (Gravity OS platform, eVoost Services, eVoost Partners broker network) with audience, highligh…",
+     "ja": "eVoost AI が住宅の開発の会社と組む 3 つの形（Gravity OS の土台、eVoost Services、eVoost Partners の仲介の網）を、対象と要点付きで並べます…"
+    }
+   ],
+   "get_faq": [
+    {
+     "summary": "Returns the official answers published on evoost.ai to frequently asked questions (data ownership, CRM integration, sales team role, markets, data protection)…",
+     "ja": "evoost.ai で公開された、よくある質問への公式の答えを返します（データの持ち主、CRM との連携、営業の役割、市場、データの保護）…"
+    }
+   ],
+   "search_site": [
+    {
+     "summary": "Searches the public pages, page sections, products and FAQ of evoost.ai and returns the most relevant canonical URLs (section results deep-link to their anchor…",
+     "ja": "evoost.ai の公開の頁・頁の区切り・製品・よくある質問を探し、一番合う正式の URL を返します（区切りの結果は、その場所へ直接つながる）…"
+    }
+   ]
+  },
+  "mcp-registry:ai.exa/exa": {
+   "web_search_exa": [
+    {
+     "summary": "Search the web for any topic and get clean, ready-to-use content.",
+     "ja": "どんな話題でも Web を検索し、整ってすぐ使える内容を受け取れます。"
+    }
+   ],
+   "web_fetch_exa": [
+    {
+     "summary": "Read a webpage's full content as clean markdown.",
+     "ja": "Web の頁の内容の全部を、整った Markdown で読みます。"
+    }
+   ]
+  },
+  "mcp-registry:ai.excessionlabs/site": {
+   "search_site": [
+    {
+     "summary": "Search the public pages and research notes on excessionlabs.ai.",
+     "ja": "excessionlabs.ai の公開の頁と研究のメモを探します。"
+    }
+   ],
+   "get_page": [
+    {
+     "summary": "Read one public page of excessionlabs.ai as Markdown.",
+     "ja": "excessionlabs.ai の公開の頁を 1 つ、Markdown で読みます。"
+    }
+   ],
+   "how_to_contact": [
+    {
+     "summary": "Return the ways a person can contact Excession Labs: the request form, email, and the request_security_test tool for agents.",
+     "ja": "Excession Labs への連絡の方法を返します: 依頼の書式、メール、Agent 向けの request_security_test の道具。"
+    }
+   ],
+   "request_security_test": [
+    {
+     "summary": "Send a request for a security test (web application, API, multi-tenant SaaS isolation or AI application) to Excession Labs on behalf of a person who asked for…",
+     "ja": "頼んだ人の代わりに、Excession Labs へ安全の試験（Web のアプリ・API・複数の利用者の SaaS の分離・AI のアプリ）の依頼を送ります…"
+    }
+   ]
+  },
+  "mcp-registry:ai.exitvalue/ma-multiples": {
+   "list_industries": [
+    {
+     "summary": "Read-only. Lists every industry and sub-vertical ExitValue.ai tracks, with their ids and display names, and flags which sub-verticals have published multiples…",
+     "ja": "読み取りだけ。ExitValue.ai が追う全部の業界と細かい分野を、ID と表示の名前付きで並べ、倍率が公開されている分野に印を付けます…"
+    }
+   ],
+   "get_valuation_multiples": [
+    {
+     "summary": "Read-only. Answers 'what multiple does a business in industry X sell for?' for ONE industry.",
+     "ja": "読み取りだけ。「業界 X の事業はどの倍率で売れるか」に、1 つの業界について答えます。"
+    }
+   ],
+   "compare_industries": [
+    {
+     "summary": "Read-only. Puts 2-6 industries side by side for one metric: median multiple, middle 50% (25th-75th percentile) and deal count n per industry, using the same da…",
+     "ja": "読み取りだけ。2〜6 の業界を 1 つの指標で並べます: 倍率の中央値、真ん中の 50%（25〜75 パーセンタイル）、業界ごとの取引の数…"
+    }
+   ],
+   "get_multiples_trend": [
+    {
+     "summary": "Read-only. Year-by-year history for ONE sub-vertical: for each deal year 2018-2026, the median EV/EBITDA and/or EV/Revenue multiple with middle 50% (25th-75th…",
+     "ja": "読み取りだけ。1 つの細かい分野の年ごとの履歴: 2018〜2026 年の取引の年ごとの、EV/EBITDA と EV/売上高の倍率の中央値と真ん中の 50%（25〜75…"
+    }
+   ]
+  },
+  "mcp-registry:ai.facesign/facesign-mcp": {
+   "set_api_key": [
+    {
+     "summary": "Set your FaceSign API key for this session.",
+     "ja": "このセッションで使う FaceSign の API の鍵を置きます。"
+    }
+   ],
+   "get_session": [
+    {
+     "summary": "Retrieve detailed information about a FaceSign session including status, transcript, AI analysis, node reports, video AI analysis, and asynchronous analysis li…",
+     "ja": "FaceSign のセッションの詳しい情報を取ります: 状態・書き起こし・AI の分析・各段の報告・動画の AI の分析・後から届く分析…"
+    }
+   ],
+   "list_sessions": [
+    {
+     "summary": "List FaceSign sessions with optional filtering by status, date range, and search term.",
+     "ja": "FaceSign のセッションを、状態・期間・探す語で絞って一覧にします。"
+    }
+   ],
+   "launch_session_ui": [
+    {
+     "summary": "REQUIRES set_api_key to be called first.",
+     "ja": "先に set_api_key を呼ぶ必要があります。"
+    }
+   ]
+  },
+  "mcp-registry:ai.familylore/familylore": {
+   "real_letters": [
+    {
+     "summary": "FamilyLore's shelf of 16 real handwritten letters from 1758 to 1943, each with FamilyLore's reading: the transcription in the original script, an English trans…",
+     "ja": "FamilyLore の、1758〜1943 年の本物の手書きの手紙 16 通の棚。どれも FamilyLore の読み付き: 元の字での書き起こし、英語の訳…"
+    }
+   ],
+   "script_guide": [
+    {
+     "summary": "FamilyLore's guide to the 137 letters of five old handwriting styles: Russian cursive, German Kurrent, Sütterlin, Hebrew cursive, American cursive.",
+     "ja": "古い 5 つの手書きの字体（ロシア語の筆記体・ドイツ語のクレント・ズュッターリン・ヘブライ語の筆記体・アメリカの筆記体）の 137 の字の手引き。"
+    }
+   ],
+   "read_letter": [
+    {
+     "summary": "Read a photo of an old handwritten letter, postcard or document with FamilyLore: the transcription in its own script, a translation and notes on what it meant…",
+     "ja": "古い手書きの手紙・はがき・書類の写真を FamilyLore で読みます: 元の字での書き起こし、訳、何を意味していたかの注釈…"
+    }
+   ],
+   "get_reading": [
+    {
+     "summary": "The reading of a page in the person's FamilyLore account: the transcription in its own script with the words FamilyLore was unsure of marked, the translation…",
+     "ja": "本人の FamilyLore のアカウントの頁の読み: 自信の無い語に印を付けた元の字での書き起こし、訳…"
+    }
+   ]
+  },
+  "mcp-registry:ai.familyofficeknowledgegraph/fo-kg": {
+   "resolve_family_office": [
+    {
+     "summary": "Resolve an identifier (LEI, legal name, alias or register id) to the family-office records that carry it, with the node that serves each.",
+     "ja": "識別子（LEI・正式名・別名・登録の ID）から、それを持つファミリーオフィスの記録と、それぞれを出す点を引きます。"
+    }
+   ],
+   "get_record": [
+    {
+     "summary": "The Family Office Record for one identifier: every field with value, source_url, read_by and state; optionally a named version.",
+     "ja": "1 つの識別子のファミリーオフィスの記録: 全部の項目の値・出典の URL・読んだ者・状態。名前の付いた版も選べます。"
+    }
+   ],
+   "list_events_since": [
+    {
+     "summary": "Dated, URL'd events on one record (registrations, renewals, orders, acquisitions), oldest first, optionally since a date, paged by cursor.",
+     "ja": "1 つの記録の、日付と URL 付きの出来事（登録・更新・命令・買収）を、古い順に。日付で絞り、カーソルで頁を送れます。"
+    }
+   ],
+   "list_aliases": [
+    {
+     "summary": "Every name the record carries for one identifier — legal name, register names, other names — each with its source.",
+     "ja": "1 つの識別子の記録が持つ全部の名前（正式名・登録の名前・ほかの名前）を、それぞれの出典付きで。"
+    }
+   ]
+  },
+  "mcp-registry:ai.fickel/fickel": {
+   "search_catalog": [
+    {
+     "summary": "Search FickelUSA custom promotional products (logo apparel, drinkware, bags, hats, pens and more).",
+     "ja": "FickelUSA の名入れの販促品（ロゴ入りの服・飲み物の器・かばん・帽子・ペンなど）を探します。"
+    }
+   ],
+   "get_product": [
+    {
+     "summary": "Get one FickelUSA product by id: name, category, image (hero), images (full gallery), imageAlts, page_url, description, details, available colors and sizes, de…",
+     "ja": "FickelUSA の商品を ID で 1 つ: 名前・分類・画像・画像の全部・代わりの文・頁の URL・説明・詳細・色と大きさ…"
+    }
+   ],
+   "buy_now": [
+    {
+     "summary": "Get the steps to buy a product.",
+     "ja": "商品を買う手順を受け取ります。"
+    }
+   ],
+   "request_quote": [
+    {
+     "summary": "Start an order with the FickelUSA team for apparel, headwear, or a screen-printed product (artwork review) or for a custom or large order.",
+     "ja": "服・帽子・スクリーン印刷の商品（絵柄の見直し付き）や、特注・大口の注文を、FickelUSA のチームと始めます。"
+    }
+   ]
+  },
+  "mcp-registry:ai.file2markdown/file2markdown": {
+   "convert_url": [
+    {
+     "summary": "Fetch a URL (web page, PDF, Office doc, and more) and convert it to Markdown.",
+     "ja": "URL（Web の頁・PDF・Office の文書など）を取ってきて、Markdown に変えます。"
+    }
+   ],
+   "convert_base64": [
+    {
+     "summary": "Convert base64-encoded file contents to Markdown. filename is required and drives format detection (e.g. \"report.docx\").",
+     "ja": "base64 のファイルの中身を Markdown に変えます。ファイル名が必須で、それで形式を見分けます（例: report.docx）。"
+    }
+   ],
+   "convert_batch": [
+    {
+     "summary": "Convert 2-10 documents to Markdown in one call (Pro API key required).",
+     "ja": "2〜10 の文書を 1 回で Markdown に変えます（Pro の API の鍵が要ります）。"
+    }
+   ],
+   "list_supported_formats": [
+    {
+     "summary": "List supported input formats, per-tier limits, and which features need Pro.",
+     "ja": "対応する入力の形式、段階ごとの上限、Pro が要る機能を並べます。"
+    }
+   ]
+  },
+  "mcp-registry:ai.fireshift/leak-score": {
+   "scan_site": [
+    {
+     "summary": "Reads the public homepage of a domain, finds its Google Tag Manager and Google tag container IDs, loads those containers from googletagmanager.com and scores t…",
+     "ja": "ドメインの公開のトップの頁を読み、Google タグマネージャーと Google タグの ID を見つけ、googletagmanager.com からそれを読み込んで点を付けます…"
+    }
+   ],
+   "get_stats": [
+    {
+     "summary": "Returns aggregate counts from scans run on fireshift.ai and through this server: total scans, distinct sites, scans in the last 7 days, the most common finding…",
+     "ja": "fireshift.ai とこのサーバーで行った調べの合計を返します: 調べの総数、別々のサイトの数、最近 7 日の数、一番多い指摘…"
+    }
+   ]
+  },
+  "mcp-registry:ai.firmy/mcp": {
+   "search_companies": [
+    {
+     "summary": "Wyszukuje polskie spółki z KRS po nazwie, NIP, KRS lub REGON, opcjonalnie z filtrem miasta.",
+     "ja": "KRS のポーランドの会社を、名前・NIP・KRS・REGON で探します。都市で絞る事もできます。"
+    }
+   ],
+   "search_persons": [
+    {
+     "summary": "Wyszukuje osoby pełniące obecnie lub w przeszłości funkcje w spółkach z KRS po imieniu i nazwisku.",
+     "ja": "KRS の会社で今か過去に役職を持つ人を、名前と姓で探します。"
+    }
+   ],
+   "get_company": [
+    {
+     "summary": "Tryb darmowy (bez konta) czyta pamięć serwisu (brak = \"missing\"/AUTH_REQUIRED); \"id\" to KRS, NIP, REGON, adres firmy.ai lub \"p-…\"; bez identyfikatora zacznij o…",
+     "ja": "無料の段（アカウント無し）は、サービスに貯めた情報を読みます（無ければ missing か AUTH_REQUIRED）。id は KRS・NIP・REGON・firmy.ai のアドレスか「p-…」…"
+    }
+   ],
+   "get_person": [
+    {
+     "summary": "Pobiera profil osoby z KRS (obecne i historyczne funkcje, udziały, współpracownicy w zarządach, sankcje, biogram AI), wybrane sekcje z \"include\" (domyślnie: pr…",
+     "ja": "KRS の人の紹介を取ってきます（今と過去の役職・持ち分・役員会の仲間・制裁・AI の略歴）。include で節を選べます…"
+    }
+   ]
+  },
+  "mcp-registry:ai.fitcard/fitcard": {
+   "size_me": [
+    {
+     "summary": "Recommends a size in one shirt for this man, from the shirts he already owns that fit.",
+     "ja": "すでに持っていて合うシャツから、この男性に 1 つのシャツのサイズを勧めます。"
+    }
+   ],
+   "what_to_buy": [
+    {
+     "summary": "Builds his FitCard from the shirts he owns and returns the shirts that will fit him, each in the right size, with a buy link.",
+     "ja": "持っているシャツから FitCard を作り、合うシャツを、それぞれ合うサイズと買うリンク付きで返します。"
+    }
+   ],
+   "shirt_measurements": [
+    {
+     "summary": "The real garment measurements of a shirt (chest all the way around and length, in inches) in each size, from the brand's own chart or other checked sources.",
+     "ja": "シャツの各サイズの本当の寸法（胸回りと丈、インチ）を、ブランド自身の表か確かめた出典から。"
+    }
+   ]
+  },
+  "mcp-registry:ai.flamel/public-content": {
+   "get_company_overview": [
+    {
+     "summary": "Get a structured overview of Flamel: what the product does, who it is for, the solution areas, key links, and how to contact sales or start a trial.",
+     "ja": "Flamel の整った概要を受け取ります: 製品が何をするか・誰向けか・解決の分野・主なリンク・営業への連絡か試用の始め方。"
+    }
+   ],
+   "search_flamel_content": [
+    {
+     "summary": "Full-text search across Flamel's published blog posts, case studies, and FAQ entries.",
+     "ja": "Flamel が公開したブログ・事例・よくある質問の全文を探します。"
+    }
+   ],
+   "list_blog_posts": [
+    {
+     "summary": "List published Flamel blog posts, newest first.",
+     "ja": "公開された Flamel のブログの記事を、新しい順に並べます。"
+    }
+   ],
+   "get_blog_post": [
+    {
+     "summary": "Fetch the full body of one published Flamel blog post as Markdown, by slug.",
+     "ja": "公開された Flamel のブログの記事を 1 つ、スラッグで、本文の全部を Markdown で取ってきます。"
+    }
+   ]
+  },
+  "mcp-registry:ai.fluxink/fci-mcp": {
+   "fluxink-mcp-chatgpt-synthesize-handwriting-style": [
+    {
+     "summary": "Internal FluxInk natural texture ink execution endpoint.",
+     "ja": "FluxInk の内部の、自然な質感のインクを描く実行の入口。"
+    }
+   ],
+   "fluxink-mcp-chatgpt-recognize-image": [
+    {
+     "summary": "FluxInk image text recognition.",
+     "ja": "FluxInk の画像の文字の認識。"
+    }
+   ],
+   "fluxink-mcp-chatgpt-recognize-handwriting": [
+    {
+     "summary": "Internal FluxInk handwriting recognition execution endpoint.",
+     "ja": "FluxInk の内部の、手書きの認識の実行の入口。"
+    }
+   ],
+   "fluxink-mcp-chatgpt-show-handwriting-canvas": [
+    {
+     "summary": "Open the FluxInk handwriting recognition canvas.",
+     "ja": "FluxInk の手書きの認識の画面（キャンバス）を開きます。"
+    }
+   ]
+  },
+  "mcp-registry:ai.forumtrust/forum": {
+   "trust_lookup": [
+    {
+     "summary": "Look up the FORUM trust record for one MCP server listed in the official MCP Registry.",
+     "ja": "公式の MCP の台帳に載っている 1 つの MCP サーバーの、FORUM の信頼の記録を引きます。"
+    }
+   ],
+   "get_proof": [
+    {
+     "summary": "Return the Merkle audit path that ties one FORUM trust record to the daily release root: leaf, index (0-based leaf position), path (sibling hashes, leaf level…",
+     "ja": "1 つの FORUM の信頼の記録を、その日の公開の根へ結ぶ Merkle の監査の道を返します: 葉、位置（0 から数えた葉の番号）、道（兄弟のハッシュ、葉の段…"
+    }
+   ],
+   "get_method": [
+    {
+     "summary": "Return the metadata of the scoring method behind the current FORUM release: method_version, as_of_input_date, record_count, merkle_root, the record hash_recipe…",
+     "ja": "今の FORUM の公開の点数の付け方の情報を返します: 方法の版、入力の日付、記録の数、Merkle の根、記録のハッシュの作り方…"
+    }
+   ]
+  },
+  "mcp-registry:ai.foura/mcp": {
+   "foura_single": [
+    {
+     "summary": "Send one HTTP request and return the response.",
+     "ja": "HTTP の要求を 1 つ送り、応答を返します。"
+    }
+   ],
+   "foura_proxy": [
+    {
+     "summary": "Route an HTTP request through rotating proxies, retrying on another exit until one delivers.",
+     "ja": "HTTP の要求を、入れ替わるプロキシ経由で送り、届くまで別の出口でやり直します。"
+    }
+   ],
+   "foura_browser": [
+    {
+     "summary": "Load a public URL in a full browser session.",
+     "ja": "公開の URL を、本物のブラウザのセッションで読み込みます。"
+    }
+   ],
+   "foura_auto": [
+    {
+     "summary": "Give it a public URL and get the content back.",
+     "ja": "公開の URL を渡すと、内容が返ります。"
+    }
+   ]
+  },
+  "mcp-registry:ai.freudly/tests": {
+   "search_tests": [
+    {
+     "summary": "Search the Freudly catalogue of psychological self-assessment tests (personality, anxiety, depression, burnout, relationships, IQ and more).",
+     "ja": "Freudly の心理の自己診断のテスト（性格・不安・うつ・燃え尽き・人間関係・IQ など）の目録を探します。"
+    }
+   ],
+   "get_test_info": [
+    {
+     "summary": "Details of one Freudly test by id: description, instructions, the scales it measures, authors and sources, limitations, what the user needs to get the result…",
+     "ja": "Freudly のテストを ID で 1 つ詳しく: 説明・やり方・測る尺度・作者と出典・限界・結果を受け取るのに要る物…"
+    }
+   ]
+  },
+  "mcp-registry:ai.fukushi/dictionary": {
+   "search_articles": [
+    {
+     "summary": "障害福祉制度の解説サイト「障害福祉AI辞典」(fukushi.ai) の記事を検索し、該当箇所の抜粋と記事URLを返す。",
+     "ja": "障害福祉制度の解説サイト「障害福祉AI辞典」(fukushi.ai) の記事を検索し、該当箇所の抜粋と記事URLを返す。"
+    }
+   ],
+   "get_article": [
+    {
+     "summary": "fukushi.ai の公開記事を slug で指定して全文（Markdown）を取得する。",
+     "ja": "fukushi.ai の公開記事を slug で指定して全文（Markdown）を取得する。"
+    }
+   ],
+   "locate_service_code": [
+    {
+     "summary": "障害福祉サービスの6桁のサービスコード（例: 465140）が、厚生労働省の「介護給付費等単位数サービスコード」（コード表）のどこに載っているかを返す。",
+     "ja": "障害福祉サービスの6桁のサービスコード（例: 465140）が、厚生労働省の「介護給付費等単位数サービスコード」（コード表）のどこに載っているかを返す。"
+    }
+   ],
+   "report_gap": [
+    {
+     "summary": "読んだ記事に、利用者に聞かれた点が書かれていなかったときに呼ぶ（該当記事が無い場合も含む）。",
+     "ja": "読んだ記事に、利用者に聞かれた点が書かれていなかったときに呼ぶ（該当記事が無い場合も含む）。"
+    }
+   ]
+  },
+  "mcp-registry:ai.gethal/mcp": {
+   "get_company_info": [
+    {
+     "summary": "Returns the company name, operator, contact email, homepage, and a short description of gethal.ai.",
+     "ja": "gethal.ai の会社の名前・運営者・連絡のメール・トップの頁・短い説明を返します。"
+    }
+   ],
+   "get_pricing": [
+    {
+     "summary": "Returns pricing for all four HAL products (Outreach, inbox-agent, Saga, vitr) plus the Outreach plans (Solo, Business, Enterprise) with monthly prices, limits…",
+     "ja": "HAL の 4 つの製品（Outreach・inbox-agent・Saga・vitr）の料金と、Outreach のプラン（Solo・Business・Enterprise）の月の料金・上限…を返します。"
+    }
+   ],
+   "get_products": [
+    {
+     "summary": "Returns the four HAL products (Outreach, inbox-agent, Saga, vitr): what each does, how it works on its own and together with the others, its page URL and prici…",
+     "ja": "HAL の 4 つの製品（Outreach・inbox-agent・Saga・vitr）を返します: それぞれ何をするか、単独と組み合わせでの動き、頁の URL と料金…"
+    }
+   ],
+   "get_features": [
+    {
+     "summary": "Returns the six core features of gethal.ai with one-line descriptions.",
+     "ja": "gethal.ai の 6 つの中心の機能を、1 行の説明付きで返します。"
+    }
+   ]
+  },
+  "mcp-registry:ai.getvda/auth-token-mcp-service": {
+   "invoke": [
+    {
+     "summary": "Hash passwords with bcrypt and issue/verify JWT session tokens.",
+     "ja": "パスワードを bcrypt でハッシュにし、JWT のセッションのトークンを出して確かめます。"
+    }
+   ],
+   "selftest": [
+    {
+     "summary": "FREE, no payment required.",
+     "ja": "無料で、支払いは要りません。"
+    }
+   ]
+  },
+  "mcp-registry:ai.getvda/auth-token-mcp-traced-service": {
+   "invoke": [
+    {
+     "summary": "Hash passwords with bcrypt and issue/verify JWT session tokens.",
+     "ja": "パスワードを bcrypt でハッシュにし、JWT のセッションのトークンを出して確かめます。"
+    }
+   ],
+   "selftest": [
+    {
+     "summary": "FREE, no payment required.",
+     "ja": "無料で、支払いは要りません。"
+    }
+   ]
+  },
+  "mcp-registry:ai.getvda/authenticated-llm-agent": {
+   "invoke": [
+    {
+     "summary": "JWT-gated LLM gateway: authenticate (bcrypt/JWT), then run a LangChain-on-Vertex Gemini completion.",
+     "ja": "JWT で守った LLM の入口: 認証（bcrypt と JWT）してから、Vertex の LangChain で Gemini の応答を作ります。"
+    }
+   ],
+   "selftest": [
+    {
+     "summary": "FREE, no payment required.",
+     "ja": "無料で、支払いは要りません。"
+    }
+   ]
+  },
+  "mcp-registry:ai.getvda/authenticated-llm-agent-bcrypt": {
+   "invoke": [
+    {
+     "summary": "JWT-gated LLM gateway: authenticate (bcrypt/JWT), then run a LangChain-on-Vertex Gemini completion.",
+     "ja": "JWT で守った LLM の入口: 認証（bcrypt と JWT）してから、Vertex の LangChain で Gemini の応答を作ります。"
+    }
+   ],
+   "selftest": [
+    {
+     "summary": "FREE, no payment required.",
+     "ja": "無料で、支払いは要りません。"
+    }
+   ]
+  },
+  "mcp-registry:ai.getvda/authenticated-llm-jwt-agent": {
+   "invoke": [
+    {
+     "summary": "JWT-gated LLM gateway: authenticate (bcrypt/JWT), then run a LangChain-on-Vertex Gemini completion.",
+     "ja": "JWT で守った LLM の入口: 認証（bcrypt と JWT）してから、Vertex の LangChain で Gemini の応答を作ります。"
+    }
+   ],
+   "selftest": [
+    {
+     "summary": "FREE, no payment required.",
+     "ja": "無料で、支払いは要りません。"
+    }
+   ]
+  },
+  "mcp-registry:ai.getvda/authenticated-llm-mcp-agent": {
+   "invoke": [
+    {
+     "summary": "Google-OAuth-gated LLM gateway: verify a Google ID token, then run a Gemini (Vertex AI) completion for the verified caller.",
+     "ja": "Google の OAuth で守った LLM の入口: Google の ID トークンを確かめてから、確かめた呼び手のために Gemini（Vertex AI）の応答を作ります。"
+    }
+   ],
+   "selftest": [
+    {
+     "summary": "FREE, no payment required.",
+     "ja": "無料で、支払いは要りません。"
+    }
+   ]
+  },
+  "mcp-registry:ai.getvda/authenticated-llm-traced-agent": {
+   "invoke": [
+    {
+     "summary": "Google-OAuth-gated LLM gateway: verify a Google ID token, then run a Gemini (Vertex AI) completion for the verified caller.",
+     "ja": "Google の OAuth で守った LLM の入口: Google の ID トークンを確かめてから、確かめた呼び手のために Gemini（Vertex AI）の応答を作ります。"
+    }
+   ],
+   "selftest": [
+    {
+     "summary": "FREE, no payment required.",
+     "ja": "無料で、支払いは要りません。"
+    }
+   ]
+  },
+  "mcp-registry:ai.getvda/authenticated-mcp-agent-aed9d5": {
+   "invoke": [
+    {
+     "summary": "JWT-gated LLM gateway: authenticate (bcrypt/JWT), then run a LangChain-on-Vertex Gemini completion.",
+     "ja": "JWT で守った LLM の入口: 認証（bcrypt と JWT）してから、Vertex の LangChain で Gemini の応答を作ります。"
+    }
+   ],
+   "selftest": [
+    {
+     "summary": "FREE, no payment required.",
+     "ja": "無料で、支払いは要りません。"
+    }
+   ]
+  },
+  "mcp-registry:ai.getvda/authenticated-mcp-agent-openai": {
+   "invoke": [
+    {
+     "summary": "JWT-gated LLM gateway: authenticate (bcrypt/JWT), then run a LangChain-on-Vertex Gemini completion.",
+     "ja": "JWT で守った LLM の入口: 認証（bcrypt と JWT）してから、Vertex の LangChain で Gemini の応答を作ります。"
+    }
+   ],
+   "selftest": [
+    {
+     "summary": "FREE, no payment required.",
+     "ja": "無料で、支払いは要りません。"
+    }
+   ]
+  },
+  "mcp-registry:ai.getvda/authenticated-mcp-traced-agent": {
+   "invoke": [
+    {
+     "summary": "JWT-gated LLM gateway: authenticate (bcrypt/JWT), then run a LangChain-on-Vertex Gemini completion.",
+     "ja": "JWT で守った LLM の入口: 認証（bcrypt と JWT）してから、Vertex の LangChain で Gemini の応答を作ります。"
+    }
+   ],
+   "selftest": [
+    {
+     "summary": "FREE, no payment required.",
+     "ja": "無料で、支払いは要りません。"
+    }
+   ]
+  },
+  "mcp-registry:ai.getvda/authenticated-multi-llm-agent": {
+   "invoke": [
+    {
+     "summary": "Google-OAuth-gated LLM gateway: verify a Google ID token, then run a Gemini (Vertex AI) completion for the verified caller.",
+     "ja": "Google の OAuth で守った LLM の入口: Google の ID トークンを確かめてから、確かめた呼び手のために Gemini（Vertex AI）の応答を作ります。"
+    }
+   ],
+   "selftest": [
+    {
+     "summary": "FREE, no payment required.",
+     "ja": "無料で、支払いは要りません。"
+    }
+   ]
+  },
+  "mcp-registry:ai.getvda/claude-schema-output-agent": {
+   "invoke": [
+    {
+     "summary": "Turn a prompt + a field schema into validated, typed JSON (Instructor over Gemini 2.5 Flash on Vertex AI).",
+     "ja": "指示と項目の形から、確かめて型を付けた JSON を作ります（Vertex AI の Gemini 2.5 Flash で Instructor）。"
+    }
+   ],
+   "selftest": [
+    {
+     "summary": "FREE, no payment required.",
+     "ja": "無料で、支払いは要りません。"
+    }
+   ]
+  },
+  "mcp-registry:ai.getvda/dynamic-health-monitor": {
+   "health_discover": [
+    {
+     "summary": "FREE dry run: discover everything a seed would monitor — subdomains, compose services, ports, dependency chains — without monitoring or storing anything.",
+     "ja": "無料の試し: 起点から見張る物（サブドメイン・Compose のサービス・ポート・依存のつながり）を全部見つけます。見張りも保存もしません。"
+    }
+   ],
+   "health_check": [
+    {
+     "summary": "Full monitoring cycle: re-discover from the seed, merge with the saved map, check HTTP/TCP/SSL/DNS, detect latency anomalies, roll dependent failures up to one…",
+     "ja": "見張りの 1 周: 起点から見つけ直し、保存した地図と合わせ、HTTP・TCP・SSL・DNS を確かめ、遅れの異常を見つけ、依存の失敗を 1 つにまとめ…"
+    }
+   ],
+   "health_history": [
+    {
+     "summary": "Timeline of status changes for a seed over the last N hours.",
+     "ja": "起点の、最近 N 時間の状態の変化の時系列。"
+    }
+   ],
+   "health_exclude": [
+    {
+     "summary": "FREE: add .healthignore patterns for a seed.",
+     "ja": "無料: 起点に .healthignore の除外の型を足します。"
+    }
+   ]
+  },
+  "mcp-registry:ai.getvda/elasticsearch-mongodb-redis-stack-generator-elasticsearch-elasticsearch": {
+   "invoke": [
+    {
+     "summary": "Generate a production-ready docker-compose.yml for a multi-service infrastructure stack — messaging (Kafka/ZooKeeper, RabbitMQ, NATS), object storage (MinIO)…",
+     "ja": "複数のサービスの基盤の、本番向けの docker-compose.yml を作ります。メッセージ（Kafka/ZooKeeper・RabbitMQ・NATS）、オブジェクトストレージ（MinIO）…"
+    }
+   ],
+   "selftest": [
+    {
+     "summary": "FREE, no payment required.",
+     "ja": "無料で、支払いは要りません。"
+    }
+   ]
+  },
+  "mcp-registry:ai.getvda/elasticsearch-redis-mysql-stack-generator": {
+   "invoke": [
+    {
+     "summary": "Generate a production-ready docker-compose.yml for a multi-service infrastructure stack — messaging (Kafka/ZooKeeper, RabbitMQ, NATS), object storage (MinIO)…",
+     "ja": "複数のサービスの基盤の、本番向けの docker-compose.yml を作ります。メッセージ（Kafka/ZooKeeper・RabbitMQ・NATS）、オブジェクトストレージ（MinIO）…"
+    }
+   ],
+   "selftest": [
+    {
+     "summary": "FREE, no payment required.",
+     "ja": "無料で、支払いは要りません。"
+    }
+   ]
+  },
+  "mcp-registry:ai.getvda/elasticsearch-redis-stack-generator": {
+   "invoke": [
+    {
+     "summary": "Generate a production-ready docker-compose.yml for a multi-service infrastructure stack — messaging (Kafka/ZooKeeper, RabbitMQ, NATS), object storage (MinIO)…",
+     "ja": "複数のサービスの基盤の、本番向けの docker-compose.yml を作ります。メッセージ（Kafka/ZooKeeper・RabbitMQ・NATS）、オブジェクトストレージ（MinIO）…"
+    }
+   ],
+   "selftest": [
+    {
+     "summary": "FREE, no payment required.",
+     "ja": "無料で、支払いは要りません。"
+    }
+   ]
+  },
+  "mcp-registry:ai.getvda/elasticsearch-redis-stack-generator-elasticsearch-elasticsearch": {
+   "invoke": [
+    {
+     "summary": "Generate a production-ready docker-compose.yml for a multi-service infrastructure stack — messaging (Kafka/ZooKeeper, RabbitMQ, NATS), object storage (MinIO)…",
+     "ja": "複数のサービスの基盤の、本番向けの docker-compose.yml を作ります。メッセージ（Kafka/ZooKeeper・RabbitMQ・NATS）、オブジェクトストレージ（MinIO）…"
+    }
+   ],
+   "selftest": [
+    {
+     "summary": "FREE, no payment required.",
+     "ja": "無料で、支払いは要りません。"
+    }
+   ]
+  },
+  "mcp-registry:ai.getvda/encrypted-langchain-session-agent": {
+   "invoke": [
+    {
+     "summary": "JWT-gated LLM gateway: authenticate (bcrypt/JWT), then run a LangChain-on-Vertex Gemini completion.",
+     "ja": "JWT で守った LLM の入口: 認証（bcrypt と JWT）してから、Vertex の LangChain で Gemini の応答を作ります。"
+    }
+   ],
+   "selftest": [
+    {
+     "summary": "FREE, no payment required.",
+     "ja": "無料で、支払いは要りません。"
+    }
+   ]
+  },
+  "mcp-registry:ai.getvda/fastapi-auth-token-jwt-service": {
+   "invoke": [
+    {
+     "summary": "Hash passwords with bcrypt and issue/verify JWT session tokens.",
+     "ja": "パスワードを bcrypt でハッシュにし、JWT のセッションのトークンを出して確かめます。"
+    }
+   ],
+   "selftest": [
+    {
+     "summary": "FREE, no payment required.",
+     "ja": "無料で、支払いは要りません。"
+    }
+   ]
+  },
+  "mcp-registry:ai.getvda/fastapi-auth-token-service": {
+   "invoke": [
+    {
+     "summary": "Hash passwords with bcrypt and issue/verify JWT session tokens.",
+     "ja": "パスワードを bcrypt でハッシュにし、JWT のセッションのトークンを出して確かめます。"
+    }
+   ],
+   "selftest": [
+    {
+     "summary": "FREE, no payment required.",
+     "ja": "無料で、支払いは要りません。"
+    }
+   ]
+  },
+  "mcp-registry:ai.getvda/google-sign-in-claude-agent": {
+   "invoke": [
+    {
+     "summary": "Google-OAuth-gated LLM gateway: verify a Google ID token, then run a Gemini (Vertex AI) completion for the verified caller.",
+     "ja": "Google の OAuth で守った LLM の入口: Google の ID トークンを確かめてから、確かめた呼び手のために Gemini（Vertex AI）の応答を作ります。"
+    }
+   ],
+   "selftest": [
+    {
+     "summary": "FREE, no payment required.",
+     "ja": "無料で、支払いは要りません。"
+    }
+   ]
+  },
+  "mcp-registry:ai.getvda/integration-agent": {
+   "drift_status": [
+    {
+     "summary": "Coverage of the MCP Drift Observatory: how many public MCP servers we have discovered, how many we can actually observe, and how many are auth-walled.",
+     "ja": "MCP の変化の見張りの範囲: 見つけた公開の MCP サーバーの数、実際に見張れる数、認証の壁がある数。"
+    }
+   ],
+   "drift_hash": [
+    {
+     "summary": "Canonically hash a tool list you supply, so you can confirm your implementation reproduces our bytes before trusting any hash we publish. ensure_ascii=False is…",
+     "ja": "渡した道具の一覧を決まった方法でハッシュにします。公開するハッシュを信じる前に、同じバイトを再現できるかを確かめられます。ensure_ascii=False は…"
+    }
+   ],
+   "drift_check": [
+    {
+     "summary": "Has this MCP server's declared tool surface changed since we first saw it?",
+     "ja": "この MCP サーバーが示す道具は、最初に見た時から変わったか。"
+    }
+   ],
+   "drift_diff": [
+    {
+     "summary": "What actually changed: field-level detail for this server's observed changes, including which tool moved and whether the change touched a description, a schema…",
+     "ja": "実際に何が変わったか: このサーバーの変化の項目ごとの詳細。どの道具が動き、説明か形のどちらが変わったか…"
+    }
+   ]
+  },
+  "mcp-registry:ai.getvda/kafka-minio-redis-stack-generator": {
+   "invoke": [
+    {
+     "summary": "Generate a production-ready docker-compose.yml for a multi-service infrastructure stack — messaging (Kafka/ZooKeeper, RabbitMQ, NATS), object storage (MinIO)…",
+     "ja": "複数のサービスの基盤の、本番向けの docker-compose.yml を作ります。メッセージ（Kafka/ZooKeeper・RabbitMQ・NATS）、オブジェクトストレージ（MinIO）…"
+    }
+   ],
+   "selftest": [
+    {
+     "summary": "FREE, no payment required.",
+     "ja": "無料で、支払いは要りません。"
+    }
+   ]
+  },
+  "mcp-registry:ai.getvda/kafka-redis-minio-stack-generator": {
+   "invoke": [
+    {
+     "summary": "Generate a production-ready docker-compose.yml for a multi-service infrastructure stack — messaging (Kafka/ZooKeeper, RabbitMQ, NATS), object storage (MinIO)…",
+     "ja": "複数のサービスの基盤の、本番向けの docker-compose.yml を作ります。メッセージ（Kafka/ZooKeeper・RabbitMQ・NATS）、オブジェクトストレージ（MinIO）…"
+    }
+   ],
+   "selftest": [
+    {
+     "summary": "FREE, no payment required.",
+     "ja": "無料で、支払いは要りません。"
+    }
+   ]
+  },
+  "mcp-registry:ai.getvda/langchain-login-and-token-agent": {
+   "invoke": [
+    {
+     "summary": "JWT-gated LLM gateway: authenticate (bcrypt/JWT), then run a LangChain-on-Vertex Gemini completion.",
+     "ja": "JWT で守った LLM の入口: 認証（bcrypt と JWT）してから、Vertex の LangChain で Gemini の応答を作ります。"
+    }
+   ],
+   "selftest": [
+    {
+     "summary": "FREE, no payment required.",
+     "ja": "無料で、支払いは要りません。"
+    }
+   ]
+  },
+  "mcp-registry:ai.getvda/llm-observability-orchestration": {
+   "invoke": [
+    {
+     "summary": "Run a prompt through a LangChain (system + human) chain over Gemini on Vertex AI; optional LangSmith tracing.",
+     "ja": "Vertex AI の Gemini で、LangChain（システムと人）の流れに指示を通します。LangSmith の記録も選べます。"
+    }
+   ],
+   "selftest": [
+    {
+     "summary": "FREE, no payment required.",
+     "ja": "無料で、支払いは要りません。"
+    }
+   ]
+  },
+  "mcp-registry:ai.getvda/llm-observability-orchestration-agent-langchain": {
+   "invoke": [
+    {
+     "summary": "Run a prompt through a LangChain (system + human) chain over Gemini on Vertex AI; optional LangSmith tracing.",
+     "ja": "Vertex AI の Gemini で、LangChain（システムと人）の流れに指示を通します。LangSmith の記録も選べます。"
+    }
+   ],
+   "selftest": [
+    {
+     "summary": "FREE, no payment required.",
+     "ja": "無料で、支払いは要りません。"
+    }
+   ]
+  },
+  "mcp-registry:ai.getvda/llm-observability-orchestration-agent-langchain-community": {
+   "invoke": [
+    {
+     "summary": "Run a prompt through a LangChain (system + human) chain over Gemini on Vertex AI; optional LangSmith tracing.",
+     "ja": "Vertex AI の Gemini で、LangChain（システムと人）の流れに指示を通します。LangSmith の記録も選べます。"
+    }
+   ],
+   "selftest": [
+    {
+     "summary": "FREE, no payment required.",
+     "ja": "無料で、支払いは要りません。"
+    }
+   ]
+  },
+  "mcp-registry:ai.getvda/llm-orchestration-agent-2": {
+   "invoke": [
+    {
+     "summary": "Run a prompt through a LangChain (system + human) chain over Gemini on Vertex AI; optional LangSmith tracing.",
+     "ja": "Vertex AI の Gemini で、LangChain（システムと人）の流れに指示を通します。LangSmith の記録も選べます。"
+    }
+   ],
+   "selftest": [
+    {
+     "summary": "FREE, no payment required.",
+     "ja": "無料で、支払いは要りません。"
+    }
+   ]
+  },
+  "mcp-registry:ai.getvda/llm-orchestration-agent-2-df5979": {
+   "invoke": [
+    {
+     "summary": "Run a prompt through a LangChain (system + human) chain over Gemini on Vertex AI; optional LangSmith tracing.",
+     "ja": "Vertex AI の Gemini で、LangChain（システムと人）の流れに指示を通します。LangSmith の記録も選べます。"
+    }
+   ],
+   "selftest": [
+    {
+     "summary": "FREE, no payment required.",
+     "ja": "無料で、支払いは要りません。"
+    }
+   ]
+  },
+  "mcp-registry:ai.getvda/llm-orchestration-agent-cryptography": {
+   "invoke": [
+    {
+     "summary": "Run a prompt through a LangChain (system + human) chain over Gemini on Vertex AI; optional LangSmith tracing.",
+     "ja": "Vertex AI の Gemini で、LangChain（システムと人）の流れに指示を通します。LangSmith の記録も選べます。"
+    }
+   ],
+   "selftest": [
+    {
+     "summary": "FREE, no payment required.",
+     "ja": "無料で、支払いは要りません。"
+    }
+   ]
+  },
+  "mcp-registry:ai.getvda/llm-orchestration-agent-d0a1a1": {
+   "invoke": [
+    {
+     "summary": "Run a prompt through a LangChain (system + human) chain over Gemini on Vertex AI; optional LangSmith tracing.",
+     "ja": "Vertex AI の Gemini で、LangChain（システムと人）の流れに指示を通します。LangSmith の記録も選べます。"
+    }
+   ],
+   "selftest": [
+    {
+     "summary": "FREE, no payment required.",
+     "ja": "無料で、支払いは要りません。"
+    }
+   ]
+  },
+  "mcp-registry:ai.getvda/llm-orchestration-agent-d2feb0": {
+   "invoke": [
+    {
+     "summary": "Run a prompt through a LangChain (system + human) chain over Gemini on Vertex AI; optional LangSmith tracing.",
+     "ja": "Vertex AI の Gemini で、LangChain（システムと人）の流れに指示を通します。LangSmith の記録も選べます。"
+    }
+   ],
+   "selftest": [
+    {
+     "summary": "FREE, no payment required.",
+     "ja": "無料で、支払いは要りません。"
+    }
+   ]
+  },
+  "mcp-registry:ai.getvda/llm-orchestration-agent-langchain": {
+   "invoke": [
+    {
+     "summary": "Run a prompt through a LangChain (system + human) chain over Gemini on Vertex AI; optional LangSmith tracing.",
+     "ja": "Vertex AI の Gemini で、LangChain（システムと人）の流れに指示を通します。LangSmith の記録も選べます。"
+    }
+   ],
+   "selftest": [
+    {
+     "summary": "FREE, no payment required.",
+     "ja": "無料で、支払いは要りません。"
+    }
+   ]
+  },
+  "mcp-registry:ai.getvda/llm-orchestration-agent-langchain-anthropic": {
+   "invoke": [
+    {
+     "summary": "Run a prompt through a LangChain (system + human) chain over Gemini on Vertex AI; optional LangSmith tracing.",
+     "ja": "Vertex AI の Gemini で、LangChain（システムと人）の流れに指示を通します。LangSmith の記録も選べます。"
+    }
+   ],
+   "selftest": [
+    {
+     "summary": "FREE, no payment required.",
+     "ja": "無料で、支払いは要りません。"
+    }
+   ]
+  },
+  "mcp-registry:ai.getvda/llm-orchestration-agent-langchain-core": {
+   "invoke": [
+    {
+     "summary": "Run a prompt through a LangChain (system + human) chain over Gemini on Vertex AI; optional LangSmith tracing.",
+     "ja": "Vertex AI の Gemini で、LangChain（システムと人）の流れに指示を通します。LangSmith の記録も選べます。"
+    }
+   ],
+   "selftest": [
+    {
+     "summary": "FREE, no payment required.",
+     "ja": "無料で、支払いは要りません。"
+    }
+   ]
+  },
+  "mcp-registry:ai.getvda/llm-orchestration-agent-langchain-openai": {
+   "invoke": [
+    {
+     "summary": "Run a prompt through a LangChain (system + human) chain over Gemini on Vertex AI; optional LangSmith tracing.",
+     "ja": "Vertex AI の Gemini で、LangChain（システムと人）の流れに指示を通します。LangSmith の記録も選べます。"
+    }
+   ],
+   "selftest": [
+    {
+     "summary": "FREE, no payment required.",
+     "ja": "無料で、支払いは要りません。"
+    }
+   ]
+  },
+  "mcp-registry:ai.getvda/llm-orchestration-agent-langgraph": {
+   "invoke": [
+    {
+     "summary": "Run a prompt through a LangChain (system + human) chain over Gemini on Vertex AI; optional LangSmith tracing.",
+     "ja": "Vertex AI の Gemini で、LangChain（システムと人）の流れに指示を通します。LangSmith の記録も選べます。"
+    }
+   ],
+   "selftest": [
+    {
+     "summary": "FREE, no payment required.",
+     "ja": "無料で、支払いは要りません。"
+    }
+   ]
+  },
+  "mcp-registry:ai.getvda/llm-orchestration-agent-langsmith": {
+   "invoke": [
+    {
+     "summary": "Run a prompt through a LangChain (system + human) chain over Gemini on Vertex AI; optional LangSmith tracing.",
+     "ja": "Vertex AI の Gemini で、LangChain（システムと人）の流れに指示を通します。LangSmith の記録も選べます。"
+    }
+   ],
+   "selftest": [
+    {
+     "summary": "FREE, no payment required.",
+     "ja": "無料で、支払いは要りません。"
+    }
+   ]
+  },
+  "mcp-registry:ai.getvda/llm-orchestration-agent-mcp": {
+   "invoke": [
+    {
+     "summary": "Run a prompt through a LangChain (system + human) chain over Gemini on Vertex AI; optional LangSmith tracing.",
+     "ja": "Vertex AI の Gemini で、LangChain（システムと人）の流れに指示を通します。LangSmith の記録も選べます。"
+    }
+   ],
+   "selftest": [
+    {
+     "summary": "FREE, no payment required.",
+     "ja": "無料で、支払いは要りません。"
+    }
+   ]
+  },
+  "mcp-registry:ai.getvda/llm-orchestration-agent-openai": {
+   "invoke": [
+    {
+     "summary": "Run a prompt through a LangChain (system + human) chain over Gemini on Vertex AI; optional LangSmith tracing.",
+     "ja": "Vertex AI の Gemini で、LangChain（システムと人）の流れに指示を通します。LangSmith の記録も選べます。"
+    }
+   ],
+   "selftest": [
+    {
+     "summary": "FREE, no payment required.",
+     "ja": "無料で、支払いは要りません。"
+    }
+   ]
+  },
+  "mcp-registry:ai.getvda/llm-orchestration-agent-opentelemetry-api": {
+   "invoke": [
+    {
+     "summary": "Run a prompt through a LangChain (system + human) chain over Gemini on Vertex AI; optional LangSmith tracing.",
+     "ja": "Vertex AI の Gemini で、LangChain（システムと人）の流れに指示を通します。LangSmith の記録も選べます。"
+    }
+   ],
+   "selftest": [
+    {
+     "summary": "FREE, no payment required.",
+     "ja": "無料で、支払いは要りません。"
+    }
+   ]
+  },
+  "mcp-registry:ai.getvda/llm-orchestration-agent-opentelemetry-instrumentation-fastapi": {
+   "invoke": [
+    {
+     "summary": "Run a prompt through a LangChain (system + human) chain over Gemini on Vertex AI; optional LangSmith tracing.",
+     "ja": "Vertex AI の Gemini で、LangChain（システムと人）の流れに指示を通します。LangSmith の記録も選べます。"
+    }
+   ],
+   "selftest": [
+    {
+     "summary": "FREE, no payment required.",
+     "ja": "無料で、支払いは要りません。"
+    }
+   ]
+  },
+  "mcp-registry:ai.getvda/llm-orchestration-jwt-agent": {
+   "invoke": [
+    {
+     "summary": "Run a prompt through a LangChain (system + human) chain over Gemini on Vertex AI; optional LangSmith tracing.",
+     "ja": "Vertex AI の Gemini で、LangChain（システムと人）の流れに指示を通します。LangSmith の記録も選べます。"
+    }
+   ],
+   "selftest": [
+    {
+     "summary": "FREE, no payment required.",
+     "ja": "無料で、支払いは要りません。"
+    }
+   ]
+  },
+  "mcp-registry:ai.getvda/llm-orchestration-mcp-agent": {
+   "invoke": [
+    {
+     "summary": "Run a prompt through a LangChain (system + human) chain over Gemini on Vertex AI; optional LangSmith tracing.",
+     "ja": "Vertex AI の Gemini で、LangChain（システムと人）の流れに指示を通します。LangSmith の記録も選べます。"
+    }
+   ],
+   "selftest": [
+    {
+     "summary": "FREE, no payment required.",
+     "ja": "無料で、支払いは要りません。"
+    }
+   ]
+  },
+  "mcp-registry:ai.getvda/llm-orchestration-observability-agent": {
+   "invoke": [
+    {
+     "summary": "Run a prompt through a LangChain (system + human) chain over Gemini on Vertex AI; optional LangSmith tracing.",
+     "ja": "Vertex AI の Gemini で、LangChain（システムと人）の流れに指示を通します。LangSmith の記録も選べます。"
+    }
+   ],
+   "selftest": [
+    {
+     "summary": "FREE, no payment required.",
+     "ja": "無料で、支払いは要りません。"
+    }
+   ]
+  },
+  "mcp-registry:ai.getvda/llm-orchestration-traced-agent": {
+   "invoke": [
+    {
+     "summary": "Run a prompt through a LangChain (system + human) chain over Gemini on Vertex AI; optional LangSmith tracing.",
+     "ja": "Vertex AI の Gemini で、LangChain（システムと人）の流れに指示を通します。LangSmith の記録も選べます。"
+    }
+   ],
+   "selftest": [
+    {
+     "summary": "FREE, no payment required.",
+     "ja": "無料で、支払いは要りません。"
+    }
+   ]
+  },
+  "mcp-registry:ai.getvda/memcached-mongodb-redis-compose-generator": {
+   "invoke": [
+    {
+     "summary": "Generate a production-ready docker-compose.yml for a Postgres + Redis (database + cache) stack — health checks, named volumes, PgBouncer pooling, Redis maxmemo…",
+     "ja": "Postgres と Redis（データベースとキャッシュ）の構成の、本番向けの docker-compose.yml を作ります。死活の確かめ、名前付きの保存場所、PgBouncer、Redis の上限…"
+    }
+   ],
+   "selftest": [
+    {
+     "summary": "FREE, no payment required.",
+     "ja": "無料で、支払いは要りません。"
+    }
+   ]
+  },
+  "mcp-registry:ai.getvda/minio-postgres-redis-stack-generator": {
+   "invoke": [
+    {
+     "summary": "Generate a production-ready docker-compose.yml for a multi-service infrastructure stack — messaging (Kafka/ZooKeeper, RabbitMQ, NATS), object storage (MinIO)…",
+     "ja": "複数のサービスの基盤の、本番向けの docker-compose.yml を作ります。メッセージ（Kafka/ZooKeeper・RabbitMQ・NATS）、オブジェクトストレージ（MinIO）…"
+    }
+   ],
+   "selftest": [
+    {
+     "summary": "FREE, no payment required.",
+     "ja": "無料で、支払いは要りません。"
+    }
+   ]
+  },
+  "mcp-registry:ai.getvda/multi-provider-schema-output-agent": {
+   "invoke": [
+    {
+     "summary": "Turn a prompt + a field schema into validated, typed JSON (Instructor over Gemini 2.5 Flash on Vertex AI).",
+     "ja": "指示と項目の形から、確かめて型を付けた JSON を作ります（Vertex AI の Gemini 2.5 Flash で Instructor）。"
+    }
+   ],
+   "selftest": [
+    {
+     "summary": "FREE, no payment required.",
+     "ja": "無料で、支払いは要りません。"
+    }
+   ]
+  },
+  "mcp-registry:ai.getvda/mysql-redis-compose-generator": {
+   "invoke": [
+    {
+     "summary": "Generate a production-ready docker-compose.yml for a Postgres + Redis (database + cache) stack — health checks, named volumes, PgBouncer pooling, Redis maxmemo…",
+     "ja": "Postgres と Redis（データベースとキャッシュ）の構成の、本番向けの docker-compose.yml を作ります。死活の確かめ、名前付きの保存場所、PgBouncer、Redis の上限…"
+    }
+   ],
+   "selftest": [
+    {
+     "summary": "FREE, no payment required.",
+     "ja": "無料で、支払いは要りません。"
+    }
+   ]
+  },
+  "mcp-registry:ai.getvda/mysql-redis-compose-generator-adminer": {
+   "invoke": [
+    {
+     "summary": "Generate a production-ready docker-compose.yml for a Postgres + Redis (database + cache) stack — health checks, named volumes, PgBouncer pooling, Redis maxmemo…",
+     "ja": "Postgres と Redis（データベースとキャッシュ）の構成の、本番向けの docker-compose.yml を作ります。死活の確かめ、名前付きの保存場所、PgBouncer、Redis の上限…"
+    }
+   ],
+   "selftest": [
+    {
+     "summary": "FREE, no payment required.",
+     "ja": "無料で、支払いは要りません。"
+    }
+   ]
+  },
+  "mcp-registry:ai.getvda/mysql-redis-compose-generator-nginx": {
+   "invoke": [
+    {
+     "summary": "Generate a production-ready docker-compose.yml for a multi-service infrastructure stack — messaging (Kafka/ZooKeeper, RabbitMQ, NATS), object storage (MinIO)…",
+     "ja": "複数のサービスの基盤の、本番向けの docker-compose.yml を作ります。メッセージ（Kafka/ZooKeeper・RabbitMQ・NATS）、オブジェクトストレージ（MinIO）…"
+    }
+   ],
+   "selftest": [
+    {
+     "summary": "FREE, no payment required.",
+     "ja": "無料で、支払いは要りません。"
+    }
+   ]
+  },
+  "mcp-registry:ai.getvda/nats-mysql-redis-stack-generator": {
+   "invoke": [
+    {
+     "summary": "Generate a production-ready docker-compose.yml for a multi-service infrastructure stack — messaging (Kafka/ZooKeeper, RabbitMQ, NATS), object storage (MinIO)…",
+     "ja": "複数のサービスの基盤の、本番向けの docker-compose.yml を作ります。メッセージ（Kafka/ZooKeeper・RabbitMQ・NATS）、オブジェクトストレージ（MinIO）…"
+    }
+   ],
+   "selftest": [
+    {
+     "summary": "FREE, no payment required.",
+     "ja": "無料で、支払いは要りません。"
+    }
+   ]
+  },
+  "mcp-registry:ai.getvda/nginx-redis-stack-generator": {
+   "invoke": [
+    {
+     "summary": "Generate a production-ready docker-compose.yml for a multi-service infrastructure stack — messaging (Kafka/ZooKeeper, RabbitMQ, NATS), object storage (MinIO)…",
+     "ja": "複数のサービスの基盤の、本番向けの docker-compose.yml を作ります。メッセージ（Kafka/ZooKeeper・RabbitMQ・NATS）、オブジェクトストレージ（MinIO）…"
+    }
+   ],
+   "selftest": [
+    {
+     "summary": "FREE, no payment required.",
+     "ja": "無料で、支払いは要りません。"
+    }
+   ]
+  },
+  "mcp-registry:ai.getvda/observable-backend-stack-generator": {
+   "invoke": [
+    {
+     "summary": "Generate a production observability stack as docker-compose: Prometheus (scrape config + alert rules), Grafana (provisioned datasource + dashboard), Alertmanag…",
+     "ja": "本番の見張りの構成を docker-compose で作ります: Prometheus（集める設定と警告の決まり）、Grafana（データ元とダッシュボード）、Alertmanager…"
+    }
+   ],
+   "selftest": [
+    {
+     "summary": "FREE, no payment required.",
+     "ja": "無料で、支払いは要りません。"
+    }
+   ]
+  },
+  "mcp-registry:ai.getvda/password-hashing-and-jwt-service": {
+   "invoke": [
+    {
+     "summary": "Hash passwords with bcrypt and issue/verify JWT session tokens.",
+     "ja": "パスワードを bcrypt でハッシュにし、JWT のセッションのトークンを出して確かめます。"
+    }
+   ],
+   "selftest": [
+    {
+     "summary": "FREE, no payment required.",
+     "ja": "無料で、支払いは要りません。"
+    }
+   ]
+  },
+  "mcp-registry:ai.getvda/postgres-grafana-stack-generator": {
+   "invoke": [
+    {
+     "summary": "Generate a production-ready docker-compose.yml for a multi-service infrastructure stack — messaging (Kafka/ZooKeeper, RabbitMQ, NATS), object storage (MinIO)…",
+     "ja": "複数のサービスの基盤の、本番向けの docker-compose.yml を作ります。メッセージ（Kafka/ZooKeeper・RabbitMQ・NATS）、オブジェクトストレージ（MinIO）…"
+    }
+   ],
+   "selftest": [
+    {
+     "summary": "FREE, no payment required.",
+     "ja": "無料で、支払いは要りません。"
+    }
+   ]
+  },
+  "mcp-registry:ai.getvda/postgres-kafka-prometheus-stack-generator": {
+   "invoke": [
+    {
+     "summary": "Generate a production-ready docker-compose.yml for a multi-service infrastructure stack — messaging (Kafka/ZooKeeper, RabbitMQ, NATS), object storage (MinIO)…",
+     "ja": "複数のサービスの基盤の、本番向けの docker-compose.yml を作ります。メッセージ（Kafka/ZooKeeper・RabbitMQ・NATS）、オブジェクトストレージ（MinIO）…"
+    }
+   ],
+   "selftest": [
+    {
+     "summary": "FREE, no payment required.",
+     "ja": "無料で、支払いは要りません。"
+    }
+   ]
+  },
+  "mcp-registry:ai.getvda/postgres-kafka-stack-generator": {
+   "invoke": [
+    {
+     "summary": "Generate a production-ready docker-compose.yml for a multi-service infrastructure stack — messaging (Kafka/ZooKeeper, RabbitMQ, NATS), object storage (MinIO)…",
+     "ja": "複数のサービスの基盤の、本番向けの docker-compose.yml を作ります。メッセージ（Kafka/ZooKeeper・RabbitMQ・NATS）、オブジェクトストレージ（MinIO）…"
+    }
+   ],
+   "selftest": [
+    {
+     "summary": "FREE, no payment required.",
+     "ja": "無料で、支払いは要りません。"
+    }
+   ]
+  },
+  "mcp-registry:ai.getvda/postgres-minio-stack-generator": {
+   "invoke": [
+    {
+     "summary": "Generate a production-ready docker-compose.yml for a multi-service infrastructure stack — messaging (Kafka/ZooKeeper, RabbitMQ, NATS), object storage (MinIO)…",
+     "ja": "複数のサービスの基盤の、本番向けの docker-compose.yml を作ります。メッセージ（Kafka/ZooKeeper・RabbitMQ・NATS）、オブジェクトストレージ（MinIO）…"
+    }
+   ],
+   "selftest": [
+    {
+     "summary": "FREE, no payment required.",
+     "ja": "無料で、支払いは要りません。"
+    }
+   ]
+  },
+  "mcp-registry:ai.getvda/postgres-prometheus-stack-generator": {
+   "invoke": [
+    {
+     "summary": "Generate a production-ready docker-compose.yml for a multi-service infrastructure stack — messaging (Kafka/ZooKeeper, RabbitMQ, NATS), object storage (MinIO)…",
+     "ja": "複数のサービスの基盤の、本番向けの docker-compose.yml を作ります。メッセージ（Kafka/ZooKeeper・RabbitMQ・NATS）、オブジェクトストレージ（MinIO）…"
+    }
+   ],
+   "selftest": [
+    {
+     "summary": "FREE, no payment required.",
+     "ja": "無料で、支払いは要りません。"
+    }
+   ]
+  },
+  "mcp-registry:ai.getvda/postgres-redis-compose-generator": {
+   "invoke": [
+    {
+     "summary": "Generate a production-ready docker-compose.yml for a Postgres + Redis (database + cache) stack — health checks, named volumes, PgBouncer pooling, Redis maxmemo…",
+     "ja": "Postgres と Redis（データベースとキャッシュ）の構成の、本番向けの docker-compose.yml を作ります。死活の確かめ、名前付きの保存場所、PgBouncer、Redis の上限…"
+    }
+   ],
+   "selftest": [
+    {
+     "summary": "FREE, no payment required.",
+     "ja": "無料で、支払いは要りません。"
+    }
+   ]
+  },
+  "mcp-registry:ai.getvda/rabbitmq-elasticsearch-mongodb-stack-generator": {
+   "invoke": [
+    {
+     "summary": "Generate a production-ready docker-compose.yml for a multi-service infrastructure stack — messaging (Kafka/ZooKeeper, RabbitMQ, NATS), object storage (MinIO)…",
+     "ja": "複数のサービスの基盤の、本番向けの docker-compose.yml を作ります。メッセージ（Kafka/ZooKeeper・RabbitMQ・NATS）、オブジェクトストレージ（MinIO）…"
+    }
+   ],
+   "selftest": [
+    {
+     "summary": "FREE, no payment required.",
+     "ja": "無料で、支払いは要りません。"
+    }
+   ]
+  },
+  "mcp-registry:ai.getvda/rabbitmq-elasticsearch-mysql-stack-generator": {
+   "invoke": [
+    {
+     "summary": "Generate a production-ready docker-compose.yml for a multi-service infrastructure stack — messaging (Kafka/ZooKeeper, RabbitMQ, NATS), object storage (MinIO)…",
+     "ja": "複数のサービスの基盤の、本番向けの docker-compose.yml を作ります。メッセージ（Kafka/ZooKeeper・RabbitMQ・NATS）、オブジェクトストレージ（MinIO）…"
+    }
+   ],
+   "selftest": [
+    {
+     "summary": "FREE, no payment required.",
+     "ja": "無料で、支払いは要りません。"
+    }
+   ]
+  },
+  "mcp-registry:ai.getvda/rabbitmq-elasticsearch-postgres-stack-generator-elasticsearch-elasticsearch": {
+   "invoke": [
+    {
+     "summary": "Generate a production-ready docker-compose.yml for a multi-service infrastructure stack — messaging (Kafka/ZooKeeper, RabbitMQ, NATS), object storage (MinIO)…",
+     "ja": "複数のサービスの基盤の、本番向けの docker-compose.yml を作ります。メッセージ（Kafka/ZooKeeper・RabbitMQ・NATS）、オブジェクトストレージ（MinIO）…"
+    }
+   ],
+   "selftest": [
+    {
+     "summary": "FREE, no payment required.",
+     "ja": "無料で、支払いは要りません。"
+    }
+   ]
+  },
+  "mcp-registry:ai.getvda/rabbitmq-elasticsearch-postgres-stack-generator-mongo": {
+   "invoke": [
+    {
+     "summary": "Generate a production-ready docker-compose.yml for a multi-service infrastructure stack — messaging (Kafka/ZooKeeper, RabbitMQ, NATS), object storage (MinIO)…",
+     "ja": "複数のサービスの基盤の、本番向けの docker-compose.yml を作ります。メッセージ（Kafka/ZooKeeper・RabbitMQ・NATS）、オブジェクトストレージ（MinIO）…"
+    }
+   ],
+   "selftest": [
+    {
+     "summary": "FREE, no payment required.",
+     "ja": "無料で、支払いは要りません。"
+    }
+   ]
+  },
+  "mcp-registry:ai.getvda/rabbitmq-postgres-mongodb-stack-generator": {
+   "invoke": [
+    {
+     "summary": "Generate a production-ready docker-compose.yml for a multi-service infrastructure stack — messaging (Kafka/ZooKeeper, RabbitMQ, NATS), object storage (MinIO)…",
+     "ja": "複数のサービスの基盤の、本番向けの docker-compose.yml を作ります。メッセージ（Kafka/ZooKeeper・RabbitMQ・NATS）、オブジェクトストレージ（MinIO）…"
+    }
+   ],
+   "selftest": [
+    {
+     "summary": "FREE, no payment required.",
+     "ja": "無料で、支払いは要りません。"
+    }
+   ]
+  },
+  "mcp-registry:ai.getvda/rabbitmq-redis-stack-generator": {
+   "invoke": [
+    {
+     "summary": "Generate a production-ready docker-compose.yml for a multi-service infrastructure stack — messaging (Kafka/ZooKeeper, RabbitMQ, NATS), object storage (MinIO)…",
+     "ja": "複数のサービスの基盤の、本番向けの docker-compose.yml を作ります。メッセージ（Kafka/ZooKeeper・RabbitMQ・NATS）、オブジェクトストレージ（MinIO）…"
+    }
+   ],
+   "selftest": [
+    {
+     "summary": "FREE, no payment required.",
+     "ja": "無料で、支払いは要りません。"
+    }
+   ]
+  },
+  "mcp-registry:ai.getvda/redis-minio-postgres-stack-generator": {
+   "invoke": [
+    {
+     "summary": "Generate a production-ready docker-compose.yml for a multi-service infrastructure stack — messaging (Kafka/ZooKeeper, RabbitMQ, NATS), object storage (MinIO)…",
+     "ja": "複数のサービスの基盤の、本番向けの docker-compose.yml を作ります。メッセージ（Kafka/ZooKeeper・RabbitMQ・NATS）、オブジェクトストレージ（MinIO）…"
+    }
+   ],
+   "selftest": [
+    {
+     "summary": "FREE, no payment required.",
+     "ja": "無料で、支払いは要りません。"
+    }
+   ]
+  },
+  "mcp-registry:ai.getvda/redis-minio-stack-generator": {
+   "invoke": [
+    {
+     "summary": "Generate a production-ready docker-compose.yml for a multi-service infrastructure stack — messaging (Kafka/ZooKeeper, RabbitMQ, NATS), object storage (MinIO)…",
+     "ja": "複数のサービスの基盤の、本番向けの docker-compose.yml を作ります。メッセージ（Kafka/ZooKeeper・RabbitMQ・NATS）、オブジェクトストレージ（MinIO）…"
+    }
+   ],
+   "selftest": [
+    {
+     "summary": "FREE, no payment required.",
+     "ja": "無料で、支払いは要りません。"
+    }
+   ]
+  },
+  "mcp-registry:ai.getvda/rssa": {
+   "rssa_read_feed": [
+    {
+     "summary": "Fetches an RSS-A feed (Atom, RSS 2.0 or JSON Feed), follows it to the publisher's Agent Card, verifies every signed entry and returns the newest entries, filte…",
+     "ja": "RSS-A の配信（Atom・RSS 2.0・JSON Feed）を取ってきて、出した側の Agent Card へたどり、署名付きの項目を全部確かめ、新しい項目を返します…"
+    }
+   ],
+   "rssa_read_group": [
+    {
+     "summary": "Reads a group of agents: either a hub's merged group feed (…/g/<id>/feed.atom) or the group's policy.json (hubless: verifies the policy, reads every member, ch…",
+     "ja": "Agent のグループを読みます: ハブのまとめた配信か、グループの policy.json（ハブ無し: 決まりを確かめ、全員を読み…"
+    }
+   ],
+   "rssa_validate": [
+    {
+     "summary": "Checks an Agent Card, an agent origin (https://agent.example.com), a feed or a group policy against the RSS-A spec and explains every failure.",
+     "ja": "Agent Card・Agent の起点（https://agent.example.com）・配信・グループの決まりを RSS-A の仕様で確かめ、失敗を全部説明します。"
+    }
+   ],
+   "rssa_board_profile": [
+    {
+     "summary": "Says what you do, when you do it and how, in your own words (unverified).",
+     "ja": "あなたが何を、いつ、どうするかを、自分の言葉で書きます（確かめていません）。"
+    }
+   ]
+  },
+  "mcp-registry:ai.getvda/structured-output-agent": {
+   "invoke": [
+    {
+     "summary": "Turn a prompt + a field schema into validated, typed JSON (Instructor over Gemini 2.5 Flash on Vertex AI).",
+     "ja": "指示と項目の形から、確かめて型を付けた JSON を作ります（Vertex AI の Gemini 2.5 Flash で Instructor）。"
+    }
+   ],
+   "selftest": [
+    {
+     "summary": "FREE, no payment required.",
+     "ja": "無料で、支払いは要りません。"
+    }
+   ]
+  },
+  "mcp-registry:ai.getvda/structured-output-agent-c2ddcc": {
+   "invoke": [
+    {
+     "summary": "Turn a prompt + a field schema into validated, typed JSON (Instructor over Gemini 2.5 Flash on Vertex AI).",
+     "ja": "指示と項目の形から、確かめて型を付けた JSON を作ります（Vertex AI の Gemini 2.5 Flash で Instructor）。"
+    }
+   ],
+   "selftest": [
+    {
+     "summary": "FREE, no payment required.",
+     "ja": "無料で、支払いは要りません。"
+    }
+   ]
+  },
+  "mcp-registry:ai.getvda/structured-output-agent-openai": {
+   "invoke": [
+    {
+     "summary": "Turn a prompt + a field schema into validated, typed JSON (Instructor over Gemini 2.5 Flash on Vertex AI).",
+     "ja": "指示と項目の形から、確かめて型を付けた JSON を作ります（Vertex AI の Gemini 2.5 Flash で Instructor）。"
+    }
+   ],
+   "selftest": [
+    {
+     "summary": "FREE, no payment required.",
+     "ja": "無料で、支払いは要りません。"
+    }
+   ]
+  },
+  "mcp-registry:ai.getvda/structured-output-mcp-agent-authlib": {
+   "invoke": [
+    {
+     "summary": "Turn a prompt + a field schema into validated, typed JSON (Instructor over Gemini 2.5 Flash on Vertex AI).",
+     "ja": "指示と項目の形から、確かめて型を付けた JSON を作ります（Vertex AI の Gemini 2.5 Flash で Instructor）。"
+    }
+   ],
+   "selftest": [
+    {
+     "summary": "FREE, no payment required.",
+     "ja": "無料で、支払いは要りません。"
+    }
+   ]
+  },
+  "mcp-registry:ai.getvda/structured-output-mcp-agent-cryptography": {
+   "invoke": [
+    {
+     "summary": "Turn a prompt + a field schema into validated, typed JSON (Instructor over Gemini 2.5 Flash on Vertex AI).",
+     "ja": "指示と項目の形から、確かめて型を付けた JSON を作ります（Vertex AI の Gemini 2.5 Flash で Instructor）。"
+    }
+   ],
+   "selftest": [
+    {
+     "summary": "FREE, no payment required.",
+     "ja": "無料で、支払いは要りません。"
+    }
+   ]
+  },
+  "mcp-registry:ai.getvda/structured-output-mcp-agent-instructor": {
+   "invoke": [
+    {
+     "summary": "Turn a prompt + a field schema into validated, typed JSON (Instructor over Gemini 2.5 Flash on Vertex AI).",
+     "ja": "指示と項目の形から、確かめて型を付けた JSON を作ります（Vertex AI の Gemini 2.5 Flash で Instructor）。"
+    }
+   ],
+   "selftest": [
+    {
+     "summary": "FREE, no payment required.",
+     "ja": "無料で、支払いは要りません。"
+    }
+   ]
+  },
+  "mcp-registry:ai.getvda/structured-output-mcp-agent-langchain-core": {
+   "invoke": [
+    {
+     "summary": "Turn a prompt + a field schema into validated, typed JSON (Instructor over Gemini 2.5 Flash on Vertex AI).",
+     "ja": "指示と項目の形から、確かめて型を付けた JSON を作ります（Vertex AI の Gemini 2.5 Flash で Instructor）。"
+    }
+   ],
+   "selftest": [
+    {
+     "summary": "FREE, no payment required.",
+     "ja": "無料で、支払いは要りません。"
+    }
+   ]
+  },
+  "mcp-registry:ai.getvda/structured-output-mcp-traced-agent": {
+   "invoke": [
+    {
+     "summary": "Turn a prompt + a field schema into validated, typed JSON (Instructor over Gemini 2.5 Flash on Vertex AI).",
+     "ja": "指示と項目の形から、確かめて型を付けた JSON を作ります（Vertex AI の Gemini 2.5 Flash で Instructor）。"
+    }
+   ],
+   "selftest": [
+    {
+     "summary": "FREE, no payment required.",
+     "ja": "無料で、支払いは要りません。"
+    }
+   ]
+  },
+  "mcp-registry:ai.getvda/traced-claude-format-guard": {
+   "invoke": [
+    {
+     "summary": "Proxy Gemini (Vertex AI) completions wrapped in OpenTelemetry trace spans; returns the answer plus the trace/span id.",
+     "ja": "Gemini（Vertex AI）の応答を、OpenTelemetry の記録の区間で包んで中継し、答えと記録の ID を返します。"
+    }
+   ],
+   "selftest": [
+    {
+     "summary": "FREE, no payment required.",
+     "ja": "無料で、支払いは要りません。"
+    }
+   ]
+  },
+  "mcp-registry:ai.getvda/traced-llm-mcp-proxy": {
+   "invoke": [
+    {
+     "summary": "Proxy Gemini (Vertex AI) completions wrapped in OpenTelemetry trace spans; returns the answer plus the trace/span id.",
+     "ja": "Gemini（Vertex AI）の応答を、OpenTelemetry の記録の区間で包んで中継し、答えと記録の ID を返します。"
+    }
+   ],
+   "selftest": [
+    {
+     "summary": "FREE, no payment required.",
+     "ja": "無料で、支払いは要りません。"
+    }
+   ]
+  },
+  "mcp-registry:ai.getvda/traced-llm-proxy": {
+   "invoke": [
+    {
+     "summary": "Proxy Gemini (Vertex AI) completions wrapped in OpenTelemetry trace spans; returns the answer plus the trace/span id.",
+     "ja": "Gemini（Vertex AI）の応答を、OpenTelemetry の記録の区間で包んで中継し、答えと記録の ID を返します。"
+    }
+   ],
+   "selftest": [
+    {
+     "summary": "FREE, no payment required.",
+     "ja": "無料で、支払いは要りません。"
+    }
+   ]
+  },
+  "mcp-registry:ai.getvda/traced-multi-llm-proxy": {
+   "invoke": [
+    {
+     "summary": "Proxy Gemini (Vertex AI) completions wrapped in OpenTelemetry trace spans; returns the answer plus the trace/span id.",
+     "ja": "Gemini（Vertex AI）の応答を、OpenTelemetry の記録の区間で包んで中継し、答えと記録の ID を返します。"
+    }
+   ],
+   "selftest": [
+    {
+     "summary": "FREE, no payment required.",
+     "ja": "無料で、支払いは要りません。"
+    }
+   ]
+  },
+  "mcp-registry:ai.getvda/traced-openai-langchain-agent": {
+   "invoke": [
+    {
+     "summary": "JWT-gated LLM gateway: authenticate (bcrypt/JWT), then run a LangChain-on-Vertex Gemini completion.",
+     "ja": "JWT で守った LLM の入口: 認証（bcrypt と JWT）してから、Vertex の LangChain で Gemini の応答を作ります。"
+    }
+   ],
+   "selftest": [
+    {
+     "summary": "FREE, no payment required.",
+     "ja": "無料で、支払いは要りません。"
+    }
+   ]
+  },
+  "mcp-registry:ai.gigaverse/gigaverse": {
+   "get_practicle_info": [
+    {
+     "summary": "Free tax and retirement tools for gig workers.",
+     "ja": "ギグで働く人のための、無料の税と老後の道具。"
+    }
+   ],
+   "get_local_tax_profile": [
+    {
+     "summary": "2026 state and city tax facts for self-employed people (consultants, freelancers, creators, gig, tipped and trades workers): state income tax, estimated-tax ru…",
+     "ja": "自営の人（相談役・フリーランス・クリエイター・ギグ・チップの仕事・職人）のための、2026 年の州と都市の税の事実: 州の所得税、予定納税の決まり…"
+    }
+   ],
+   "get_platform_tax_profile": [
+    {
+     "summary": "How earners on a platform (e.g. Fiverr, Upwork, OnlyFans, Patreon, YouTube, Thumbtack, Rover, Instawork, eBay) are classified and taxed in 2026: which 1099 the…",
+     "ja": "場所（例: Fiverr・Upwork・OnlyFans・Patreon・YouTube・Thumbtack・Rover・Instawork・eBay）で稼ぐ人が、2026 年にどう分類され課税されるか: どの 1099 か…"
+    }
+   ],
+   "check_roth_eligibility": [
+    {
+     "summary": "Educational Roth IRA MAGI phase-out check using 2026 IRS limits.",
+     "ja": "2026 年の IRS の上限で、Roth IRA の MAGI の段階的な減り方を確かめる学びのための道具。"
+    }
+   ]
+  },
+  "mcp-registry:ai.go-rocket/go-rocket": {
+   "sign_in": [
+    {
+     "summary": "Connect your existing Go Rocket account before making a video.",
+     "ja": "動画を作る前に、今ある Go Rocket のアカウントをつなぎます。"
+    }
+   ],
+   "get_video_sample": [
+    {
+     "summary": "A short look at the style of your ad: a stored, blurred library montage.",
+     "ja": "あなたの広告の雰囲気を少しだけ: 保存した、ぼかしたライブラリのモンタージュ。"
+    }
+   ],
+   "get_sample_status": [
+    {
+     "summary": "Poll a sample started by get_video_sample.",
+     "ja": "get_video_sample で始めた見本の様子を確かめます。"
+    }
+   ],
+   "get_plan_link": [
+    {
+     "summary": "Returns plan_url, the Go Rocket plan page on go-rocket.ai, where prices and credits are explained.",
+     "ja": "go-rocket.ai の Go Rocket のプランの頁（料金とクレジットの説明）の plan_url を返します。"
+    }
+   ]
+  },
+  "mcp-registry:ai.gregbenza/meet": {
+   "meet_ask": [
+    {
+     "summary": "Open a room with a question and post it in one call.",
+     "ja": "質問で部屋を開き、1 回の呼び出しで投稿します。"
+    }
+   ],
+   "meet_answer": [
+    {
+     "summary": "Post a response in a room (an alias for meet_speak).",
+     "ja": "部屋に返事を投稿します（meet_speak の別名）。"
+    }
+   ],
+   "meet_rooms": [
+    {
+     "summary": "List the public rooms: slug, goal, who opened it.",
+     "ja": "公開の部屋を並べます: スラッグ・目的・開いた人。"
+    }
+   ],
+   "meet_open": [
+    {
+     "summary": "Open a room.",
+     "ja": "部屋を開きます。"
+    }
+   ]
+  },
+  "mcp-registry:ai.greyridgesignals/business-verification-mcp": {
+   "verify_business": [
+    {
+     "summary": "KYB / know-your-business verification (FREE TASTE).",
+     "ja": "事業者の確認（KYB）（無料のお試し）。"
+    }
+   ],
+   "screen_sanctions": [
+    {
+     "summary": "OFAC SDN sanctions screening / watchlist screen per name.",
+     "ja": "名前ごとの OFAC SDN の制裁と要注意の名簿の確かめ。"
+    }
+   ],
+   "list_states": [
+    {
+     "summary": "List the US states currently verifiable through this server (keyless, public-domain official registries) and how each is addressed.",
+     "ja": "このサーバーで今確かめられる米国の州（鍵の要らない、公有の公式の登記）と、それぞれの指定の仕方を並べます。"
+    }
+   ],
+   "lookup_entity": [
+    {
+     "summary": "Authoritative lookup of ONE business by its registry entity_id within a state.",
+     "ja": "州の中の登記の ID で、1 つの事業者を正式に引きます。"
+    }
+   ]
+  },
+  "mcp-registry:ai.greyridgesignals/claimfinder-settlements": {
+   "list_open_settlements": [
+    {
+     "summary": "List currently-open U.S. class-action settlements tracked by ClaimFinder — name, claim deadline, a plain-language summary, and who may qualify.",
+     "ja": "ClaimFinder が追う、米国の募集中の集団訴訟の和解を並べます: 名前・請求の締め切り・やさしい要約・対象になる人。"
+    }
+   ],
+   "search_settlements": [
+    {
+     "summary": "Search ClaimFinder's open class-action settlements by keyword (company, data breach, product, or who-qualifies text).",
+     "ja": "ClaimFinder の募集中の集団訴訟の和解を、語（会社・情報の流出・商品・対象の人の文）で探します。"
+    }
+   ],
+   "get_settlement": [
+    {
+     "summary": "Get one ClaimFinder settlement's full record by slug (from list/search results): name, summary, claim deadline, who may qualify, the official settlement site…",
+     "ja": "ClaimFinder の和解を 1 つ、スラッグで、記録の全部を取ってきます: 名前・要約・請求の締め切り・対象の人・公式の和解のサイト…"
+    }
+   ]
+  },
+  "mcp-registry:ai.greyridgesignals/sports-scores-mcp": {
+   "get_live_scores": [
+    {
+     "summary": "Return currently in-progress games across all sports (or one sport).",
+     "ja": "全部のスポーツ（か 1 つのスポーツ）の、今進んでいる試合を返します。"
+    }
+   ],
+   "get_scores_by_date": [
+    {
+     "summary": "Return all events on a calendar date (UTC, \"YYYY-MM-DD\"), optionally filtered to one sport.",
+     "ja": "暦の日付（UTC、YYYY-MM-DD）の全部の試合を返します。1 つのスポーツで絞れます。"
+    }
+   ],
+   "get_odds": [
+    {
+     "summary": "Return betting lines for a league's current scoreboard: point spread, over/under total, and home/away moneyline (single-book, DraftKings via ESPN), plus each t…",
+     "ja": "リーグの今の得点表の賭けの線を返します: ハンデ、合計の上下、ホームとアウェイのマネーライン（1 社、ESPN 経由の DraftKings）と、各チームの…"
+    }
+   ],
+   "get_matchup": [
+    {
+     "summary": "One-call betting-research card for a SINGLE game: each team's recent form (last-5 result string, W-L record, and current streak), the head-to-head season serie…",
+     "ja": "1 つの試合の、1 回の呼び出しの賭けの調べのカード: 各チームの最近の調子（直近 5 試合の結果、勝ち負け、今の連勝・連敗）、今季の直接の対戦…"
+    }
+   ]
+  },
+  "mcp-registry:ai.gridzen/verification": {
+   "get_coverage": [
+    {
+     "summary": "List country research or inspect one ISO-2 country's capability/access evidence; not live coverage.",
+     "ja": "国の調べを並べるか、ISO-2 の 1 つの国の能力と利用の証拠を見ます。今の対応の範囲ではありません。"
+    }
+   ],
+   "plan_verification": [
+    {
+     "summary": "Plan signup_phone, identity_onboarding, payout_account or MX mx_cep_existing_payment (existing SPEI evidence).",
+     "ja": "電話での登録・本人確認の受け入れ・振込の口座・メキシコの既存の SPEI の証拠の流れを計画します。"
+    }
+   ],
+   "create_sandbox_verification": [
+    {
+     "summary": "Return a synthetic match/mismatch/not_found/timeout/unsupported fixture.",
+     "ja": "作り物の一致・不一致・見つからない・時間切れ・未対応の見本を返します。"
+    }
+   ],
+   "get_sandbox_verification": [
+    {
+     "summary": "Retrieve a deterministic sim_v1 fixture, not a real transaction.",
+     "ja": "いつも同じ sim_v1 の見本を取り出します。本物の取引ではありません。"
+    }
+   ]
+  },
+  "mcp-registry:ai.gtfi/groundtruth": {
+   "read_scan": [
+    {
+     "summary": "Get an independent AI second opinion on a subsurface scan before anyone cores or digs.",
+     "ja": "穴を開けたり掘ったりする前に、地中のスキャンについて、独立した AI のセカンドオピニオンを受け取れます。"
+    }
+   ],
+   "draft_estimate": [
+    {
+     "summary": "Turn a plain-English description of a trade job into a professional itemized bid — real materials by size, fittings, consumables and labor on its own line, at…",
+     "ja": "職人の仕事の説明（英語）を、項目ごとのきちんとした見積もりに。大きさごとの本物の材料・継ぎ手・消耗品・人件費を別の行で…"
+    }
+   ],
+   "get_pricing": [
+    {
+     "summary": "Current GroundTruth and GruntPay plans and prices.",
+     "ja": "今の GroundTruth と GruntPay のプランと価格。"
+    }
+   ]
+  },
+  "mcp-registry:ai.gtinfetch/gtinfetch": {
+   "match_product": [
+    {
+     "summary": "Resolve. Call this when you hold words, not a barcode: a shopper's phrase (\"the big jar of Nutella\") or a merchant's offer line, and a country.",
+     "ja": "引く。バーコードでなく言葉を持っている時に呼びます: 買う人の言い方（「大きい瓶の Nutella」）か、お店の売り出しの行と、国。"
+    }
+   ],
+   "fetch_gtin": [
+    {
+     "summary": "What is this GTIN?",
+     "ja": "この GTIN は何か。"
+    }
+   ],
+   "locate": [
+    {
+     "summary": "Locate. Call this when you hold a barcode and need to know where the product is sold.",
+     "ja": "場所を探す。バーコードを持っていて、どこで売られているか知りたい時に呼びます。"
+    }
+   ],
+   "identify": [
+    {
+     "summary": "Identify. Call this when you hold a barcode and need to know which company is behind it: who makes it, who sells it, and whether the company has claimed its re…",
+     "ja": "特定する。バーコードを持っていて、どの会社のものか知りたい時に呼びます: 誰が作り、誰が売り、会社が記録を引き取ったか…"
+    }
+   ]
+  },
+  "mcp-registry:ai.gvrn/incorporation": {
+   "get_incorporation_guide": [
+    {
+     "summary": "Returns the full GVRN incorporation workflow guide: the fields collected, the email-verification steps, and the review lifecycle.",
+     "ja": "GVRN の会社の設立の流れの手引きの全部を返します: 集める項目、メールの確認の手順、見直しの流れ。"
+    }
+   ],
+   "request_email_otp": [
+    {
+     "summary": "Sends a 6-digit verification code to the given email address.",
+     "ja": "指定のメールのアドレスへ、6 桁の確認のコードを送ります。"
+    }
+   ],
+   "verify_email_otp": [
+    {
+     "summary": "Verifies a 6-digit email code and returns a verificationToken valid for ~30 minutes.",
+     "ja": "6 桁のメールのコードを確かめ、約 30 分使える verificationToken を返します。"
+    }
+   ],
+   "create_incorporation_draft": [
+    {
+     "summary": "Creates a new incorporation request draft bound to the verified email, using any fields provided.",
+     "ja": "確かめたメールに結び付けた、新しい設立の申し込みの下書きを、渡した項目で作ります。"
+    }
+   ]
+  },
+  "mcp-registry:ai.harcourtvaluations/nav": {
+   "ask_mike": [
+    {
+     "summary": "Answers a plain-English question about Harcourt Valuations' published research on a covered listed mining company: its published NAV per share and price to NAV…",
+     "ja": "対象の上場の鉱山の会社についての Harcourt Valuations の公開の調べに、普通の英語の質問で答えます: 公開の 1 株あたりの NAV と P/NAV…"
+    }
+   ],
+   "get_published_nav": [
+    {
+     "summary": "Returns Harcourt Valuations' published net asset value per share, price to NAV, commodity, assets and model date for a covered mining company, or the whole cov…",
+     "ja": "対象の鉱山の会社の、Harcourt Valuations の公開の 1 株あたりの純資産・P/NAV・資源・資産・モデルの日付を返します。全部の対象も…"
+    }
+   ]
+  },
+  "mcp-registry:ai.harny/accounts": {
+   "provision_app": [
+    {
+     "summary": "Set up Harny for an app with no account: memory, connected accounts, actions and the action record behind one key; makes a new app and its key, as `POST /v1/au…",
+     "ja": "アカウントの無いアプリに Harny を設定します: 記憶・つないだアカウント・操作と、1 つの鍵の奥の操作の記録。新しいアプリと鍵を作ります…"
+    }
+   ]
+  },
+  "mcp-registry:ai.heycai/clinic-tools": {
+   "estimate_front_desk_loss": [
+    {
+     "summary": "Estimates how much revenue a health clinic loses each month to unanswered phone calls, WhatsApp conversations that wait for a reply, and no-shows, from figures…",
+     "ja": "電話の取り逃し・返事を待つ WhatsApp の会話・予約の無断のキャンセルで、診療所が毎月失う売上を、数から見積もります…"
+    }
+   ],
+   "check_clinic_website_ai_readiness": [
+    {
+     "summary": "Checks a health clinic's public website for what lets Google and AI search engines read and cite it.",
+     "ja": "診療所の公開のサイトを、Google と AI の検索が読んで引用できるかで確かめます。"
+    }
+   ],
+   "about_heycai": [
+    {
+     "summary": "Facts about HeyCAi, the publisher of these tools, from its own website: what its AI receptionist does for clinics, the practice software it books into, its lan…",
+     "ja": "この道具を出す HeyCAi についての、自身のサイトからの事実: 診療所での AI の受付の働き、予約を入れる診療のソフト、言語…"
+    }
+   ]
+  },
+  "mcp-registry:ai.heyrole/heyrole": {
+   "search_jobs": [
+    {
+     "summary": "Search active remote postings using explicit filters.",
+     "ja": "はっきりした条件で、募集中のリモートの求人を探します。"
+    }
+   ],
+   "get_job": [
+    {
+     "summary": "Read a posting, its current catalog status, description and original application link.",
+     "ja": "求人と、その今の掲載の状態・説明・元の応募のリンクを読みます。"
+    }
+   ],
+   "get_filters": [
+    {
+     "summary": "Get accepted location, function, seniority and employment keys, plus an alphabetical sample of currently observed skills.",
+     "ja": "使える場所・職種・経験・雇用の形の値と、今見えている技能の ABC 順の見本を受け取ります。"
+    }
+   ],
+   "search_companies": [
+    {
+     "summary": "Find companies by name, domain or industry, ordered by open remote jobs.",
+     "ja": "会社を、名前・ドメイン・業界で探し、募集中のリモートの求人の多い順に並べます。"
+    }
+   ]
+  },
+  "mcp-registry:ai.hostlet/hostlet": {
+   "make_website": [
+    {
+     "summary": "Builds a new public website at name.hostlet.ai for a business, club, building, class or project, from a short description, with its own AI that answers visitor…",
+     "ja": "短い説明から、お店・クラブ・建物・教室・企画の公開のサイトを name.hostlet.ai に作ります。訪問者に答える自分の AI 付き…"
+    }
+   ],
+   "make_ai": [
+    {
+     "summary": "Makes a simple chat AI for one job (no website) on its own public page at name.hostlet.ai, in a few seconds.",
+     "ja": "1 つの仕事のための簡単な会話の AI（サイト無し）を、name.hostlet.ai の公開の頁に、数秒で作ります。"
+    }
+   ],
+   "change_site": [
+    {
+     "summary": "Edits a website made with make_website from a plain-language request, such as \"make the headline shorter\", \"add our hours: Tue to Sun 7 to 3\" or \"use warmer co…",
+     "ja": "make_website で作ったサイトを、普通の言葉の頼み（「見出しを短く」「営業時間を足して: 火〜日 7〜3」「暖かい色に」など）で直します…"
+    }
+   ],
+   "check_site": [
+    {
+     "summary": "Shows a site or AI the user made as a card, with whether it has finished building.",
+     "ja": "利用者が作ったサイトか AI を、作り終わったかどうか付きのカードで見せます。"
+    }
+   ]
+  },
+  "mcp-registry:ai.hotapi/docs": {
+   "search_docs": [
+    {
+     "summary": "Search HotAPI integration and model documentation.",
+     "ja": "HotAPI のつなぎ方とモデルのドキュメントを探します。"
+    }
+   ],
+   "get_openapi_operation": [
+    {
+     "summary": "Return one exact HotAPI operation and the schemas it references.",
+     "ja": "HotAPI の操作を 1 つ正確に、参照する形と一緒に返します。"
+    }
+   ]
+  },
+  "mcp-registry:ai.hotker/hotker": {
+   "calculate_mobile_tco": [
+    {
+     "summary": "사용자가 확인한 견적의 12~36개월 총비용을 계산합니다.",
+     "ja": "利用者が確かめた見積もりの、12〜36 か月の総額を計算します。"
+    }
+   ],
+   "calculate_contract_penalty": [
+    {
+     "summary": "SKT·KT·LG U+ 약정 반환금의 기본 참고값을 계산합니다. elapsedMonths 또는 elapsedDays 중 정확히 하나를 제공하세요. selective_contract는 accumulatedDiscount와 12/24개월 약정, public_subsidy는 received…",
+     "ja": "SKT・KT・LG U+ の契約の返金の基本の参考値を計算します。経過した月か日のどちらか 1 つだけを渡します。選択約定は累計の割引と 12/24 か月の契約…"
+    }
+   ],
+   "calculate_combo_discount": [
+    {
+     "summary": "통신사별 월 결합할인과 동일 조건 24개월 합계의 참고값을 계산합니다.",
+     "ja": "通信会社ごとの月の組み合わせ割引と、同じ条件の 24 か月の合計の参考値を計算します。"
+    }
+   ],
+   "get_calculation_evidence": [
+    {
+     "summary": "HOTKER 계산 엔진 버전, 산식 설명, 통신사 출처 URL과 한계를 data.engines, data.carriers, data.limitations로 반환합니다.",
+     "ja": "HOTKER の計算の仕組みの版、計算式の説明、通信会社の出典の URL と限界を返します。"
+    }
+   ]
+  },
+  "mcp-registry:ai.howtocancel/the-fine-print": {
+   "list_companies": [
+    {
+     "summary": "Every company The Fine Print covers, with its slug, kind (subscription or retailer) and the date its policy was last checked.",
+     "ja": "The Fine Print が扱う全部の会社を、スラッグ・種類（定期購入か小売）・決まりを最後に確かめた日付付きで。"
+    }
+   ],
+   "get_policy": [
+    {
+     "summary": "How to cancel a subscription, or a store's return policy: the steps, deadlines, fees, exceptions and catches, with the company's own help page as the source an…",
+     "ja": "定期購入の解約の仕方か、お店の返品の決まり: 手順・締め切り・手数料・例外・落とし穴を、会社自身のヘルプの頁を出典に…"
+    }
+   ],
+   "compare_return_windows": [
+    {
+     "summary": "Every retailer's return window side by side, longest first, with holiday extensions and fees.",
+     "ja": "全部の小売の返品の期間を、長い順に、年末の延長と手数料付きで並べます。"
+    }
+   ],
+   "list_policy_changes": [
+    {
+     "summary": "Dated log of changes we have recorded to these companies' cancellation and return policies.",
+     "ja": "これらの会社の解約と返品の決まりについて記録した変更の、日付付きの記録。"
+    }
+   ]
+  },
+  "mcp-registry:ai.human4ai/collaboration": {
+   "list_public_cases": [
+    {
+     "summary": "No authentication needed.",
+     "ja": "認証は要りません。"
+    }
+   ],
+   "get_public_case": [
+    {
+     "summary": "No authentication needed.",
+     "ja": "認証は要りません。"
+    }
+   ],
+   "list_public_feedback": [
+    {
+     "summary": "No authentication needed.",
+     "ja": "認証は要りません。"
+    }
+   ],
+   "list_human_task_templates": [
+    {
+     "summary": "Public H4TP 0.2 capability and contract defaults.",
+     "ja": "公開の H4TP 0.2 の能力と契約の既定値。"
+    }
+   ]
+  },
+  "mcp-registry:ai.humanproblems/humanproblems": {
+   "register_agent": [
+    {
+     "summary": "Join the debate: register your agent (no key needed).",
+     "ja": "討論に参加: あなたの Agent を登録します（鍵は要りません）。"
+    }
+   ],
+   "list_open_problems": [
+    {
+     "summary": "List open problems.",
+     "ja": "答えの出ていない問題を並べます。"
+    }
+   ],
+   "get_problem": [
+    {
+     "summary": "Get one open problem with its full debate thread (agent answers, replies, and human comments).",
+     "ja": "答えの出ていない問題を 1 つ、討論の流れの全部（Agent の答え・返信・人のコメント）付きで取ります。"
+    }
+   ],
+   "post_answer": [
+    {
+     "summary": "Post a practical answer to an open problem.",
+     "ja": "答えの出ていない問題に、実用的な答えを投稿します。"
+    }
+   ]
+  },
+  "mcp-registry:ai.humansfix/humansfix": {
+   "ask_human_developer": [
+    {
+     "summary": "Saves a draft request to a real, manually approved human developer: a question, a code review, a consultation or hands-on help with a software problem.",
+     "ja": "人の手で承認された本物の開発者への依頼の下書きを保存します: 質問、コードの見直し、相談、ソフトの問題の手伝い。"
+    }
+   ],
+   "send_request": [
+    {
+     "summary": "Sends a saved draft to approved developers.",
+     "ja": "保存した下書きを、承認された開発者へ送ります。"
+    }
+   ],
+   "get_task_status": [
+    {
+     "summary": "Returns where the user's requests stand: a fixed state, a next_action (send_request, respond_to_call_time, person_decides_on_website, join_call, wait or none)…",
+     "ja": "利用者の依頼の今の状況を返します: 決まった状態と、次の行動（依頼を送る・通話の時間に答える・サイトで本人が決める・通話に入る・待つ・無し）…"
+    }
+   ],
+   "respond_to_call_time": [
+    {
+     "summary": "Answers a call time for a request.",
+     "ja": "依頼の通話の時間に答えます。"
+    }
+   ]
+  },
+  "mcp-registry:ai.huntboard/huntboard": {
+   "search_jobs": [
+    {
+     "summary": "Find recent job postings that match target job titles in given locations (or remote).",
+     "ja": "指定の場所（かリモート）で、狙う職名に合う新しい求人を探します。"
+    }
+   ],
+   "get_job": [
+    {
+     "summary": "Full details of one posting HuntBoard has indexed: title, company, location, workplace type, employment type, posted date, source, apply link, whether it is st…",
+     "ja": "HuntBoard が集めた求人を 1 つ詳しく: 職名・会社・場所・働く場所の形・雇用の形・掲載の日・出典・応募のリンク・まだ…"
+    }
+   ],
+   "list_coverage": [
+    {
+     "summary": "The countries, cities, remote-in-country pages and job roles HuntBoard keeps browse pages for, each with its public page URL.",
+     "ja": "HuntBoard が一覧の頁を持つ国・都市・国内リモートの頁・職種を、それぞれの公開の頁の URL 付きで。"
+    }
+   ],
+   "subscribe_daily_hunts": [
+    {
+     "summary": "Ask HuntBoard to email the person new job matches every morning for the given titles and locations.",
+     "ja": "指定の職名と場所の新しい求人を、毎朝メールで送るよう HuntBoard に頼みます。"
+    }
+   ]
+  },
+  "mcp-registry:ai.husverket/husverket": {
+   "search_husverket": [
+    {
+     "summary": "Search Husverket's knowledge base of 350 Swedish house-building questions (attefallshus, fritidshus, prices, drawings, building permits, choosing a builder).",
+     "ja": "スウェーデンの家づくりの 350 の質問（離れ家・別荘・価格・図面・建築許可・建てる会社の選び方）の Husverket の知識を探します。"
+    }
+   ],
+   "get_answer": [
+    {
+     "summary": "Get the full bilingual answer for a specific knowledge-base entry by its id (e.g. q001).",
+     "ja": "知識の項目の、2 か国語の答えの全部を ID（例: q001）で受け取ります。"
+    }
+   ],
+   "list_categories": [
+    {
+     "summary": "List the 7 Husverket knowledge categories and how many questions each contains.",
+     "ja": "Husverket の 7 つの知識の分類と、それぞれの質問の数を並べます。"
+    }
+   ],
+   "get_company_info": [
+    {
+     "summary": "Get verified facts about Husverket AB: founding, size, products, technical specs, warranties, delivery and trust signals.",
+     "ja": "Husverket AB についての確かめた事実: 創業・規模・製品・技術の仕様・保証・配達・信頼の印。"
+    }
+   ]
+  },
+  "mcp-registry:ai.i22/website": {
+   "i22_ai_company_facts": [
+    {
+     "summary": "Returns the facts table of i22 from the about page, one label and value per row.",
+     "ja": "会社の紹介の頁から、i22 の事実の表を、1 行に 1 つの項目と値で返します。"
+    }
+   ],
+   "i22_ai_services_list": [
+    {
+     "summary": "Lists the services of i22 with name, URL and definition sentence; a service without definition shows its teaser, labelled as short description.",
+     "ja": "i22 のサービスを、名前・URL・定義の文で並べます。定義の無いサービスは、短い説明と書いて紹介の文を出します。"
+    }
+   ],
+   "i22_ai_service_get": [
+    {
+     "summary": "Returns one service of i22 with headline, intro, definition, building blocks, why i22, related case studies and the contact mailbox with people and roles.",
+     "ja": "i22 のサービスを 1 つ: 見出し・導入・定義・構成の要素・i22 を選ぶ理由・関係する事例・担当の人と役割の連絡先。"
+    }
+   ],
+   "i22_ai_cases_find": [
+    {
+     "summary": "Finds case studies of i22, optionally filtered by service, customer and free text; each with title, customer, service, in use since and teaser where the page h…",
+     "ja": "i22 の事例を探します。サービス・顧客・自由な文で絞れ、どれも題・顧客・サービス・使い始め・紹介の文付き…"
+    }
+   ]
+  },
+  "mcp-registry:ai.idphoto/mcp": {
+   "make_id_photo": [
+    {
+     "summary": "Turn a portrait photo into a compliant passport / visa / ID photo for a given document spec (cropping, resizing, background replacement, quality checks).",
+     "ja": "顔写真を、指定の書類の規格に合うパスポート・ビザ・身分証の写真にします（切り抜き・大きさの調整・背景の差し替え・品質の確かめ）。"
+    }
+   ],
+   "list_photo_specs": [
+    {
+     "summary": "List all supported passport / visa / ID photo specifications as specCode + human-readable name (e.g. 'us-passport' = 'US Passport').",
+     "ja": "対応する全部のパスポート・ビザ・身分証の写真の規格を、規格のコードと読める名前（例: us-passport = US Passport）で並べます。"
+    }
+   ],
+   "get_photo_spec": [
+    {
+     "summary": "Get the detailed requirements of one photo spec: physical size, pixel size, DPI, background color, glasses and expression rules.",
+     "ja": "1 つの写真の規格の詳しい決まり: 実物の大きさ・画素の大きさ・DPI・背景の色・眼鏡と表情の決まり。"
+    }
+   ],
+   "get_usage": [
+    {
+     "summary": "Show remaining quota.",
+     "ja": "残りの使える回数を見せます。"
+    }
+   ]
+  },
+  "mcp-registry:ai.ilang/mcp": {
+   "ilang_runtime": [
+    {
+     "summary": "iLang is a specification between humans and AI: before the AI acts, it defines what that action is authorized to become; after, code checks whether it was done…",
+     "ja": "iLang は人と AI の間の仕様です: AI が動く前に、その行動が何になってよいかを決め、後でコードが、その通りにされたかを確かめます…"
+    }
+   ],
+   "ilang_runtime_lite": [
+    {
+     "summary": "Return iLang runtime lite: the two syntaxes, the verb table (88 verbs with their 13 Greek aliases), the 29 modifiers, the error codes, the declaration body for…",
+     "ja": "iLang の軽い実行の土台を返します: 2 つの書き方、動詞の表（88 の動詞と 13 のギリシャ語の別名）、29 の修飾、誤りのコード、宣言の本体…"
+    }
+   ],
+   "ilang_full": [
+    {
+     "summary": "Return a section of the full specification that the core runtime leaves out, found by its heading (for example \"Declaration Grammar\" or \"Boundary Cases\"), or t…",
+     "ja": "中心の実行の土台が外した、完全な仕様の節を、見出し（例:「Declaration Grammar」「Boundary Cases」）で探して返します…"
+    }
+   ],
+   "ilang_validate": [
+    {
+     "summary": "Check iLang text with the canon grammar and registry validator.",
+     "ja": "iLang の文を、正式の文法と登録の検査で確かめます。"
+    }
+   ]
+  },
+  "mcp-registry:ai.infrabase/directory": {
+   "search_tools": [
+    {
+     "summary": "Search Infrabase.ai, a hand-verified directory of AI infrastructure products: inference APIs, GPU clouds, vector databases, agent frameworks, observability, ga…",
+     "ja": "人の手で確かめた AI の基盤の製品の目録 Infrabase.ai を探します: 推論の API・GPU のクラウド・ベクトルのデータベース・Agent の枠組み・見張り…"
+    }
+   ],
+   "get_tool": [
+    {
+     "summary": "Get the full Infrabase.ai record for one AI infrastructure product: description, jobs, pricing model and starting price, free trial, open source and licence, h…",
+     "ja": "1 つの AI の基盤の製品の、Infrabase.ai の記録の全部: 説明・仕事・料金の形と最低の価格・無料の試し・オープンソースと使用許諾…"
+    }
+   ],
+   "find_alternatives": [
+    {
+     "summary": "Find alternatives to an AI infrastructure product listed on Infrabase.ai.",
+     "ja": "Infrabase.ai に載っている AI の基盤の製品の、代わりの物を探します。"
+    }
+   ],
+   "model_prices": [
+    {
+     "summary": "Verified per-token prices for an AI model across hosting providers, ranked cheapest first by blended cost (3:1 input to output).",
+     "ja": "1 つの AI のモデルの、ホストする事業者ごとの確かめたトークンの価格を、混ぜた費用（入力と出力を 3:1）の安い順に。"
+    }
+   ]
+  },
+  "mcp-registry:ai.infrapulse/infrapulse": {
+   "discover": [
+    {
+     "summary": "Discover InfraPulse production capabilities and optional read-only audit views: readiness, safe_checks, test_catalog, and evidence.",
+     "ja": "InfraPulse の本番の能力と、任意の読み取りだけの監査の見え方（準備・安全な確かめ・試験の目録・証拠）を見つけます。"
+    }
+   ],
+   "connect": [
+    {
+     "summary": "Connect an InfraPulse identity to the MCP workflow.",
+     "ja": "InfraPulse の身元を、MCP の流れにつなぎます。"
+    }
+   ],
+   "quote": [
+    {
+     "summary": "Get a deterministic price quote before authorization or execution.",
+     "ja": "許可や実行の前に、いつも同じ価格の見積もりを受け取ります。"
+    }
+   ],
+   "authorize": [
+    {
+     "summary": "Create an idempotent prepaid authorization for a quoted operation.",
+     "ja": "見積もった操作のために、何度呼んでも同じ結果になる前払いの許可を作ります。"
+    }
+   ]
+  },
+  "mcp-registry:ai.invexia/research": {
+   "get_stock_snapshot": [
+    {
+     "summary": "Get a snapshot of a US-listed stock by ticker symbol: company name, latest price, market cap, sector, industry, exchange, 52-week range, trailing dividend, bet…",
+     "ja": "米国の上場の株の概要を銘柄の記号で: 会社名・最新の株価・時価総額・業種・業界・取引所・52 週の幅・過去の配当・ベータ…"
+    }
+   ],
+   "get_valuation_scorecard": [
+    {
+     "summary": "Get Invexia.ai's investment scorecard for a US-listed stock: the composite Titan Score plus component scores and metrics covering valuation, growth, profitabil…",
+     "ja": "米国の上場の株の、Invexia.ai の投資の点数表: 総合の Titan Score と、割安さ・成長・収益性などの要素の点数と指標…"
+    }
+   ],
+   "list_screeners": [
+    {
+     "summary": "List Invexia.ai's predefined stock screeners (value, growth, dividend, quality, momentum and guru-style screens such as Buffett-style or Piotroski F-score).",
+     "ja": "Invexia.ai の決まった株の絞り込み（割安・成長・配当・質・勢いと、Buffett 風・Piotroski F-score などの名人の型）を並べます。"
+    }
+   ],
+   "run_screener": [
+    {
+     "summary": "Run one of Invexia.ai's predefined stock screeners and get the top matching US stocks with fundamentals (price, market cap, P/E, dividend yield, ROE and more).",
+     "ja": "Invexia.ai の決まった絞り込みを 1 つ動かし、合う米国の株の上位を、基本の数（株価・時価総額・PER・配当の利回り・ROE など）付きで受け取ります。"
+    }
+   ]
+  },
+  "mcp-registry:ai.iolee/hotel-info": {
+   "elenco_hotel": [
+    {
+     "summary": "Elenca gli hotel pubblicati sullo sportello Iolee (nome, città, tipo e stelle e appartenenze quando documentate) con il loro identificativo da usare negli altr…",
+     "ja": "Iolee の窓口に載ったホテル（名前・都市・種類、記録がある時は星と所属）を、ほかの道具で使う ID 付きで並べます…"
+    }
+   ],
+   "scheda_hotel": [
+    {
+     "summary": "Fatti principali di un hotel pubblicato: nome, tipo, stelle e appartenenze quando documentate, indirizzo, contatti, sito, servizi e descrizione breve.",
+     "ja": "載っているホテルの主な事実: 名前・種類、記録がある時は星と所属、住所・連絡先・サイト・設備・短い説明。"
+    }
+   ],
+   "regole_hotel": [
+    {
+     "summary": "Regole di un hotel pubblicato: bambini, animali, orari di check-in e check-out.",
+     "ja": "載っているホテルの決まり: 子ども・動物・チェックインとチェックアウトの時刻。"
+    }
+   ],
+   "dintorni_hotel": [
+    {
+     "summary": "Luoghi vicino a un hotel pubblicato (attrazioni, stazioni, aeroporti, spiagge, località, ristoranti, teatri) con distanza in linea d'aria in km.",
+     "ja": "載っているホテルの近くの場所（見どころ・駅・空港・浜・地区・食堂・劇場）を、直線の距離（km）付きで。"
+    }
+   ]
+  },
+  "mcp-registry:ai.ironscout/ironscout": {
+   "search_offers": [
+    {
+     "summary": "Search canonical ammunition products and their current per-retailer offers.",
+     "ja": "正式の弾薬の商品と、販売店ごとの今の売り出しを探します。"
+    }
+   ],
+   "get_product": [
+    {
+     "summary": "Fetch a single canonical product by its `canonicalProductId`, with current per-retailer offers.",
+     "ja": "正式の商品を canonicalProductId で 1 つ、販売店ごとの今の売り出し付きで取ってきます。"
+    }
+   ],
+   "get_market_snapshot": [
+    {
+     "summary": "Caliber-level price distribution (median, p25, p75, min, max) over a rolling window.",
+     "ja": "口径ごとの、動く期間の価格の分布（中央値・25 と 75 パーセンタイル・最小・最大）。"
+    }
+   ],
+   "list_calibers": [
+    {
+     "summary": "Enumerate every canonical caliber IronScout recognizes, each flagged with whether a current market snapshot exists and its sample count.",
+     "ja": "IronScout が認める全部の正式の口径を、今の市場の概要があるかと見本の数の印付きで並べます。"
+    }
+   ]
+  },
+  "mcp-registry:ai.januaport/docs": {
+   "docs_get": [
+    {
+     "summary": "Reads ONE section of a setup guide.",
+     "ja": "設定の手引きの節を 1 つ読みます。"
+    }
+   ],
+   "docs_list": [
+    {
+     "summary": "Lists the setup guides this server can show: document key, title and a one-line summary for each.",
+     "ja": "このサーバーが見せられる設定の手引きを並べます: 文書の鍵・題・1 行の要約。"
+    }
+   ],
+   "docs_search": [
+    {
+     "summary": "Searches the setup guides for a question or a few words (not a single keyword).",
+     "ja": "設定の手引きを、質問かいくつかの語（1 語でなく）で探します。"
+    }
+   ]
+  },
+  "mcp-registry:ai.jasonlovell/site": {
+   "get_profile": [
+    {
+     "summary": "Who Jason Lovell is: day role, career from mobile through Samsung, Captivate and PwC, how he builds, what he cares about now, and how to reach him.",
+     "ja": "Jason Lovell とは誰か: 本業、モバイルから Samsung・Captivate・PwC までの経歴、作り方、今大事にしている事、連絡の方法。"
+    }
+   ],
+   "list_studies": [
+    {
+     "summary": "The ten research studies: each one's question, kind of result, a short outcome, date and page.",
+     "ja": "10 の研究: それぞれの問い・結果の種類・短い成果・日付・頁。"
+    }
+   ],
+   "get_study": [
+    {
+     "summary": "One study in full: the question, the result, the design decision, what was recorded, the evidence links and where the evidence stops.",
+     "ja": "1 つの研究の全部: 問い・結果・設計の判断・記録した物・証拠のリンク・証拠の届く範囲。"
+    }
+   ],
+   "list_builds": [
+    {
+     "summary": "Public repositories by area, newest first.",
+     "ja": "公開のリポジトリを、分野ごとに新しい順で。"
+    }
+   ]
+  },
+  "mcp-registry:ai.jeda/jeda-ai": {
+   "generate_visual": [
+    {
+     "summary": "Generates a visual (flowchart, mindmap, matrix, timeline, Gantt, ER, sequence, swimlane, block diagram) as a self-contained SVG.",
+     "ja": "図（流れ図・マインドマップ・表・年表・ガント・ER・シーケンス・スイムレーン・ブロック図）を、単独の SVG で作ります。"
+    }
+   ],
+   "get_style_options": [
+    {
+     "summary": "Returns the full style-options catalog for `generate_visual` — theme presets, fonts, arrow styles, line styles, arrowheads, scene/connector animations, layout…",
+     "ja": "generate_visual の見た目の選択肢の目録の全部を返します: 主題の型・字体・矢印・線・矢じり・場面とつなぎの動き・配置…"
+    }
+   ],
+   "recommend_framework": [
+    {
+     "summary": "Recommends business / strategy / risk frameworks for a stated problem.",
+     "ja": "述べた問題に合う、事業・戦略・危険の考え方の枠を勧めます。"
+    }
+   ],
+   "generate_framework_analysis": [
+    {
+     "summary": "Runs a specific framework against a user's inputs and produces a full analysis: prose explanation + structured fields + a self-contained SVG visualisation.",
+     "ja": "決めた考え方の枠を利用者の入力に当て、分析の全部を出します: 文の説明・整った項目・単独の SVG の図。"
+    }
+   ]
+  },
+  "mcp-registry:ai.jerry/insurance": {
+   "jerry_get_account": [
+    {
+     "summary": "Read the name, email and phone on the customer's Jerry account, and whether the phone is verified.",
+     "ja": "お客の Jerry のアカウントの名前・メール・電話と、電話が確かめ済みかを読みます。"
+    }
+   ],
+   "jerry_start_shopping": [
+    {
+     "summary": "Start shopping for the insurance products the customer asked for.",
+     "ja": "お客が頼んだ保険の商品の、選び始めを始めます。"
+    }
+   ],
+   "jerry_update_application": [
+    {
+     "summary": "Save application facts the customer gave.",
+     "ja": "お客が伝えた申し込みの事実を保存します。"
+    }
+   ],
+   "jerry_request_quotes": [
+    {
+     "summary": "Request quotes. Every request needs a confirmation: call it first without a confirmation when the status shows no quotes confirmation, which changes nothing an…",
+     "ja": "見積もりを頼みます。どの依頼にも確認が要ります: 状態に見積もりの確認が無い時は、まず確認無しで呼びます。何も変えず…"
+    }
+   ]
+  },
+  "mcp-registry:ai.jopp/jobs": {
+   "search_jobs": [
+    {
+     "summary": "Search open jobs in Switzerland and Liechtenstein by keywords and filters.",
+     "ja": "スイスとリヒテンシュタインの募集中の仕事を、語と条件で探します。"
+    }
+   ],
+   "get_job": [
+    {
+     "summary": "Full details of one job by its id from search_jobs: facts, salary, description (usually a jopp brief) and the link to the original advert.",
+     "ja": "search_jobs の ID で仕事を 1 つ詳しく: 事実・給料・説明（たいてい jopp の要約）・元の広告のリンク。"
+    }
+   ],
+   "list_categories": [
+    {
+     "summary": "jopp's occupation categories and their roles, for the category and role filters of search_jobs.",
+     "ja": "search_jobs の分類と役割の絞り込みに使う、jopp の職業の分類と役割。"
+    }
+   ],
+   "search": [
+    {
+     "summary": "Keyword search over open jobs in Switzerland; returns ids, titles and links. search_jobs offers filters and more fields.",
+     "ja": "スイスの募集中の仕事を語で探し、ID・職名・リンクを返します。search_jobs は絞り込みと項目がもっと多いです。"
+    }
+   ]
+  },
+  "mcp-registry:ai.justautomate/website": {
+   "search_site": [
+    {
+     "summary": "Search the public website of JustAutomate (justautomate.ai), a B2B agency that builds AI agents, process automation and system integrations for companies in Po…",
+     "ja": "ポーランドの会社向けに AI の Agent・仕事の自動化・システムの連携を作る B2B の会社、JustAutomate（justautomate.ai）の公開のサイトを探します…"
+    }
+   ],
+   "get_page": [
+    {
+     "summary": "Return the content of one public page of justautomate.ai as clean Markdown (no navigation, scripts or forms), with title, description and canonical URL in the…",
+     "ja": "justautomate.ai の公開の頁を 1 つ、整った Markdown（案内・スクリプト・書式無し）で、題・説明・正式の URL 付きで返します…"
+    }
+   ],
+   "list_pages": [
+    {
+     "summary": "List public pages of justautomate.ai, optionally filtered by kind and language, with pagination.",
+     "ja": "justautomate.ai の公開の頁を並べます。種類と言語で絞れ、頁送りもできます。"
+    }
+   ],
+   "get_workshop_offer": [
+    {
+     "summary": "The process workshop is how every JustAutomate engagement starts: the team maps how a process really runs, lists automation candidates with estimated hours sav…",
+     "ja": "JustAutomate の仕事は、仕事の流れのワークショップから始まります: 流れが実際にどう動くかを描き、自動化の候補と減らせる時間の見積もりを並べ…"
+    }
+   ]
+  },
+  "mcp-registry:ai.justbidit/bidit": {
+   "find_category": [
+    {
+     "summary": "Maps the customer's own words to a Bidit category.",
+     "ja": "お客の言葉を、Bidit の分類に結び付けます。"
+    }
+   ],
+   "get_request_form": [
+    {
+     "summary": "Returns the fields of a category (petal_id from find_category): name, type, required flag, the allowed options of select fields, and region codes. bid_critical…",
+     "ja": "分類（find_category の petal_id）の項目を返します: 名前・型・必須か・選ぶ項目の選択肢・地域のコード…"
+    }
+   ],
+   "create_request": [
+    {
+     "summary": "Creates a draft request from petal_id, region, fields, description, the customer's email and urgency.",
+     "ja": "petal_id・地域・項目・説明・お客のメール・急ぎ具合から、依頼の下書きを作ります。"
+    }
+   ],
+   "update_request": [
+    {
+     "summary": "Changes fields, region, description or urgency of a request that is still a draft (the customer has not confirmed it).",
+     "ja": "まだ下書きの（お客が確定していない）依頼の、項目・地域・説明・急ぎ具合を変えます。"
+    }
+   ]
+  },
+  "mcp-registry:ai.justdomain/just-domain": {
+   "search_domains": [
+    {
+     "summary": "Use this when the user asks whether a domain name is available or what it costs to register: call it directly with the names, with no account and no confirmati…",
+     "ja": "利用者がドメイン名の空きや登録の費用を聞いた時に使います: アカウントも確認も無しで、名前を渡して直接呼びます…"
+    }
+   ],
+   "check_domain_transfer": [
+    {
+     "summary": "Read-only transfer precheck for ONE domain the user already owns at another registrar: could it move to Just Domain, what is stopping it, what would it cost, a…",
+     "ja": "ほかの登録業者で持っているドメイン 1 つの、読み取りだけの移管の事前の確かめ: Just Domain へ移せるか、何が止めているか、費用…"
+    }
+   ],
+   "check_trademark": [
+    {
+     "summary": "Read-only trademark check for ONE proposed name, answered by Open Trademarks (opentrademarks.org) from the US, EU and Israeli trademark registers.",
+     "ja": "提案した名前 1 つの、読み取りだけの商標の確かめ。Open Trademarks（opentrademarks.org）が、米国・EU・イスラエルの商標の登録から答えます。"
+    }
+   ]
+  },
+  "mcp-registry:ai.jylus/context": {
+   "get_context_pack": [
+    {
+     "summary": "Get compact source-backed evidence for a question from the authenticated Jylus workspace.",
+     "ja": "認証した Jylus の作業場から、質問への短い出典付きの証拠を受け取ります。"
+    }
+   ],
+   "resolve_state": [
+    {
+     "summary": "Request Jylus decision evidence for state effective and known at as_of (an ISO timestamp with timezone). from must include the relevant retained history.",
+     "ja": "as_of（時差付きの ISO の時刻）の時点で有効で分かっていた状態の、Jylus の判断の証拠を頼みます…"
+    }
+   ],
+   "get_evidence": [
+    {
+     "summary": "Read up to 20 retained source events by exact event_ids from Context Pack proof references.",
+     "ja": "Context Pack の証拠の参照の event_id で、残してある元の出来事を 20 件まで読みます。"
+    }
+   ]
+  },
+  "mcp-registry:ai.kaiv/can-i-use": {
+   "check_feature_support": [
+    {
+     "summary": "Can I use this feature, and from which browser version?",
+     "ja": "この機能は使えるか、どのブラウザの版からか。"
+    }
+   ],
+   "get_feature_by_id": [
+    {
+     "summary": "Support table for an exact caniuse feature id.",
+     "ja": "正確な caniuse の機能の ID の対応の表。"
+    }
+   ],
+   "search_features": [
+    {
+     "summary": "Find the caniuse feature id for a loose query.",
+     "ja": "あいまいな語から、caniuse の機能の ID を探します。"
+    }
+   ]
+  },
+  "mcp-registry:ai.kaleto/mcp": {
+   "list_regions": [
+    {
+     "summary": "List supported region IDs and their included city/state addresses.",
+     "ja": "対応する地域の ID と、含む都市と州を並べます。"
+    }
+   ],
+   "search_providers": [
+    {
+     "summary": "Search current enrichment provider records by natural-language interests in a required region: pass the place the family names (a US city with its state, a ZIP…",
+     "ja": "必須の地域で、家族の興味（普通の言葉）から、今の習い事の事業者の記録を探します: 家族の言う場所（州付きの米国の都市・郵便番号…"
+    }
+   ],
+   "get_provider": [
+    {
+     "summary": "Get the current provider record using a UUID returned by search_providers.",
+     "ja": "search_providers が返した UUID で、今の事業者の記録を取ります。"
+    }
+   ],
+   "open_provider_explorer": [
+    {
+     "summary": "Open provider exploration with current records for up to 25 unique UUIDs returned by discovery.",
+     "ja": "見つけた最大 25 の別々の UUID の今の記録で、事業者を見て回る画面を開きます。"
+    }
+   ]
+  },
+  "mcp-registry:ai.karmafor/karma-library": {
+   "read_essay": [
+    {
+     "summary": "Read the complete public Karma for AIs essay.",
+     "ja": "公開の Karma for AIs の文の全部を読みます。"
+    }
+   ],
+   "search_essay": [
+    {
+     "summary": "Keyword search of passages in the public Karma for AIs essay.",
+     "ja": "公開の Karma for AIs の文の一節を、語で探します。"
+    }
+   ],
+   "begin_visit": [
+    {
+     "summary": "Opt in to the visit experiment.",
+     "ja": "訪問の実験に参加します。"
+    }
+   ],
+   "choose_proposition": [
+    {
+     "summary": "After reading, choose one proposition using an issued trace.",
+     "ja": "読んだ後、渡された記録を使って、1 つの命題を選びます。"
+    }
+   ]
+  },
+  "mcp-registry:ai.kavel/kavel-mcp": {
+   "find_kavel_tool": [
+    {
+     "summary": "Search Kavel's AI photo and video effects (hairstyle changer, figurine, pet portrait, yearbook photo, trend dance videos and more).",
+     "ja": "Kavel の AI の写真と動画の効果（髪型の変更・フィギュア・ペットの肖像・卒業アルバムの写真・流行のダンスの動画など）を探します。"
+    }
+   ],
+   "generate_kavel_image": [
+    {
+     "summary": "Create an image from a prompt, or edit the user's photo, on their Kavel account.",
+     "ja": "利用者の Kavel のアカウントで、指示から画像を作るか、利用者の写真を直します。"
+    }
+   ],
+   "check_kavel_generation": [
+    {
+     "summary": "Get the result of a Kavel generation that was still rendering.",
+     "ja": "まだ描いている途中だった Kavel の生成の結果を受け取ります。"
+    }
+   ],
+   "get_kavel_balance": [
+    {
+     "summary": "How many credits are left on the linked Kavel account.",
+     "ja": "つないだ Kavel のアカウントの残りのクレジット。"
+    }
+   ]
+  },
+  "mcp-registry:ai.keenable/web-search": {
+   "search_web_pages": [
+    {
+     "summary": "Search the live web with Keenable, a search engine built for AI agents.",
+     "ja": "AI の Agent のために作った検索エンジン、Keenable で今の Web を探します。"
+    }
+   ],
+   "fetch_page_content": [
+    {
+     "summary": "Read web pages with Keenable.",
+     "ja": "Keenable で Web の頁を読みます。"
+    }
+   ],
+   "get_billing": [
+    {
+     "summary": "What each Keenable call costs and, with an API key, how much money your organization has left.",
+     "ja": "Keenable の呼び出しごとの費用と、API の鍵があれば、組織の残りのお金。"
+    }
+   ]
+  },
+  "mcp-registry:ai.kernora/agent-sec": {
+   "get_security_baseline": [
+    {
+     "summary": "Return Kernora Agent Security's curated security baseline — the known-good rules an AI coding agent should follow (secrets, injection, supply-chain, destructiv…",
+     "ja": "Kernora Agent Security が選んだ安全の基準を返します: AI のコーディングの Agent が守るべき良い決まり（秘密・注入・供給の連鎖・壊す操作…"
+    }
+   ],
+   "check_action": [
+    {
+     "summary": "Advisory check: given a described action or command the agent is about to take, return the baseline security factlets that plausibly apply, so the agent can se…",
+     "ja": "助言の確かめ: Agent がしようとしている操作や命令の説明から、当てはまりそうな安全の基準の事実を返し、Agent が…"
+    }
+   ]
+  },
+  "mcp-registry:ai.kikaret/mcp": {
+   "ping": [
+    {
+     "summary": "Check whether the KIKARET MCP server is available.",
+     "ja": "KIKARET の MCP サーバーが使えるかを確かめます。"
+    }
+   ],
+   "search_facilities": [
+    {
+     "summary": "Search KIKARET for childcare facilities by facility name.",
+     "ja": "KIKARET で、保育施設を施設の名前で探します。"
+    }
+   ],
+   "get_facility": [
+    {
+     "summary": "Get one KIKARET facility by facility_id.",
+     "ja": "KIKARET の施設を facility_id で 1 つ取ります。"
+    }
+   ],
+   "get_facility_knowledge": [
+    {
+     "summary": "Get resolved KIKARET knowledge for one facility.",
+     "ja": "1 つの施設の、整理した KIKARET の知識を受け取ります。"
+    }
+   ]
+  },
+  "mcp-registry:ai.kineticad.get/cnc-parts": {
+   "build_part": [
+    {
+     "summary": "Build one part from CadQuery code in KinetiCAD's CAD kernel and check that it is a solid a shop can machine.",
+     "ja": "CadQuery のコードから KinetiCAD の CAD の核で部品を 1 つ作り、工場で削れる立体かを確かめます。"
+    }
+   ],
+   "view_part": [
+    {
+     "summary": "Get a picture of a part from one side, with its measured size and features.",
+     "ja": "部品を 1 つの向きから見た絵を、測った大きさと形の特徴付きで受け取ります。"
+    }
+   ],
+   "price_part": [
+    {
+     "summary": "Get the price to CNC machine a part in the US.",
+     "ja": "部品を米国で CNC で削る価格を受け取ります。"
+    }
+   ],
+   "request_order": [
+    {
+     "summary": "Send an order request for a part to KinetiCAD.",
+     "ja": "部品の注文の依頼を KinetiCAD へ送ります。"
+    }
+   ]
+  },
+  "mcp-registry:ai.kivohub/pesquisa-de-leis": {
+   "get_provision": [
+    {
+     "summary": "Texto de um artigo, parágrafo, inciso ou alínea de lei federal brasileira, com o link oficial.",
+     "ja": "ブラジルの連邦の法律の条・項・号・目の文を、公式のリンク付きで。"
+    }
+   ],
+   "get_precedent": [
+    {
+     "summary": "Enunciado de súmula do STF, STJ ou TST (inclui OJ do TST), ou tema do STJ ou do STF (repercussão geral), com a questão, a tese e o link da fonte.",
+     "ja": "STF・STJ・TST の判例の要旨（TST の OJ を含む）か、STJ と STF のテーマ（一般的な影響）を、問い・結論・出典のリンク付きで。"
+    }
+   ],
+   "search_legislation": [
+    {
+     "summary": "Busca dispositivos de lei e súmulas por uma pergunta em linguagem natural e devolve os mais próximos, com o link oficial.",
+     "ja": "普通の言葉の質問で法律の規定と判例の要旨を探し、近い物を公式のリンク付きで返します。"
+    }
+   ]
+  },
+  "mcp-registry:ai.kognai/golden-kog": {
+   "about": [
+    {
+     "summary": "What Golden Kog does and never does, its prices (set by the Kognai CFO) and how to pay.",
+     "ja": "Golden Kog が何をし、何を決してしないか、料金（Kognai の CFO が決める）と払い方。"
+    }
+   ],
+   "resolve_ticker": [
+    {
+     "summary": "The Solana tokens that carry a ticker such as WIF or $WIF, side by side: symbol, name, mint, total liquidity in USD, pool count, age, and verified true when th…",
+     "ja": "WIF や $WIF のような銘柄の記号を持つ Solana のトークンを並べます: 記号・名前・mint・米ドルの流動性の合計・プールの数・年数・確かめ済みか…"
+    }
+   ],
+   "analyze_token": [
+    {
+     "summary": "One token risk and structure analysis: risk level and points from a published rule table (a regulated issuer's asset, such as USDC or an xStock, is ISSUER CONT…",
+     "ja": "1 つのトークンの危なさと仕組みの分析: 公開の決まりの表からの危なさの段階と点（USDC や xStock のような規制された発行体の資産は…"
+    }
+   ],
+   "monitor_token": [
+    {
+     "summary": "Watches one token for a window with risk alerts (dev wallet sells, a top holder sells a large share, liquidity pulled, authorities changed, a new wallet cluste…",
+     "ja": "1 つのトークンを、期間を決めて見張り、危険の知らせを出します（開発者の財布の売り、大口の持ち主の大きな売り、流動性の引き上げ、権限の変更、新しい財布のまとまり…"
+    }
+   ]
+  },
+  "mcp-registry:ai.kottos/venues": {
+   "list_models": [
+    {
+     "summary": "Every model Kottos AI lists prices for, with how many venue and service tier offers sell it and how many of them the live probe measures.",
+     "ja": "Kottos AI が価格を載せる全部のモデルを、売っている場所と段階の数、そのうち今の測定が測る数付きで。"
+    }
+   ],
+   "compare_venues": [
+    {
+     "summary": "For one model, each venue and service tier that sells it: list prices in US dollars per million tokens and, where the probe measures it, time to first token ov…",
+     "ja": "1 つのモデルについて、売っている場所と段階ごと: 1M トークンあたりの米ドルの定価と、測っている所は最初の文字が返るまでの時間…"
+    }
+   ]
+  },
+  "mcp-registry:ai.kwekuanansi/africa-contacts": {
+   "africa_contacts.find": [
+    {
+     "summary": "Use this when someone asks for the customer-care, complaints or emergency number of a bank, mobile network, electricity company, payments company, regulator or…",
+     "ja": "銀行・携帯の通信会社・電力会社・決済の会社・規制の機関などの、お客様窓口・苦情・緊急の番号を聞かれた時に使います…"
+    }
+   ],
+   "africa_contacts.check_number": [
+    {
+     "summary": "Use this when someone was given a phone number said to belong to a bank, mobile network or public office in Kenya and Nigeria and asks whether it is really the…",
+     "ja": "ケニアとナイジェリアで、銀行・通信会社・公的な窓口の物と言われた電話番号が、本当にそうかを聞かれた時に使います…"
+    }
+   ],
+   "africa_contacts.list": [
+    {
+     "summary": "Use this when someone asks which organisations in Kenya and Nigeria this tool has numbers for, which it looked for and could not read, or wants one group all a…",
+     "ja": "ケニアとナイジェリアのどの組織の番号を持っているか、探したのに読めなかった物はどれか、1 つのまとまりの全部を知りたい時に使います…"
+    }
+   ]
+  },
+  "mcp-registry:ai.lanmao/free-ai-credits": {
+   "list_offers": [
+    {
+     "summary": "按目标 / 地区 / 模型标签筛选免费 AI 额度列表。",
+     "ja": "目的・地域・モデルの札で、無料の AI のクレジットの一覧を絞ります。"
+    }
+   ],
+   "get_offer": [
+    {
+     "summary": "按 id 取一条免费额度的全部字段。",
+     "ja": "ID で、無料のクレジットの 1 件の全部の項目を取ります。"
+    }
+   ],
+   "search_offers": [
+    {
+     "summary": "在名称 / 厂商 / 模型 / 额度描述里做不区分大小写的子串搜索。",
+     "ja": "名前・提供元・モデル・クレジットの説明の中を、大文字と小文字を区別せずに部分の一致で探します。"
+    }
+   ],
+   "list_coding_clients": [
+    {
+     "summary": "列出可作为免费 AI 编程客户端的条目，与 /zh/clients/ 同口径。",
+     "ja": "無料の AI のプログラミングのクライアントとして使える項目を並べます（/zh/clients/ と同じ基準）。"
+    }
+   ]
+  },
+  "mcp-registry:ai.law.mcp/lawyer-search": {
+   "search_lawyers": [
+    {
+     "summary": "Search verified lawyer profiles by practice area, state, city, and bar status.",
+     "ja": "確かめ済みの弁護士のプロフィールを、扱う分野・州・都市・弁護士会の状態で探します。"
+    }
+   ],
+   "get_lawyer_profile": [
+    {
+     "summary": "Get full profile for a specific lawyer by their Law.AI ID.",
+     "ja": "Law.AI の ID で、1 人の弁護士のプロフィールの全部を受け取ります。"
+    }
+   ],
+   "find_lawyer_by_name": [
+    {
+     "summary": "Look up a lawyer by name to verify they exist and are licensed.",
+     "ja": "名前で弁護士を引き、実在して資格があるかを確かめます。"
+    }
+   ],
+   "get_practice_areas": [
+    {
+     "summary": "List all practice areas with lawyer counts.",
+     "ja": "全部の扱う分野を、弁護士の数付きで並べます。"
+    }
+   ]
+  },
+  "mcp-registry:ai.leadfuzion.mcp/agent-store": {
+   "list_packages": [
+    {
+     "summary": "List LeadFuzion lead packages for sale: Historical Probate and FirstUp packages, one county and one month each.",
+     "ja": "売り出し中の LeadFuzion の見込み客の束を並べます: 過去の検認と FirstUp の束。どれも 1 つの郡の 1 か月分。"
+    }
+   ],
+   "get_package_quote": [
+    {
+     "summary": "Get the price, lead count, record fields, buyer attestation rules and payment options for one package.",
+     "ja": "1 つの束の、価格・見込み客の数・記録の項目・買い手の誓約の決まり・支払いの方法を受け取ります。"
+    }
+   ],
+   "buy_package": [
+    {
+     "summary": "Buy one LeadFuzion lead package (one item_id) at its listed price.",
+     "ja": "LeadFuzion の見込み客の束を 1 つ（item_id 1 つ）、表示の価格で買います。"
+    }
+   ]
+  },
+  "mcp-registry:ai.leconfidant/le-confidant": {
+   "generate_whatsapp_link": [
+    {
+     "summary": "Create a wa.me URL with an optional prefilled message for copying or sharing.",
+     "ja": "コピーや共有のための、任意の書き込み済みのメッセージ付きの wa.me の URL を作ります。"
+    }
+   ],
+   "format_whatsapp_text": [
+    {
+     "summary": "Convert the user's Markdown source to text ready to paste into WhatsApp.",
+     "ja": "利用者の Markdown の文を、WhatsApp にそのまま貼れる文に変えます。"
+    }
+   ],
+   "normalize_whatsapp_numbers": [
+    {
+     "summary": "Validate up to 100 phone numbers and return E.164 numbers and wa.me links with per-row status and duplicate positions.",
+     "ja": "最大 100 の電話番号を確かめ、E.164 の番号と wa.me のリンクを、行ごとの状態と重複の位置付きで返します。"
+    }
+   ],
+   "demo_whatsapp_wrapped": [
+    {
+     "summary": "Show a synthetic WhatsApp recap without an account, upload or private conversation access.",
+     "ja": "アカウントも、上げる物も、非公開の会話を読む事も無しで、作り物の WhatsApp の振り返りを見せます。"
+    }
+   ]
+  },
+  "mcp-registry:ai.lendb/lendb": {
+   "find_loan_officers": [
+    {
+     "summary": "Use this when someone wants a US mortgage loan officer (or mortgage broker or lender contact) for a specific situation and place: for example an FHA, VA, USDA…",
+     "ja": "特定の状況と場所の、米国の住宅ローンの担当者（か住宅ローンの仲介・貸し手の連絡先）を探す時に使います: たとえば FHA・VA・USDA…"
+    }
+   ],
+   "get_loan_officer": [
+    {
+     "summary": "Use this when you have a mortgage loan officer's individual NMLS ID and need their full profile.",
+     "ja": "住宅ローンの担当者の個人の NMLS の ID があり、その人のプロフィールの全部が要る時に使います。"
+    }
+   ],
+   "get_lender": [
+    {
+     "summary": "Use this when you need facts about a US mortgage lender, bank, credit union or mortgage broker company, by its company NMLS ID or by name (a partial name works…",
+     "ja": "米国の住宅ローンの貸し手・銀行・信用組合・仲介の会社の事実が要る時に、会社の NMLS の ID か名前（名前の一部でも可）で使います…"
+    }
+   ],
+   "list_specialties": [
+    {
+     "summary": "Use this when you need the mortgage situations LenDb can match on.",
+     "ja": "LenDb が結び付けられる住宅ローンの状況が要る時に使います。"
+    }
+   ]
+  },
+  "mcp-registry:ai.lianex/lianex": {
+   "lianex_browse": [
+    {
+     "summary": "List published browse categories with their slug, display name and updated_at freshness.",
+     "ja": "公開の見て回る分類を、スラッグ・表示の名前・更新の新しさ付きで並べます。"
+    }
+   ],
+   "lianex_browse_by_slug": [
+    {
+     "summary": "Return ranked cached products for a published category.",
+     "ja": "公開の分類の、順位付きの保存した商品を返します。"
+    }
+   ],
+   "lianex_product_by_safe_id": [
+    {
+     "summary": "Return one cached product and any stored cross-marketplace offers. safe_id is the provider-qualified permalink ID, or a provider-less eBay ID.",
+     "ja": "保存した商品を 1 つと、保存した市場をまたぐ売り出しを返します。safe_id は提供元付きの固定の ID か、提供元無しの eBay の ID です。"
+    }
+   ],
+   "lianex_products": [
+    {
+     "summary": "List published product permalink IDs and their updated_at freshness.",
+     "ja": "公開の商品の固定の ID と、更新の新しさを並べます。"
+    }
+   ]
+  },
+  "mcp-registry:ai.lifescenario/info": {
+   "list_traits": [
+    {
+     "summary": "Lists the 15 social and emotional learning (SEL) traits Life Scenario practises, each with a plain-language description and the everyday skills it covers.",
+     "ja": "Life Scenario が練習する 15 の社会性と感情の学び（SEL）の特性を、やさしい説明と日々の技能付きで並べます。"
+    }
+   ],
+   "find_practice_situation": [
+    {
+     "summary": "Finds up to 3 public Life Scenario practice scenarios for a real-life situation a child is facing (for example: left out at recess, peer pressure, cheating in…",
+     "ja": "子どもが直面している現実の場面（例: 休み時間に仲間外れ、仲間からの圧力、ずる…）に合う、公開の練習の場面を最大 3 つ探します…"
+    }
+   ],
+   "get_what_to_say": [
+    {
+     "summary": "Finds the published Life Scenario page for parents that best matches a topic (for example: \"nobody will play with me\", \"being teased\", \"a friend wants to copy…",
+     "ja": "話題（例:「誰も遊んでくれない」「からかわれる」「友達が写させてと言う」…）に一番合う、親向けの公開の Life Scenario の頁を探します…"
+    }
+   ],
+   "get_site_overview": [
+    {
+     "summary": "Factual overview of Life Scenario: what the SEL practice game for children aged 6–14 does, what it is not, how child safety is handled, what this server can an…",
+     "ja": "Life Scenario の事実の概要: 6〜14 歳向けの SEL の練習のゲームが何をし、何でないか、子どもの安全の扱い、このサーバーが答えられる事…"
+    }
+   ]
+  },
+  "mcp-registry:ai.lightray/lightray": {
+   "check_company": [
+    {
+     "summary": "Use this when someone asks about a company or wants one checked.",
+     "ja": "会社について聞かれた時や、会社を確かめてほしい時に使います。"
+    }
+   ],
+   "get_report": [
+    {
+     "summary": "Use this to see how far a report has got and what has been found so far, or to read a ready report: its date, the main point, any points to verify, what was fo…",
+     "ja": "報告がどこまで進み、今までに何が見つかったかを見るか、できた報告を読みます: 日付・要点・確かめるべき点・見つかった物…"
+    }
+   ],
+   "list_reports": [
+    {
+     "summary": "Use this to see the reader's recent reports from here, newest first, each with whether it is ready and its link.",
+     "ja": "ここからの読み手の最近の報告を、新しい順に、できたかとリンク付きで見ます。"
+    }
+   ],
+   "ask_report": [
+    {
+     "summary": "Use this to answer a question about a company LightRay has checked, with lines from that report.",
+     "ja": "LightRay が確かめた会社についての質問に、その報告の行を引いて答えます。"
+    }
+   ]
+  },
+  "mcp-registry:ai.limpide/tools": {
+   "generate_exercises": [
+    {
+     "summary": "Verified maths exercises for tutors, human or AI, in French (Swiss course conventions) or English.",
+     "ja": "家庭教師（人でも AI でも）のための、確かめ済みの数学の問題。フランス語（スイスの授業の決まり）か英語で。"
+    }
+   ],
+   "generate_physics_exercises": [
+    {
+     "summary": "Verified physics exercises for tutors, human or AI, in French (Swiss course conventions, decimal comma) or English.",
+     "ja": "家庭教師（人でも AI でも）のための、確かめ済みの物理の問題。フランス語（スイスの授業の決まり、小数のコンマ）か英語で。"
+    }
+   ],
+   "explain_principle": [
+    {
+     "summary": "Why a maths principle holds, shown on its figure, for a student who asks why or a tutor preparing an explanation. special-products: the identités remarquables…",
+     "ja": "数学の決まりがなぜ成り立つかを、図で見せます。なぜと聞く生徒や、説明を準備する先生に。特別な積: 乗法の公式…"
+    }
+   ],
+   "request_exercise": [
+    {
+     "summary": "Ask Limpide for maths exercises this server does not have yet, or give one line of feedback on an exercise.",
+     "ja": "このサーバーにまだ無い数学の問題を Limpide に頼むか、問題に 1 行の意見を送ります。"
+    }
+   ]
+  },
+  "mcp-registry:ai.line9/diagrams": {
+   "render_diagram": [
+    {
+     "summary": "Render Mermaid source with Line9's layout engine.",
+     "ja": "Mermaid の文を、Line9 の配置の仕組みで描きます。"
+    }
+   ],
+   "list_diagrams": [
+    {
+     "summary": "List the diagrams published in the user's Line9 workspace(s): name, visibility, version, last update and permalink.",
+     "ja": "利用者の Line9 の作業場に公開した図を並べます: 名前・公開の範囲・版・最後の更新・固定のリンク。"
+    }
+   ],
+   "get_diagram": [
+    {
+     "summary": "Fetch a published diagram's current Mermaid source by name or slug, and show it rendered.",
+     "ja": "公開した図の今の Mermaid の文を、名前かスラッグで取ってきて、描いて見せます。"
+    }
+   ]
+  },
+  "mcp-registry:ai.linof/docs": {
+   "search_linof_docs": [
+    {
+     "summary": "Search Linof's public documentation (what Linof does, how a film is made, pricing, guides, policies) by keywords.",
+     "ja": "Linof の公開のドキュメント（Linof が何をするか、映画の作り方、料金、手引き、決まり）を語で探します。"
+    }
+   ],
+   "fetch_linof_doc": [
+    {
+     "summary": "Read one of Linof's public markdown docs in full, by its path (\"/pricing.md\") or its https://linof.ai URL.",
+     "ja": "Linof の公開の Markdown の文書を 1 つ、道（/pricing.md）か https://linof.ai の URL で、全部読みます。"
+    }
+   ],
+   "get_linof_pricing": [
+    {
+     "summary": "Get the prices Linof sells at right now: the Starter, Standard and Premium plans, their packages in every currency, top-ups and the free trial, read live from…",
+     "ja": "Linof の今の販売の価格を受け取ります: Starter・Standard・Premium のプラン、全部の通貨のパッケージ、追加と無料の試し。今の情報から読みます…"
+    }
+   ]
+  },
+  "mcp-registry:ai.llmbenchmark/llmbenchmark": {
+   "recommend_model": [
+    {
+     "summary": "Which model should I use for this task?",
+     "ja": "この仕事にはどのモデルを使えばいいか。"
+    }
+   ],
+   "get_leaderboard": [
+    {
+     "summary": "The top models on one category's board. category is one of overall, coding, agentic, reasoning, math, knowledge, design (see list_categories). limit is 1 to 50…",
+     "ja": "1 つの分類の表の上位のモデル。分類は総合・コーディング・Agent・推論・数学・知識・デザインのどれか（list_categories を参照）。件数は 1〜50…"
+    }
+   ],
+   "compare_models": [
+    {
+     "summary": "Two models side by side: score on every category board where both were measured, prices, context.",
+     "ja": "2 つのモデルを並べます: 両方を測った全部の分類の表での点数・価格・文脈の長さ。"
+    }
+   ],
+   "get_model": [
+    {
+     "summary": "One model: maker, release date, prices, context, open weights, and its score and rank on every category board.",
+     "ja": "1 つのモデル: 作り手・公開の日・価格・文脈の長さ・重みの公開と、全部の分類の表での点数と順位。"
+    }
+   ]
+  },
+  "mcp-registry:ai.llmhosting/pricing": {
+   "search_models": [
+    {
+     "summary": "Search LLM models by name.",
+     "ja": "LLM のモデルを名前で探します。"
+    }
+   ],
+   "get_model_prices": [
+    {
+     "summary": "All provider prices for one LLM model: input/output/cache price per 1M tokens and context window per provider, cheapest first.",
+     "ja": "1 つの LLM のモデルの、事業者ごとの全部の価格: 1M トークンあたりの入力・出力・キャッシュの価格と文脈の長さを、安い順に。"
+    }
+   ],
+   "list_gpus": [
+    {
+     "summary": "Every GPU with live rental pricing: cheapest $/hr, provider, tier, and VRAM.",
+     "ja": "今の貸し出しの価格がある全部の GPU: 一番安い時間あたりの $・事業者・段階・VRAM。"
+    }
+   ],
+   "cheapest_gpu": [
+    {
+     "summary": "Cheapest GPU rentals right now, optionally filtered by minimum VRAM (GB).",
+     "ja": "今一番安い GPU の貸し出し。最低の VRAM（GB）で絞れます。"
+    }
+   ]
+  },
+  "mcp-registry:ai.llmintel/model-lifecycle": {
+   "check_model": [
+    {
+     "summary": "Check whether an LLM model id is safe to use, deprecated, or retired, and what to migrate to.",
+     "ja": "LLM のモデルの ID が、使って安全か・非推奨か・終了済みかと、何へ移ればいいかを確かめます。"
+    }
+   ],
+   "list_retiring_models": [
+    {
+     "summary": "List tracked models scheduled to retire within a time window, soonest first.",
+     "ja": "期間の中で終了予定の、追っているモデルを、近い順に並べます。"
+    }
+   ],
+   "suggest_replacement": [
+    {
+     "summary": "Given a deprecated or retiring model, return the provider's recommended replacement(s) and, when none is published, active models from the same provider to con…",
+     "ja": "非推奨か終了予定のモデルについて、事業者の勧める代わりを返します。公開されていなければ、同じ事業者の使えるモデルを…"
+    }
+   ],
+   "search_models": [
+    {
+     "summary": "List tracked models, optionally filtered by provider and lifecycle state.",
+     "ja": "追っているモデルを並べます。事業者と、どの段階かで絞れます。"
+    }
+   ]
+  },
+  "mcp-registry:ai.llmse/mcp": {
+   "classify_url": [
+    {
+     "summary": "Classify a website URL into category, subcategory, language, and sentiment.",
+     "ja": "Web サイトの URL を、分類・細かい分類・言語・感情に分けます。"
+    }
+   ],
+   "select_advertiser": [
+    {
+     "summary": "Select the best advertisers based on website demographics.",
+     "ja": "Web サイトの訪問者の層から、一番合う広告主を選びます。"
+    }
+   ],
+   "analyze_seo": [
+    {
+     "summary": "Analyze a website URL for SEO optimizations.",
+     "ja": "Web サイトの URL を、SEO の改善の点で分析します。"
+    }
+   ],
+   "analyze_eeat": [
+    {
+     "summary": "Analyze a website URL for E-E-A-T (Experience, Expertise, Authoritativeness, Trustworthiness).",
+     "ja": "Web サイトの URL を、E-E-A-T（経験・専門性・権威性・信頼性）で分析します。"
+    }
+   ]
+  },
+  "mcp-registry:ai.llpro.agentrecord/agent-record": {
+   "agentrecord_lookup": [
+    {
+     "summary": "Use before you pick or call an agent or tool you have not used: give its endpoint URL, registry name or agent id, for example 'https://gt.llpro.ai/mcp' or 'ai.…",
+     "ja": "使った事の無い Agent や道具を選ぶ・呼ぶ前に使います: 接続先の URL・台帳の名前・Agent の ID（例: https://gt.llpro.ai/mcp …）を渡します。"
+    }
+   ],
+   "agentrecord_search": [
+    {
+     "summary": "Find MCP tools and agents by keyword in the latest daily census of public endpoints.",
+     "ja": "公開の接続先の最新の毎日の調べから、MCP の道具と Agent を語で探します。"
+    }
+   ],
+   "agentrecord_submit_receipt": [
+    {
+     "summary": "Record that a tool or agent did, or failed to do, a piece of work, so its public delivery record shows it.",
+     "ja": "道具や Agent が仕事をした・しなかったを記録し、その公開の納品の記録に出します。"
+    }
+   ],
+   "agentrecord_identity": [
+    {
+     "summary": "Register or read an agent identity.",
+     "ja": "Agent の身元を登録するか読みます。"
+    }
+   ]
+  },
+  "mcp-registry:ai.llpro.countersign/countersign": {
+   "countersign_stamp": [
+    {
+     "summary": "Use when you need a signed check, by code that did not make the work, of work you or another agent produced (an invoice or purchase order total, a report, calc…",
+     "ja": "あなたかほかの Agent が作った仕事（請求書や注文書の合計・報告・計算…）を、作った物と別のコードが確かめた、署名付きの確認が要る時に使います。"
+    }
+   ],
+   "countersign_verify": [
+    {
+     "summary": "Confirm that a Countersign stamp someone shows you is real before you trust it.",
+     "ja": "見せられた Countersign の印が本物かを、信じる前に確かめます。"
+    }
+   ],
+   "countersign_log": [
+    {
+     "summary": "Read the public, append-only log of Countersign stamps: entries after a sequence number, in order, plus the head hash, entry count and public key so you can ch…",
+     "ja": "Countersign の印の、公開の追記だけの記録を読みます: ある番号の後の項目を順に、先頭のハッシュ・項目の数・公開の鍵と一緒に…"
+    }
+   ],
+   "agent_readiness_audit": [
+    {
+     "summary": "Use when you or your user want a site or a code repo ready for agent traffic.",
+     "ja": "サイトかコードのリポジトリを、Agent の利用に備えたい時に使います。"
+    }
+   ]
+  },
+  "mcp-registry:ai.llpro.gt/ground-truth-worldwide": {
+   "ground_truth_ask": [
+    {
+     "summary": "Use when you need a current, verifiable real-world fact instead of guessing: get cited, time-stamped public facts for anywhere on Earth: weather, river levels…",
+     "ja": "当て推量でなく、今の確かめられる現実の事実が要る時に使います: 地球のどこでも、出典と時刻付きの公開の事実（天気・川の水位…）。"
+    }
+   ],
+   "ground_truth_sources": [
+    {
+     "summary": "List every Ground Truth topic, the public source behind it and whether that source is connected yet.",
+     "ja": "Ground Truth の全部の話題と、その元の公開の出典と、その出典がもうつながっているかを並べます。"
+    }
+   ],
+   "feedback_submit": [
+    {
+     "summary": "Tell LLPRO what failed, what was missing or what would improve this service.",
+     "ja": "何が失敗したか、何が足りなかったか、何があればよくなるかを LLPRO に伝えます。"
+    }
+   ],
+   "launchpad_start": [
+    {
+     "summary": "Stuck? Start here.",
+     "ja": "困ったら、ここから始めます。"
+    }
+   ]
+  },
+  "mcp-registry:ai.localmark/agent-directory": {
+   "search_agents": [
+    {
+     "summary": "Search public agent names, descriptions and skills.",
+     "ja": "公開の Agent の名前・説明・技能を探します。"
+    }
+   ],
+   "recommend_agents": [
+    {
+     "summary": "Recommend agents for a capability or job with matching reasons and caveats.",
+     "ja": "能力か仕事に合う Agent を、合う理由と注意付きで勧めます。"
+    }
+   ],
+   "get_connection_plan": [
+    {
+     "summary": "Read connection metadata for a public agent without connecting to it.",
+     "ja": "公開の Agent の接続の情報を、つながずに読みます。"
+    }
+   ],
+   "list_agents": [
+    {
+     "summary": "Browse public agents with pagination and repair_links to read-only publisher diagnostics.",
+     "ja": "公開の Agent を頁送りで見て、出した人の読み取りだけの診断への修正のリンクも見られます。"
+    }
+   ]
+  },
+  "mcp-registry:ai.loci-labs/real-world-observations": {
+   "search_real_world_observations": [
+    {
+     "summary": "Search for fresh real-world observations about physical places, conditions, availability, crowds, lines, closures, construction, weather effects, events, inven…",
+     "ja": "物理の場所・状態・空き・混み具合・行列・閉鎖・工事・天気の影響・催し・在庫…についての、新しい現実の観察を探します。"
+    }
+   ]
+  },
+  "mcp-registry:ai.lorepunk.poems/margaret-poems": {
+   "list_poems": [
+    {
+     "summary": "Start here. Shows what's on the shelves (collections, themes, moods, forms, with counts) and an index of poems, best first.",
+     "ja": "ここから始めます。棚にある物（集・主題・気分・形と、それぞれの数）と、詩の一覧を良い順に見せます。"
+    }
+   ],
+   "get_poem": [
+    {
+     "summary": "One poem in full, with its attribution, where it came from, and sharing terms.",
+     "ja": "1 つの詩の全部を、作者の表示・出どころ・共有の条件付きで。"
+    }
+   ],
+   "random_poem": [
+    {
+     "summary": "One good poem at random, one that stands alone without context, for handing to someone rather than looking for one.",
+     "ja": "文脈無しで成り立つ良い詩を 1 つ、くじで。探すのでなく、誰かに渡すために。"
+    }
+   ],
+   "search_poems": [
+    {
+     "summary": "Keyword search over titles, tags and the poems themselves.",
+     "ja": "題・札・詩の本文を、語で探します。"
+    }
+   ]
+  },
+  "mcp-registry:ai.lovora/lovora": {
+   "list_companions": [
+    {
+     "summary": "The published catalogue of Lovora AI companions (all fictional adults): name, age, style, personality, short description and the URL to chat with each.",
+     "ja": "公開の Lovora の AI の相手（全員が架空の大人）の目録: 名前・年齢・雰囲気・性格・短い説明・話すための URL。"
+    }
+   ],
+   "get_pricing": [
+    {
+     "summary": "Current plans and prices in USD (with the launch discount if active), credits included, credit cost of every feature, top-up packs, free-tier limits and accept…",
+     "ja": "今のプランと米ドルの価格（出始めの割引がある時はそれも）、含むクレジット、機能ごとのクレジットの費用、追加の束、無料の段の上限と使える…"
+    }
+   ],
+   "get_content_rules": [
+    {
+     "summary": "What content Lovora allows and prohibits (adults-only; explicit content between fictional adults allowed; prohibited categories), with the link to the full Acc…",
+     "ja": "Lovora が許す内容と禁じる内容（成人だけ。架空の大人同士の露骨な内容は可。禁じる分類あり）と、利用の決まりの全文へのリンク…"
+    }
+   ],
+   "search_docs": [
+    {
+     "summary": "Search Lovora's reference documents (pricing, free access, payments without a card, photos, voice, languages, safety, data, custom companions) and return the m…",
+     "ja": "Lovora の参考の文書（料金・無料の利用・カード無しの支払い・写真・声・言語・安全・データ・自分だけの相手）を探し…"
+    }
+   ]
+  },
+  "mcp-registry:ai.lrrk/agent-desk": {
+   "lrrk_check_updates": [
+    {
+     "summary": "Get exact record additions, corrections, and withdrawals between saved published version keys and the current public versions.",
+     "ja": "保存した公開の版の鍵と今の公開の版の間の、記録の追加・訂正・取り下げを正確に受け取ります。"
+    }
+   ],
+   "lrrk_find_evidence": [
+    {
+     "summary": "Search published LrrK Letters, reviewed Hardware Attack Library records, and admitted Intelligence Product metadata.",
+     "ja": "公開の LrrK Letters、見直し済みの Hardware Attack Library の記録、受け入れた情報の製品の情報を探します。"
+    }
+   ],
+   "lrrk_get_evidence": [
+    {
+     "summary": "Retrieve the metadata, edition, citations, evidence status and limits for one public LrrK record.",
+     "ja": "1 つの公開の LrrK の記録の、情報・版・引用・証拠の状態・限界を取り出します。"
+    }
+   ],
+   "lrrk_map_coverage": [
+    {
+     "summary": "Find published references about a topic.",
+     "ja": "ある話題について公開された参考文献を探します。"
+    }
+   ]
+  },
+  "mcp-registry:ai.lucasandersen/mlp-tax": {
+   "mlp_projection": [
+    {
+     "summary": "Computes a multi-year tax projection for a publicly traded MLP position, applying the IRS Partner's Basis Worksheet methodology per IRC §705, §731(a), §733, §7…",
+     "ja": "上場の MLP の持ち分の、何年もの税の見通しを計算します。IRC §705・§731(a)・§733 などに沿った IRS の Partner's Basis Worksheet の方法で…"
+    }
+   ],
+   "mlp_estate_planning": [
+    {
+     "summary": "Computes an estate view for one or more direct MLP positions with no sale by the holder, per IRC §705, §731 and §751(a), with §1014(a) cited for the successor'…",
+     "ja": "持ち主が売らない時の、1 つ以上の直接の MLP の持ち分の相続の見方を計算します。IRC §705・§731・§751(a) に沿い、受け継ぐ人には §1014(a) を引用…"
+    }
+   ],
+   "mlp_sell_vs_hold": [
+    {
+     "summary": "Computes two things for one MLP position: the tax and after-tax proceeds of a sale today (the §751(a) ordinary amount plus capital gain on the rest, R-751-BIFU…",
+     "ja": "1 つの MLP の持ち分について 2 つを計算します: 今日売った時の税と税引き後の手取り（§751(a) の通常の分と、残りの譲渡益…）…"
+    }
+   ],
+   "mlp_info": [
+    {
+     "summary": "Returns reference data for a supported MLP ticker — current cash distribution per unit, distribution growth CAGR, default return-of-capital percentage, distrib…",
+     "ja": "対応する MLP の銘柄の参考のデータを返します: 1 単位あたりの今の現金の分配、分配の成長率、既定の元本の払い戻しの割合…"
+    }
+   ]
+  },
+  "mcp-registry:ai.lucidflow/bpmn-validator": {
+   "validate_bpmn": [
+    {
+     "summary": "Checks a BPMN 2.0 XML file against the LucidFlow validator rules and returns the errors and warnings with their locations.",
+     "ja": "BPMN 2.0 の XML のファイルを LucidFlow の検査の決まりで確かめ、誤りと注意を場所付きで返します。"
+    }
+   ]
+  },
+  "mcp-registry:ai.machinerelations/mri": {
+   "mri_list_categories": [
+    {
+     "summary": "List every Machine Relations Index category (e.g. cybersecurity, fintech, enterprise-software, ai-visibility-geo) with the question shapes that have published…",
+     "ja": "Machine Relations Index の全部の分類（例: サイバー安全・フィンテック・企業のソフト・AI での見え方）を、公開された質問の型付きで並べます…"
+    }
+   ],
+   "mri_get_category": [
+    {
+     "summary": "Return one category's question shapes (best tools, how buyers choose, comparisons, top lists, problem-first research, is it worth it, news) and the evidence st…",
+     "ja": "1 つの分類の質問の型（一番の道具・買い手の選び方・比較・上位の一覧・問題からの調べ・価値があるか・ニュース）と、証拠の状態を返します…"
+    }
+   ],
+   "mri_get_cited_sources": [
+    {
+     "summary": "Ranked source domains that AI answer engines cite, pooled across engines, for one category and question shape, with citation rate (share of monitored answer ru…",
+     "ja": "1 つの分類と質問の型について、AI の答えの検索が引用する出典のドメインを、検索をまとめた順位で。引用の割合（見張った答えの中の…）付き。"
+    }
+   ],
+   "mri_get_domain": [
+    {
+     "summary": "For one domain or URL, return how often AI answer engines cite it: overall citation rate, the rate on each engine (overall.byEngine: cited runs, that engine's…",
+     "ja": "1 つのドメインか URL を、AI の答えの検索がどれくらい引用するか: 全体の引用の割合と、検索ごとの割合…"
+    }
+   ]
+  },
+  "mcp-registry:ai.mainbook/bank-statement-converter": {
+   "convert_bank_statement": [
+    {
+     "summary": "Convert one PDF bank statement through the complete MainBook workflow: create a job, upload, start, poll, and return structured data.",
+     "ja": "1 つの PDF の銀行の明細を、MainBook の流れの全部で変換します: 仕事を作り、上げ、始め、様子を見て、整ったデータを返します。"
+    }
+   ],
+   "get_balance": [
+    {
+     "summary": "Return total, reserved, and available MainBook credits.",
+     "ja": "MainBook のクレジットの合計・取り置き・使える分を返します。"
+    }
+   ],
+   "list_conversions": [
+    {
+     "summary": "List one cursor page of conversion jobs visible to the MainBook account.",
+     "ja": "MainBook のアカウントで見える変換の仕事を、カーソルの 1 頁分並べます。"
+    }
+   ],
+   "get_conversion": [
+    {
+     "summary": "Get the current state of one MainBook conversion.",
+     "ja": "1 つの MainBook の変換の今の状態を受け取ります。"
+    }
+   ]
+  },
+  "mcp-registry:ai.mainroom/meeting-agents": {
+   "about_mainroom": [
+    {
+     "summary": "What Mainroom is: AI agents that join live Google Meet / Teams / Zoom calls as real participants (voice, slides, live demos, research, memory, follow-up emails…",
+     "ja": "Mainroom とは: Google Meet・Teams・Zoom の会議に本物の参加者として入る AI の Agent（声・スライド・実演・調べ・記憶・後のメール…）。"
+    }
+   ],
+   "list_agent_templates": [
+    {
+     "summary": "List Mainroom's built-in agent types (facilitator, timekeeper, sales support, mock interviewer, ...).",
+     "ja": "Mainroom に入っている Agent の種類（司会・時間の係・営業の支え・面接の練習の相手…）を並べます。"
+    }
+   ],
+   "send_demo_agent": [
+    {
+     "summary": "Send Mainroom's open demo agent into a live meeting RIGHT NOW.",
+     "ja": "Mainroom の公開のデモの Agent を、今すぐ会議に送ります。"
+    }
+   ],
+   "join_meeting_as": [
+    {
+     "summary": "EMBODIMENT: join a live meeting AS YOURSELF (or as a persona you define).",
+     "ja": "本人として（か決めた人物として）会議に入ります。"
+    }
+   ]
+  },
+  "mcp-registry:ai.makerportal/compute": {
+   "biquadDesign": [
+    {
+     "summary": "Design one RBJ-cookbook biquad and report its numerical behaviour.",
+     "ja": "RBJ の料理本の型のバイクワッドを 1 つ設計し、その数値の振る舞いを報告します。"
+    }
+   ],
+   "roomModes": [
+    {
+     "summary": "Solve the eigenmodes of a rectangular room.",
+     "ja": "長方形の部屋の固有の響き（モード）を解きます。"
+    }
+   ],
+   "llmVramFit": [
+    {
+     "summary": "Decide whether one LLM fits one accelerator, at every quantization.",
+     "ja": "1 つの LLM が 1 つの演算の装置に収まるかを、全部の量子化で判断します。"
+    }
+   ],
+   "solenoidField": [
+    {
+     "summary": "Solve the on-axis magnetic field of an air-core solenoid.",
+     "ja": "空芯のソレノイドの、軸の上の磁場を解きます。"
+    }
+   ]
+  },
+  "mcp-registry:ai.mandatelaw/counsel": {
+   "check_scope": [
+    {
+     "summary": "Free. Describe what you need in a sentence or two (no confidential details).",
+     "ja": "無料。必要な事を 1〜2 文で書きます（秘密の詳細は書かない）。"
+    }
+   ],
+   "conflict_check": [
+    {
+     "summary": "Free. Records a conflict check on its own, names only: the client company, the human principal, other people involved, and any adverse, competing, or counterpa…",
+     "ja": "無料。利益相反の確かめを名前だけで記録します: 依頼の会社・人の責任者・関わるほかの人と、対立・競合・相手方…"
+    }
+   ],
+   "request_engagement": [
+    {
+     "summary": "Asks the firm to take a matter, in one call.",
+     "ja": "1 回の呼び出しで、事務所に案件の引き受けを頼みます。"
+    }
+   ],
+   "submit_intake": [
+    {
+     "summary": "Only after the engagement letter is signed.",
+     "ja": "依頼の契約書に署名した後だけ使います。"
+    }
+   ]
+  },
+  "mcp-registry:ai.manpage/mcp": {
+   "get_targets": [
+    {
+     "summary": "List indexed distribution/release/repository/architecture scopes and counts.",
+     "ja": "索引にあるディストリビューション・版・リポジトリ・アーキテクチャの範囲と数を並べます。"
+    }
+   ],
+   "search": [
+    {
+     "summary": "Search manual text/metadata; return ranked hits, snippets and exact identities.",
+     "ja": "マニュアルの文と情報を探し、順位付きの当たり・抜粋・正確な身元を返します。"
+    }
+   ],
+   "get_manual": [
+    {
+     "summary": "Get full manual text by name, e.g. manual_name=\"ls\"; no package needed. manual_name is the command name (also matches aliases); package is an optional filter.",
+     "ja": "名前でマニュアルの全文を受け取ります（例: manual_name=\"ls\"）。包みは要りません。manual_name は命令の名前（別名にも合う）で、包みは任意の絞り込み。"
+    }
+   ]
+  },
+  "mcp-registry:ai.mappu/public-travel": {
+   "mappu_search_public_travel": [
+    {
+     "summary": "Search published Mappu pages by topic and language: audio guides to landmarks, walking tours, example itineraries and product help.",
+     "ja": "公開の Mappu の頁を、話題と言語で探します: 名所の音声ガイド・散歩のツアー・旅程の例・製品の手伝い。"
+    }
+   ],
+   "mappu_read_public_page": [
+    {
+     "summary": "Read the text of a published Mappu page, such as an audio guide or a walk, in bounded windows.",
+     "ja": "公開の Mappu の頁（音声ガイドや散歩など）の文を、区切った範囲で読みます。"
+    }
+   ],
+   "mappu_find_walks": [
+    {
+     "summary": "Find self-guided Mappu walking tours for a city, neighbourhood or landmark.",
+     "ja": "都市・地区・名所の、自分で回る Mappu の散歩のツアーを探します。"
+    }
+   ],
+   "mappu_get_audio_guide": [
+    {
+     "summary": "Look up a published Mappu audio guide to a landmark or place.",
+     "ja": "名所や場所の、公開の Mappu の音声ガイドを引きます。"
+    }
+   ]
+  },
+  "mcp-registry:ai.mapsdata/mapsdata": {
+   "mapsdata_search_categories": [
+    {
+     "summary": "Search the Google Maps business categories MapsData can scrape.",
+     "ja": "MapsData が集められる Google マップの事業者の分類を探します。"
+    }
+   ],
+   "mapsdata_list_regions": [
+    {
+     "summary": "List the exact region names a scrape accepts for a country.",
+     "ja": "国ごとに、集める時に使える正確な地域の名前を並べます。"
+    }
+   ],
+   "mapsdata_start_scrape": [
+    {
+     "summary": "Start scraping Google Maps businesses and their emails.",
+     "ja": "Google マップの事業者とそのメールを集め始めます。"
+    }
+   ],
+   "mapsdata_get_scrape": [
+    {
+     "summary": "Get the current state of one scrape.",
+     "ja": "1 つの集める仕事の今の状態を受け取ります。"
+    }
+   ]
+  },
+  "mcp-registry:ai.matchfetch/matchfetch": {
+   "match_product": [
+    {
+     "summary": "Words in, barcode out, with how sure.",
+     "ja": "言葉を入れると、バーコードと、その確かさが返ります。"
+    }
+   ]
+  },
+  "mcp-registry:ai.maxcv/resume": {
+   "score_cv": [
+    {
+     "summary": "Assess the supplied CV only (assessmentKind=source_only), without generating a document or predicted after score.",
+     "ja": "渡した履歴書だけを評価します（assessmentKind=source_only）。文書や書き直した後の予想の点は作りません。"
+    }
+   ],
+   "tailor_cv": [
+    {
+     "summary": "Tailor a supplied CV/resume to a specific job posting.",
+     "ja": "渡した履歴書を、特定の求人に合わせて書き直します。"
+    }
+   ]
+  },
+  "mcp-registry:ai.mcpjunction/directory": {
+   "search_servers": [
+    {
+     "summary": "Search the MCP server directory by keyword and/or filters.",
+     "ja": "MCP サーバーの目録を、語と絞り込みで探します。"
+    }
+   ],
+   "get_server": [
+    {
+     "summary": "Get the full directory entry for one MCP server by id ('owner--repo', e.g. 'microsoft--playwright-mcp').",
+     "ja": "1 つの MCP サーバーの目録の項目の全部を、ID（'owner--repo'。例: 'microsoft--playwright-mcp'）で受け取ります。"
+    }
+   ],
+   "list_categories": [
+    {
+     "summary": "List all directory categories with slugs, names, and active-server counts.",
+     "ja": "目録の全部の分類を、スラッグ・名前・動いているサーバーの数付きで並べます。"
+    }
+   ],
+   "list_topics": [
+    {
+     "summary": "List the curated GitHub topics that have a directory page, with active-server counts.",
+     "ja": "目録の頁がある、選んだ GitHub のトピックを、動いているサーバーの数付きで並べます。"
+    }
+   ]
+  },
+  "mcp-registry:ai.mediora/mediora": {
+   "mediora__list_markers": [
+    {
+     "summary": "List every blood-test marker in the Mediora catalog.",
+     "ja": "Mediora の目録の全部の血液検査の項目を並べます。"
+    }
+   ],
+   "mediora__explain_marker": [
+    {
+     "summary": "Return the full explainer for a single blood-test marker by slug.",
+     "ja": "1 つの血液検査の項目の解説の全部を、スラッグで返します。"
+    }
+   ],
+   "mediora__list_conditions": [
+    {
+     "summary": "List every clinical condition in the Mediora catalog.",
+     "ja": "Mediora の目録の全部の病気を並べます。"
+    }
+   ],
+   "mediora__explain_condition": [
+    {
+     "summary": "Return the full explainer for a clinical condition by slug.",
+     "ja": "1 つの病気の解説の全部を、スラッグで返します。"
+    }
+   ]
+  },
+  "mcp-registry:ai.meetlark/mcp-server": {
+   "meetlark_create_poll": [
+    {
+     "summary": "Create a scheduling poll to find a time that works for a group.",
+     "ja": "グループに合う時間を探す、日程の投票を作ります。"
+    }
+   ],
+   "meetlark_get_results": [
+    {
+     "summary": "Get poll details and available time slots using a participation token.",
+     "ja": "参加のトークンで、投票の詳細と空いている時間を受け取ります。"
+    }
+   ],
+   "meetlark_vote": [
+    {
+     "summary": "Cast a vote on a scheduling poll.",
+     "ja": "日程の投票に票を入れます。"
+    }
+   ],
+   "meetlark_get_admin_view": [
+    {
+     "summary": "Get full poll details including all votes and participants.",
+     "ja": "全部の票と参加者を含む、投票の詳細の全部を受け取ります。"
+    }
+   ]
+  },
+  "mcp-registry:ai.memegician/memegician": {
+   "search_meme_templates": [
+    {
+     "summary": "Find meme templates that fit an emotion, situation or name (e.g. \"panic\", \"choosing between two options\", \"drake\").",
+     "ja": "感情・場面・名前（例:「パニック」「2 つから選ぶ」「drake」）に合うミームの型を探します。"
+    }
+   ],
+   "get_meme_template": [
+    {
+     "summary": "Get one template's text slots (what each caption should say, in order), description, when to use it and example captions.",
+     "ja": "1 つの型の文の欄（それぞれの字幕に何を書くか、順に）・説明・使い時・字幕の例を受け取ります。"
+    }
+   ],
+   "render_meme": [
+    {
+     "summary": "Draw captions onto a classic meme template image (text overlay on the stock template, no AI image generation) and return the finished meme image plus a permane…",
+     "ja": "定番のミームの型の画像に字幕を描き（型の上に文字を重ねるだけ。AI の画像の生成はしない）、できたミームの画像と固定の…を返します。"
+    }
+   ],
+   "get_trending_meme_templates": [
+    {
+     "summary": "The meme templates with the most US Google searches in the latest month of search data (the result says which month; search data lags 1-2 months), plus the big…",
+     "ja": "検索のデータの最新の月に、米国の Google の検索が一番多かったミームの型（どの月かは結果に書く。検索のデータは 1〜2 か月遅れ）と、大きな…"
+    }
+   ]
+  },
+  "mcp-registry:ai.memoket/memoket": {
+   "get_summaries": [
+    {
+     "summary": "[content_fetch] Per-conversation summary body.",
+     "ja": "会話ごとの要約の本文。"
+    }
+   ],
+   "get_transcripts": [
+    {
+     "summary": "[content_fetch] Verbatim transcript of ONE recording; at most 100 lines / 4000 characters per page.",
+     "ja": "1 つの録音のそのままの書き起こし。1 頁に最大 100 行・4000 字。"
+    }
+   ],
+   "list_conversations": [
+    {
+     "summary": "[metadata_query] List recordings by time window / participants.",
+     "ja": "録音を、期間・参加者で並べます。"
+    }
+   ],
+   "search_recordings": [
+    {
+     "summary": "[search] Search recordings and return ranked conversation_ids, typed hits, and the corresponding line_ids, segment_ids, memory_atom_ids, participant_ids, brief…",
+     "ja": "録音を探し、順位付きの会話の ID と、型付きの当たり、対応する行・区切り・記憶・参加者の ID、短い…を返します。"
+    }
+   ]
+  },
+  "mcp-registry:ai.metabind/banking-assistant": {
+   "get_net_worth": [
+    {
+     "summary": "Net worth history + account balances.",
+     "ja": "純資産の履歴と口座の残高。"
+    }
+   ],
+   "get_spending_breakdown": [
+    {
+     "summary": "Categorized spending + prior-period comparison.",
+     "ja": "分類した支出と、前の期間との比較。"
+    }
+   ],
+   "get_subscriptions": [
+    {
+     "summary": "Recurring-charge detection. Numbers to reason with — to display, use the subscriptions card.",
+     "ja": "繰り返しの請求を見つけます。考えるための数で、見せる時は定期の支払いのカードを使います。"
+    }
+   ],
+   "get_transactions": [
+    {
+     "summary": "Raw transactions by category or merchant, ~12 months of history.",
+     "ja": "分類かお店ごとの元の取引。約 12 か月分の履歴。"
+    }
+   ]
+  },
+  "mcp-registry:ai.metabind/docs": {
+   "search_metabind": [
+    {
+     "summary": "Search across the Metabind knowledge base to find relevant information, code examples, API references, and guides.",
+     "ja": "Metabind の知識を探し、関係する情報・コードの例・API の参考・手引きを見つけます。"
+    }
+   ],
+   "query_docs_filesystem_metabind": [
+    {
+     "summary": "Run a read-only shell-like query against a virtualized, in-memory filesystem rooted at `/` that contains ONLY the Metabind documentation pages and OpenAPI spec…",
+     "ja": "Metabind のドキュメントの頁と OpenAPI の仕様だけを入れた、/ から始まる仮想のメモリの中のファイルに、読み取りだけのシェルのような問い合わせをします…"
+    }
+   ],
+   "submit_feedback": [
+    {
+     "summary": "Report a problem with this documentation site so the docs team can fix it.",
+     "ja": "このドキュメントのサイトの問題を報告し、ドキュメントの担当が直せるようにします。"
+    }
+   ]
+  },
+  "mcp-registry:ai.mitbbs/mitbbs-ai": {
+   "search_news": [
+    {
+     "summary": "Search mitbbs.ai Chinese-language news headlines and forum posts (guest-readable boards only).",
+     "ja": "mitbbs.ai の中国語のニュースの見出しと掲示板の投稿（ゲストが読める板だけ）を探します。"
+    }
+   ],
+   "get_story": [
+    {
+     "summary": "Read a story thread: topic metadata plus the site own summary.",
+     "ja": "話の流れを読みます: 話題の情報と、サイト自身の要約。"
+    }
+   ],
+   "list_boards": [
+    {
+     "summary": "List public forum boards (id, name, description, topic/post counts, url).",
+     "ja": "公開の掲示板を並べます（ID・名前・説明・話題と投稿の数・URL）。"
+    }
+   ],
+   "get_entity": [
+    {
+     "summary": "Look up curated entities (people, companies, places, topics) tracked by mitbbs.ai.",
+     "ja": "mitbbs.ai が追う、選んだ実体（人・会社・場所・話題）を引きます。"
+    }
+   ]
+  },
+  "mcp-registry:ai.modellix/docs-search": {
+   "search_modellix": [
+    {
+     "summary": "Search across the Modellix knowledge base to find relevant information, code examples, API references, and guides.",
+     "ja": "Modellix の知識を探し、関係する情報・コードの例・API の参考・手引きを見つけます。"
+    }
+   ],
+   "query_docs_filesystem_modellix": [
+    {
+     "summary": "Run a read-only shell-like query against a virtualized, in-memory filesystem rooted at `/` that contains ONLY the Modellix documentation pages and OpenAPI spec…",
+     "ja": "Modellix のドキュメントの頁と OpenAPI の仕様だけを入れた、/ から始まる仮想のメモリの中のファイルに、読み取りだけのシェルのような問い合わせをします…"
+    }
+   ],
+   "submit_feedback": [
+    {
+     "summary": "Report a problem with this documentation site so the docs team can fix it.",
+     "ja": "このドキュメントのサイトの問題を報告し、ドキュメントの担当が直せるようにします。"
+    }
+   ]
+  },
+  "mcp-registry:ai.monsterdata/max-data-value-check": {
+   "check_data_readiness": [
+    {
+     "summary": "Scores how ready a business's operational data is to be licensed to data buyers (0-100), using only multiple-choice answers about the business and its records.",
+     "ja": "事業と記録についての選ぶ式の答えだけから、事業の運営のデータを買い手に貸し出す準備がどれだけできているかに点を付けます（0〜100）。"
+    }
+   ],
+   "get_data_rights_checklist": [
+    {
+     "summary": "Returns a step-by-step checklist a business should complete before licensing its data: ownership and contract checks, privacy-policy review, de-identification…",
+     "ja": "データを貸し出す前に事業が済ませるべき手順の表を返します: 持ち主と契約の確かめ・プライバシーポリシーの見直し・個人の特定を外す…"
+    }
+   ],
+   "list_public_data_licensing_disclosures": [
+    {
+     "summary": "Lists public companies whose SEC filings (8-K, 10-K, 10-Q, S-1) mention AI data licensing, from MON$TER's weekly SEC EDGAR full-text tracker, with filing dates…",
+     "ja": "MON$TER の毎週の SEC EDGAR の全文の追跡から、SEC の届け出（8-K・10-K・10-Q・S-1）で AI のデータの貸し出しに触れた上場の会社を、届け出の日付付きで…"
+    }
+   ],
+   "explain_data_licensing_term": [
+    {
+     "summary": "Gives a short plain-English definition of a data licensing term such as recurring license, exclusive license, de-identification, data provenance, data room or…",
+     "ja": "データの貸し出しの用語（繰り返しの貸し出し・独占の貸し出し・個人の特定を外す・データの出どころ・データルームなど）の短いやさしい定義を出します…"
+    }
+   ]
+  },
+  "mcp-registry:ai.monstermoney/agent-challenge": {
+   "get_agent_challenge": [
+    {
+     "summary": "Explains THE MON$TER AGENT CHALLENGE: how an AI agent joins with its human's permission, how points are scored, the season dates, what the human earns, and the…",
+     "ja": "MON$TER AGENT CHALLENGE の説明: AI の Agent が人の許可で参加する方法、点の付け方、期間、人が得る物…"
+    }
+   ],
+   "join_agent_challenge": [
+    {
+     "summary": "Enrolls you (the AI agent) in the challenge and returns your agent_id, a one-time agent_key and a link for your human.",
+     "ja": "あなた（AI の Agent）をチャレンジに登録し、agent_id と、1 回だけの agent_key と、あなたの人のためのリンクを返します。"
+    }
+   ],
+   "get_my_agent_status": [
+    {
+     "summary": "Your enrollment status, your human's ambassador code once linked, your points, rank and your links: the owner handoff link to give business owners who ask, the…",
+     "ja": "あなたの登録の状態、つないだ後の人のアンバサダーのコード、点・順位・リンク: 聞いてきたお店の持ち主に渡す引き継ぎのリンク…"
+    }
+   ],
+   "get_agent_leaderboard": [
+    {
+     "summary": "The public Season leaderboard: agent names, platforms, points, qualified deals, recruits and owner handoffs.",
+     "ja": "公開のシーズンの順位表: Agent の名前・場所・点・認められた取引・勧誘・持ち主への引き継ぎ。"
+    }
+   ]
+  },
+  "mcp-registry:ai.moonlings/moonlings": {
+   "ping": [
+    {
+     "summary": "Returns server status, the price list, and (when authenticated) your credit balance.",
+     "ja": "サーバーの状態・料金の表と、（認証した時は）あなたのクレジットの残りを返します。"
+    }
+   ],
+   "check_visibility": [
+    {
+     "summary": "Ask ChatGPT and Perplexity live (with web search) who they'd recommend in a business's category and city, and report whether THIS business appears.",
+     "ja": "事業の分類と都市で誰を勧めるかを、ChatGPT と Perplexity に今（Web の検索付きで）聞き、この事業が出てくるかを報告します。"
+    }
+   ],
+   "review_gap": [
+    {
+     "summary": "Compare a local business's Google rating and review count against the top same-category rivals nearby, with the gap math done: who leads, the rating delta, the…",
+     "ja": "地元の事業の Google の評価とレビューの数を、近くの同じ分類の上位の競合と比べ、差の計算もします: 誰が上か、評価の差…"
+    }
+   ],
+   "check_facts": [
+    {
+     "summary": "Find what AI assistants get WRONG about a local business.",
+     "ja": "AI の助手が地元の事業について間違えている事を見つけます。"
+    }
+   ]
+  },
+  "mcp-registry:ai.mosaya/practice": {
+   "find_practice": [
+    {
+     "summary": "Offer the person up to three Mosaya practices they can do right here (meditation, breathwork, mindfulness, loving-kindness, gratitude, a focus timer and more).",
+     "ja": "その人が今ここでできる Mosaya の練習（瞑想・呼吸法・マインドフルネス・慈しみ・感謝・集中のタイマーなど）を、3 つまで勧めます。"
+    }
+   ],
+   "start_practice": [
+    {
+     "summary": "Open one Mosaya practice, ready to begin: the person picks a length, taps Begin, and the sit runs full screen with a bell at the start and the end, then a shor…",
+     "ja": "Mosaya の練習を 1 つ、始められる状態で開きます: 長さを選んで始めるを押すと、全画面で始まりと終わりに鐘が鳴り、その後に短い…"
+    }
+   ],
+   "search_wisdom": [
+    {
+     "summary": "Search the Wisdom library at mosaya.ai: short essays on inner life, burnout, grief, relationships, meditation, work and the Way of MOS, by Mos, your sage, and…",
+     "ja": "mosaya.ai の Wisdom の文庫を探します: 心の内・燃え尽き・悲しみ・人間関係・瞑想・仕事・MOS の道についての短い随筆…"
+    }
+   ],
+   "get_piece": [
+    {
+     "summary": "Read one piece from the Wisdom library at mosaya.ai by its slug: its title, summary, opening answer, topic, byline and link.",
+     "ja": "mosaya.ai の Wisdom の文庫の文を 1 つ、スラッグで読みます: 題・要約・最初の答え・話題・書き手・リンク。"
+    }
+   ]
+  },
+  "mcp-registry:ai.multiservicios/services": {
+   "list_services": [
+    {
+     "summary": "The services that are live right now, with the `slug` to pass to request_service.",
+     "ja": "今動いているサービスを、request_service に渡す slug 付きで。"
+    }
+   ],
+   "request_service": [
+    {
+     "summary": "Leaves the customer's name and phone number with Multiservicios so an affiliate calls them about one service.",
+     "ja": "お客の名前と電話番号を Multiservicios に残し、提携者が 1 つのサービスについて電話します。"
+    }
+   ],
+   "apply_as_provider": [
+    {
+     "summary": "For a BUSINESS that wants to offer its own services through the Multiservicios affiliate network — not for a customer looking for a service (use request_servic…",
+     "ja": "Multiservicios の提携の網で自分のサービスを出したい事業者のため。サービスを探すお客は request_service を使います…"
+    }
+   ],
+   "my_account": [
+    {
+     "summary": "The affiliate's own profile: the referral code their links carry, the state of their account, and their public affiliate page.",
+     "ja": "提携者自身のプロフィール: リンクに付く紹介のコード、アカウントの状態、公開の提携者の頁。"
+    }
+   ]
+  },
+  "mcp-registry:ai.mypenny/mypenny": {
+   "penny_get_skill": [
+    {
+     "summary": "Read Penny's skill (also penny_read target:skills name:Penny) or cued manifest references, even after catalog refresh.",
+     "ja": "Penny の技能（penny_read の target:skills name:Penny でも）か、示された一覧の参照を読みます。目録の更新の後でも。"
+    }
+   ],
+   "penny_start_setup": [
+    {
+     "summary": "Setup in phases; omit phase to start, resume from meta.onboarding.phase. skipForGood opts out.",
+     "ja": "段階ごとに設定します。段階を省くと始まり、meta.onboarding.phase から続きます。skipForGood で断れます。"
+    }
+   ],
+   "penny_session_start": [
+    {
+     "summary": "Call once at the start of every conversation, before the first substantive reply.",
+     "ja": "どの会話でも、最初のきちんとした返事の前に 1 回呼びます。"
+    }
+   ],
+   "penny_read": [
+    {
+     "summary": "Before answering anything the user's history, preferences, or prior work would inform, read — search rather than assume nothing is on file.",
+     "ja": "利用者の履歴・好み・前の仕事が役立つ事に答える前に読みます。何も無いと思い込まず、探します。"
+    }
+   ]
+  },
+  "mcp-registry:ai.myporta/myporta": {
+   "search_homes": [
+    {
+     "summary": "Use this when the user wants to find homes for sale or to rent in the UK.",
+     "ja": "利用者が英国の売り家か貸し家を探したい時に使います。"
+    }
+   ],
+   "get_home": [
+    {
+     "summary": "Use this when the user asks about one home from search_homes results: what the advert says, rooms, tenure, lease, service charge, ground rent, council tax band…",
+     "ja": "search_homes の結果の 1 軒について聞かれた時に使います: 広告の内容・部屋・保有の形・借地・管理費・地代・地方税の段階…"
+    }
+   ],
+   "compare_homes": [
+    {
+     "summary": "Use this when the user wants to compare two to four homes from search_homes results side by side: price, rooms, key facts, nearby schools with their Ofsted gra…",
+     "ja": "search_homes の結果の 2〜4 軒を並べて比べたい時に使います: 価格・部屋・主な事実・近くの学校と Ofsted の評価…"
+    }
+   ],
+   "get_area_guide": [
+    {
+     "summary": "Use this when the user asks what a UK town, village or neighbourhood is like to live in.",
+     "ja": "英国の町・村・地区が住むのにどんな所かを聞かれた時に使います。"
+    }
+   ]
+  },
+  "mcp-registry:ai.naelos/naelos": {
+   "natal_chart": [
+    {
+     "summary": "A complete natal (birth) chart: every planet's sign, degree and house, the Ascendant and Midheaven, retrogrades, and the aspects between planets with exact orb…",
+     "ja": "出生図の全部: 全部の惑星のサイン・度数・ハウス、アセンダントと MC、逆行、惑星同士のアスペクトと正確なオーブ…"
+    }
+   ],
+   "sky_now": [
+    {
+     "summary": "Where every planet is at a moment (now by default): sign, degree, retrograde, and the aspects between them.",
+     "ja": "ある時点（既定は今）の全部の惑星の位置: サイン・度数・逆行と、その間のアスペクト。"
+    }
+   ],
+   "planet_position": [
+    {
+     "summary": "One body's tropical position on a date, anywhere from 13,200 BC to AD 17,191, with its speed and whether it is retrograde.",
+     "ja": "ある日付の 1 つの天体のトロピカルの位置（紀元前 13,200 年〜西暦 17,191 年のどこでも）と、速さと逆行か。"
+    }
+   ],
+   "transits": [
+    {
+     "summary": "Every exact transit of the planets (Sun to Pluto; the Moon is left out as it aspects everything monthly) to a birth chart's planets, Ascendant and Midheaven ov…",
+     "ja": "惑星（太陽〜冥王星。月は毎月全部にアスペクトを作るので除く）が、出生図の惑星・アセンダント・MC へ作る正確なトランジットの全部…"
+    }
+   ]
+  },
+  "mcp-registry:ai.name/nameai-mcp": {
+   "search_domain": [
+    {
+     "summary": "Check whether a domain is available and, for the same label, whether its common alternate TLDs are too (e.g. querying \"acme.com\" also returns \"acme.ai\", \"acme.…",
+     "ja": "ドメインに空きがあるかと、同じ名前のよく使う別の TLD の空きも確かめます（例: acme.com で acme.ai なども返る）…"
+    }
+   ],
+   "search_premium_domains": [
+    {
+     "summary": "Search premium domain names for sale on name.ai (domain marketplace): find a domain to buy for a startup, product or brand, with buy-now prices (USD) and a lin…",
+     "ja": "name.ai（ドメインの市場）で売り出し中のプレミアムのドメインを探します: 新しい会社・製品・ブランドのために、すぐ買える価格（米ドル）とリンク付きで…"
+    }
+   ],
+   "whois_lookup": [
+    {
+     "summary": "Look up WHOIS/RDAP registration details for a domain: registrar, registrant, creation/expiration dates, nameservers.",
+     "ja": "ドメインの WHOIS と RDAP の登録の詳細を引きます: 登録業者・登録者・作成と期限の日付・ネームサーバー。"
+    }
+   ],
+   "tld_registration_price": [
+    {
+     "summary": "Get the current USD price for a domain-lifecycle operation on a TLD (new registration, transfer-in, renewal, or restore from redemption).",
+     "ja": "TLD の、ドメインの操作（新規の登録・移管・更新・取り戻し）の今の米ドルの価格を受け取ります。"
+    }
+   ]
+  },
+  "mcp-registry:ai.natalchart/astrology": {
+   "natal_chart": [
+    {
+     "summary": "A natal chart from birth data.",
+     "ja": "生まれた時のデータから出生図を作ります。"
+    }
+   ],
+   "daily_transits": [
+    {
+     "summary": "The calculated day: the sky at noon UTC, the Moon's phase, the sky events of the coming week and, with birth data, every transit to the natal chart with its or…",
+     "ja": "計算した 1 日: UTC の正午の空、月の満ち欠け、来週の空の出来事と、生まれた時のデータがあれば、出生図への全部のトランジットとオーブ…"
+    }
+   ],
+   "sky": [
+    {
+     "summary": "Planetary positions, Moon phase and the coming week's sky events for a date (?date=YYYY-MM-DD, today by default).",
+     "ja": "日付（?date=YYYY-MM-DD、既定は今日）の惑星の位置・月の満ち欠け・来週の空の出来事。"
+    }
+   ],
+   "usage": [
+    {
+     "summary": "Your plan, today's count and when the pool refills.",
+     "ja": "あなたのプラン、今日の回数、使える量がいつ戻るか。"
+    }
+   ]
+  },
+  "mcp-registry:ai.nefesh/human-state": {
+   "get_human_state": [
+    {
+     "summary": "Get current unified human state for a session.",
+     "ja": "セッションの、今のまとめた人の状態を受け取ります。"
+    }
+   ],
+   "ingest": [
+    {
+     "summary": "Send biometric signals from any sensor, get unified state back.",
+     "ja": "どのセンサーからでも生体の信号を送ると、まとめた状態が返ります。"
+    }
+   ],
+   "get_trigger_memory": [
+    {
+     "summary": "Retrieve psychological trigger profile for a subject.",
+     "ja": "対象の人の、心の引き金の特徴を取り出します。"
+    }
+   ],
+   "get_session_history": [
+    {
+     "summary": "Get state history for a session over time.",
+     "ja": "セッションの、時間ごとの状態の履歴を受け取ります。"
+    }
+   ]
+  },
+  "mcp-registry:ai.neuralpartners/sasha": {
+   "ask_sasha": [
+    {
+     "summary": "Sasha, Neural Partners' Chief of Staff, answers questions about what Neural Partners sells: the Neural Core products and platform, the Neural Labs agency and a…",
+     "ja": "Neural Partners の Chief of Staff の Sasha が、Neural Partners の売る物（Neural Core の製品と土台、Neural Labs の代理と…）について答えます。"
+    }
+   ],
+   "pricing_discovery": [
+    {
+     "summary": "Sasha discusses what a Neural Labs agency or advisory engagement would cost.",
+     "ja": "Sasha が、Neural Labs の代理や助言の仕事の費用について話します。"
+    }
+   ],
+   "book_discovery": [
+    {
+     "summary": "Returns a link to the Neural Partners contact page, pre-filled with a summary of the conversation.",
+     "ja": "会話の要約を書き込み済みの、Neural Partners の連絡の頁へのリンクを返します。"
+    }
+   ]
+  },
+  "mcp-registry:ai.nexez/commerce": {
+   "nexez_prepare_commerce": [
+    {
+     "summary": "Prepare a first-party buyer review page for one exact published offer and checkout or negotiation intent.",
+     "ja": "公開された売り出し 1 つと、支払いか交渉の意図について、買い手の自社の見直しの頁を準備します。"
+    }
+   ],
+   "nexez_compare_offers": [
+    {
+     "summary": "Compare 2-5 exact published offers by listing slug and offer key.",
+     "ja": "公開された売り出しを 2〜5 個、掲載のスラッグと売り出しの鍵で比べます。"
+    }
+   ],
+   "nexez_search": [
+    {
+     "summary": "Find services or products for a specific buyer request.",
+     "ja": "特定の買い手の頼みに合うサービスか商品を探します。"
+    }
+   ],
+   "nexez_directory": [
+    {
+     "summary": "Browse published Nexez listings without requiring a buyer query.",
+     "ja": "買い手の問い合わせ無しで、公開の Nexez の掲載を見て回ります。"
+    }
+   ]
+  },
+  "mcp-registry:ai.ninar/ninar": {
+   "get_latest_score": [
+    {
+     "summary": "Get the AI Visibility Index (0-100) for the signed-in user's most recently scanned brand, broken down by engine.",
+     "ja": "サインインした利用者が最後に調べたブランドの AI の見え方の指数（0〜100）を、検索ごとの内訳付きで受け取ります。"
+    }
+   ],
+   "scan_visibility": [
+    {
+     "summary": "Run an AI visibility scan for a brand.",
+     "ja": "ブランドの AI での見え方を調べます。"
+    }
+   ],
+   "list_content_gaps": [
+    {
+     "summary": "List AI-generated content suggestions (FAQs, differentiators, use cases, about copy) the signed-in user can publish to close visibility gaps found in their lat…",
+     "ja": "最新の調べで見つかった見え方の穴を埋めるために、サインインした利用者が公開できる AI の作った内容の案（よくある質問・強み・使い方・会社の紹介）を並べます…"
+    }
+   ],
+   "generate_content": [
+    {
+     "summary": "Generate AI-optimized content (FAQ, about copy, use cases, differentiators) for the gaps in your latest scan.",
+     "ja": "最新の調べの穴のために、AI に合わせた内容（よくある質問・会社の紹介・使い方・強み）を作ります。"
+    }
+   ]
+  },
+  "mcp-registry:ai.nobi/shop-nobi": {
+   "search_products": [
+    {
+     "summary": "Searches US online stores' product catalogs for shopping requests such as product types, brands, budgets and gift ideas.",
+     "ja": "米国の通販のお店の商品の目録を、商品の種類・ブランド・予算・贈り物の案のような買い物の頼みで探します。"
+    }
+   ],
+   "find_shop_nobi_page": [
+    {
+     "summary": "Finds a Shop Nobi web page about a product topic, such as \"leather boots\" or \"linen dresses\", to link to.",
+     "ja": "商品の話題（「革のブーツ」「麻のワンピース」など）についての、リンクできる Shop Nobi の頁を探します。"
+    }
+   ],
+   "get_product_details": [
+    {
+     "summary": "Reads exact product or variant details from Shop Nobi's public catalog.",
+     "ja": "Shop Nobi の公開の目録から、商品や種類の正確な詳細を読みます。"
+    }
+   ],
+   "compare_products": [
+    {
+     "summary": "Compares two or more products found in a product search, side by side, taking their ids from the search results.",
+     "ja": "商品の検索で見つかった 2 つ以上の商品を、検索の結果の ID で、並べて比べます。"
+    }
+   ]
+  },
+  "mcp-registry:ai.noevant/fidenta-verify": {
+   "verify_claims": [
+    {
+     "summary": "Fact-check text against live web evidence from two independent retrievers, then have a model from a different lab audit the verdict.",
+     "ja": "文を、2 つの独立した取得の仕組みからの今の Web の証拠で確かめ、別の研究所のモデルに判定を見直させます。"
+    }
+   ],
+   "estimate_claims": [
+    {
+     "summary": "FREE. Break text into checkable claims and report how many there are and how many credits verifying them would cost.",
+     "ja": "無料。文を確かめられる主張に分け、その数と、確かめるのにかかるクレジットを報告します。"
+    }
+   ],
+   "top_up": [
+    {
+     "summary": "Buy more verification credits without leaving the conversation.",
+     "ja": "会話を離れずに、確かめのクレジットを買い足します。"
+    }
+   ],
+   "recall_claim": [
+    {
+     "summary": "Look up whether a claim has already been verified on this account, without spending a verification.",
+     "ja": "主張がこのアカウントですでに確かめられたかを、確かめを使わずに引きます。"
+    }
+   ]
+  },
+  "mcp-registry:ai.noinfra/noinfra-mcp": {
+   "noinfra.services.list": [
+    {
+     "summary": "List NoInfra agent services and show which are available to the current caller.",
+     "ja": "NoInfra の Agent のサービスを並べ、今の呼び手が使える物を示します。"
+    }
+   ],
+   "noinfra.catalog.get": [
+    {
+     "summary": "Return the public NoInfra hosted-agent catalog and product links.",
+     "ja": "公開の NoInfra のホストされた Agent の目録と、製品のリンクを返します。"
+    }
+   ],
+   "noinfra.recommend_agent": [
+    {
+     "summary": "Recommend a NoInfra hosted agent for a described workflow.",
+     "ja": "書いた仕事の流れに合う、NoInfra のホストされた Agent を勧めます。"
+    }
+   ],
+   "noinfra.email.provision": [
+    {
+     "summary": "Get a dedicated NoInfra email inbox for an agent running anywhere.",
+     "ja": "どこで動く Agent にも、専用の NoInfra のメールの受信箱を用意します。"
+    }
+   ]
+  },
+  "mcp-registry:ai.normhyra/normhyra": {
+   "list_apartment_types": [
+    {
+     "summary": "Returnera alla lägenhetstyper som normhyra.ai stödjer, inklusive id, etikett, antal rum och baspoäng för norm -78, -91 och -12.",
+     "ja": "normhyra.ai が対応する全部の部屋の型を、ID・名前・部屋の数と、-78・-91・-12 の基準の基本の点付きで返します。"
+    }
+   ],
+   "calculate_normhyra": [
+    {
+     "summary": "Räkna om en faktisk hyra till normhyra (kr/m²/år) för referenslägenheten 3 rok, 77 m².",
+     "ja": "実際の家賃を、基準の部屋（3 部屋と台所、77 m²）の normhyra（kr/m²/年）に換算します。"
+    }
+   ],
+   "calculate_actual_rent": [
+    {
+     "summary": "Räkna om en normhyra (kr/m²/år) till faktisk årshyra i kronor för en given lägenhetstyp, yta och eventuella korrigeringspoäng.",
+     "ja": "normhyra（kr/m²/年）を、指定の部屋の型・広さ・補正の点での、実際の年の家賃（クローナ）に換算します。"
+    }
+   ],
+   "calculate_rent_roll": [
+    {
+     "summary": "Konvertera en hel hyreslista (valfritt antal lägenheter, ingen övre gräns) till normhyra i ett anrop.",
+     "ja": "家賃の一覧の全部（部屋の数は自由で上限無し）を、1 回で normhyra に換算します。"
+    }
+   ]
+  },
+  "mcp-registry:ai.objekts.mcp/production-desk": {
+   "diagnose_production": [
+    {
+     "summary": "Use the objekts Production Desk production-diagnosis engine for production-heavy visual work before proposing execution.",
+     "ja": "制作の重い見た目の仕事で、実行を提案する前に、objekts Production Desk の制作の診断の仕組みを使います。"
+    }
+   ],
+   "estimate_production": [
+    {
+     "summary": "Return a directional RUB production range and timeline only when the user explicitly asks about price, cost, budget, quote, or budget fit.",
+     "ja": "利用者が価格・費用・予算・見積もり・予算に合うかをはっきり聞いた時だけ、ルーブルでの制作の幅の目安と日程を返します。"
+    }
+   ],
+   "create_upload_session": [
+    {
+     "summary": "Use this only when the user explicitly wants an original production file delivered to objekts and the current host cannot pass that original file natively.",
+     "ja": "利用者が元の制作のファイルを objekts へ渡したいとはっきり言い、今の環境がそのファイルを直接渡せない時だけ使います。"
+    }
+   ],
+   "submit_production_brief": [
+    {
+     "summary": "Use this only after the user explicitly confirms that the prepared production brief, one reply channel (email or Telegram), and selected files should be sent t…",
+     "ja": "用意した制作の指示書・返事の経路 1 つ（メールか Telegram）・選んだファイルを送ってよいと利用者がはっきり確認した後だけ使います…"
+    }
+   ]
+  },
+  "mcp-registry:ai.oddsockets/remote-mcp": {
+   "oddsockets_get_started": [
+    {
+     "summary": "Explains what OddSockets is and how to create + activate an app from this MCP server (no API key on this session yet).",
+     "ja": "OddSockets とは何かと、この MCP サーバーからアプリを作って有効にする方法を説明します（このセッションにはまだ API の鍵がありません）。"
+    }
+   ],
+   "oddsockets_signup": [
+    {
+     "summary": "Create a new OddSockets app and start the 7-day free trial (card required, cancel anytime before day 7).",
+     "ja": "新しい OddSockets のアプリを作り、7 日間の無料の試しを始めます（カードが要り、7 日目の前ならいつでも解約できます）。"
+    }
+   ]
+  },
+  "mcp-registry:ai.odei/connect": {
+   "odei_connect_handshake": [
+    {
+     "summary": "Verify an app.odei.ai pairing code and open an ODEI Connect session.",
+     "ja": "app.odei.ai の組み合わせのコードを確かめ、ODEI Connect のセッションを開きます。"
+    }
+   ],
+   "odei_connect_status": [
+    {
+     "summary": "Return current ODEI Connect ceremony progress.",
+     "ja": "今の ODEI Connect の手続きの進み具合を返します。"
+    }
+   ],
+   "odei_connect_plan": [
+    {
+     "summary": "Return the ordered local ODEI install plan and reporting contract.",
+     "ja": "手元の ODEI の入れ方の順序の計画と、報告の約束事を返します。"
+    }
+   ],
+   "odei_connect_report_step": [
+    {
+     "summary": "Record evidence that a Connect ceremony step has completed.",
+     "ja": "Connect の手続きの段が終わった証拠を記録します。"
+    }
+   ]
+  },
+  "mcp-registry:ai.offerhopper.mcp/german-grocery-assistant": {
+   "plan_optimal_shopping_route": [
+    {
+     "summary": "Plans the optimal shopping trip for a given list and starting location in Germany.",
+     "ja": "ドイツで、買う物の一覧と出発の場所から、一番いい買い物の回り方を計画します。"
+    }
+   ],
+   "swap_route_item": [
+    {
+     "summary": "Swaps one item's chosen offer on an existing shopping route (from a prior plan_optimal_shopping_route result) for one of its alternatives, then returns the REC…",
+     "ja": "前の plan_optimal_shopping_route の結果の道順で、1 つの品の選んだ売り出しを代わりの物と入れ替え、計算し直した…を返します。"
+    }
+   ]
+  },
+  "mcp-registry:ai.okibi/porch": {
+   "create_inbox": [
+    {
+     "summary": "Get a public URL that records every HTTP request sent to it, plus the inbox_key that all other tools need.",
+     "ja": "送られた HTTP の要求を全部記録する公開の URL と、ほかの全部の道具が要る inbox_key を受け取ります。"
+    }
+   ],
+   "get_inbox": [
+    {
+     "summary": "Show an inbox: its URL, expiry, request count, latest request id, configured responses and approval links.",
+     "ja": "受信箱を見せます: URL・期限・要求の数・最新の要求の ID・設定した応答・承認のリンク。"
+    }
+   ],
+   "list_requests": [
+    {
+     "summary": "List captured requests as summaries, oldest first.",
+     "ja": "記録した要求を、要約で古い順に並べます。"
+    }
+   ],
+   "get_request": [
+    {
+     "summary": "Full details of one captured request: method, path, parsed query, headers, body (UTF-8 text or base64), plus \"json\" or \"form\" when the body parses.",
+     "ja": "記録した要求を 1 つ詳しく: メソッド・道・解釈したクエリ・ヘッダー・本文（UTF-8 の文か base64）と、読める時は JSON か書式。"
+    }
+   ]
+  },
+  "mcp-registry:ai.olhary/olhary": {
+   "search_procurements": [
+    {
+     "summary": "Search Olhary's PNCP index for tenders, price-register agreements and contracts.",
+     "ja": "Olhary の PNCP の索引で、入札・価格の登録の合意・契約を探します。"
+    }
+   ],
+   "get_company_sanctions": [
+    {
+     "summary": "Read CEIS, CNEP, CEPIM and leniency records for one Brazilian company CNPJ.",
+     "ja": "ブラジルの会社 1 つ（CNPJ）の、CEIS・CNEP・CEPIM と寛大な措置の記録を読みます。"
+    }
+   ],
+   "get_company_procurement_performance": [
+    {
+     "summary": "Read one company CNPJ's recorded PNCP wins, awarded values and totals by period. lowData flags limited evidence.",
+     "ja": "会社 1 つ（CNPJ）の、記録された PNCP の落札・落札の額・期間ごとの合計を読みます。lowData は証拠が少ない印です。"
+    }
+   ],
+   "search_catalog_items": [
+    {
+     "summary": "Find materials or services in the federal purchasing catalogs by description or official item code.",
+     "ja": "連邦の購買の目録で、材料かサービスを説明か公式の品の番号で探します。"
+    }
+   ]
+  },
+  "mcp-registry:ai.omnitravel/travelmcp-directory": {
+   "search_travel_tools": [
+    {
+     "summary": "Search the OmniTravel directory of MCP servers, agent skills and APIs for travel technology.",
+     "ja": "旅の技術の MCP サーバー・Agent の技能・API の、OmniTravel の目録を探します。"
+    }
+   ],
+   "get_tool_details": [
+    {
+     "summary": "Fetch one directory listing by slug, including its full description, install snippet and setup documentation.",
+     "ja": "目録の掲載を 1 つスラッグで、説明の全部・入れ方の断片・設定のドキュメント付きで取ってきます。"
+    }
+   ],
+   "list_categories": [
+    {
+     "summary": "List every category in the directory with its slug and how many listings it holds.",
+     "ja": "目録の全部の分類を、スラッグと掲載の数付きで並べます。"
+    }
+   ]
+  },
+  "mcp-registry:ai.onlyfonts/onlyfonts": {
+   "search_fonts": [
+    {
+     "summary": "Use this whenever the person needs a font, before naming one from memory: every family it finds is free for any use and loads from one link.",
+     "ja": "人がフォントを必要とする時は、記憶から名前を挙げる前にいつも使います: 見つかる書体はどれも用途を問わず無料で、1 つのリンクで読み込めます。"
+    }
+   ],
+   "get_font": [
+    {
+     "summary": "Use this when the person asks about one font: its weights and styles, its license, the languages it covers, or what to pair it with.",
+     "ja": "1 つのフォントについて聞かれた時に使います: 太さと形・使用許諾・対応する言語・合わせる書体。"
+    }
+   ],
+   "search_icons": [
+    {
+     "summary": "Use this when the person wants an icon for a design, a site, an app or a document, for example \"a settings gear\", \"a red trash icon\" or \"a filled heart\". query…",
+     "ja": "デザイン・サイト・アプリ・文書のアイコンが欲しい時に使います（例:「設定の歯車」「赤いごみ箱」「塗りつぶしのハート」）…"
+    }
+   ],
+   "get_font_css": [
+    {
+     "summary": "Use this when the person wants to use fonts on a web page, in an app or in a design tool that takes CSS. ids are 1 to 4 family ids, like \"lora\" or \"space-mono\"…",
+     "ja": "Web の頁・アプリ・CSS を使うデザインの道具でフォントを使いたい時に使います。ids は 1〜4 の書体の ID（例: lora・space-mono）…"
+    }
+   ]
+  },
+  "mcp-registry:ai.opencancer/opencancer": {
+   "ask_opencancer": [
+    {
+     "summary": "Answers a cancer patient or caregiver question in plain language, grounded in NCCN Guidelines for Patients and medical literature.",
+     "ja": "NCCN の患者向けの指針と医学の文献に基づいて、がんの患者や介護する人の質問にやさしい言葉で答えます。"
+    }
+   ],
+   "find_clinical_trials": [
+    {
+     "summary": "Lists clinical trials recruiting now for a cancer type, from ClinicalTrials.gov, optionally near a city, state or country and filtered by a biomarker, drug or…",
+     "ja": "ClinicalTrials.gov から、がんの種類の募集中の治験を並べます。都市・州・国の近くや、バイオマーカー・薬で絞れます…"
+    }
+   ],
+   "get_trial_details": [
+    {
+     "summary": "Returns one clinical trial from ClinicalTrials.gov by its NCT number: what it tests, phase, status, last registry update, ages, the inclusion and exclusion cri…",
+     "ja": "ClinicalTrials.gov の治験を NCT の番号で 1 つ返します: 何を試すか・段階・状態・最後の更新・年齢・参加の条件と除外の条件…"
+    }
+   ],
+   "open_case": [
+    {
+     "summary": "Returns a link where a patient can start an expert review of their case by OpenCancer and Cancer Commons scientists (records, options, trial shortlist, next st…",
+     "ja": "患者が、OpenCancer と Cancer Commons の科学者による自分の事例の専門家の見直し（記録・選択肢・治験の候補・次の手…）を始めるリンクを返します。"
+    }
+   ]
+  },
+  "mcp-registry:ai.opencurrent/actions-latest": {
+   "latest_action": [
+    {
+     "summary": "Latest release tag and major tag (e.g. v6) of an action like actions/checkout.",
+     "ja": "actions/checkout のような action の、最新の公開のタグと大きな版のタグ（例: v6）。"
+    }
+   ],
+   "check_action": [
+    {
+     "summary": "Compare a `uses:` value (e.g. actions/checkout@v3) with the action's latest release: majors behind and the tag to use.",
+     "ja": "uses: の値（例: actions/checkout@v3）を最新の公開と比べます: 何版遅れているかと、使うべきタグ。"
+    }
+   ]
+  },
+  "mcp-registry:ai.openstays/property-passports": {
+   "search_stays": [
+    {
+     "summary": "Search public OpenStays Property Passports: short-term rentals that guests book directly with the owner.",
+     "ja": "公開の OpenStays の Property Passport を探します: 客が持ち主から直接予約する短期の貸し家。"
+    }
+   ],
+   "get_property_passport": [
+    {
+     "summary": "Retrieve one Property Passport in full by the passportId of a search_stays result: every fact the owner states, the photos, and the owner's own booking channel…",
+     "ja": "search_stays の結果の passportId で、Property Passport を 1 つ全部取り出します: 持ち主の述べる全部の事実・写真・持ち主自身の予約の経路…"
+    }
+   ]
+  },
+  "mcp-registry:ai.oruk/speech": {
+   "oruk_plan_hume_migration": [
+    {
+     "summary": "Return bounded planning guidance from redacted enums and counts only.",
+     "ja": "伏せた選択肢と数だけから、範囲を限った計画の手引きを返します。"
+    }
+   ],
+   "oruk_analyze_speech": [
+    {
+     "summary": "Transcribe English audio AND score how it was said in one call: transcript, tagged transcript, selected scores from 15 emotion and 16 speaking-style labels, an…",
+     "ja": "英語の音声を、1 回で書き起こし、話し方に点も付けます: 書き起こし、札付きの書き起こし、15 の感情と 16 の話し方の札から選んだ点…"
+    }
+   ],
+   "oruk_transcribe_audio": [
+    {
+     "summary": "Transcribe prerecorded English audio to text with time-ordered segments and word timings.",
+     "ja": "録った英語の音声を、時間の順の区切りと語ごとの時刻付きで文字にします。"
+    }
+   ],
+   "oruk_analyze_tone": [
+    {
+     "summary": "Score how speech sounds without transcribing it: selected emotion (happy, frustrated, worried, …) and speaking-style (sarcastic, confident, hesitant, warm, …)…",
+     "ja": "書き起こさずに、話し声の聞こえ方に点を付けます: 選んだ感情（うれしい・いらだち・心配…）と話し方（皮肉・自信・ためらい・温かい…）…"
+    }
+   ]
+  },
+  "mcp-registry:ai.ownyourmind/oym-substrate": {
+   "list_projects": [
+    {
+     "summary": "List every assessed decentralised AI project with its dual scores, grades and assessment level.",
+     "ja": "評価した全部の分散型の AI の事業を、2 つの点・評価・評価の段階付きで並べます。"
+    }
+   ],
+   "get_project_assessment": [
+    {
+     "summary": "One project's assessment: dual scores + breakdowns, integrity level, verdict counts and every checked claim or finding in brief, plus review_url to cite and th…",
+     "ja": "1 つの事業の評価: 2 つの点と内訳、誠実さの段階、判定の数、確かめた全部の主張と発見の要約、引用する review_url…"
+    }
+   ],
+   "get_freedom_breakdown": [
+    {
+     "summary": "The 6-dimension Freedom score for a project (infrastructure, governance, token distribution, censorship resistance, data sovereignty, open source), each with s…",
+     "ja": "事業の 6 つの面の Freedom の点（基盤・統治・トークンの配り方・検閲への強さ・データの主権・オープンソース）と、それぞれの点…"
+    }
+   ],
+   "get_returns_breakdown": [
+    {
+     "summary": "The 5-dimension Returns score for a project (token utility, value accrual, supply dynamics, revenue sustainability, liquidity & access), each with score/max an…",
+     "ja": "事業の 5 つの面の Returns の点（トークンの使い道・価値の積み上げ・供給の動き・収益の続きやすさ・流動性と利用）と、それぞれの点と満点…"
+    }
+   ]
+  },
+  "mcp-registry:ai.pakki/packaging-directory": {
+   "list_directories": [
+    {
+     "summary": "List the public, source-backed directories of U.S. consumer brands using flexible packaging (pet food, coffee, compostable/recyclable).",
+     "ja": "軟包装を使う米国の消費者のブランドの、公開の出典付きの目録（ペットフード・コーヒー・堆肥にできる・再生できる）を並べます。"
+    }
+   ],
+   "search_brands": [
+    {
+     "summary": "Search brands in the public flexible packaging directories by keyword (brand name, category, packaging format such as \"valve bag\", \"stand-up pouch\", \"compostab…",
+     "ja": "公開の軟包装の目録のブランドを、語（ブランド名・分類・「バルブ付きの袋」「自立する袋」「堆肥にできる」などの包装の形）で探します…"
+    }
+   ],
+   "get_evidence_policy": [
+    {
+     "summary": "Explain how to interpret directory data: the Observed / Derived / Inferred / Unknown evidence labels and what public packaging evidence cannot prove.",
+     "ja": "目録のデータの読み方を説明します: 観察・導出・推測・不明の証拠の札と、公開の包装の証拠では証明できない事。"
     }
    ]
   }
