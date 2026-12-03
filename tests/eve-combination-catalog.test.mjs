@@ -32,7 +32,7 @@ void test('catalog: the first combination is listed with its status, owner steps
   assert.equal(c.steps.find((s) => s.id === 'payout').part, 'owner');
   // 需要の台帳は、公開の出典が付いた物だけ（2026-11-25 に 2 件。90 日で外れる試験は tests/eve-run.test.mjs）。
   assert.ok(EVE_DEMAND_LEDGER.every((d) => d.sources.length > 0 && d.sources.every((x) => x.url.startsWith('https://'))));
-  assert.deepEqual(eveTemplateShapeCount(), { blueprints: 470, shapes: 19 });
+  assert.deepEqual(eveTemplateShapeCount(), { blueprints: 566, shapes: 20 });
   assert.deepEqual(eveCombinationCatalog(), items, 'deterministic');
   // レントラックスと登録済みの媒体を使う組み合わせ（2026-11-24）。ASP と媒体を変えたので、元の組み合わせとは別の id にした。
   // A8.net の組み合わせ（2026-11-25。公開の条件がある案件を狙う）も、1 行で並ぶ。

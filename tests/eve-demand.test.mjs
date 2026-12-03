@@ -119,7 +119,7 @@ void test('段 3: a capability is verified only when the sample job passes Jev; 
   assert.deepEqual(eveMergeVerified(merged, results).verified, merged.verified, 'idempotent');
 });
 
-void test('段 3: the sample jobs cover the two capabilities that block all 470 blueprints', () => {
+void test('段 3: the sample jobs cover the two capabilities that block all 566 blueprints', () => {
   const caps = EVE_VERIFY_TASKS.map((t) => t.capability);
   assert.ok(caps.includes('research.market') && caps.includes('tracking.results'));
   for (const t of EVE_VERIFY_TASKS) assert.ok(t.accept && t.input && t.label, t.capability);

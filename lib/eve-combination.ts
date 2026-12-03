@@ -344,6 +344,7 @@ const EXIT_SOURCE: Record<NoahBlueprint['model'], string> = {
   commerce: '売り場の注文・売上・支払明細と、銀行の入金',
   app: 'App Store の売上・支払明細と、銀行の入金',
   oshi: '決済・売上・成果の明細と、銀行の入金',
+  tool: '決済の売上・支払明細と、銀行の入金',
 };
 
 /**

@@ -1,5 +1,5 @@
 // task 130 段 1: 組み合わせファイル（eve-combination/1）の形と、検査の規則 1〜9。
-// 合格条件: 470 通りの設計図すべてを骨組みに変換でき、止まる誤り（block）が 0。規則ごとに落ちる例がある。同じ入力で同じ結果。
+// 合格条件: 566 通りの設計図すべてを骨組みに変換でき、止まる誤り（block）が 0。規則ごとに落ちる例がある。同じ入力で同じ結果。
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { noahBlueprints } from '../lib/noah-business.ts';
@@ -29,9 +29,9 @@ const demand = [{ id: 'demand:test', sources: [{ url: 'https://example.com/listi
 const rules = (c, ctx = { verified, demand }) => eveCombinationProblems(c, ctx);
 const has = (problems, rule, level) => problems.some((p) => p.rule === rule && p.level === level);
 
-void test('段 1: all 470 blueprints become combinations with no blocking problem, deterministically', () => {
+void test('段 1: all 566 blueprints become combinations with no blocking problem, deterministically', () => {
   const all = noahBlueprints();
-  assert.equal(all.length, 470);
+  assert.equal(all.length, 566);
   let inserted = 0;
   for (const b of all) {
     const { combination, inserted: added } = eveCombinationFromBlueprint(b);

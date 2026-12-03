@@ -16,7 +16,7 @@ import own from '@/components/noah-blueprint-levels.module.css';
 export const dynamic = 'force-dynamic';
 export const metadata = { title: '稼ぎ方の設計図 — Noah', robots: { index: false, follow: false } };
 
-const MODELS: Record<NoahBlueprint['model'], string> = { affiliate: '紹介（アフィリエイト）', gig: '受注', digital: 'デジタル商品', ads: '広告収益', commerce: '物販', app: 'アプリ', oshi: '推し活' };
+const MODELS: Record<NoahBlueprint['model'], string> = { affiliate: '紹介（アフィリエイト）', gig: '受注', digital: 'デジタル商品', ads: '広告収益', commerce: '物販', app: 'アプリ', oshi: '推し活', tool: '小さな道具' };
 const HREF = '/noah/review/business';
 
 async function reviewer(deps: ReturnType<typeof noahIntakeDependencies>): Promise<boolean> {
