@@ -1,18 +1,13 @@
-import { BarChart3, Bot, Briefcase, Cable } from 'lucide-react';
+import { BarChart3, Bot, Cable } from 'lucide-react';
 
 export const noahManagementGroups = [
   {
-    id: 'work', label: '仕事・成果', Icon: Briefcase,
-    items: [
-      ['activity', '実行中のAgent'],
-      ['saved', '保存したもの'],
-    ],
-  },
-  {
-    id: 'store', label: 'Agent・ストア', Icon: Bot,
+    id: 'store', label: 'Agent管理', Icon: Bot,
     items: [
       ['agents', '自分のAgent'],
-      ['engineering', 'Agentエンジニアリング'],
+      ['engineering', 'Agent Engineering'],
+      ['activity', '実行中のAgent'],
+      ['saved', '保存したもの'],
       ['publish', 'ストアに載せる'],
       ['outbox', '送信履歴'],
       ['sales', '初回の売上'],

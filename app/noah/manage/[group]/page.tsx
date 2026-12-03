@@ -1,6 +1,7 @@
-import { notFound } from 'next/navigation';
+import { notFound, permanentRedirect } from 'next/navigation';
 import { NOAH_LOCALES } from '@/lib/noah-i18n';
-import { noahEngineeringSelection } from '@/lib/noah-engineering';
+import { noahEngineeringHref, noahEngineeringSelection } from '@/lib/noah-engineering';
+import { legacyWorkManagementHref } from '@/lib/noah-management-routes';
 import type { NoahPageParams } from '@/lib/noah-page-routes';
 import { noahManagementGroups, type NoahManagementView } from '@/components/noah-management-groups';
 import NoahManagementPage from '@/components/noah-management-page';
@@ -37,10 +38,10 @@ export async function generateMetadata({ params }: Pick<Props, 'params'>) {
 function managementPanel(view: NoahManagementView, query: NoahPageParams) {
   const value = (key: string) => typeof query[key] === 'string' ? query[key] : undefined;
   switch (view) {
-    case 'activity': return <NoahWorkPage embedded />;
+    case 'activity': return <NoahWorkPage embedded management />;
     case 'saved': return <NoahSaved params={query} management />;
     case 'revenue': return <NoahRevenuePack />;
-    case 'agents': return <NoahLibrary embedded />;
+    case 'agents': return <NoahLibrary embedded createHref={noahEngineeringHref('create', null, { management: true }) + '#engineering-work'} />;
     case 'engineering':
     case 'publish': {
       const { step, agent } = noahEngineeringSelection(query);
@@ -53,9 +54,9 @@ function managementPanel(view: NoahManagementView, query: NoahPageParams) {
         draftLocale={NOAH_LOCALES.find(locale => locale === query.lang)}
       />;
     }
-    case 'outbox': return <NoahOutbox />;
-    case 'sales': return <NoahFirstEarning />;
-    case 'purchases': return <SkyPurchases />;
+    case 'outbox': return <NoahOutbox embedded />;
+    case 'sales': return <NoahFirstEarning embedded />;
+    case 'purchases': return <SkyPurchases embedded />;
     case 'usage': {
       const scope = query.scope === 'publisher' ? 'publisher' : 'personal';
       const agent = value('agent') ?? '';
@@ -82,9 +83,10 @@ function managementPanel(view: NoahManagementView, query: NoahPageParams) {
 
 export default async function Page({ params, searchParams }: Props) {
   const [{ group }, query] = await Promise.all([params, searchParams]);
+  if (group === 'work') permanentRedirect(legacyWorkManagementHref(query));
   const category = noahManagementGroups.find(item => item.id === group);
   if (!category) notFound();
-  const view = group === 'work' && query.view === 'revenue'
+  const view = group === 'store' && query.view === 'revenue'
     ? 'revenue'
     : category.items.find(([key]) => key === query.view)?.[0] ?? category.items[0][0];
   return <NoahManagementPage groupId={category.id} view={view}>

@@ -48,7 +48,9 @@ export function NoahOutboxCard({job,scope,disabled,onUpdated}:{job:NoahOutboxJob
   </article>;
 }
 type Listing={observedAt:number;jobs:NoahOutboxJob[];next:string|null;ownerScope:string;targets:NoahDeliveryDestination[];targetError?:string;agents:{id:string;name:string;version:string}[];invites:{id:string;agentId:string;recipient:string|null;expiresAt:number;revokedAt:number|null}[];error?:string};
-export default function NoahOutboxPage(){
+export default function NoahOutboxPage({ embedded = false }: { embedded?: boolean } = {}){
+  const Container = embedded ? 'section' : 'main';
+  const Heading = embedded ? 'h2' : 'h1';
   const [listing,setListing]=useState<Listing|null>(null),[jobs,setJobs]=useState<NoahOutboxJob[]>([]),[error,setError]=useState(''),[pending,setPending]=useState(false),[scope,setScope]=useState(''),[tick,setTick]=useState(0);
   const [agent,setAgent]=useState(''),[invite,setInvite]=useState(''),[target,setTarget]=useState(''),[recipient,setRecipient]=useState(''),[body,setBody]=useState(''),[fields,setFields]=useState(['summary']);
   const guard=useRef({owner:'',busy:false,generation:0,mutationEpoch:0,active:true}),creation=useRef<{signature:string;id:string}|null>(null);
@@ -82,9 +84,9 @@ export default function NoahOutboxPage(){
     try{const r=await fetch(`/api/noah/outbox?after=${encodeURIComponent(listing.next)}`,{cache:'no-store',signal:AbortSignal.timeout(20000)}),d=await r.json() as Listing;if(!guard.current.active||epoch!==guard.current.mutationEpoch)return;if(!r.ok||d.ownerScope!==scope)throw Error(d.error||'続きを確認できません。');setJobs(old=>[...old,...d.jobs.filter(j=>!old.some(x=>x.id===j.id))]);setListing(old=>old?{...old,next:d.next}:d);
     }catch(e){if(guard.current.active&&epoch===guard.current.mutationEpoch)setError((e as Error).message);}finally{guard.current.busy=false;if(guard.current.active)setPending(false);}
   }
-  return <WorkspaceShell title="Noah" tone="sky"><main className={styles.page}>
-    <nav className={styles.nav}><Link href="/noah/explore">見つける</Link><Link href="/noah/saved?tab=agents">自分のAgent</Link><Link href="/noah/work">仕事</Link><Link href="/noah/outbox">送信履歴</Link></nav>
-    <header className={styles.hero}><div><h1>Agentの情報を送る</h1><p>下書きを保存し、宛先・内容を確認してから送信します。画面を閉じても受付結果はここで確認できます。</p></div></header>
+  const content = <Container className={styles.page}>
+    {!embedded && <nav className={styles.nav}><Link href="/noah/explore">見つける</Link><Link href="/noah/saved?tab=agents">自分のAgent</Link><Link href="/noah/work">仕事</Link><Link href="/noah/outbox">送信履歴</Link></nav>}
+    <header className={styles.hero}><div><Heading>Agentの情報を送る</Heading><p>下書きを保存し、宛先・内容を確認してから送信します。画面を閉じても受付結果はここで確認できます。</p></div></header>
     {error&&<p role="alert">{error} <button onClick={()=>window.location.reload()}>画面を読み直す</button></p>}
     {listing?.targetError&&<p role="alert">{listing.targetError}</p>}
     {listing&&!listing.targets.length&&<p>対応する送信先が未設定です。任意の外部サービスへ自動送信はしません。</p>}
@@ -98,5 +100,6 @@ export default function NoahOutboxPage(){
       <button type="submit">送信せず下書きを保存</button><p>送信先は設定済みの対応先に限ります。実メールなどの個別接続が済んでいない先には送れません。</p>
     </fieldset></form>
     <section aria-label="送信履歴">{jobs.map(j=><NoahOutboxCard key={`${scope}:${j.id}`} job={j} scope={scope} disabled={!scope||pending} onUpdated={update}/>)}{listing?.next&&<button disabled={pending||!scope} onClick={()=>void more()}>送信履歴の続きを表示</button>}</section>
-  </main></WorkspaceShell>;
+  </Container>;
+  return embedded ? content : <WorkspaceShell title="Noah" tone="sky">{content}</WorkspaceShell>;
 }

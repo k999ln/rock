@@ -8,6 +8,7 @@ import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { NOAH_MANIFEST_LIMIT, NOAH_SOURCE_LIMIT, NOAH_PERMISSIONS, noahAgentTemplate, noahSha256, parseNoahAgentManifest, type NoahAgentManifest } from '@/lib/noah-agent-upload';
 import NoahCoverPicker, { coverReady, type CoverChoice } from './noah-cover-picker';
+import EveEngineeringBuilder from './eve-engineering-builder';
 import NoahGuideEditor from './noah-guide-editor';
 import NoahDraftStoragePanel from './noah-draft-storage';
 import type { NoahDraft, NoahDraftContent } from '@/lib/noah-drafts';
@@ -265,6 +266,12 @@ export default function NoahAgentUploadForm({ engineeringMode, onRegistered, exi
   return <div className={engineeringMode ? styles.formPage : `${styles.page} ${styles.formPage}`}>
     {!engineeringMode && <><nav className={styles.nav}><Link href="/noah/explore">← Agent一覧</Link></nav>
     <header className={styles.hero}><div><span className={styles.eyebrow}>YOUR AGENT</span><h1>自分のAgentを追加</h1><p>コードを選ぶ、または貼り付ける。対応するコードは整理して保存します。<br />元コードも残し、追加したAgentは自分だけの一覧に入ります。</p></div></header></>}
+      {engineeringMode === 'create' && <EveEngineeringBuilder key={`rules-${scope}`} scope={scope} canApply={Boolean(scope) && !pending && !draftLoading && !restoreFailed} compareAvailable={Boolean(scope) && processorAvailable === true} onUse={build => {
+        if (hasInput && !window.confirm('入力中のAgent定義とコードを生成した版に置き換えますか？')) return;
+        setManifest(build.manifest); setSource(new File([new Uint8Array(build.bytes)], build.name, { type: 'application/zip' }));
+        setCodeMode('file'); setCode(''); setTestCode(''); setCover({ kind: 'later' }); setId(''); setRights(false);
+        setImportRevision(''); setImportMessage(''); setProcessingMessage(''); setError('');
+      }} />}
     {!scope && <section className={styles.notice} aria-label="アカウントの確認">
       {accountChecking ? <output>アカウントを確認中…</output> : <>
         <p>{signedOut ? 'サインインすると、自分のAgentの登録と下書きの保存ができます。' : 'アカウントの確認後に登録できます。'}</p>

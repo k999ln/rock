@@ -5,6 +5,8 @@
 
 ## 2026-12-03
 
+- Noahの「仕事・成果」と「Agent・ストア」を「Agent管理」に統合し、旧URLからも同じ仕事・保存内容を開けるようにした（[PR #168](https://github.com/iceiceice999/rock/pull/168)）。
+- EveのAgent Engineeringに設計雛形・既存LLMの例題比較・Noah用ZIPの生成を追加（[PR #168](https://github.com/iceiceice999/rock/pull/168)）。
 - Noahの4分類の管理ページを本番の公開ルートに登録（PR #167）。
 - Noahの三点メニューから4つの管理ページを開き、各ページ内で管理項目を切り替えられるようにした。プロフィールの重複一覧を削除（PR #166）。
 - Noahの右上の三点メニューとプロフィールの管理先を4分類に揃えた（PR #165）。
