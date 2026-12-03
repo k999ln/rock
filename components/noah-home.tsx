@@ -2,8 +2,8 @@
 import dynamic from 'next/dynamic';
 import { useSearchParams } from 'next/navigation';
 import NoahPinHome from './noah-pin-home';
-import NoahLoading from './noah-loading';
 import NoahCompanionTutorial from './noah-companion-tutorial';
+import NoahLoading from './noah-loading';
 import type { ReactNode } from 'react';
 import type { NoahSurfaceMode } from '@/lib/noah-surface';
 const MarketDetail = dynamic(() => import('./sky-marketplace'), { ssr: false, loading: () => <NoahLoading variant="page" /> });
