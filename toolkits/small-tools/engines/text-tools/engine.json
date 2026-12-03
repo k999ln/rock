@@ -1,0 +1,8 @@
+{
+  "id": "text-tools",
+  "permissions": [],
+  "web": true,
+  "files": ["core.js", "engine.js"],
+  "variantParam": "t",
+  "permissionReasons": { "ja": {}, "en": {} }
+}

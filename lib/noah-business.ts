@@ -29,6 +29,7 @@ export {
   noahBlueprintWithout,
 } from './noah-steps.ts';
 export type { NoahStep, NoahStepKind } from './noah-steps.ts';
+import { NOAH_TOOL_FAMILIES, NOAH_TOOL_STORES, noahSmallTools } from './noah-small-tools.ts';
 
 // ---------------------------------------------------------------------------
 // 工程の種類と、要る能力
@@ -68,6 +69,10 @@ export const NOAH_CAPABILITIES = {
   'ads.run': { label: '広告を出す', keywords: ['ads', 'advertising', 'campaign', 'meta ads', 'google ads', '広告'] },
   'order.fulfill': { label: '注文を届ける', keywords: ['order', 'fulfillment', 'shipping', 'print on demand', 'printful', '発送'] },
   'app.build': { label: 'アプリを作る・更新する', keywords: ['ios', 'swift', 'xcode', 'app store', 'build', 'testflight'] },
+  // 小さな道具（2026-12-03 本人指示「考えるエージェントとその他多数のそれを作るエージェントを今作ってNoahに搭載して」）。
+  'tool.spec': { label: '作る道具を 1 つの仕事に絞り、仕様を書く', keywords: ['product spec', 'requirements', 'prd', '仕様'] },
+  'tool.build': { label: '小さな道具（拡張機能・Web の道具）を作る', keywords: ['chrome extension', 'browser extension', 'manifest v3', 'extension builder', 'add-on', '拡張機能'] },
+  'tool.test': { label: '道具を実際のブラウザで動かして確かめる', keywords: ['playwright', 'puppeteer', 'e2e', 'browser test', 'selenium'] },
   // 推し活（2026-11-22 本人指示「推し活向けのイベント予約とかグッズかう代行自動ボットもいれて」）。
   'oshi.watch': { label: '公式の告知（申込・発売・再販）を見張る', keywords: ['rss', 'feed', 'monitor', 'watch', 'alert', 'notify', 'announcement', '告知'] },
   'calendar.schedule': { label: '申込の期間・締切・当落・入金を予定に入れる', keywords: ['calendar', 'schedule', 'reminder', 'ical', '予定'] },
@@ -134,6 +139,14 @@ export const NOAH_ACCOUNTS: readonly NoahAccount[] = [
   A('meta-ads', 'Meta 広告', 'ads', ['email', 'phone']),
   A('google-ads', 'Google 広告', 'ads', ['email', 'phone']),
   A('apple-developer', 'Apple Developer Program', 'developer', ['email', 'phone', 'identity', 'bank', 'tax']),
+  A('chrome-web-store', 'Chrome ウェブストア（開発者）', 'developer', ['email'], { publishByTap: true, facts: NOAH_ACCOUNT_FACTS['chrome-web-store'] }),
+  A('edge-addons', 'Microsoft Edge アドオン（パートナー センター）', 'developer', ['email'], { publishByTap: true }),
+  A('firefox-amo', 'Firefox Add-ons（開発者）', 'developer', ['email'], { publishByTap: true }),
+  A('vscode-marketplace', 'VS Code Marketplace（発行者）', 'developer', ['email'], { publishByTap: true }),
+  A('figma-community', 'Figma Community（作者）', 'developer', ['email'], { publishByTap: true }),
+  A('workspace-marketplace', 'Google Workspace Marketplace（開発者）', 'developer', ['email'], { publishByTap: true }),
+  A('wordpress-plugins', 'WordPress のプラグイン（開発者）', 'developer', ['email'], { publishByTap: true }),
+  A('shopify-partners', 'Shopify パートナー', 'developer', ['email', 'address'], { publishByTap: true }),
   A('official-shops', '公式通販のアカウント（作品・事務所ごと）', 'marketplace', ['email', 'phone', 'address'], { publishByTap: true, facts: NOAH_ACCOUNT_FACTS['official-shops'] }),
   A('japan-post', '日本郵便（国際郵便マイページ）', 'hosting', ['email', 'address', 'phone']),
 ];
@@ -287,7 +300,7 @@ export type NoahBlueprintFlow = NoahStepFlow;
 export type NoahBlueprintStep = Omit<NoahStep, 'capability'> & { capability?: NoahCapability };
 
 export type NoahBlueprint = {
-  id: string; model: 'affiliate' | 'gig' | 'digital' | 'ads' | 'commerce' | 'app' | 'oshi'; label: string;
+  id: string; model: 'affiliate' | 'gig' | 'digital' | 'ads' | 'commerce' | 'app' | 'oshi' | 'tool'; label: string;
   accounts: string[]; steps: NoahBlueprintStep[]; finance: boolean;
   /** 後回しにした理由（本人の決め事）。並びでは、後回しでない物の後に置く。 */
   hold?: string;
@@ -338,6 +351,16 @@ const knownDataMaterial = (id: string): string | null => {
     video: '制作物',
     voice: '制作物',
     watch: '公式の告知・日付',
+    spec: '道具の仕様',
+    tool: '道具の一式',
+    'tool-test': '確かめ済みの道具',
+    'store-text': 'ストアの説明',
+    'store-image': '画面の写真',
+    entry: '入口のページ',
+    'entry-host': '公開した入口のページ',
+    policy: 'ストアの決まりの点検結果',
+    price: '値段と無料の回数',
+    'pay-setup': '決済の商品',
   };
   const material = materials[id];
   return material ?? (id.startsWith('publish:') ? '公開済みコンテンツ' : null);
@@ -507,6 +530,34 @@ export function noahBlueprints(): NoahBlueprint[] {
     step('fulfill', '注文を届ける', 'auto', { capability: 'order.fulfill', after: ['listing'], waitNote: NOAH_STEP_WAITS.orders, flow: nodeFlow(['注文情報', '公開商品'], ['発送済み注文'], { dataFrom: [{ from: 'listing', material: '公開商品' }] }) }), step('support', '問い合わせに答える', 'auto', { capability: 'support.reply', after: ['listing'], waitNote: NOAH_STEP_WAITS.orders, flow: nodeFlow(['注文情報', '公開商品'], ['問い合わせ返信'], { dataFrom: [{ from: 'listing', material: '公開商品' }] }) }),
     signUpStep('x', []), step('promote', 'X で紹介する', 'auto', { capability: 'publish.sns', account: 'x', after: ['listing', 'signup:x'], flow: nodeFlow(['公開商品', 'Xアカウント'], ['X紹介投稿', '紹介投稿'], { dataFrom: [{ from: 'listing', material: '公開商品' }] }) }), ...measure(['promote']),
   ] });
+  // 小さな道具（1 つの仕事だけをする拡張機能・Web の道具）を作って売る。分類 × 配る場所。道具の一覧と、選び方は lib/noah-small-tools.ts。
+  // 値段と無料の回数は本人が決め、決済の登録と審査への提出は本人が押す。作る側がまだ出せない配る場所は、後回しにする。
+  const toolStores = new Map<string, Set<string>>();
+  for (const tool of noahSmallTools()) for (const store of tool.stores) (toolStores.get(tool.family) ?? toolStores.set(tool.family, new Set()).get(tool.family)!).add(store);
+  for (const [family, familyLabel] of NOAH_TOOL_FAMILIES) for (const store of NOAH_TOOL_STORES) {
+    if (!toolStores.get(family)?.has(store.id)) continue;
+    const ownSite = store.id === 'own-site';
+    const link = (...ids: string[]) => ({ dataFrom: dataLinks(ids) });
+    push({ id: `tool:${family}:${store.id}`, model: 'tool', label: `${familyLabel}の小さな道具 × ${store.label}`, finance: false,
+      ...(store.buildable ? {} : { hold: '後回し（作る側が、この配る場所の形をまだ出せない。今出せるのは Chrome・Edge・Web の道具）' }), steps: [
+      ...signUp(store.account), ...(ownSite ? [] : signUp('hosting')), ...signUp('stripe'),
+      step('research', '検索の多い言葉と、今ある道具の足りない所を調べる', 'auto', { capability: 'research.market', after: [], waitNote: NOAH_STEP_WAITS.research, flow: nodeFlow(['公開情報・検索条件'], ['調査結果']) }),
+      step('spec', '作る道具を 1 つの仕事に絞り、仕様を書く（作らない物に当たらない事も確かめる）', 'auto', { capability: 'tool.spec', after: ['research', `rules:${store.account}`], flow: nodeFlow(['調査結果', '登録要件の確認結果'], ['道具の仕様'], { dataFrom: [{ from: 'research', material: '調査結果' }, { from: `rules:${store.account}`, material: '登録要件の確認結果' }] }) }),
+      step('price', '値段と無料の回数を決める', 'review', { reason: '値段と無料の回数は本人が決める（数字は候補で、変えるのは本人）', after: ['spec'], flow: nodeFlow(['道具の仕様'], ['値段と無料の回数'], { ...link('spec'), gate: true }) }),
+      step('tool', '道具を作る', 'auto', { capability: 'tool.build', after: ['spec', 'price'], flow: nodeFlow(['道具の仕様', '値段と無料の回数'], ['道具の一式'], link('spec', 'price')) }),
+      step('tool-test', '実際のブラウザで動かして確かめる', 'auto', { capability: 'tool.test', after: ['tool'], flow: nodeFlow(['道具の一式'], ['確かめ済みの道具'], { ...link('tool'), gate: true }) }),
+      step('store-text', '説明を書く（料金・権限・プライバシーを含む）', 'auto', { capability: 'content.script', after: ['tool'], flow: nodeFlow(['道具の一式'], ['ストアの説明'], link('tool')) }),
+      step('store-image', '画面の写真を作る', 'auto', { capability: 'content.image', after: ['tool-test'], waitNote: NOAH_STEP_WAITS.storePage, flow: nodeFlow(['確かめ済みの道具'], ['画面の写真'], link('tool-test')) }),
+      step('entry', '検索の言葉ごとの入口のページを作る（その言葉の仕事が、そのページで終わる物だけ）', 'auto', { capability: 'site.build', after: ['tool-test'], flow: nodeFlow(['確かめ済みの道具'], ['入口のページ'], link('tool-test')) }),
+      step('legal-notice', '特定商取引法の表示（名義・連絡先）を確かめる', 'review', { reason: '名義はノエル個人。表示する住所・電話の出し方は本人が決める', after: ['entry'], flow: nodeFlow(['入口のページ', '表示要件'], ['適法表示の承認'], { ...link('entry'), gate: true }) }),
+      step('entry-host', '入口のページを公開する', 'auto', { capability: 'site.host', after: ['entry', 'legal-notice', 'signup:hosting'], flow: nodeFlow(['入口のページ', '適法表示の承認', 'ホスティングアカウント'], ['公開した入口のページ'], link('entry', 'legal-notice')) }),
+      step('policy', '配る場所の決まり（目的が 1 つ・重複しない・説明・権限）を点検する', 'auto', { capability: 'compliance.check', after: ['tool-test', 'store-text'], flow: nodeFlow(['確かめ済みの道具', 'ストアの説明'], ['ストアの決まりの点検結果'], { ...link('tool-test', 'store-text'), gate: true }) }),
+      step('pay-setup', '決済に、商品と値段を登録する', 'tap', { account: 'stripe', reason: '商品の登録と、お金の受け取りの設定は、決済の画面で本人が押す', after: ['price', 'signup:stripe'], flow: nodeFlow(['値段と無料の回数', '決済アカウント'], ['決済の商品'], link('price')) }),
+      step('submit', ownSite ? '道具のページを公開する' : `${store.label}の審査に出す`, 'tap', { account: store.account, reason: ownSite ? '公開は、中身と値段を本人が確かめてから押す' : '審査への提出は、開発者の画面で本人が押す', after: ['policy', 'store-image', 'pay-setup', 'entry-host', `signup:${store.account}`], waitNote: NOAH_STEP_WAITS.toolStore, flow: nodeFlow(['ストアの決まりの点検結果', '画面の写真', '決済の商品', '公開した入口のページ', '開発者アカウント'], ['審査提出'], link('policy', 'store-image', 'pay-setup', 'entry-host')) }),
+      step('support', '問い合わせに答える', 'auto', { capability: 'support.reply', after: ['submit'], waitNote: NOAH_STEP_WAITS.orders, flow: nodeFlow(['利用者の問い合わせ', '審査提出'], ['問い合わせ対応'], link('submit')) }),
+      ...measure(['submit'], NOAH_STEP_WAITS.toolSales),
+    ] });
+  }
   return out;
 }
 

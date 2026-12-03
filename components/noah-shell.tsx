@@ -107,7 +107,7 @@ export default function NoahShell({ children, mode = 'local' }: { children: Reac
         </form>;
   return <NoahDetailNavigation.Provider value={(href, card) => setOpening({ href, card })}><NoahSurfaceContext.Provider value={{ mode: effectiveMode, base, hash, usageMeter }}>
     <div className={styles.shell} data-theme={appearance} data-noah-surface={effectiveMode} data-noah-standalone>
-      <a href="#noah-content" className={styles.skip}>{t('メインコンテンツへ')}</Link>
+      <a href="#noah-content" className={styles.skip}>{t('メインコンテンツへ')}</a>
       <header className={styles.gridTopbar} data-store-header={(publicStore && gridHome) || undefined} data-detail-header={!gridHome || undefined}>
         <Link href={base} className={styles.gridBrand} aria-label={brandName} onClick={event => {
           // もう一覧の先頭の画面にいる時は、読み直さずに先頭へ戻す（iOSのタブを押した時と同じ。spec-128）。

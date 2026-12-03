@@ -1,0 +1,10 @@
+{
+  "id": "video-speed",
+  "permissions": ["activeTab", "scripting"],
+  "web": false,
+  "files": ["core.js", "engine.js"],
+  "permissionReasons": {
+    "ja": { "activeTab": "アイコンを押した時だけ、開いているページの動画や音声の速さを変えるため。", "scripting": "速さを変える短い処理を、そのページで動かすため。" },
+    "en": { "activeTab": "To change the speed of video and audio on the open page, only when you click the icon.", "scripting": "To run a short function on that page that changes the speed." }
+  }
+}

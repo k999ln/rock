@@ -165,10 +165,19 @@ export const NOAH_STEP_WAITS = {
   proxyPage: '代行の頁（手数料・扱わない物）は、通販の規約と、古物商の許可が要るかが分かってから作る',
   proxyPromote: '代行の紹介は、代行の頁と特定商取引法の表示が出来てから。最初の注文を待たない',
   proxySales: '代行の売上は、届けて依頼者に知らせた後に確定する。だから、成果を読むのは、紹介を出した後と、最初の注文を届けた後',
+  toolStore: '審査に出すのは、道具が確かめに通り、決まりの点検・画面の写真・決済の登録・入口のページが揃ってから',
+  toolSales: '道具の売上は、審査に通って公開された後に出る',
 } as const;
 
 /** 外部の工程の順序を裏付ける確認記録。 */
 export const NOAH_ACCOUNT_FACTS = {
+  'chrome-web-store': [
+    { text: '開発者の登録に、1 回だけの登録料が要る（原文「a one-time registration fee」）。開発者用のメールは、作った後で変えられない。', source: 'https://developer.chrome.com/docs/webstore/register' },
+    { text: 'ストアの決済は 2021-02-01 に終わった。課金は、自分で用意した決済で受ける。', source: 'https://developer.chrome.com/webstore/cws-payments-deprecation' },
+    { text: '同じ体験・機能の拡張機能を複数出す事は禁止（原文「submit multiple extensions that provide duplicate experiences or functionality」）。道具の目的は 1 つ（原文「An extension must have a single purpose that is narrow and easy to understand.」）。', source: 'https://developer.chrome.com/docs/webstore/program-policies/policies' },
+    { text: '基本の機能に支払いが要る時は、入れる前に読む説明にそれを書く（原文「you must make that clear in the description that the user sees when choosing whether to install it」）。', source: 'https://developer.chrome.com/docs/webstore/program-policies/policies' },
+    { text: '許可の無い保存を助ける道具は載せられない。2026-03-12 の却下の通知は、理由を「Facilitating unauthorized access to or download of copyrighted content or media, specifically, YouTube.」とした。', source: 'https://groups.google.com/a/chromium.org/g/chromium-extensions/c/K17UE-7Bjgs' },
+  ],
   'asp-a8': [
     { text: '会員登録の途中で、載せる場（サイト）の情報を入れる。サイトが無ければ A8 のブログ（ファンブログ）を作る形。初回の登録にサイトの審査は無い。', source: 'https://www.onamae.com/column/affiliate/32/' },
     { text: '案件の報酬・成果の条件・否認の条件は、ログインした後の「プログラム検索」で見る。提携の申請は、案件によって審査があり、断られる事もある。', source: 'https://www.onamae.com/column/affiliate/32/' },

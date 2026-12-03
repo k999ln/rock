@@ -11,6 +11,7 @@ Skyの **Toolそのものの実装**、Toolを作るための **SDK**、接続�
 | [`sky-tool-sdk/`](sky-tool-sdk/) | SDK | Tool作者向けのpackage、サンプル、契約。既存ツールにコードを足してSkyの商品にする | Toolを登録する入口 |
 | [`sky-mcp-connector/`](sky-mcp-connector/) | connector | MCPの接続先と権限を管理するPC内の共通Connector（`servers → connect → prepare → execute`） | 全MCP Toolの接続経路 |
 | [`mr/`](mr/) | adapter | `Mr.` の固定原本（[`vendor/mr/`](../vendor/mr/)）をSkyへ接続するRock側の実装 | `coconala`・`mr-free-article`・`mr-citations`・`mr-delivery` |
+| [`small-tools/`](small-tools/) | Tool実装 | 1 つの仕事だけをする小さな道具（拡張機能・Web の道具）の共通の枠と中身。作る役（`lib/eve-part-extension.ts`）が組み立てる | Sky catalog には未登録（Noah の稼ぎ方の設計図の型「tool」） |
 | [`fashion-brand-ops/`](fashion-brand-ops/) | Tool実装 | 受注型ブランド運営の独立MCPサービス（41操作） | `fashion-brand-ops` |
 | [`rockstar-ledger/`](rockstar-ledger/) | Tool実装 | サブスク顧問のローカル台帳 | `rockstar-ledger` |
 | [`amc-agent/`](amc-agent/) | エージェント定義 | Codexの司令官・実行担当・独立検収と、CLIの入口 | `rockstar-amc` の実行側（Webからの起動は未接続） |

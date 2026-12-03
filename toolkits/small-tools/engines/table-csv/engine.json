@@ -1,0 +1,10 @@
+{
+  "id": "table-csv",
+  "permissions": ["activeTab", "scripting"],
+  "web": false,
+  "files": ["core.js", "engine.js"],
+  "permissionReasons": {
+    "ja": { "activeTab": "アイコンを押した時だけ、開いているページの表を読むため。", "scripting": "表を読む短い処理を、そのページで動かすため。" },
+    "en": { "activeTab": "To read the tables on the open page, only when you click the icon.", "scripting": "To run a short function on that page that reads its tables." }
+  }
+}

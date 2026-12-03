@@ -1,0 +1,10 @@
+{
+  "id": "text-count",
+  "permissions": ["activeTab", "scripting"],
+  "web": true,
+  "files": ["core.js", "engine.js"],
+  "permissionReasons": {
+    "ja": { "activeTab": "アイコンを押した時だけ、開いているページで選んだ文字を読むため。", "scripting": "選んだ文字を読む短い処理を、そのページで動かすため。" },
+    "en": { "activeTab": "To read the text you selected on the open page, only when you click the icon.", "scripting": "To run a short function on that page that reads the selection." }
+  }
+}
