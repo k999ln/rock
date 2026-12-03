@@ -82,13 +82,13 @@ export default function NoahShell({ children, mode = 'local' }: { children: Reac
         <Link href={base} onClick={closeMenu}><Home size={19} aria-hidden="true" />{t('ホーム')}</Link>
         {groupedMenu ? noahManagementGroups.map(({ id, label, Icon }) => {
           const href = noahManagementHref(id);
-          return <Link key={id} href={href} onClick={closeMenu} aria-current={pathname === href ? 'page' : undefined}>
+          return <Link key={id} href={href} prefetch={false} onClick={closeMenu} aria-current={pathname === href ? 'page' : undefined}>
             <Icon size={19} aria-hidden="true" />{t(label)}
           </Link>;
         }) : <>
           <NoahRevenuePackMenuItem onClick={closeMenu} />
           {legacyMenuItems.map(({ href, label, Icon }) => (
-            <Link key={href} href={href} onClick={closeMenu}><Icon size={19} aria-hidden="true" />{t(label)}</Link>
+            <Link key={href} href={href} prefetch={false} onClick={closeMenu}><Icon size={19} aria-hidden="true" />{t(label)}</Link>
           ))}
         </>}
         <Link href={settingsHref} onClick={closeMenu}><Globe size={19} aria-hidden="true" />{t('操作の設定')}</Link>

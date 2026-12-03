@@ -176,3 +176,6 @@
 
 | 145 | [145-princeton-noah-eve.md](145-princeton-noah-eve.md) | Princeton 向けの Noah・Eve 英語ガイドとクラブ会議の相談例 | ✅ [PR #154](https://github.com/iceiceice999/rock/pull/154)。390px・1280pxで出典整理、研究検索、相談文の編集を確認 |
 | 146 | [146-noah-agents-all-usable.md](146-noah-agents-all-usable.md) | Noah の棚 786 件と道具の一覧を 1 件ずつ実際に動かし、全件の状態を確定して「使える」表示を実際と合わせる（Opus 5.5 向けの指示書） | 未着手。2026-12-04 の本番は利用可能 0 / 786 |
+
+
+| 146 | [146-local-uncensored-llm.md](146-local-uncensored-llm.md) | 携帯と PC で動く小さい無検閲 LLM を入れる。候補の版・大きさ・SHA-256 を固定し、PC の Noah の一覧と Pixel の設定ファイルへ入れる手順（Opus 向けの指示書） | 🔶 指示書だけ（Claude、2026-12-04、[PR #171](https://github.com/iceiceice999/rock/pull/171)）。実装は未着手 |

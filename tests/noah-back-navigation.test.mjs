@@ -121,7 +121,9 @@ void test('a URL that names a conversation reopens it; an unsaved one reopens em
 
 void test('the shell moves without reloading, mounts the navigation feel once, and the market detail closes by going back', () => {
   const shell = source('components/noah-shell.tsx');
-  assert.match(shell, /gridItems\.map\(\(\{ href, label, Icon \}\) => <Link key=\{href\} href=\{href\} prefetch=\{false\}/);
+  assert.match(shell, /noahManagementGroups\.map/);
+  assert.match(shell, /<Link key=\{id\} href=\{href\} prefetch=\{false\}/);
+  assert.match(shell, /<Link key=\{href\} href=\{href\} prefetch=\{false\}/);
   assert.match(shell, /<Link href=\{base\} className=\{styles\.gridBrand\}/);
   assert.equal(shell.match(/<NoahNavigationFeel /g)?.length, 1);
   const home = source('components/noah-home.tsx');
