@@ -56,7 +56,10 @@ for(const osCloud of [false,true])void test(`Noah browser creates, executes, met
  let sequence=0;const pending=new Map();socket.addEventListener('message',event=>{const v=JSON.parse(event.data);if(v.id&&pending.has(v.id)){const {resolve,reject}=pending.get(v.id);pending.delete(v.id);if(v.error)reject(Error(JSON.stringify(v.error)));else resolve(v.result);}});
  const call=(method,params={})=>new Promise((resolve,reject)=>{const id=++sequence;pending.set(id,{resolve,reject});socket.send(JSON.stringify({id,method,params}));});
  const evaluate=async expression=>{const r=await call('Runtime.evaluate',{expression,returnByValue:true,awaitPromise:true});if(r.exceptionDetails)throw Error(JSON.stringify(r.exceptionDetails));return r.result.value;};
- const until=async expression=>{for(let i=0;i<100;i++){if(await evaluate(expression))return;await sleep(100);}throw Error('Browser condition timed out: '+expression+'\n'+await evaluate('document.body.innerText'));};
+ // Page.navigate and Page.reload return before the new document has a body, so a check can run while
+ // document.body is still null. That is "not yet", not a failure; any other error still fails the test.
+ const notYet=error=>/Cannot read properties of null \(reading 'innerText'\)/.test(String(error));
+ const until=async expression=>{for(let i=0;i<100;i++){let met=false;try{met=await evaluate(expression);}catch(error){if(!notYet(error))throw error;}if(met)return;await sleep(100);}throw Error('Browser condition timed out: '+expression+'\n'+await evaluate('document.body.innerText'));};
  const click=async label=>{await until(`([...document.querySelectorAll('button')].some(x=>x.textContent.trim()===${JSON.stringify(label)}&&!x.disabled))`);return evaluate(`(()=>{const e=[...document.querySelectorAll('button')].find(x=>x.textContent.trim()===${JSON.stringify(label)});if(!e||e.disabled)throw Error('button unavailable');e.click();})()`);};
  await call('Emulation.setDeviceMetricsOverride',{width:1280,height:1100,deviceScaleFactor:1,mobile:false});await call('Page.navigate',{url:origin+'/noah'});
  await until(`document.body.innerText.includes('${osCloud?'OSの既存クラウド':'ローカル試験のみ'}')`);await click('Eveを使うAgentを保存');await until(`document.body.innerText.includes('Agentを保存しました')`);
