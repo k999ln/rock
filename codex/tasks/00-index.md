@@ -175,3 +175,4 @@
 | 144 | [144-noah-continuous-work.md](144-noah-continuous-work.md) | 予定実行・画面外通知・OAuth更新・環境に合う候補選定。task143の残る4機能 | ✅ 実装・追加27試験成功。ビルド/APIを含むverify後半も成功。GitHub全体CIはPR記録。[PR #123](https://github.com/iceiceice999/rock/pull/123)。本番v273で予定・通知有効。OAuth接続先の本番登録は[PR #135](https://github.com/iceiceice999/rock/pull/135) |
 
 | 145 | [145-princeton-noah-eve.md](145-princeton-noah-eve.md) | Princeton 向けの Noah・Eve 英語ガイドとクラブ会議の相談例 | ✅ [PR #154](https://github.com/iceiceice999/rock/pull/154)。390px・1280pxで出典整理、研究検索、相談文の編集を確認 |
+| 146 | [146-noah-agents-all-usable.md](146-noah-agents-all-usable.md) | Noah の棚 786 件と道具の一覧を 1 件ずつ実際に動かし、全件の状態を確定して「使える」表示を実際と合わせる（Opus 5.5 向けの指示書） | 未着手。2026-12-04 の本番は利用可能 0 / 786 |
