@@ -13,7 +13,9 @@
 .page .primary { background: var(--os-accent); color: var(--os-accent-ink); border-color: var(--os-accent); font-weight: 600; flex-shrink: 0; }
 .page :disabled { opacity: .55; cursor: default; }
 .page :is(a,button,input,textarea,select):focus-visible { outline: 2px solid var(--os-focus); outline-offset: 4px; }
-.search { border: 1px solid var(--os-line); border-radius: 14px; display: flex; gap: 12px; align-items: center; padding: 0 18px; }
+.search { border: 1px solid var(--os-line); border-radius: 14px; display: flex; gap: 12px; align-items: center; padding: 0 18px; white-space: nowrap; }
+/* 何も無い時は、次の一歩を 1 つ、押せる形で出す。 */
+.emptyAction { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; margin-top: 12px; padding: 0 18px; border-radius: 12px; background: var(--noah-action, #a14206); color: #fff; font-weight: 700; text-decoration: none; }
 .search input { width: 100%; border: 0; background: transparent; min-height: 54px; font-size: 16px; }
 .sectionTitle { margin: 32px 0 18px; display: flex; justify-content: space-between; align-items: center; gap: 15px; }
 .sectionTitle h2, .notice h2 { font-size: 18px; margin: 0; }
